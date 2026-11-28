@@ -43,6 +43,8 @@ Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của n
 - Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của người dùng ra API công khai.
 - `SUPABASE_SERVICE_ROLE_KEY` chỉ nằm ở backend, không đưa vào biến `VITE_`.
 
+DB20 bổ sung `app_private.du_lieu_tho` cho HTML/JSON gốc, URL, nguồn, giấy phép, thời gian và trạng thái xử lý. Bảng nội bộ không liên kết FK tới món công khai; chỉ admin ACTIVE hoặc tiến trình kỹ thuật được đọc/ghi. Xem [hợp đồng DA05/DA08 và hướng dẫn triển khai](raw-crawler-data.md).
+
 ## 5. Mở rộng chip hoàn cảnh, vùng miền, tủ bếp — 21/11/2026
 
 Migration: [`202611210001_discovery_metadata.sql`](../supabase/migrations/202611210001_discovery_metadata.sql). Phụ thuộc nền BE07: migrations `202611110001`–`004`, gồm `app_private.active_user()` và `app_private.is_admin()`. Chỉ migration mới chạy lại được; không chạy lại toàn bộ `apply.sql` trên DB đã áp dụng nền.

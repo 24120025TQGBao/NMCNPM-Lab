@@ -9,3 +9,4 @@
 \ir migrations/202611210002_ingredient_dictionary.sql
 \ir migrations/202611220001_dish_matching.sql
 \ir migrations/202611220002_service_role_recipe_read.sql
+\ir migrations/202611280001_raw_crawler_data.sql
