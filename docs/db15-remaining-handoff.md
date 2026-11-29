@@ -102,3 +102,7 @@ psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/db15_remaining.sq
 ```
 
 Chưa thể coi phần còn lại của DB15 đã nghiệm thu Supabase cho tới khi chạy bundle, kiểm tra quyền thực tế, triển khai middleware và bàn giao contract. Giao diện/HTTP endpoint mới cho hồ sơ, dị ứng, bình luận, bản nháp và chia sẻ thuộc các task ứng dụng; bộ này cung cấp nền database và RPC, chưa tạo các màn hình hoặc endpoint đó.
+
+## 7. Bảo mật và dictionary sau DB15
+
+Xem [data dictionary v2](data-dictionary-v2.md) và [tham chiếu cột/ràng buộc](data-dictionary-v2-reference.md). Migration tiếp theo `202611290001_schema_v2_security.sql` bật RLS theo danh sách bảng v2 (gồm audit gộp nguyên liệu) và khóa metadata nguồn/rà soát đối với người dùng thường, kể cả tác giả công thức. Chạy sau bundle DB15; migration này không nằm trong bundle 003–005. TV4 chưa xác nhận dictionary dùng được; mẫu ghi nhận và các mục cần kiểm tra nằm cuối dictionary.

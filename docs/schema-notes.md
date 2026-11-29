@@ -97,3 +97,7 @@ Ví dụ `resolve_ingredient('hanh xanh')`, `resolve_ingredient('Hành hoa')`, `
 Khi gộp, chuyển cả `ct_nguyen_lieu` và `han_che_nguyen_lieu`; cờ gia vị lấy OR, PRIMARY ưu tiên SECONDARY và ALLERGY ưu tiên AVOID. Cùng công thức và đơn vị thì cộng lượng nếu tất cả lượng đều biết. Khác đơn vị/thiếu lượng thì giữ lượng gốc trong `ghi_chu`, không tự đổi đơn vị hoặc bịa số lượng; khác đơn vị đánh dấu công thức INCOMPLETE để rà. Tên gốc, chế biến và số đếm nằm trong ghi chú; bản ghi nguồn đầy đủ được giữ trong audit. Tên mơ hồ/nhóm nhiều nguyên liệu cần DA04 biên tập; tên mới chưa có trong taxonomy được giữ như người dùng nhập, hệ thống không tự suy diễn dấu hay đồng nghĩa chưa biết.
 
 Bằng chứng, danh sách cần rà và hướng dẫn triển khai: [bàn giao từ điển nguyên liệu](ingredient-dictionary-handoff.md).
+
+## Schema v2
+
+Contract sau DB15 và ma trận quyền: [data dictionary v2](data-dictionary-v2.md). Danh sách đầy đủ cột, kiểu, mặc định và ràng buộc được sinh từ migration: [tham chiếu schema v2](data-dictionary-v2-reference.md). Xem trạng thái triển khai/xác nhận TV4 trong dictionary trước khi tích hợp.
