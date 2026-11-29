@@ -10,3 +10,7 @@
 \ir migrations/202611220001_dish_matching.sql
 \ir migrations/202611220002_service_role_recipe_read.sql
 \ir migrations/202611280001_raw_crawler_data.sql
+\ir migrations/202611280002_recipe_provenance.sql
+\ir migrations/202611280003_profiles_allergies.sql
+\ir migrations/202611280004_community_foundation.sql
+\ir migrations/202611280005_allergy_queries.sql

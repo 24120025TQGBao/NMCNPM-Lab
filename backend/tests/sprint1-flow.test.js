@@ -99,6 +99,7 @@ describe('Sprint 1 backend API flow with mocked Supabase', () => {
 
     vi.spyOn(supabaseLib, 'getAnonClient').mockReturnValue(anonClient);
     const createUserClient = vi.spyOn(supabaseLib, 'createUserClient').mockReturnValue({
+      from: createProfileClient().from,
       rpc: vi.fn(async (name, args) => {
         expect(name).toBe('create_post_with_recipe');
         expect(args.p_dish_id).toBe(POST_BODY.dish_id);

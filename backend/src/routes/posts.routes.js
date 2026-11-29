@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getPostsHandler, getPostByIdHandler, createPostHandler } from '../controllers/posts.controller.js';
 import { requireAuth } from '../middleware/auth.js';
+import { createActiveAccountMiddleware } from '../middleware/activeAccount.js';
 
 // Owner: TV1 (BE03, BE04 - /api/posts)
 export const postsRouter = Router();
@@ -12,4 +13,4 @@ postsRouter.get('/', getPostsHandler);
 postsRouter.get('/:id', getPostByIdHandler);
 
 // BE03: Tạo bài viết công thức mới (yêu cầu đăng nhập)
-postsRouter.post('/', requireAuth, createPostHandler);
+postsRouter.post('/', requireAuth, createActiveAccountMiddleware(), createPostHandler);

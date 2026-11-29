@@ -276,3 +276,13 @@ Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của n
 |---|---|---|
 | 1 | Áp dụng và kiểm thử `create_post_with_recipe` trên staging; SQL đã có trong repo nhưng chưa xác nhận trạng thái DB. | TV3 |
 | 2 | Chạy `supabase/grant_service_role_profile_read.sql` trên staging; xác nhận quyền `service_role` đọc `nguoi_dung` và quyền RPC cho các luồng bài viết. | TV3 |
+
+## 7. Nền database Sprint 3
+
+DB15 bổ sung hồ sơ ăn uống, nhóm dị ứng, `binh_luan.parent_id`, payload bản nháp và sự kiện chia sẻ. Contract bảng/RPC, quyền, ví dụ nạp ánh xạ và trạng thái triển khai ở [bàn giao DB15](db15-remaining-handoff.md). Đây là contract database cho các task API tiếp theo; chưa có HTTP endpoint mới tương ứng trong backend.
+
+Sau khi backend được triển khai, middleware trên POST `/api/posts` và GET `/api/me` đọc lại trạng thái tài khoản sau khi xác minh token. Tài khoản LOCKED trả 403 trước thao tác nghiệp vụ dù JWT vẫn còn hạn; không lấy user ID từ body/query. Response thành công của các endpoint hiện tại giữ nguyên.
+
+Để nhận nhóm dị ứng tạm của khách và cảnh báo nguyên liệu chưa rõ, consumer Sprint 3 dùng RPC `match_dishes_v2` với `p_allergy_group_ids`; đọc thêm `unknown_allergy_ingredients`. RPC matching cũ giữ response cũ và áp dụng nhóm hồ sơ nhưng không có trường cảnh báo. Không dùng kết quả thiếu xung đột để khẳng định món “an toàn”.
+
+Cảm xúc dùng khóa `(ma_nd,ma_bai,loai_cam_xuc)`; client upsert cần đủ ba cột. Bình luận trả `parent_id`, cho nhiều cấp và không đổi cha sau tạo. Sự kiện chia sẻ ghi bằng user ID do server/token xác minh, không nhận user ID làm bằng chứng quyền từ client.

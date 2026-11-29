@@ -1,5 +1,7 @@
 # Ghi chú schema Supabase / Data dictionary
 
+DB15 ngày 28/11/2026: metadata/servings đã được người phụ trách xác nhận cấu trúc trên Supabase; [bàn giao DB15a](db15a-provenance-handoff.md). Hồ sơ, dị ứng và cộng đồng đã viết/kiểm thử local, chờ chạy bundle trên Supabase; xem [contract và triển khai phần còn lại](db15-remaining-handoff.md). Các mục nền bên dưới vẫn mô tả schema trước bundle này.
+
 Nguồn nền ngày 11/11/2026: kết quả truy vấn `information_schema` và `pg_constraint` trên Supabase do TV3 thiết lập. Phần mở rộng ngày 21/11/2026 bên dưới mô tả migration trong repo, đã kiểm thử cục bộ; chưa xác nhận đã triển khai trên Supabase thật.
 
 ## 1. Bảng dùng trong Sprint 1

@@ -46,9 +46,13 @@ describe('POST /api/posts (BE03)', () => {
     });
   }
 
-  function mockRpc(result) {
+  function mockRpc(result, profileResult = { data: { ma_nd: 'user-uuid-1234', trang_thai: 'ACTIVE', vai_tro: 'USER' }, error: null }) {
     const rpc = vi.fn().mockResolvedValue(result);
-    const from = vi.fn();
+    const query = {};
+    query.select = vi.fn(() => query);
+    query.eq = vi.fn(() => query);
+    query.maybeSingle = vi.fn().mockResolvedValue(profileResult);
+    const from = vi.fn(() => query);
     const spy = vi.spyOn(supabaseLib, 'createUserClient').mockReturnValue({ rpc, from });
     return { rpc, from, spy };
   }
@@ -63,6 +67,28 @@ describe('POST /api/posts (BE03)', () => {
   });
 
   describe('Xác thực', () => {
+    it('rejects a newly locked account before the write RPC even with a valid token', async () => {
+      mockAuth();
+      const { rpc, from } = mockRpc({ data: createdPost, error: null }, {
+        data: { ma_nd: 'user-uuid-1234', trang_thai: 'LOCKED' }, error: null
+      });
+      const res = await send(validBody());
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('FORBIDDEN');
+      expect(from).toHaveBeenCalledWith('nguoi_dung');
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it('fails closed without exposing database details when account state cannot be read', async () => {
+      mockAuth();
+      const { rpc } = mockRpc({ data: createdPost, error: null }, {
+        data: null, error: { message: 'private database detail' }
+      });
+      const res = await send(validBody());
+      expect(res.status).toBe(500);
+      expect(JSON.stringify(res.body)).not.toContain('private database detail');
+      expect(rpc).not.toHaveBeenCalled();
+    });
     it('QĐ 3.2: invalid or expired token cannot create a post or invoke the write RPC', async () => {
       vi.spyOn(supabaseLib, 'getAnonClient').mockReturnValue({
         auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: { message: 'expired' } }) }
@@ -277,7 +303,7 @@ describe('POST /api/posts (BE03)', () => {
       expect(JSON.stringify(res.body)).not.toContain('boom');
       // Toàn bộ việc ghi nằm trong 1 lệnh RPC (1 transaction), backend không ghi lẻ từng bảng
       expect(rpc).toHaveBeenCalledTimes(1);
-      expect(from).not.toHaveBeenCalled();
+      expect(from.mock.calls).toEqual([['nguoi_dung']]);
     });
   });
 });
