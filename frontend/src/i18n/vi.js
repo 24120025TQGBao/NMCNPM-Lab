@@ -75,6 +75,9 @@ export const vi = {
     empty: 'Chưa có món nào. Thêm dữ liệu mẫu trong supabase/seed.sql để bắt đầu.',
     noDescription: 'Chưa có mô tả.',
   },
+  ingredientMatch: {
+    incompleteDish: 'Chưa đủ dữ liệu thành phần để kết luận',
+  },
   community: {
     title: 'Cộng đồng',
     subtitle: 'Công thức và đánh giá quán từ những người cùng yêu ăn ngon.',
