@@ -1,0 +1,75 @@
+{
+  "started_at": "2026-11-30T08:11:12.439Z",
+  "finished_at": "2026-11-30T08:11:42.297Z",
+  "source": "DIENMAYXANH_VAO_BEP",
+  "dry_run": false,
+  "discover": true,
+  "counts": {
+    "seed_urls": 5,
+    "discovered_new": 30,
+    "attempted": 10,
+    "saved": 5,
+    "preview_ok": 0,
+    "skipped_robots": 0,
+    "skipped_404": 0,
+    "blocked": 0,
+    "failed": 0,
+    "skipped_existing": 5
+  },
+  "saved_urls": [
+    {
+      "id": "6",
+      "url": "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-tom-ngon-ngot-chuan-vi-dam-da-cuc-ky-bat-23682"
+    },
+    {
+      "id": "7",
+      "url": "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-ruoc-sa-thom-lung-nuc-mui-dam-da-an-hao-com-23322"
+    },
+    {
+      "id": "8",
+      "url": "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-nuoc-tuong-dam-da-thom-ngon-chuan-vi-nhu-me-23854"
+    },
+    {
+      "id": "9",
+      "url": "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-tram-xanh-thom-ngon-bui-beo-cuc-hao-com-cho-24473"
+    },
+    {
+      "id": "10",
+      "url": "https://www.dienmayxanh.com/vao-bep/cach-lam-vit-kho-nuoc-dua-tuoi-thom-mem-ngot-thit-tai-nha-cuc-23120"
+    }
+  ],
+  "discovered_urls": [
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-tom-ngon-ngot-chuan-vi-dam-da-cuc-ky-bat-23682",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-ruoc-sa-thom-lung-nuc-mui-dam-da-an-hao-com-23322",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-nuoc-tuong-dam-da-thom-ngon-chuan-vi-nhu-me-23854",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-tram-xanh-thom-ngon-bui-beo-cuc-hao-com-cho-24473",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-vit-kho-nuoc-dua-tuoi-thom-mem-ngot-thit-tai-nha-cuc-23120",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-vit-kho-mang-dam-da-thit-mem-khong-hoi-cuc-dua-com-23822",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-vit-rang-gung-sa-thom-lung-dam-da-cho-bua-com-gia-24018",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-ca-kho-lang-vu-dai-thom-ngon-nuc-tieng-don-gian-tai-06831",
+    "https://www.dienmayxanh.com/vao-bep/2-cach-lam-ca-lang-kho-to-va-kho-khom-ngon-mieng-hap-dan-dam-08788",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-ca-tre-kho-to-thom-ngon-dam-da-hap-dan-cuc-dua-com-08631",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-tuong-ot-sach-an-toan-cho-suc-khoe-don-gian-00550",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-suon-rim-nuoc-dua-mem-ngon-thom-beo-de-lam-cho-bua-10245",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-suon-rim-man-ngot-ngon-dam-da-cuc-hao-com-don-gian-10045",
+    "https://www.dienmayxanh.com/vao-bep/2-cach-lam-suon-rim-mam-toi-va-sa-ot-dam-da-ngon-mieng-de-lam-09844",
+    "https://www.dienmayxanh.com/vao-bep/2-cach-lam-ga-kho-mang-va-ga-kho-la-chanh-dam-da-cuc-hao-com-02897",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-ga-kho-ca-ri-thom-lung-don-gian-danh-bay-noi-com-10042",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-ga-kho-tieu-thom-ngon-dam-da-don-gian-tai-nha-11893",
+    "https://www.dienmayxanh.com/vao-bep/3-cach-nau-canh-sau-rieng-doc-la-ma-beo-bui-ngon-mieng-bang-22801",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-reu-mien-tay-len-mau-vang-nau-dep-mat-bang-22493",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-heo-chien-gion-sot-chua-ngot-han-quoc-cang-an-23270",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-ca-tim-xao-thit-ba-chi-mem-it-dau-mo-bang-chao-chong-22326",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-ba-chi-thai-mong-chien-gion-bang-chao-chien-va-23043",
+    "https://www.dienmayxanh.com/vao-bep/2-cach-lam-heo-quay-kho-nuoc-tuong-kho-tau-hao-com-thom-ngon-05181",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-trung-kho-nuoc-tuong-xi-dau-hap-dan-hao-com-cho-gia-06184",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-dau-hu-kho-nuoc-tuong-don-gian-thanh-dam-ma-bat-com-10944",
+    "https://www.dienmayxanh.com/vao-bep/cach-kho-thit-kho-tau-truyen-thong-mem-ngon-nuoc-trong-chuan-23756",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-kho-nuoc-mam-sieu-toc-chi-15-phut-thom-ngon-24301",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-ca-tram-kho-khe-chua-dam-da-thom-ngon-dua-com-cho-ca-24407",
+    "https://www.dienmayxanh.com/vao-bep/cach-luoc-vit-ngon-mem-mong-nuoc-khong-bi-do-xuong-chuan-vi-23101",
+    "https://www.dienmayxanh.com/vao-bep/cach-lam-vit-om-rieng-me-thom-dam-vi-nau-bang-noi-inox-de-an-23036"
+  ],
+  "errors": [],
+  "stop_reason": null
+}
