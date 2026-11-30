@@ -150,6 +150,7 @@ RLS: bật.
 | `thoi_diem_xu_ly` | `timestamp with time zone` | Có | — | — |
 | `ly_do_xu_ly` | `text` | Có | — | — |
 | `tao_luc` | `timestamp with time zone` | Không | `now()` | — |
+| `an_luc` | `timestamp with time zone` | Có | — | Soft deletion by an active admin. Hidden reports remain available to admins and retain their resolution and audit history. |
 
 | Ràng buộc | Định nghĩa gồm PK FK CHECK UNIQUE |
 |---|---|

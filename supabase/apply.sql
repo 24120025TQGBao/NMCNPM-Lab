@@ -14,3 +14,5 @@
 \ir migrations/202611280003_profiles_allergies.sql
 \ir migrations/202611280004_community_foundation.sql
 \ir migrations/202611280005_allergy_queries.sql
+\ir migrations/202611290001_schema_v2_security.sql
+\ir migrations/202611300001_db17_community_security.sql

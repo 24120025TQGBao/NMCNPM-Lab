@@ -106,3 +106,35 @@ Chưa thể coi phần còn lại của DB15 đã nghiệm thu Supabase cho tớ
 ## 7. Bảo mật và dictionary sau DB15
 
 Xem [data dictionary v2](data-dictionary-v2.md) và [tham chiếu cột/ràng buộc](data-dictionary-v2-reference.md). Migration tiếp theo `202611290001_schema_v2_security.sql` bật RLS theo danh sách bảng v2 (gồm audit gộp nguyên liệu) và khóa metadata nguồn/rà soát đối với người dùng thường, kể cả tác giả công thức. Chạy sau bundle DB15; migration này không nằm trong bundle 003–005. TV4 chưa xác nhận dictionary dùng được; mẫu ghi nhận và các mục cần kiểm tra nằm cuối dictionary.
+
+## 8. DB17: RLS cộng đồng và khóa/mở khóa (30/11/2026)
+
+Chạy một lần `supabase/migrations/202611300001_db17_community_security.sql` sau các migration hiện có, gồm DB15d/DB15e và `202611290001_schema_v2_security.sql`. Script chạy trong transaction, dùng lại bốn bảng `bao_cao`, `nhat_ky_kiem_duyet`, `cam_xuc`, `binh_luan`. `apply.sql` dành cho baseline sạch đã bao gồm cả hai migration bảo mật; không chạy lại toàn bộ trên database đã nâng cấp.
+
+| Đối tượng | Quyền |
+|---|---|
+| Báo cáo | Thành viên ACTIVE tạo dưới danh tính của mình, xem báo cáo của mình chưa ẩn. Admin ACTIVE xem tất cả, xử lý và ẩn; không xóa vật lý. |
+| Nhật ký | Chỉ admin ACTIVE đọc qua JWT. Không cho client ghi; trigger ghi từ thao tác kiểm duyệt. UPDATE/DELETE/TRUNCATE bị chặn, kể cả SQL tin cậy. |
+| Cảm xúc | Khách đọc trên bài PUBLIC. Thành viên ACTIVE ghi trên bài PUBLIC và chỉ sửa/xóa cảm xúc của mình; có thể bỏ cảm xúc của mình sau khi bài bị ẩn. |
+| Bình luận | Khách đọc bình luận PUBLIC trên bài PUBLIC. Thành viên ACTIVE tạo/sửa bình luận của mình; admin chỉ ẩn nội dung người khác theo RPC hiện có. Xóa bằng trạng thái DELETED, không DELETE. |
+
+Các policy restrictive giới hạn cả khi tồn tại policy permissive cũ mở rộng quyền. Tài khoản LOCKED chỉ còn quyền đọc công khai. `service_role` bỏ qua RLS; trigger giữ báo cáo và nhật ký vẫn áp dụng.
+
+`hide_report(report_id bigint, reason text)` dành cho admin ACTIVE, yêu cầu lý do khác rỗng. RPC đặt `bao_cao.an_luc` bằng giờ database; giữ nguyên `trang_thai` PENDING/RESOLVED/DISMISSED và toàn bộ thông tin xử lý. Báo cáo đã ẩn biến mất khỏi kết quả của người báo cáo, admin vẫn xem được. Mỗi lần ẩn ghi sự kiện `bao_cao` với `trang_thai_sau='HIDDEN'`; HIDDEN ở đây là trạng thái hiển thị trong nhật ký, không phải giá trị của `bao_cao.trang_thai`. Không mở lại hoặc ẩn lặp; không tìm thấy/chỉ còn bản đã ẩn trả SQLSTATE P0002. Admin vẫn có thể xử lý báo cáo PENDING đã ẩn.
+
+Backend dùng `createUserClient` hiện có với JWT quản trị viên đã xác minh, rồi gọi RPC; không nhận mã người thực hiện từ request:
+
+```js
+const client = createUserClient(verifiedAdminAccessToken);
+const { error } = await client.rpc('set_account_state', {
+  user_id: targetUserId,
+  new_state: 'LOCKED', // 'ACTIVE' để mở khóa
+  reason: moderationReason,
+});
+if (error) throw error;
+// Ẩn báo cáo: client.rpc('hide_report', { report_id: reportId, reason });
+```
+
+`set_account_state(user_id uuid, new_state text, reason text)` giữ nguyên chữ ký, SECURITY INVOKER; chỉ admin ACTIVE gọi được. Chặn tự khóa, trạng thái sai/lý do rỗng (22023), tài khoản không tồn tại (P0002), thiếu quyền (42501). Khóa/mở khóa thực sự đổi trạng thái sẽ ghi người thực hiện, vai trò, trước/sau và lý do vào nhật ký; gọi lại cùng trạng thái không tạo sự kiện đổi trạng thái. RPC không cấp quyền quản trị chỉ dựa trên service key không có JWT admin. Đây là khóa tài khoản ứng dụng; không gọi Supabase Auth Admin ban. DB17 chưa thêm HTTP endpoint hoặc giao diện quản trị.
+
+Kiểm thử local: `cd backend && npx vitest run tests/db17-community-security.test.js` hoặc trên PostgreSQL trống dùng một lần: `psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/db17_community_security.sql`. Bộ này chạy lại DB15 và schema-v2, rồi kiểm tra phân quyền, chống giả mạo, ẩn báo cáo giữ quyết định/nhật ký, chặn xóa/truncate và khóa/mở khóa qua role authenticated với JWT admin. Chưa áp dụng migration lên Supabase hosted.

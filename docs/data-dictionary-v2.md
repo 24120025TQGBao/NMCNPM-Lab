@@ -38,7 +38,7 @@ RLS giới hạn theo hàng, trigger bảo vệ tác giả/khóa và metadata ng
 | `cam_xuc` | LIKE/DISLIKE, PK (`ma_nd`,`ma_bai`,`loai_cam_xuc`). Có thể có hai loại trên một bài; upsert/delete phải dùng đủ ba cột. |
 | `luot_chia_se` | Mỗi lần bấm chia sẻ là một sự kiện riêng trên bài PUBLIC, không chứng minh người nhận đã nhận được. Không ghi sự kiện khách trong schema hiện tại. |
 | `tep_dinh_kem` | Đường dẫn storage và thứ tự hiển thị; gắn đúng một bài hoặc bình luận. Quyền storage bucket cần cấu hình riêng. |
-| `bao_cao` | Báo cáo của người dùng, PENDING → RESOLVED/DISMISSED; giữ người và thời điểm xử lý. Không xóa cứng. |
+| `bao_cao` | Báo cáo của người dùng, PENDING → RESOLVED/DISMISSED; giữ người và thời điểm xử lý. DB17 thêm `an_luc timestamptz` nullable để ẩn bằng `hide_report`, giữ nguyên quyết định và nhật ký; admin vẫn xem được. Không xóa cứng. |
 | `nhat_ky_kiem_duyet` | Lịch sử kiểm duyệt nối người thực hiện và lưu vai trò tại thời điểm xử lý. Chỉ thêm qua đường tin cậy, chặn UPDATE/DELETE/TRUNCATE. |
 | `app_private.du_lieu_tho` | Snapshot crawler HTML/JSON giữ nguyên text; trạng thái CHUA_CHUAN_HOA/DA_CHUAN_HOA/LOI. Không FK trực tiếp tới món công khai. |
 | `app_private.ingredient_merge_audit` | Dấu vết gộp ID nguyên liệu, giữ dữ liệu gốc và các hàng phụ thuộc. Bật RLS, không cấp policy truy cập cho khách/thành viên/admin qua client. |
