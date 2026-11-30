@@ -36,6 +36,28 @@ describe('VITE_USE_MOCK gate (DEV is true under Vitest)', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/posts')
   })
 
+  it('sends the selected ingredient roles in the POST /api/posts JSON body', async () => {
+    vi.stubEnv('VITE_USE_MOCK', 'false')
+    const { posts } = await load()
+    await posts.create({
+      dishId: 17,
+      title: 'Phở bò',
+      ingredients: [
+        { name: 'Xương bò', quantity: 1, unit: 'kg', role: 'PRIMARY' },
+        { name: 'Muối', toTaste: true, role: 'SECONDARY' },
+      ],
+      steps: [{ content: 'Ninh xương' }],
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [[url, options]] = fetchMock.mock.calls
+    expect(url).toBe('/api/posts')
+    expect(options.method).toBe('POST')
+    expect(JSON.parse(options.body).ingredients).toEqual([
+      { name: 'Xương bò', quantity: 1, unit: 'kg', role: 'PRIMARY' },
+      { name: 'Muối', quantity: null, unit: null, role: 'SECONDARY' },
+    ])
+  })
+
   it.each(['true', 'false'])('dishes.list and me.get always call the real API (VITE_USE_MOCK=%s)', async (flag) => {
     vi.stubEnv('VITE_USE_MOCK', flag)
     const { dishes, me } = await load()

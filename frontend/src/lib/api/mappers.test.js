@@ -80,20 +80,24 @@ describe('toCreatePostBody', () => {
     })
     expect(body.dish_id).toBe(17)
     expect(body.ingredients[0].ingredient_id).toBe(100)
+    expect(body.ingredients[0]).not.toHaveProperty('role')
   })
 
-  it('builds a snake_case body, null quantity for toTaste, ingredient_id wins over name', () => {
+  it('builds a snake_case body with roles, null quantity for toTaste, and ingredient_id precedence', () => {
     const body = toCreatePostBody({
       dishId: 'd1', title: 'T', content: 'C',
       ingredients: [
-        { name: 'hành', quantity: 1, unit: 'củ' },
-        { ingredientId: 'i1', name: 'muối', quantity: 5, toTaste: true },
+        { name: 'hành', quantity: 1, unit: 'củ', role: 'PRIMARY' },
+        { ingredientId: 'i1', name: 'muối', quantity: 5, toTaste: true, role: 'SECONDARY' },
       ],
       steps: [{ content: 'a' }, 'b'],
     })
     expect(body).toEqual({
       dish_id: 'd1', title: 'T', content: 'C',
-      ingredients: [{ name: 'hành', quantity: 1, unit: 'củ' }, { ingredient_id: 'i1', quantity: null, unit: null }],
+      ingredients: [
+        { name: 'hành', quantity: 1, unit: 'củ', role: 'PRIMARY' },
+        { ingredient_id: 'i1', quantity: null, unit: null, role: 'SECONDARY' },
+      ],
       steps: [{ content: 'a' }, { content: 'b' }],
     })
   })
