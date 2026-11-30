@@ -112,7 +112,7 @@ Mảng `details` chỉ có khi `code` là `VALIDATION_ERROR`.
 
 **Xử lý nguyên liệu gõ tay (`name`):** backend so khớp `ten_nl` không phân biệt hoa thường sau khi trim. Có thì dùng nguyên liệu đó, chưa có thì tự tạo mới trong `nguyen_lieu`.
 
-Quy tắc Sprint 3 về ít nhất một `PRIMARY` **chưa triển khai** (mục 8.4).
+Mỗi công thức phải có ít nhất một phần tử gửi `"role": "PRIMARY"`. Các nguyên liệu khác có thể bỏ `role` để dùng mặc định `SECONDARY` (mục 8.4).
 
 #### Response `201 Created`
 Trả cùng cấu trúc với `GET /api/posts/:id`:
@@ -139,7 +139,7 @@ Trả cùng cấu trúc với `GET /api/posts/:id`:
 ```
 
 #### Lỗi
-- `400`: dữ liệu sai (xem bảng validation), `dish_id` không tồn tại, nguyên liệu trùng.
+- `400 VALIDATION_ERROR`: dữ liệu sai (xem bảng validation), `dish_id` không tồn tại, nguyên liệu trùng hoặc thiếu nguyên liệu `PRIMARY`. Khi thiếu `PRIMARY`, lỗi chỉ rõ trường `ingredients` theo ví dụ ở mục 8.4.
 - `401`: thiếu hoặc sai token.
 - `403`: tài khoản `LOCKED`.
 - `500`: lỗi máy chủ.
@@ -745,7 +745,7 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | `GET`, `PUT /api/me/profile` | Đã triển khai trong BE13 |
 | `GET`, `PUT /api/me/allergies` | Đã triển khai trong BE13 |
 | `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Đã triển khai trong BE16 |
-| `POST /api/posts` và `ingredients[].role` | Đã có. Quy tắc bắt buộc có `PRIMARY` chưa triển khai |
+| `POST /api/posts` và `ingredients[].role` | Đã có. BE15 kiểm tra ít nhất một `PRIMARY` ở backend và RPC |
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
 | `GET /api/dishes` | Đã có. Tham số và cảnh báo dị ứng chưa triển khai |
 
@@ -825,7 +825,7 @@ Các route HTTP dưới đây **đã triển khai**. Schema có `bao_cao`, `nhat
 
 `POST /api/posts` **đã có**. Dùng Bearer token, body và response `201` theo mục 2.2. Lỗi hiện có gồm `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` và `500 INTERNAL_ERROR`. Backend đã nhận `ingredients[].role`, lưu vào `ct_nguyen_lieu.vai_tro_nl` và trả lại trong response. Bỏ trường này ở một phần tử thì RPC dùng `SECONDARY`.
 
-**Kiểm tra ít nhất một `PRIMARY` — chưa triển khai.** Theo PO03 mục 1, khi tạo hoặc sửa bài công thức phải có ít nhất một phần tử gửi `"role": "PRIMARY"`. Nếu thiếu, trả `400 VALIDATION_ERROR` trước khi ghi dữ liệu:
+**Kiểm tra ít nhất một `PRIMARY` khi tạo bài — đã triển khai.** Theo PO03 mục 1, khi tạo hoặc sửa bài công thức phải có ít nhất một phần tử gửi `"role": "PRIMARY"`. Backend kiểm tra trước khi gọi RPC. Migration `202611300002_require_primary_ingredient.sql` kiểm tra lại trong `create_post_with_recipe` trước khi ghi dữ liệu. Nếu thiếu, API trả `400 VALIDATION_ERROR`:
 
 ```json
 {
@@ -905,3 +905,4 @@ Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được 
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-267 ghi contract hồ sơ, dị ứng, vai trò và quyền, báo cáo, khóa tài khoản, quy tắc `PRIMARY`, `parent_id` và lọc dị ứng. Đối chiếu route backend với migration schema v2, đánh dấu phần chưa triển khai và ghi giả định độ sâu. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 cập nhật trạng thái ba route báo cáo và kiểm duyệt, ghi việc gắn `requireAdmin`, bổ sung lỗi `409 PROFILE_NOT_FOUND` và nêu rõ `404` cho nội dung bị xóa mềm hoặc bị RLS ẩn. Làm rõ phạm vi khóa tài khoản trong PostgreSQL và Supabase Auth. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-264 cập nhật trạng thái bốn route hồ sơ và dị ứng, ghi các RPC đọc và ghi, làm rõ cách bỏ qua `user_id` trong body và thứ tự ID của danh sách trả về. |
+| 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-263 triển khai kiểm tra ít nhất một `PRIMARY` ở backend và RPC tạo bài. Ghi lỗi `400 VALIDATION_ERROR` cho trường `ingredients` và quy tắc mặc định `SECONDARY` cho từng nguyên liệu. |
