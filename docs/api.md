@@ -742,8 +742,8 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | Endpoint hoặc hành vi | Trạng thái backend |
 |---|---|
 | `GET /api/me` | Đã có, trả hồ sơ tài khoản và vai trò theo mục 2.6 |
-| `GET`, `PUT /api/me/profile` | Chưa triển khai |
-| `GET`, `PUT /api/me/allergies` | Chưa triển khai |
+| `GET`, `PUT /api/me/profile` | Đã triển khai trong BE13 |
+| `GET`, `PUT /api/me/allergies` | Đã triển khai trong BE13 |
 | `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Đã triển khai trong BE16 |
 | `POST /api/posts` và `ingredients[].role` | Đã có. Quy tắc bắt buộc có `PRIMARY` chưa triển khai |
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
@@ -753,7 +753,7 @@ Các endpoint dùng envelope lỗi ở mục 1.2. Backend validate body, query v
 
 ### 8.1. Hồ sơ và dị ứng/kiêng kỵ (KAN-264)
 
-**Hồ sơ cá nhân — chưa triển khai.** Dự thảo dùng đường dẫn riêng cho dữ liệu chỉnh sửa được và ghi chú ăn uống. `GET /api/me` hiện có tiếp tục trả cấu trúc ở mục 2.6.
+**Hồ sơ cá nhân — đã triển khai.** API hồ sơ dùng đường dẫn riêng cho dữ liệu chỉnh sửa được và ghi chú ăn uống. `GET /api/me` tiếp tục trả cấu trúc ở mục 2.6.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
@@ -770,9 +770,9 @@ Ví dụ `Profile` dùng trong body PUT và trong `data` của response:
 }
 ```
 
-PUT yêu cầu đủ ba trường và cập nhật cùng một giao dịch. `display_name` là chuỗi còn nội dung sau trim, `avatar_url` là URL HTTP(S) hoặc `null`, `dietary_notes` là chuỗi 1–2000 ký tự sau trim hoặc `null`. `null` xóa giá trị tương ứng. Hai trường đầu ánh xạ sang `nguoi_dung.ten_hien_thi` và `anh_dai_dien`. Ghi chú lưu ở `ho_so_an_uong.ghi_chu_an_uong`. Body chứa ID, vai trò, trạng thái tài khoản hoặc trường ngoài cấu trúc trả `400`. Thiếu hàng tài khoản hoặc hồ sơ ăn uống trả `409 PROFILE_NOT_FOUND`. Chỉ chủ hồ sơ có tài khoản `ACTIVE` được đọc và sửa qua các route này.
+PUT yêu cầu đủ ba trường và cập nhật cùng một giao dịch. `display_name` là chuỗi còn nội dung sau trim, `avatar_url` là URL HTTP(S) hoặc `null`, `dietary_notes` là chuỗi 1–2000 ký tự sau trim hoặc `null`. `null` xóa giá trị tương ứng. Hai trường đầu ánh xạ sang `nguoi_dung.ten_hien_thi` và `anh_dai_dien`. Ghi chú lưu ở `ho_so_an_uong.ghi_chu_an_uong`. Backend bỏ qua `user_id` trong body và lấy danh tính từ JWT. Các trường ngoài cấu trúc còn lại, gồm vai trò và trạng thái tài khoản, trả `400`. Thiếu hàng tài khoản hoặc hồ sơ ăn uống trả `409 PROFILE_NOT_FOUND`. Chỉ chủ hồ sơ có tài khoản `ACTIVE` được đọc và sửa qua các route này.
 
-**Dị ứng/kiêng kỵ — chưa triển khai.**
+**Dị ứng/kiêng kỵ — đã triển khai.**
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
@@ -791,7 +791,9 @@ Ví dụ `Restrictions` dùng trong body PUT và trong `data` của response:
 }
 ```
 
-PUT thay thế cả hai danh sách của chủ hồ sơ trong một giao dịch. Gửi cả hai mảng, dùng `[]` để xóa danh sách tương ứng. Nhóm lưu ở `di_ung_ho_so.ma_nhom` và tham chiếu `nhom_di_ung.ma_nhom`. Hạn chế theo nguyên liệu lưu ở `han_che_nguyen_lieu(ma_nl, loai_han_che)`. Mỗi nhóm hoặc nguyên liệu chỉ xuất hiện một lần trong mảng tương ứng. ID không tồn tại, trùng ID, `type` ngoài `ALLERGY`/`AVOID` hoặc trường ngoài cấu trúc trả `400`. Thiếu hồ sơ trả `409 PROFILE_NOT_FOUND`.
+PUT thay thế cả hai danh sách của chủ hồ sơ trong một giao dịch. Gửi cả hai mảng, dùng `[]` để xóa danh sách tương ứng. Nhóm lưu ở `di_ung_ho_so.ma_nhom` và tham chiếu `nhom_di_ung.ma_nhom`. Hạn chế theo nguyên liệu lưu ở `han_che_nguyen_lieu(ma_nl, loai_han_che)`. Mỗi nhóm hoặc nguyên liệu chỉ xuất hiện một lần trong mảng tương ứng. ID không tồn tại, trùng ID, `type` ngoài `ALLERGY`/`AVOID` hoặc trường ngoài cấu trúc trả `400`. Backend bỏ qua `user_id` ở cấp ngoài cùng của body. GET và PUT trả mỗi danh sách theo ID tăng dần. Thiếu hồ sơ trả `409 PROFILE_NOT_FOUND`.
+
+Hai PUT dùng RPC `update_own_profile` và `replace_own_allergies`. GET dị ứng dùng RPC `get_own_allergies` để đọc cả hai danh sách từ cùng một snapshot của database. Các RPC nằm trong migration `202611300001_profile_allergy_api.sql`, áp dụng sau DB15/DB16.
 
 ### 8.2. Vai trò và quyền (KAN-265)
 
@@ -902,3 +904,4 @@ Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được 
 |---|---|---|
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-267 ghi contract hồ sơ, dị ứng, vai trò và quyền, báo cáo, khóa tài khoản, quy tắc `PRIMARY`, `parent_id` và lọc dị ứng. Đối chiếu route backend với migration schema v2, đánh dấu phần chưa triển khai và ghi giả định độ sâu. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 cập nhật trạng thái ba route báo cáo và kiểm duyệt, ghi việc gắn `requireAdmin`, bổ sung lỗi `409 PROFILE_NOT_FOUND` và nêu rõ `404` cho nội dung bị xóa mềm hoặc bị RLS ẩn. Làm rõ phạm vi khóa tài khoản trong PostgreSQL và Supabase Auth. |
+| 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-264 cập nhật trạng thái bốn route hồ sơ và dị ứng, ghi các RPC đọc và ghi, làm rõ cách bỏ qua `user_id` trong body và thứ tự ID của danh sách trả về. |
