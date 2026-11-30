@@ -739,12 +739,12 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 
 Đối chiếu backend trên nền PO03 (`7ec77b1`), quyết định [PO03](sprint3-decisions.md) mục 1–5 và schema v2 từ migration trên `origin/db` (`6495e46`). Các mục có nhãn **chưa triển khai** mô tả request và response dự kiến để TV2, TV4 tích hợp khi có code. DB15/DB16 có migration trên `origin/db` và cần được tích hợp vào nền triển khai của API Sprint 3.
 
-| Endpoint hoặc hành vi | Trạng thái backend trên nền PO03 |
+| Endpoint hoặc hành vi | Trạng thái backend |
 |---|---|
 | `GET /api/me` | Đã có, trả hồ sơ tài khoản và vai trò theo mục 2.6 |
 | `GET`, `PUT /api/me/profile` | Chưa triển khai |
 | `GET`, `PUT /api/me/allergies` | Chưa triển khai |
-| `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Chưa triển khai |
+| `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Đã triển khai trong BE16 |
 | `POST /api/posts` và `ingredients[].role` | Đã có. Quy tắc bắt buộc có `PRIMARY` chưa triển khai |
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
 | `GET /api/dishes` | Đã có. Tham số và cảnh báo dị ứng chưa triển khai |
@@ -803,21 +803,21 @@ PUT thay thế cả hai danh sách của chủ hồ sơ trong một giao dịch.
 | Đọc/sửa hồ sơ và dị ứng của mình, đăng bài, bình luận, gửi báo cáo | `401` | Có | Có |
 | Xử lý báo cáo, khóa/mở khóa tài khoản | `401` | `403` | Có |
 
-Middleware `requireAuth` **đã có** để xác minh token. Kiểm tra tài khoản `ACTIVE` đã có trong luồng `GET /api/me` và RPC đăng bài. Middleware kiểm tra quyền quản trị cho các route Sprint 3 **chưa triển khai** trên nền PO03. Route bảo vệ phải kiểm tra trạng thái hiện hành và quyền ở backend. PostgreSQL kiểm tra tiếp bằng RLS, trigger và các hàm `app_private.active_user()`, `app_private.is_admin()` theo danh tính từ JWT. Truy vấn cần RLS theo người dùng phải chạy dưới JWT đó. Admin chỉ được đọc/sửa hồ sơ ăn uống của chính mình. Tài khoản `LOCKED` bị từ chối thao tác cần quyền thành viên hoặc quản trị.
+Middleware `requireAuth` **đã có** để xác minh token. Kiểm tra tài khoản `ACTIVE` đã có trong luồng `GET /api/me` và RPC đăng bài. Middleware `requireAdmin` đã được gắn vào hai route quản trị ở mục 8.3. Route bảo vệ phải kiểm tra trạng thái hiện hành và quyền ở backend. PostgreSQL kiểm tra tiếp bằng RLS, trigger và các hàm `app_private.active_user()`, `app_private.is_admin()` theo danh tính từ JWT. Truy vấn cần RLS theo người dùng phải chạy dưới JWT đó. Admin chỉ được đọc/sửa hồ sơ ăn uống của chính mình. Tài khoản `LOCKED` bị từ chối thao tác cần quyền thành viên hoặc quản trị.
 
 ### 8.3. Báo cáo và kiểm duyệt (KAN-266)
 
-Các route HTTP dưới đây **chưa triển khai**. Schema có `bao_cao`, `nhat_ky_kiem_duyet` và các RPC trong migration `202611110003_moderation.sql`.
+Các route HTTP dưới đây **đã triển khai**. Schema có `bao_cao`, `nhat_ky_kiem_duyet` và các RPC trong migration `202611110003_moderation.sql`. Thiếu bản ghi `nguoi_dung` cho tài khoản đã xác thực trả `409 PROFILE_NOT_FOUND` theo mục 1.2.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
-| `POST /api/reports` | Bearer token của thành viên `ACTIVE`. Body `{ "target_type": "POST", "target_id": 51, "reason": "Nội dung không phù hợp" }` | `201` với `{ "data": { "id": 8, "target_type": "POST", "target_id": 51, "status": "PENDING" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích không tồn tại hoặc không hiển thị cho người báo cáo), `409 REPORT_ALREADY_EXISTS`, `500 INTERNAL_ERROR` |
-| `PUT /api/admin/reports/:id/resolution` | Bearer token của `ADMIN ACTIVE`, `:id` là mã báo cáo. Body `{ "decision": "RESOLVED", "reason": "Đã xác minh vi phạm" }` | `200` với `{ "data": { "id": 8, "status": "RESOLVED" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (không tìm thấy báo cáo đang chờ hoặc đích cần ẩn), `500 INTERNAL_ERROR` |
-| `PUT /api/admin/users/:id/status` | Bearer token của `ADMIN ACTIVE`, `:id` là UUID tài khoản đích. Body `{ "status": "LOCKED", "reason": "Vi phạm quy định cộng đồng" }` | `200` với `{ "data": { "id": "44444444-4444-4444-4444-444444444444", "status": "LOCKED" } }` | `400 VALIDATION_ERROR` (kể cả tự khóa), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích không tồn tại), `500 INTERNAL_ERROR` |
+| `POST /api/reports` | Bearer token của thành viên `ACTIVE`. Body `{ "target_type": "POST", "target_id": 51, "reason": "Nội dung không phù hợp" }` | `201` với `{ "data": { "id": 8, "target_type": "POST", "target_id": 51, "status": "PENDING" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích đã xóa mềm, không tồn tại hoặc bị RLS ẩn), `409 PROFILE_NOT_FOUND`, `409 REPORT_ALREADY_EXISTS`, `500 INTERNAL_ERROR` |
+| `PUT /api/admin/reports/:id/resolution` | Bearer token của `ADMIN ACTIVE`, `:id` là mã báo cáo. Body `{ "decision": "RESOLVED", "reason": "Đã xác minh vi phạm" }` | `200` với `{ "data": { "id": 8, "status": "RESOLVED" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (không tìm thấy báo cáo đang chờ hoặc đích cần ẩn), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
+| `PUT /api/admin/users/:id/status` | Bearer token của `ADMIN ACTIVE`, `:id` là UUID tài khoản đích. Body `{ "status": "LOCKED", "reason": "Vi phạm quy định cộng đồng" }` | `200` với `{ "data": { "id": "44444444-4444-4444-4444-444444444444", "status": "LOCKED" } }` | `400 VALIDATION_ERROR` (kể cả tự khóa), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 
 - `reason` bắt buộc là chuỗi có nội dung sau trim. Gửi báo cáo cho đúng một đích, `POST` hoặc `COMMENT`. ID ánh xạ sang `bao_cao.ma_bai` hoặc `ma_bl`. Người gửi lấy từ token. Mỗi người chỉ được báo cáo cùng một đích một lần.
 - `decision` nhận `RESOLVED` hoặc `DISMISSED`, áp dụng cho báo cáo `PENDING`. `resolve_report` ghi người xử lý, thời điểm và lý do. Với `RESOLVED`, RPC gọi `moderate_content` để ẩn nội dung và xử lý báo cáo trong cùng giao dịch. Với `DISMISSED`, nội dung giữ nguyên. REST ánh xạ lỗi phân quyền của RPC sang `403` và lỗi không tìm thấy sang `404`.
-- `status` nhận `LOCKED` để khóa hoặc `ACTIVE` để mở khóa. `set_account_state` đổi trạng thái và ghi lý do vào lịch sử khi trạng thái thay đổi. RPC chỉ đổi trạng thái trong PostgreSQL. Phiên Supabase Auth đã cấp có thể còn hiệu lực, nên backend phải kiểm tra trạng thái lại ở mỗi request bảo vệ. Đồng bộ khóa đăng nhập Supabase Auth cần tích hợp Auth Admin riêng.
+- `status` nhận `LOCKED` để khóa hoặc `ACTIVE` để mở khóa. `set_account_state` đổi trạng thái và ghi lý do vào lịch sử khi trạng thái thay đổi. Backend đọc lại trạng thái ở mỗi request bảo vệ và trả `403` cho tài khoản `LOCKED`. Supabase Auth vẫn có thể cấp phiên vì RPC chỉ đổi trạng thái PostgreSQL. Chặn cấp phiên cần đồng bộ riêng với Supabase Auth Admin.
 
 ### 8.4. Vai trò nguyên liệu khi đăng bài (KAN-263)
 
@@ -901,3 +901,4 @@ Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-267 ghi contract hồ sơ, dị ứng, vai trò và quyền, báo cáo, khóa tài khoản, quy tắc `PRIMARY`, `parent_id` và lọc dị ứng. Đối chiếu route backend với migration schema v2, đánh dấu phần chưa triển khai và ghi giả định độ sâu. |
+| 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 cập nhật trạng thái ba route báo cáo và kiểm duyệt, ghi việc gắn `requireAdmin`, bổ sung lỗi `409 PROFILE_NOT_FOUND` và nêu rõ `404` cho nội dung bị xóa mềm hoặc bị RLS ẩn. Làm rõ phạm vi khóa tài khoản trong PostgreSQL và Supabase Auth. |
