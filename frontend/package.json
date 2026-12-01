@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "test": "vitest run",
+    "test:qa09": "vitest run src/api/adapters.test.js src/features/suggest/SuggestSessionContext.test.jsx src/features/auth/guards.test.jsx src/test/qa09-risk.test.jsx",
     "preview": "vite preview"
   },
   "dependencies": {
