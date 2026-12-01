@@ -1,5 +1,7 @@
 # TV5 Sprint3 — context and remaining work29/11/2026
 
+> Superseded for current status by [sprint3-tv5-status-2026-12-01.md](sprint3-tv5-status-2026-12-01.md). BE17 and several backend/DB branches now exist; the absence statements below describe29/11 only.
+
 Inputs: newest user attachment1f0ad1fe (task assignments and full direct dependencies); git fetch29/11; main fast-forward1652374; tag sprint2-release; PO03 source branch7ec77b1; db2cfad3b (DB20). All work branches created from main1652374. No remote writes or new PRs: user requires explicit confirmation before push. Commits use existing Nguyễn Hà Minh Hiền identity without coauthor.
 
 | Task | Automatic preparation performed | Ready/manual/blocked |
