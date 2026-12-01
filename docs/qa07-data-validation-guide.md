@@ -1,5 +1,9 @@
 # QA07 / KAN-287 — chuẩn bị29/11/2026
 
+## Context refresh01/12
+
+DB now3b8fbf6 includes provenance/schema-v2/security migrations and DB17; crawler0782c74 has DA05 raw persistence report (saved5 in that run), not a reviewed DA07 dataset≥30 nor DB19 normalized import report. Therefore final10–15 dish acceptance still waits DA07+DB19. No need recrawl or import shared DB on QA's behalf. Existing independent oracle remains preparation only. Use DB15 provenance report to audit fields, not merely total old dish count. DB security local execution is recorded under QA08 separately; it is not data import acceptance.
+
 main1652374 contains completed Sprint2 QA05 oracle56/API tests and tag correction evidence. Jira description “QA05 chưa đối chiếu được” is stale relative to merged source: five independent recipe25 cases already exist. QA07 is additional 10–15 real dishes with schema-v2 DA07 + DB19 import, not a rename of those old tests. DB branch2cfad3b adds raw crawler DB20 only; it does not prove DA07 or DB19 ready. No new live DA07 data or DB mutations performed in this task.
 
 Prepared independent weighted oracle (PRIMARY2/SECONDARY1, pantry opt-in, canonical missing IDs) and GET-only comparator, default offline. Tests use synthetic fixtures only; never count them as 10–15 real dishes validated. Unknown role is rejected until schema-v2 data and contract are known. Multiple recipe tie dataset preference is decided by PO03, but the runner requires fixture reviewer to independently verify chosen best recipe; it does not infer expected from match response. Q4 excludes pantry-only candidates, allergy filtering may remove dishes; choose eligible dishes and record these preconditions.
