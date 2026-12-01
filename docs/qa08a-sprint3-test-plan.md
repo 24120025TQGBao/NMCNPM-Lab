@@ -1,5 +1,7 @@
 # QA08a / KAN-301 — test plan nháp29/11/2026
 
+> Cập nhật01/12: BE17 đã có ở `8969979`, không còn blocked vì chưa có contract. Bản test case endpoint cụ thể là [qa08a-contract-cases-2026-12-01.md](qa08a-contract-cases-2026-12-01.md). Các đoạn TBD dưới đây là bản nháp29/11, được thay thế ở những mục BE17 đã chốt. Vẫn cần PO duyệt, official Sprint3 AC IDs và làm rõ BE18/BE19/độ sâu bình luận.
+
 Base main1652374; product decisions read from origin/huong/feature/PO03-schema-scope-and-sprint3-decision@7ec77b1 docs/sprint3-decisions.md. User attachment contains assignment/dependency descriptions, not full numbered AC. This file maps every decided rule currently available; does NOT claim every official Sprint3 AC is covered. BE17 not found on remote; docs/api.md main remains v2 Sprint2. Contract paths, field names, error envelopes and official AC IDs are TBD until BE17. Jira states/dates are snapshot from attachment, not live board.
 
 ## Scope, setup, gates
