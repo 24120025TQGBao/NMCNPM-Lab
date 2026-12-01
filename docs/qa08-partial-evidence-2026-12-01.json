@@ -1,0 +1,2603 @@
+{
+  "checkedAt": "2026-12-01T15:16:31.643Z",
+  "scope": "Partial branch validation, not Sprint3 integration acceptance; no live Supabase mutations",
+  "backend": {
+    "source": "4389256",
+    "mode": "HTTP mocks + isolated PostgreSQL tests",
+    "success": true,
+    "passed": 334,
+    "failed": 0,
+    "total": 334,
+    "files": [
+      {
+        "file": "backend/tests/be09.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "BE09 — GET /api/dishes 200: danh sách công khai, đúng envelope và mặc định phân trang",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes Tìm kiếm theo tên và phân trang truyền đúng RPC",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes Lọc tag, khẩu vị, thời gian, nguyên liệu; KHÔNG gửi p_category",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes Route /api/dishes/search?q= vẫn hoạt động",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes 400: tham số không hợp lệ: /api/dishes?page=0",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes 400: tham số không hợp lệ: /api/dishes?limit=51",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes 400: tham số không hợp lệ: /api/dishes?the=UNKNOWN",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes 400: tham số không hợp lệ: /api/dishes?flavor=UNKNOWN",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes 400: tham số không hợp lệ: /api/dishes?max_cook_time=0",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes 400: tham số không hợp lệ: /api/dishes?ingredients=abc",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes 400: RPC từ chối ID nguyên liệu không tồn tại (22023)",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — Q15 và GET /api/dishes/:id 200: tags[] đúng mã API viết hoa; giữ RecipeSummary và trạng thái Q17",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — Q15 và GET /api/dishes/:id 404: món không tồn tại hoặc bị ẩn (RPC trả null)",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes/:id/recipes 200: trả toàn bộ RecipeSummary theo envelope và đúng total",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes/:id/recipes Phân trang page=2, limit=1 không đổi total",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes/:id/recipes 200: món có thật nhưng không có công thức trả data=[]",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — GET /api/dishes/:id/recipes 404: món không tồn tại; 400: page/limit không hợp lệ",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — Q17 và GET /api/recipes/:id incomplete thống nhất giữa chi tiết món và công thức { id: 31, dish_id: 21, name: 'Rau muống xào thịt bò – công thức đầy đủ', servings: null, prep_time_minutes: 20, ingredient_count: 4, incomplete: false }",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — Q17 và GET /api/recipes/:id incomplete thống nhất giữa chi tiết món và công thức { id: 32, dish_id: 21, name: 'Rau muống xào thịt bò – thiếu hướng dẫn', servings: null, prep_time_minutes: null, ingredient_count: 2, incomplete: true }",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — Q17 và GET /api/recipes/:id 200: chi tiết công thức trả nguyên liệu và các bước theo đúng contract",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — Q17 và GET /api/recipes/:id 404: công thức không tồn tại/không công khai",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — lỗi chung 400: ID món/công thức phải là số nguyên dương: /api/dishes/abc",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — lỗi chung 400: ID món/công thức phải là số nguyên dương: /api/dishes/abc/recipes",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — lỗi chung 400: ID món/công thức phải là số nguyên dương: /api/recipes/abc",
+            "status": "passed"
+          },
+          {
+            "name": "BE09 — lỗi chung 500: không lộ lỗi DB nội bộ cho client",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/dishes-match.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected drops dishes whose chosen recipe has none of the selected ingredients (0% matches)",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected does not count pantry: a dish that matched only through the pantry is dropped",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected keeps that dish when the user explicitly selects the pantry ingredient",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected drops dishes that have no recipe (ma_ct is null)",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected queries ct_nguyen_lieu only for the selected ingredients, in batches of at most 30 recipes",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected does not look up images or ingredient counts for dishes that were filtered out",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected returns 200 and [] (no image or count queries) when every dish is filtered out",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) Q4: keep only dishes whose recipe contains an ingredient the user selected returns 500 without leaking details when the Q4 lookup fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) incomplete dishes: readiness follows missing_count, is_incomplete stays true missing_count 0 -> readiness READY",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) incomplete dishes: readiness follows missing_count, is_incomplete stays true missing_count 1 -> readiness MISSING_1_2",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) incomplete dishes: readiness follows missing_count, is_incomplete stays true missing_count 2 -> readiness MISSING_1_2",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) incomplete dishes: readiness follows missing_count, is_incomplete stays true missing_count 3 -> readiness NEED_SHOPPING",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) incomplete dishes: readiness follows missing_count, is_incomplete stays true missing_count 8 -> readiness NEED_SHOPPING",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) incomplete dishes: readiness follows missing_count, is_incomplete stays true treats an RPC INCOMPLETE readiness as incomplete even if is_incomplete is false",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) incomplete dishes: readiness follows missing_count, is_incomplete stays true keeps the mapping of complete dishes: COOK_NOW -> READY, others unchanged",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) order is the RPC order (no re-sorting) keeps complete-before-incomplete, ties by fewer missing, and does not sort by match_ratio then id",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) unchanged behavior (regression) always passes p_include_pantry, p_limit 500, p_offset 0 and reads another page only when full",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) unchanged behavior (regression) still maps 22023 to 400 and other RPC errors to 500",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dishes, RPC order) unchanged behavior (regression) still returns 400 without ingredients and does not call the database",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/ingredients.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "GET /api/ingredients search and result shape is public and returns { id, name, is_basic_pantry } in the envelope without meta",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search and result shape passes accented, unaccented and mixed-case input to the RPC unchanged (no Node-side normalization)",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search and result shape returns the canonical ingredient when the RPC resolves a synonym",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search and result shape marks pantry staples from nguyen_lieu.la_gia_vi_co_ban and keeps the RPC order",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search and result shape treats a missing flag row as not a pantry staple",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search and result shape does not repeat an ingredient the RPC returns twice",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients empty results returns 200 and [] when nothing matches, without querying pantry flags",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search validation (400, never reaches the database) returns 400 when search is missing",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search validation (400, never reaches the database) returns 400 when search is empty",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search validation (400, never reaches the database) returns 400 when search is only whitespace",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search validation (400, never reaches the database) returns 400 when search is longer than 50 characters",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search validation (400, never reaches the database) returns 400 when search is repeated",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients search validation (400, never reaches the database) accepts search of exactly 50 characters and trims surrounding whitespace",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit defaults to 8",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit accepts limit=1",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit accepts limit=20",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit returns 400 for limit=21",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit returns 400 for limit=0",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit returns 400 for limit=-1",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit returns 400 for limit=abc",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit returns 400 for limit=2.5",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit returns 400 for limit=",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit returns 400 for limit=1&limit=2",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients limit never returns more than limit items even if the RPC does",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients errors returns 500 without leaking database details when the RPC fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients errors returns 500 without leaking details when reading pantry flags fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients errors returns 500 when the RPC result is not an array",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients ignores an Authorization header (endpoint is public)",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/me.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "GET /api/me requires a valid bearer token and does not query the profile without one",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me returns only the authenticated user profile in the shape used by FE auth",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me returns 409 when the authenticated user has no profile row",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me QĐ 5.3: ignores a different user ID supplied in query parameters",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me rejects invalid authorization Basic credentials without reading private profiles",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me rejects invalid authorization Bearer without reading private profiles",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me rejects invalid authorization Bearer invalid-token without reading private profiles",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me returns 403 for a locked profile",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/me does not expose profile database errors",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/moderation-database.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "keeps the bai_dang row with key ma_bai=51 and audits RESOLVED",
+            "status": "passed"
+          },
+          {
+            "name": "keeps the binh_luan row with key ma_bl=61 and audits RESOLVED",
+            "status": "passed"
+          },
+          {
+            "name": "keeps the bai_dang row with key ma_bai=51 and audits DISMISSED",
+            "status": "passed"
+          },
+          {
+            "name": "audits lock and unlock as the authenticated administrator and restores active access",
+            "status": "passed"
+          },
+          {
+            "name": "rejects locking the caller’s own admin account under the existing SQL rule",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/moderation.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "report and moderation routes requires auth for post /api/reports",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes requires auth for put /api/admin/reports/8/resolution",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes requires auth for put /api/admin/users/11111111-1111-4111-8111-111111111111/status",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes creates a report for POST under the verified account",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes creates a report for COMMENT under the verified account",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes rejects invalid report input {\"target_type\":\"USER\"}",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes rejects invalid report input {\"target_id\":\"51\"}",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes rejects invalid report input {\"target_id\":9007199254740992}",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes rejects invalid report input {\"reason\":\"  \"}",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes rejects invalid report input {\"reason\":\"abc\\u0000def\"}",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes returns 404 for a missing or invisible target and does not insert",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes maps insert error 23503 without exposing database details",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes maps insert error 23505 without exposing database details",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes maps insert error XX000 without exposing database details",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes rejects USER on /api/admin/reports/8/resolution without calling an RPC",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes rejects USER on /api/admin/users/11111111-1111-4111-8111-111111111111/status without calling an RPC",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes validates admin params and body on /api/admin/reports/9007199254740992/resolution",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes validates admin params and body on /api/admin/reports/8/resolution",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes validates admin params and body on /api/admin/users/invalid/status",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes validates admin params and body on /api/admin/users/11111111-1111-4111-8111-111111111111/status",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes resolves a report as RESOLVED with the admin token",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes resolves a report as DISMISSED with the admin token",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes locks and unlocks the URL account with the admin token and rechecks member access",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes returns 409 for an authenticated caller without a profile",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes maps database rejection on /api/admin/reports/8/resolution",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes maps database rejection on /api/admin/users/11111111-1111-4111-8111-111111111111/status",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes maps database rejection on /api/admin/users/11111111-1111-4111-8111-111111111111/status",
+            "status": "passed"
+          },
+          {
+            "name": "report and moderation routes maps database rejection on /api/admin/users/22222222-2222-4222-8222-222222222222/status",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/posts.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "requires an explicit PRIMARY regardless of ingredient order",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Xác thực QĐ 3.2: invalid or expired token cannot create a post or invoke the write RPC",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Xác thực Không có token trả 401 UNAUTHORIZED và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Tạo bài thành công Trả 201 kèm dữ liệu bài vừa tạo và gọi RPC đúng tham số",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Tạo bài thành công Bỏ qua author_id / user_id do client gửi (người đăng lấy từ token)",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Tạo bài thành công Làm sạch thẻ HTML trong tiêu đề, nguyên liệu và bước nấu",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường rejects a recipe when all roles are SECONDARY before calling the RPC",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường rejects a recipe when all roles are omitted before calling the RPC",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường QĐ 3.2/1.5: rejects empty/whitespace title before writing",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường QĐ 3.2/1.5: rejects empty/whitespace content before writing",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường QĐ 3.2/1.5: rejects empty/whitespace ingredients before writing",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường QĐ 3.2/1.5: rejects empty/whitespace ingredients[0].name before writing",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường QĐ 3.2/1.5: rejects empty/whitespace steps before writing",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường QĐ 3.2/1.5: rejects empty/whitespace steps[0].content before writing",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường accepts omitted content and nullable quantities for the documented title/to-taste fallback",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Body rỗng thiếu các trường bắt buộc",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường dish_id không phải số nguyên dương (ví dụ UUID)",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Tiêu đề quá ngắn hoặc quá dài",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Định lượng không hợp lệ (âm, bằng 0, chuỗi)",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Nguyên liệu thiếu cả ingredient_id lẫn name",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Vai trò nguyên liệu (role) không hợp lệ",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Nguyên liệu trùng trong cùng công thức",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Vượt giới hạn 50 nguyên liệu và 50 bước",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Validation trả 400 theo từng trường Bước nấu rỗng",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Lỗi từ cơ sở dữ liệu (RPC) returns the same missing-PRIMARY error when the database rejects the request",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Lỗi từ cơ sở dữ liệu (RPC) maps an invalid ingredient role from the database to a validation error",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Lỗi từ cơ sở dữ liệu (RPC) Món ăn không tồn tại trả 400 tại trường dish_id",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Lỗi từ cơ sở dữ liệu (RPC) Tài khoản bị khóa trả 403 FORBIDDEN",
+            "status": "passed"
+          },
+          {
+            "name": "POST /api/posts (BE03) Lỗi từ cơ sở dữ liệu (RPC) Lỗi giữa chừng trả 500, không lộ chi tiết và backend không tự ghi bảng nào",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Có dữ liệu: trả 200 kèm data + meta, gọi RPC với tham số mặc định, không cần token",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Danh sách rỗng: trả 200, data = [] và total = 0",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Phân trang: truyền page và limit xuống RPC và phản ánh trong meta",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Mỗi bài chỉ có các trường theo contract, không lộ email hay trường nội bộ",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (page=0) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (page=-1) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (page=abc) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (page=1000001) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (limit=0) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (limit=51) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (limit=100) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Tham số sai (limit=abc) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts Lỗi RPC trả 500 INTERNAL_ERROR, không lộ chi tiết nội bộ",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id Tồn tại: trả 200 kèm chi tiết, gọi RPC với id dạng số, không cần token",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id Có đủ content, nguyên liệu (kèm role) và các bước theo đúng thứ tự",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id Không tồn tại hoặc không công khai (RPC trả null): 404 NOT_FOUND",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id id không hợp lệ (abc) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id id không hợp lệ (0) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id id không hợp lệ (-1) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id id không hợp lệ (1.5) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id id không hợp lệ (01) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id id không hợp lệ (11111111-1111-1111-1111-111111111111) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id id không hợp lệ (1000000000000000) trả 400 VALIDATION_ERROR và không gọi DB",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/posts và GET /api/posts/:id (BE04) GET /api/posts/:id Lỗi RPC trả 500 INTERNAL_ERROR, không lộ chi tiết nội bộ",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/profile-database.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "updates both profile tables as the JWT owner and supports clearing optional fields",
+            "status": "passed"
+          },
+          {
+            "name": "uses RLS to hide other profiles and allergy rows from the caller",
+            "status": "passed"
+          },
+          {
+            "name": "replaces both lists, and rolls back if a referenced group or ingredient is missing",
+            "status": "passed"
+          },
+          {
+            "name": "rejects access through the new RPCs for locked or anonymous identities",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/profile.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "requires authentication for get /api/me/profile",
+            "status": "passed"
+          },
+          {
+            "name": "requires authentication for put /api/me/profile",
+            "status": "passed"
+          },
+          {
+            "name": "requires authentication for get /api/me/allergies",
+            "status": "passed"
+          },
+          {
+            "name": "requires authentication for put /api/me/allergies",
+            "status": "passed"
+          },
+          {
+            "name": "returns 409 when a required profile is missing (account present: false)",
+            "status": "passed"
+          },
+          {
+            "name": "returns 409 when a required profile is missing (account present: true)",
+            "status": "passed"
+          },
+          {
+            "name": "saves and reads only the authenticated profile, disregarding a submitted user_id",
+            "status": "passed"
+          },
+          {
+            "name": "replaces, reads and clears both lists, disregarding a submitted user_id",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/profile before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/profile before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/profile before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/profile before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/allergies before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/allergies before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/allergies before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/allergies before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "rejects invalid input on /api/me/allergies before accessing data",
+            "status": "passed"
+          },
+          {
+            "name": "maps database error 23503 without exposing details",
+            "status": "passed"
+          },
+          {
+            "name": "maps database error P0002 without exposing details",
+            "status": "passed"
+          },
+          {
+            "name": "maps database error XX000 without exposing details",
+            "status": "passed"
+          },
+          {
+            "name": "returns 403 on all four routes when the verified account is locked",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/requireAdmin.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "requireAdmin returns 401 before reading the profile when no token is provided",
+            "status": "passed"
+          },
+          {
+            "name": "requireAdmin returns 401 for a invalid token",
+            "status": "passed"
+          },
+          {
+            "name": "requireAdmin returns 401 for a expired token",
+            "status": "passed"
+          },
+          {
+            "name": "requireAdmin checks the verified user ID and rejects a USER despite role claims in the request or token metadata",
+            "status": "passed"
+          },
+          {
+            "name": "requireAdmin allows an active ADMIN and rejects the same token after the account is locked",
+            "status": "passed"
+          },
+          {
+            "name": "requireAdmin returns the standard profile error if the authenticated account has no profile",
+            "status": "passed"
+          },
+          {
+            "name": "requireAdmin returns a generic 500 on a profile query error",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/scaffold.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 1. Health check & route cơ bản GET /health phải trả về 200 { status: \"ok\" }",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 1. Health check & route cơ bản GET /api/health phải trả về 200 { status: \"ok\" }",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 1. Health check & route cơ bản Truy cập route không tồn tại phải trả về 404 NOT_FOUND theo contract",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 1. Health check & route cơ bản Origin không nằm trong CORS_ORIGINS phải trả về 403 FORBIDDEN",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 2. Xử lý lỗi tập trung & định dạng lỗi Gửi body JSON hỏng phải trả về 400 VALIDATION_ERROR",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 2. Xử lý lỗi tập trung & định dạng lỗi Lỗi hệ thống bất ngờ phải trả về 500 INTERNAL_ERROR và không làm lộ stack trace",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 3. Middleware xác thực requireAuth Không có header Authorization phải trả về 401 UNAUTHORIZED",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 3. Middleware xác thực requireAuth Header Authorization sai định dạng (không có Bearer) phải trả về 401",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 3. Middleware xác thực requireAuth Token bị Supabase từ chối phải trả về 401 UNAUTHORIZED",
+            "status": "passed"
+          },
+          {
+            "name": "Express Scaffolding & Middleware Tests (BE02) 3. Middleware xác thực requireAuth Token hợp lệ phải qua được middleware và trích xuất đúng req.auth.userId",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/sprint1-database.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 3.2/5.2: anon cannot execute recipe creation even with a forged subject",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 3.2: authenticated role without a JWT subject cannot create a recipe",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 5.6: a locked account cannot create data even with a valid subject",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects an inactive or nonexistent dish (18) without saving children",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects an inactive or nonexistent dish (999999) without saving children",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 3.1/1.5: persists the recipe graph with JWT owner, ordered steps and to-taste quantities",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 3.3/5.3: anon reads public detail without private profile fields or table access",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 3.3: changing a public post to HIDDEN removes it from feed and detail",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 3.3: changing a public post to DELETED removes it from feed and detail",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs QĐ 3.3: changing a public post to DRAFT removes it from feed and detail",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs public recipe feed excludes review posts and unknown detail returns null",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs public pagination uses newest first and ID as a stable tie-break without duplicate pages",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rolls back recipe, newly inserted ingredient and relations when a later ingredient is missing",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rolls back on late step constraint failure after valid ingredient inserts",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs detects the same ingredient supplied by ID and case-insensitive name and preserves existing data",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects a direct RPC call with omitted roles before writing rows",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects a direct RPC call with only SECONDARY roles before writing rows",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects a direct RPC call with an empty list before writing rows",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects explicit role MAIN even when another role is PRIMARY",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects explicit role  even when another role is PRIMARY",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 proposal rules against PostgreSQL RPCs rejects explicit role null even when another role is PRIMARY",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/sprint1-flow.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "Sprint 1 backend API flow with mocked Supabase loads profile and dishes, creates a post, then reads it from feed and detail",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/suggestions.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "GET /api/suggestions response shape is public, returns one dish by default in the { data } envelope without meta",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions response shape ignores an Authorization header",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions response shape returns flavor as null, tags as [] and cook time as null when the data is missing",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions response shape uses the minimum time of ACTIVE recipes only as cook_time_minutes",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions active dishes only never returns HIDDEN or DELETED dishes, even with a large limit and chips that tag them",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions exclude (QĐ 1.1) never returns an id listed in exclude",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions exclude (QĐ 1.1) moves on to the next dish when the first one is excluded",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions exclude (QĐ 1.1) treats an empty exclude as absent",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions exclude (QĐ 1.1) ignores excluded ids that do not exist and accepts duplicates",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions chips (AND, QĐ 1.2) returns only dishes that have every selected tag",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions chips (AND, QĐ 1.2) does not depend on the order of the chips and accepts duplicates",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions chips (AND, QĐ 1.2) returns [] without relaxing the filter when no dish has all the tags",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions chips (AND, QĐ 1.2) returns [] when the tag table is empty (tags not loaded yet)",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions chips (AND, QĐ 1.2) returns [] when one of the chips has no row in the tag table",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions chips (AND, QĐ 1.2) still works without chips when the tag tables are empty",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions tag code <-> slug mapping (Q15) looks tags up by kebab-case slug, never by the upper-case API code",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions tag code <-> slug mapping (Q15) filters correctly with a chip whose slug contains digits",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions tag code <-> slug mapping (Q15) does not match tags stored with upper-case slugs (they would violate the DB CHECK)",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions tag code <-> slug mapping (Q15) returns tags[] as upper-case API codes, including tags that are not chips",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions tag code <-> slug mapping (Q15) uses the same code in tags[] that the client sends in the, so a round trip is consistent",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions eligible dishes only (Q16): non-blank image and description never returns an ACTIVE dish with a missing, empty or blank image or description",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions eligible dishes only (Q16): non-blank image and description applies to chips: ineligible dishes with all the tags are not returned",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions eligible dishes only (Q16): non-blank image and description applies to region and to random picks",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions eligible dishes only (Q16): non-blank image and description returns [] when the only remaining dishes are ineligible",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions eligible dishes only (Q16): non-blank image and description treats an image or description made only of whitespace or tabs as blank",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions exhausted list returns 200 and [] when every matching dish is excluded",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions exhausted list returns 200 and [] when no ACTIVE dish exists",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions region (P1) filters by vung_mien and combines it with chips",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions region (P1) does not match unclassified dishes (NULL) to any region",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions limit and stable order returns up to limit dishes in ascending id order when random is off",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions limit and stable order returns the same dish for the same request every time",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions random shuffles in the backend: the order changes with the random source",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions random applies exclude, chips and region to the random pick",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions random never repeats a dish within a session that keeps sending the seen ids as exclude",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions random returns distinct dishes when limit is greater than 1",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions random treats random=false like the default",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when exclude has a non-numeric id",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when exclude has an empty item",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when exclude has spaces",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when exclude has a negative id",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when exclude has id 0",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when exclude has more than 200 ids",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when exclude is repeated",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when the has an unknown code",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when the is lowercase",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when the has an empty item",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when the is repeated",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when random is not a boolean",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when random is empty",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when limit is 0",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when limit is above 10",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when limit is negative",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when limit is not a number",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when limit is fractional",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when vung_mien is unknown",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) returns 400 when vung_mien is lowercase",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions validation (400, never reaches the database) accepts the boundary values limit=10, exclude of 200 ids and all five chips",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions database errors returns 500 without leaking details when reading mon_an fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions database errors returns 500 without leaking details when reading tag fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions database errors returns 500 without leaking details when reading mon_an_tag fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions database errors returns 500 without leaking details when reading cong_thuc fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/suggestions database errors does not leak details when a table read fails without chips",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/suggestNext.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) counts dishes that are exactly one ingredient away, grouped by that ingredient",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) ignores dishes missing 0, 2 or more ingredients",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) ignores incomplete dishes even when they are one ingredient away",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) ignores dishes that have no recipe (ma_ct is null)",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) sorts by unlock_count descending, then by ingredient id ascending",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) returns at most 10 ingredients",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) returns 200 and [] when no dish is one ingredient away, without querying recipes",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next grouping (BE12 / docs/api.md 7.8) returns 200 and [] when match_dishes returns nothing",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next Q4 filter: the chosen recipe must contain an ingredient the user selected drops dishes whose recipe only matched through the pantry",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next Q4 filter: the chosen recipe must contain an ingredient the user selected queries ct_nguyen_lieu only for candidate recipes and only for the ingredients the user sent",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next Q4 filter: the chosen recipe must contain an ingredient the user selected batches recipe lookups so that no request can exceed the PostgREST row limit",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next Q4 filter: the chosen recipe must contain an ingredient the user selected returns [] when every candidate recipe lacks the ingredients the user selected",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next how match_dishes is called (docs/api.md 7.3 rules) calls match_dishes exactly once with pantry default true, p_limit 500, p_offset 0",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next how match_dishes is called (docs/api.md 7.3 rules) always passes p_include_pantry, including pantry=false",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next how match_dishes is called (docs/api.md 7.3 rules) removes duplicate ingredient ids before calling the RPC",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next how match_dishes is called (docs/api.md 7.3 rules) reads another page only when the previous page is full",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next how match_dishes is called (docs/api.md 7.3 rules) does not call search_ingredients or the search route",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients is missing",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients is empty",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients has a non-numeric id",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients has an empty item",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients has id 0",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients has a negative id",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients has more than 30 ids",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when ingredients is repeated",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when pantry is not a boolean",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 when pantry is empty",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) accepts exactly 30 ingredients",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next validation (400, never reaches the database) returns 400 (not 500) when match_dishes rejects an unknown ingredient with 22023",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next server errors never leak details returns 500 when match_dishes fails with another error",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next server errors never leak details returns 500 when reading ct_nguyen_lieu fails",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next server errors never leak details returns 500 when the RPC result is not an array",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next server errors never leak details returns 500 when missing_count is 1 but missing_ingredients disagrees",
+            "status": "passed"
+          },
+          {
+            "name": "GET /api/ingredients/suggest-next is public (ignores Authorization) and does not collide with GET /api/ingredients?search=",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/tagCodes.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "tag code <-> slug mapping maps TROI_MUA to troi-mua and back",
+            "status": "passed"
+          },
+          {
+            "name": "tag code <-> slug mapping maps LUOI_NAU to luoi-nau and back",
+            "status": "passed"
+          },
+          {
+            "name": "tag code <-> slug mapping maps CUOI_THANG to cuoi-thang and back",
+            "status": "passed"
+          },
+          {
+            "name": "tag code <-> slug mapping maps NAU_CHO_4 to nau-cho-4 and back",
+            "status": "passed"
+          },
+          {
+            "name": "tag code <-> slug mapping maps AN_NHE to an-nhe and back",
+            "status": "passed"
+          },
+          {
+            "name": "tag code <-> slug mapping turns every chip code into a slug the DB CHECK accepts, and round-trips",
+            "status": "passed"
+          },
+          {
+            "name": "tag code <-> slug mapping maps slugs that are not chips too",
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "frontend": {
+    "source": "4389256",
+    "mode": "RTL/jsdom; member branch only, not QA09 branch",
+    "success": true,
+    "passed": 234,
+    "failed": 0,
+    "total": 234,
+    "files": [
+      {
+        "file": "frontend/src/api/adapters.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "adapters.js maps raw suggestion dish accurately",
+            "status": "passed"
+          },
+          {
+            "name": "adapters.js maps suggestion list with null safe filter",
+            "status": "passed"
+          },
+          {
+            "name": "adapters.js maps ingredient items correctly",
+            "status": "passed"
+          },
+          {
+            "name": "adapters.js maps match dish items and handles readiness and incomplete flags",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/api/ingredientEnhancementsApi.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "FE11 public HTTP contract uses the shared client and maps BE12 snake_case without recalculating unlocks",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 public HTTP contract accepts empty data and defaults pantry to true",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 public HTTP contract does not turn a malformed unlock count into an empty success",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 public HTTP contract propagates errors and cancellation to the caller",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 public HTTP contract finds ingredient membership through the existing paginated catalog, not missing[]",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 public HTTP contract terminates inconsistent pagination instead of looping or claiming pin success",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 public HTTP contract rejects malformed catalog results and honors an already cancelled signal",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 public HTTP contract keeps mock mode explicit and uses mock-only fixture membership",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/lib/redirect.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "safeRedirect keeps internal paths",
+            "status": "passed"
+          },
+          {
+            "name": "safeRedirect rejects https://evil.com",
+            "status": "passed"
+          },
+          {
+            "name": "safeRedirect rejects //evil.com",
+            "status": "passed"
+          },
+          {
+            "name": "safeRedirect rejects /\\evil.com",
+            "status": "passed"
+          },
+          {
+            "name": "safeRedirect rejects posts",
+            "status": "passed"
+          },
+          {
+            "name": "safeRedirect rejects null",
+            "status": "passed"
+          },
+          {
+            "name": "safeRedirect rejects undefined",
+            "status": "passed"
+          },
+          {
+            "name": "safeRedirect builds login link",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/mocks/dishMatch.mock.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "fetchMockDishMatch tắt tủ bếp cơ bản thì kết quả khác và vẫn xếp giảm dần theo tỷ lệ khớp",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/pages/CatalogFlow.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "S2-03 / S2-04 catalog flow shows cooking time and recipes on the dish and returns to the suggestion source",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow explains on the dish page when there is no recipe",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow searches without accents, combines filters, opens recipe details and restores the search on return",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow paginates on the server, resets page when a filter changes and preserves page on browser Back",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow shows loading, an empty result and clears all filters",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow retries a search failure without exposing technical error text",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow ignores a late search response when the keyword has changed",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow distinguishes a missing dish from a dish without recipes",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow keeps the list return link even if recipe loading fails, and allows retry",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow shows missing recipe, incomplete steps and missing servings explicitly",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow uses tùy khẩu vị only for null quantities and does not invent a missing unit",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow allows other searches when category metadata fails and retries it separately",
+            "status": "passed"
+          },
+          {
+            "name": "S2-03 / S2-04 catalog flow treats a successful response without recipe data as a load failure",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/pages/SuggestPage.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "SuggestPage mở thẳng tab nguyên liệu thì chưa gọi API gợi ý, chuyển sang tab đó mới gọi",
+            "status": "passed"
+          },
+          {
+            "name": "SuggestPage lỗi tải gợi ý: hiện câu thông báo cố định, không lộ chữ kỹ thuật",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/auth/authErrors.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "mapAuthError maps { code: 'invalid_credentials' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { message: 'Invalid login credentials' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { code: 'user_already_exists' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { code: 'email_exists' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { message: 'User already registered' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { code: 'weak_password' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { code: 'email_not_confirmed' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { code: 'over_email_send_rate_limit' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { status: 429, message: 'x' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError maps { code: 'email_address_invalid' }",
+            "status": "passed"
+          },
+          {
+            "name": "mapAuthError falls back by context",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/auth/AuthForm.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "AuthForm shows field errors in Vietnamese and does not call signUp",
+            "status": "passed"
+          },
+          {
+            "name": "AuthForm maps a sign-in error",
+            "status": "passed"
+          },
+          {
+            "name": "AuthForm shows check-email screen when signUp returns no session",
+            "status": "passed"
+          },
+          {
+            "name": "AuthForm QĐ 5.1: shows duplicate-email rejection and stays on the registration form",
+            "status": "passed"
+          },
+          {
+            "name": "AuthForm shows blocked notice on login page",
+            "status": "passed"
+          },
+          {
+            "name": "AuthForm redirects member to redirectTo, ignoring external URLs",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/auth/AuthProvider.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "Sprint 1 AuthProvider business rules restores an existing session and loads only its profile before becoming ready",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules does not load a profile for a guest session",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules QĐ 5.6: a locked profile causes sign-out and a blocked state without exposing profile data",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules permits a new active login after a previously locked session",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules QĐ 5.3: signing out clears the visible profile and access to the old account",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules QĐ 5.3: a delayed old profile cannot replace the newly signed-in account",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules revalidates the same account on a new login instead of reusing its pre-logout profile",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules reports profile failure 409 without retaining another profile",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules reports profile failure 500 without retaining another profile",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules QĐ 5.1/5.5: registration sends display name but never grants a role from client input",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules propagates duplicate email rejection rather than claiming successful registration",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules supports signup without confirmation when Supabase supplies a session",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules reads the latest token from Supabase instead of keeping an expired copy",
+            "status": "passed"
+          },
+          {
+            "name": "Sprint 1 AuthProvider business rules unsubscribes from auth events and aborts the profile request when unmounted",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/auth/guards.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "RequireAuth redirects guest to login with redirectTo",
+            "status": "passed"
+          },
+          {
+            "name": "RequireAuth redirects blocked user to login",
+            "status": "passed"
+          },
+          {
+            "name": "RequireAuth shows spinner while loading",
+            "status": "passed"
+          },
+          {
+            "name": "RequireAuth renders page for member",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole blocks regular member",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole blocks member without profile",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole allows admin",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole sends guest to login",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/auth/validation.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "validateAuth accepts valid register input",
+            "status": "passed"
+          },
+          {
+            "name": "validateAuth rejects bad email",
+            "status": "passed"
+          },
+          {
+            "name": "validateAuth rejects empty email",
+            "status": "passed"
+          },
+          {
+            "name": "validateAuth rejects short password on register only",
+            "status": "passed"
+          },
+          {
+            "name": "validateAuth rejects blank or whitespace name",
+            "status": "passed"
+          },
+          {
+            "name": "validateAuth rejects name over 80 chars",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/community/CommunityPage.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "CommunityPage shows loading then posts, without a save button",
+            "status": "passed"
+          },
+          {
+            "name": "CommunityPage shows empty state with first-post hint when signed in",
+            "status": "passed"
+          },
+          {
+            "name": "CommunityPage shows error with retry that reloads",
+            "status": "passed"
+          },
+          {
+            "name": "CommunityPage appends the next page on \"Xem thêm\"",
+            "status": "passed"
+          },
+          {
+            "name": "CommunityPage keeps loaded posts when loading more fails",
+            "status": "passed"
+          },
+          {
+            "name": "CommunityPage ignores repeated clicks while loading more",
+            "status": "passed"
+          },
+          {
+            "name": "CommunityPage shows secondary line only when data exists",
+            "status": "passed"
+          },
+          {
+            "name": "CommunityPage aborts the request on unmount",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/ingredient-match/groupMatchResults.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "groupMatchResults groups dishes into 4 buckets while keeping API order and strictly isolating incomplete dishes",
+            "status": "passed"
+          },
+          {
+            "name": "groupMatchResults hides empty groups when no dishes qualify",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/ingredient-match/IngredientMatchTab.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "IngredientMatchTab chưa chọn nguyên liệu: nút \"Tìm món\" bị vô hiệu và không gọi API (QĐ 4.1)",
+            "status": "passed"
+          },
+          {
+            "name": "IngredientMatchTab chọn nguyên liệu từ gợi ý rồi tìm: gọi API với id và pantry=true",
+            "status": "passed"
+          },
+          {
+            "name": "IngredientMatchTab món isIncomplete không nằm ở \"Nấu ngay\" và có cảnh báo (QĐ 4.4)",
+            "status": "passed"
+          },
+          {
+            "name": "IngredientMatchTab đổi công tắc tủ bếp sau khi có kết quả thì tìm lại với pantry=false (FR-32)",
+            "status": "passed"
+          },
+          {
+            "name": "IngredientMatchTab lỗi: giữ nguyên nguyên liệu đã chọn, \"Thử lại\" thành công (FR-37)",
+            "status": "passed"
+          },
+          {
+            "name": "IngredientMatchTab rời tab rồi quay lại: giữ nguyên nguyên liệu và kết quả, không gọi lại API (FR-38)",
+            "status": "passed"
+          },
+          {
+            "name": "IngredientMatchTab nhấn Enter khi chưa chọn nguyên liệu: hiện lỗi và không gọi API (QĐ 4.1)",
+            "status": "passed"
+          },
+          {
+            "name": "IngredientMatchTab ô nhập là combobox; phím mũi tên chọn gợi ý và aria-activedescendant cập nhật",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/ingredient-match/useIngredientSearch.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "useIngredientSearch debounce 250ms: gõ nhanh chỉ gọi API một lần với từ khóa mới nhất",
+            "status": "passed"
+          },
+          {
+            "name": "useIngredientSearch hủy request cũ ngay khi gõ tiếp và bỏ qua phản hồi đến muộn",
+            "status": "passed"
+          },
+          {
+            "name": "useIngredientSearch từ khóa rỗng thì xóa gợi ý và không gọi API",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/posts/CreatePostPage.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "CreatePostPage shows validation errors under the right fields and does not submit",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage submits the chosen roles, then goes to the new post with a success flag",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage blocks an otherwise valid recipe without a selected primary ingredient",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage shows the backend ingredients error in the group and preserves input and selection",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage keeps checked and unchecked roles attached to their respective rows after removing a primary",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage shows 400 field errors under the matching inputs and keeps the data",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage keeps all data and shows an alert on server error",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage on 401 opens a re-login dialog, then resubmits without retyping",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage keeps the form when the re-login dialog is cancelled",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage searches dishes through the API with the typed text",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage adds and removes ingredient and step rows (at least one remains)",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage asks before leaving with unsent data, and lets the user stay",
+            "status": "passed"
+          },
+          {
+            "name": "CreatePostPage does not warn when the form is empty",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/posts/PostDetailPage.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "PostDetailPage shows loading then the post",
+            "status": "passed"
+          },
+          {
+            "name": "PostDetailPage shows \"Tùy khẩu vị\" when quantity is null and the number otherwise",
+            "status": "passed"
+          },
+          {
+            "name": "PostDetailPage renders steps in order even if the API returns them shuffled",
+            "status": "passed"
+          },
+          {
+            "name": "PostDetailPage shows \"không còn khả dụng\" with a way back on 404",
+            "status": "passed"
+          },
+          {
+            "name": "PostDetailPage treats 400 (non-integer id) like not found",
+            "status": "passed"
+          },
+          {
+            "name": "PostDetailPage shows an alert with retry on other errors",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/posts/postFormValidation.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "validatePostForm accepts a valid form",
+            "status": "passed"
+          },
+          {
+            "name": "validatePostForm requires an explicit primary on the ingredient list",
+            "status": "passed"
+          },
+          {
+            "name": "validatePostForm reports errors keyed by API field names",
+            "status": "passed"
+          },
+          {
+            "name": "validatePostForm does not require quantity when \"Tùy khẩu vị\" is chosen",
+            "status": "passed"
+          },
+          {
+            "name": "validatePostForm requires at least one ingredient and one step",
+            "status": "passed"
+          },
+          {
+            "name": "validatePostForm rejects non-numeric and negative quantities",
+            "status": "passed"
+          },
+          {
+            "name": "parseQuantity / toPostInput parses decimal comma",
+            "status": "passed"
+          },
+          {
+            "name": "parseQuantity / toPostInput builds service input, omitting empty content and nulling to-taste quantity",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/suggest/SuggestSessionContext.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "SuggestSessionContext sessionReducer resets history and index when changing suggest chips",
+            "status": "passed"
+          },
+          {
+            "name": "SuggestSessionContext sessionReducer pushes new dish into history and advances index without duplicates",
+            "status": "passed"
+          },
+          {
+            "name": "SuggestSessionContext sessionReducer updates match ingredients and pantry toggle",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/suggest/useDishSuggestions.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "useDishSuggestions vào tab lần đầu: gọi API đúng 1 lần với limit=1 và exclude rỗng",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions \"Gợi ý khác\": exclude chứa mọi ID đã xem, không lặp món (FR-13)",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions lùi/tiến trong lịch sử không gọi API (FR-14)",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions chọn 2 chip: gửi đủ cả hai (AND) và bắt đầu phiên mới (FR-15)",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions chip làm hết món: báo hết món và KHÔNG tự bỏ chip (QĐ 1.2)",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions \"Hôm nay ăn gì?\": random=true, vẫn mang exclude và chip hiện tại (FR-16)",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions lỗi: giữ nguyên chip và lịch sử, \"Thử lại\" thành công (FR-17)",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions hết món rồi \"Bắt đầu lại\": exclude rỗng và có món mới (lỗi closure đã sửa)",
+            "status": "passed"
+          },
+          {
+            "name": "useDishSuggestions hết món rồi \"Xem lại các món trước\": hiện lại thẻ cuối, không gọi API",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/lib/api/client.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "request builds the URL under /api, drops empty query params, sends JSON body",
+            "status": "passed"
+          },
+          {
+            "name": "request attaches the Supabase access token when auth is true",
+            "status": "passed"
+          },
+          {
+            "name": "request throws 401 without calling the network when auth is required but there is no session",
+            "status": "passed"
+          },
+          {
+            "name": "request normalizes HTTP 400 to ApiError",
+            "status": "passed"
+          },
+          {
+            "name": "request normalizes HTTP 401 to ApiError",
+            "status": "passed"
+          },
+          {
+            "name": "request normalizes HTTP 404 to ApiError",
+            "status": "passed"
+          },
+          {
+            "name": "request normalizes HTTP 500 to ApiError",
+            "status": "passed"
+          },
+          {
+            "name": "request normalizes a non-JSON error response",
+            "status": "passed"
+          },
+          {
+            "name": "request rejects a 200 response that is not JSON",
+            "status": "passed"
+          },
+          {
+            "name": "request wraps fetch failures as NETWORK_ERROR but rethrows aborts untouched",
+            "status": "passed"
+          },
+          {
+            "name": "request allows 204 with no body",
+            "status": "passed"
+          },
+          {
+            "name": "dishes.list reads the bare array that main returns",
+            "status": "passed"
+          },
+          {
+            "name": "dishes.list reads { data, meta } from the contract",
+            "status": "passed"
+          },
+          {
+            "name": "me.get keeps the status codes AuthProvider depends on: 403 blocked, 409 missing profile",
+            "status": "passed"
+          },
+          {
+            "name": "me.get returns the raw profile row (DB columns) untouched",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/lib/api/errors.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "parseApiError reads contract 400 with details into fields and keeps the Vietnamese server message",
+            "status": "passed"
+          },
+          {
+            "name": "parseApiError maps 401, 403, 404, 409 to Vietnamese messages by status",
+            "status": "passed"
+          },
+          {
+            "name": "parseApiError does not leak the technical 500 message",
+            "status": "passed"
+          },
+          {
+            "name": "parseApiError reads the legacy string error from main without showing the English text",
+            "status": "passed"
+          },
+          {
+            "name": "parseApiError handles a non-JSON body (null)",
+            "status": "passed"
+          },
+          {
+            "name": "parseApiError builds network and invalid-response errors",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/lib/api/mappers.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "mapDish maps the DB-column shape returned by main",
+            "status": "passed"
+          },
+          {
+            "name": "mapDish maps the contract shape { id, name }",
+            "status": "passed"
+          },
+          {
+            "name": "mapDish returns null for non-objects",
+            "status": "passed"
+          },
+          {
+            "name": "mapDishList accepts a bare array and derives meta",
+            "status": "passed"
+          },
+          {
+            "name": "mapDishList accepts { data, meta }",
+            "status": "passed"
+          },
+          {
+            "name": "mapDishList treats garbage as empty",
+            "status": "passed"
+          },
+          {
+            "name": "post mappers maps a contract list item to camelCase with defaults for missing optional fields",
+            "status": "passed"
+          },
+          {
+            "name": "post mappers maps detail: quantity null means toTaste, steps sorted by order",
+            "status": "passed"
+          },
+          {
+            "name": "post mappers maps a page with meta",
+            "status": "passed"
+          },
+          {
+            "name": "post mappers does not throw on empty or malformed input",
+            "status": "passed"
+          },
+          {
+            "name": "toCreatePostBody sends dish_id and ingredient_id as integers even when the form gives strings",
+            "status": "passed"
+          },
+          {
+            "name": "toCreatePostBody builds a snake_case body with roles, null quantity for toTaste, and ingredient_id precedence",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/lib/api/mockGate.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) uses the mock for mockable services when VITE_USE_MOCK is \"true\", never touching the network",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) goes to the network for the same service when VITE_USE_MOCK is \"false\"",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) sends the selected ingredient roles in the POST /api/posts JSON body",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) dishes.list and me.get always call the real API (VITE_USE_MOCK=true)",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) dishes.list and me.get always call the real API (VITE_USE_MOCK=false)",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) treats any value other than the exact string \"true\" as off",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) runs the entire catalog through mock in dev, including search filters and metadata",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) sends catalog filter names and pagination unchanged to BE09 when mock is off",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) errors from the mock go through the same ApiError normalization",
+            "status": "passed"
+          },
+          {
+            "name": "VITE_USE_MOCK gate (DEV is true under Vitest) maps validation details from the mock to fields",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/ingredient-match/components/MatchResultGroup.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "MatchResultGroup nhóm có 8 món: hiện 6 món và \"Xem thêm (2)\", bấm thì hiện đủ 8 (9.3 #11)",
+            "status": "passed"
+          },
+          {
+            "name": "MatchResultGroup món thiếu 6 nguyên liệu: hiện 4 chip và \"+2\" (9.3 #10)",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/suggest/components/ContextChips.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "ContextChips chip đang chọn có aria-pressed=true, chip khác là false",
+            "status": "passed"
+          },
+          {
+            "name": "ContextChips bấm chip gọi onToggleChip với đúng mã",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/ingredient-match/enhancements/enhancements.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "FE11 shopping list and pin primitives copies only known missing names, de-duplicates canonical IDs and preserves order",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives does not invent a shopping list for incomplete data with no known missing ingredients",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives rejects empty list and unsupported Clipboard API",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives surfaces clipboard failure rather than claiming success",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives reports success only after writeText resolves and clears feedback when list changes",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives only pins selected canonical IDs and removes stale/duplicate pins",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives prioritizes within groups stably without mutating inputs or changing match ratios",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives preserves API order when no verified ingredient metadata is available",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 shopping list and pin primitives exposes accessible pin state and canonical ID to the caller",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/features/ingredient-match/enhancements/IngredientEnhancements.integration.test.jsx",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "FE11 in the real FE09 tab renders BE12 in the extension slot, hides empty results, and adds a bought ingredient canonically",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 in the real FE09 tab hides Mua thêm for [] without hiding normal match results",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 in the real FE09 tab retries BE12 errors without discarding matches or chips",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 in the real FE09 tab pins using verified catalog membership, preserves groups/ratios and restores API order on unpin",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 in the real FE09 tab keeps API order when pin lookup fails, with a working retry",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 in the real FE09 tab copies only selected dishes, removes duplicates and warns for incomplete data",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 in the real FE09 tab preserves pins and shopping selections when leaving/remounting the tab, and drops a removed pin",
+            "status": "passed"
+          },
+          {
+            "name": "FE11 in the real FE09 tab refreshes BE12 with pantry changes and clears shopping selections for a new match query",
+            "status": "passed"
+          },
+          {
+            "name": "request races and saved session compatibility aborts and ignores an old BE12 response after the query changes",
+            "status": "passed"
+          },
+          {
+            "name": "request races and saved session compatibility ignores a delayed pin lookup after the ingredient is unpinned",
+            "status": "passed"
+          },
+          {
+            "name": "request races and saved session compatibility loads older FE09 sessions with empty enhancement state and sanitizes stale pins",
+            "status": "passed"
+          },
+          {
+            "name": "request races and saved session compatibility rejects selection of unknown dishes and clears selection on a new query",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "frontend/src/lib/api/mock/mock.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "mock server follows the real contract shape lists recipe posts newest first as { data, meta } in snake_case, without hidden posts",
+            "status": "passed"
+          },
+          {
+            "name": "mock server follows the real contract shape has about 8 recipe posts (one hidden) and 4 review posts",
+            "status": "passed"
+          },
+          {
+            "name": "mock server follows the real contract shape returns 404 NOT_FOUND for a hidden post and an unknown post",
+            "status": "passed"
+          },
+          {
+            "name": "mock server follows the real contract shape rejects bad pagination with VALIDATION_ERROR details",
+            "status": "passed"
+          },
+          {
+            "name": "mock server follows the real contract shape returns 404 for unknown endpoints in the error envelope",
+            "status": "passed"
+          },
+          {
+            "name": "create post requires a session",
+            "status": "passed"
+          },
+          {
+            "name": "create post validates like api.md with field paths in details",
+            "status": "passed"
+          },
+          {
+            "name": "create post rejects string ids like the real backend (dish_id must be an integer)",
+            "status": "passed"
+          },
+          {
+            "name": "create post uses the title as content when content is omitted and returns roles on ingredients",
+            "status": "passed"
+          },
+          {
+            "name": "create post creates a post that shows first in the feed with ordered steps and null quantity kept",
+            "status": "passed"
+          },
+          {
+            "name": "create post keeps drafts out of the feed and visible only to the owner",
+            "status": "passed"
+          },
+          {
+            "name": "create post lets only the author edit or delete",
+            "status": "passed"
+          },
+          {
+            "name": "reactions, comments, reports sets, switches and clears a reaction with updated counts",
+            "status": "passed"
+          },
+          {
+            "name": "reactions, comments, reports rejects blank comments, marks edited ones, and only lets the author change them",
+            "status": "passed"
+          },
+          {
+            "name": "reactions, comments, reports returns 409 for a duplicate report by the same user",
+            "status": "passed"
+          },
+          {
+            "name": "reactions, comments, reports hiding content resolves its reports and removes the post from feed and detail, but admin still sees an excerpt",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation lists recipes per dish, empty for a dish without recipes, 404 for unknown dish",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation flags an incomplete recipe",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation failNext(400) returns that error once",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation failNext(401) returns that error once",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation failNext(403) returns that error once",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation failNext(404) returns that error once",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation failNext(409) returns that error once",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation failNext(500) returns that error once",
+            "status": "passed"
+          },
+          {
+            "name": "recipes and failure simulation returns data that callers cannot use to mutate stored state",
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "database": {
+    "source": "3b8fbf6",
+    "mode": "2 Vitest wrappers execute schema-v2/DB17 SQL suites in isolated PGlite",
+    "success": true,
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "files": [
+      {
+        "file": "backend/tests/db17-community-security.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "enforces DB17 community RLS, retained reports/audit and admin lock/unlock RPCs",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "backend/tests/schema-v2.test.js",
+        "status": "passed",
+        "checks": [
+          {
+            "name": "enforces schema v2 role boundaries on the complete DB15 migration chain",
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "nodeTests": {
+    "source": "4389256",
+    "file": "backend/src/dishes.test.js",
+    "passed": 10,
+    "failed": 0,
+    "note": "Separate node --test execution; count recorded from TAP output, not inside Vitest JSON"
+  }
+}

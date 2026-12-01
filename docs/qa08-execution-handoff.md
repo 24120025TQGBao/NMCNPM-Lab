@@ -1,5 +1,7 @@
 # QA08 / KAN-288 — execution preparation29/11/2026
 
+> Cập nhật01/12: BE17/BE13/BE14/BE15/BE16 và FE PRIMARY đã xuất hiện. Xem [qa08-partial-report-2026-12-01.md](qa08-partial-report-2026-12-01.md) và JSON evidence mới. Các trạng thái “absent” bên dưới là snapshot29/11, không phải hiện trạng. Vẫn chưa có BE18/BE19/Sprint3 integration final trên remote.
+
 Base main1652374 (Sprint2 release). No Sprint3 integration branch, BE14/16/18/19 or BE17 code found in latest fetch. INT03 KAN-296 for Sprint3 is a different task from old origin/linh/int03 Sprint2. QA08a plan is prepared on hien/QA08a but not approved or contract-complete. No Sprint3 execution has been claimed.
 
 ## Readiness
