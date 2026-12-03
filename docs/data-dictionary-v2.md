@@ -1,5 +1,7 @@
 # Data dictionary v2 và quyền truy cập
 
+Các điều chỉnh thiết kế ngày 02–03/12/2026 được ghi riêng trong [nhật ký thay đổi CSDL](thay-doi-csdl-2026-12-03.md), kèm trạng thái triển khai đã xác nhận. Nội dung bên dưới là bản tham chiếu v2 trước các điều chỉnh đó.
+
 Cập nhật 29/11/2026 cho nhóm backend, frontend và TV4. Phụ thuộc DB15. Trạng thái: bản bàn giao để TV4 kiểm tra; **chưa có xác nhận dùng được của TV4**. Schema tham chiếu gồm fixture Sprint 2 và các migration đến `202611290001_schema_v2_security.sql`; DB15a đã có xác nhận triển khai theo [bàn giao DB15](db15-remaining-handoff.md), các phần tiếp theo vẫn cần đối chiếu database chung.
 
 [Tham chiếu đầy đủ 30 bảng](data-dictionary-v2-reference.md) ghi từng cột, kiểu PostgreSQL, NULL, mặc định, cột sinh tự động, PK/FK, CHECK, UNIQUE và index. File này được sinh từ schema local để tránh chép sai tên cột; chạy lại bằng `node supabase/tools/export_v2_dictionary.mjs` sau khi đã cài backend dev dependencies. [Đề xuất DB15](db15-schema-v2-proposal.md) chỉ là lịch sử thiết kế; contract bên dưới phản ánh migration hiện có.

@@ -1,0 +1,22 @@
+<style>
+  html { background: #f8fafc; color: #172033; }
+  body { max-width: 1180px; padding: 32px; background: white; line-height: 1.65; }
+  h1, h2, h3 { color: #163c54; }
+  table { width: 100%; border-collapse: collapse; font-size: .92em; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; overflow-wrap: anywhere; }
+  th { background: #e7eff4; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  .mermaid-frame { overflow: auto; max-height: 85vh; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; background: white; }
+  .mermaid-frame svg { display: block; max-width: none !important; }
+  pre.mermaid { overflow: auto; max-height: 70vh; font-size: 12px; }
+  .mermaid-note { color: #475569; font-size: .9em; }
+  @media (max-width: 700px) { body { padding: 16px; } }
+  @media print {
+    html, body { background: white; padding: 0; max-width: none; }
+    .mermaid-frame { max-height: none; overflow: visible; border: none; padding: 0; }
+    .mermaid-frame svg { width: 100% !important; height: auto !important; }
+    .mermaid-note { display: none; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+  }
+</style>
