@@ -1,0 +1,8 @@
+
+{
+  "nguon": "DIENMAYXANH_VAO_BEP",
+  "base_url": "https://www.dienmayxanh.com",
+  "seed_file": "./scripts/crawler/urls.txt",
+  "max_pages": 10,
+  "giay_phep": null
+}
