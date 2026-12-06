@@ -1,5 +1,7 @@
 # QA09 / KAN-289 — 29/11/2026
 
+> Hiện trạng 06/12 ở [qa09-update-2026-12-06.md](qa09-update-2026-12-06.md): main đã cập nhật, bộ risk trên `fix/ui@b95b0a0` đạt 21 test và còn 3 TODO dị ứng; CI bản đã push xanh, bản local mới chưa push.
+
 ## Context refresh01/12
 
 BE17 now exists at8969979: unknown warning field `unknown_allergy_ingredient_ids` specified for GET /api/dishes (§8.6). PO03 says warning on BOTH suggestion tabs, but BE17 does not yet specify that field/query for /api/suggestions and /api/dishes/match (BE18 scope). Member FE branch4389256 implements PRIMARY checkbox, not allergy warning UI. Therefore existing three TODOs remain real coverage gaps; do not invent endpoint fields or add a pretend component to turn tests green. Initial framework local suite235 PASS+3TODO remains valid for unchanged QA09 source; not rerun unnecessarily. CI after authorized push had to be checked separately. Main still1652374.
