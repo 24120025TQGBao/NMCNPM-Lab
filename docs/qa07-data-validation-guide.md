@@ -1,5 +1,7 @@
 # QA07 / KAN-287 — chuẩn bị29/11/2026
 
+> Cập nhật mới nhất 06/12: xem [qa07-update-2026-12-06.md](qa07-update-2026-12-06.md). Audit GET-only dữ liệu thật: 72 món ACTIVE, 0 món đủ cả bốn trường nguồn; vẫn chờ DA07/DB19. Nội dung ngày cũ bên dưới là lịch sử.
+
 ## Context refresh01/12
 
 DB now3b8fbf6 includes provenance/schema-v2/security migrations and DB17; crawler0782c74 has DA05 raw persistence report (saved5 in that run), not a reviewed DA07 dataset≥30 nor DB19 normalized import report. Therefore final10–15 dish acceptance still waits DA07+DB19. No need recrawl or import shared DB on QA's behalf. Existing independent oracle remains preparation only. Use DB15 provenance report to audit fields, not merely total old dish count. DB security local execution is recorded under QA08 separately; it is not data import acceptance.
