@@ -5,6 +5,11 @@ import { parseApiError } from '../../lib/api/errors'
 import { renderRoutes } from '../../test/renderWithAuth'
 import { CommentsSection } from './CommentsSection'
 
+const flags = vi.hoisted(() => ({ replies: true }))
+vi.mock('../../lib/config', async (orig) => ({
+  ...(await orig()),
+  get COMMENT_REPLIES_ENABLED() { return flags.replies },
+}))
 vi.mock('../../lib/api', async (orig) => ({
   ...(await orig()),
   comments: { list: vi.fn(), create: vi.fn() },
@@ -39,6 +44,7 @@ const dialog = () => screen.getByRole('dialog')
 
 beforeEach(() => {
   vi.clearAllMocks()
+  flags.replies = true
   comments.list.mockResolvedValue(pageOf(THREAD()))
 })
 
@@ -325,5 +331,33 @@ describe('as a guest', () => {
     await user.click(within(article('Nội dung 5')).getByRole('button', { name: /^Báo cáo bình luận của/ }))
     expect(await screen.findByText('trang đăng nhập')).toBeInTheDocument()
     expect(reports.create).not.toHaveBeenCalled()
+  })
+})
+
+describe('COMMENT_REPLIES_ENABLED flag', () => {
+  it('on: every comment has a Reply button', async () => {
+    flags.replies = true
+    renderIt()
+    await screen.findByText('Nội dung 3')
+    expect(screen.getAllByRole('button', { name: /^Trả lời bình luận của/ })).toHaveLength(5)
+  })
+
+  it('off: hides every Reply button but keeps Report and the new-comment form', async () => {
+    flags.replies = false
+    renderIt()
+    await screen.findByText('Nội dung 3')
+    expect(screen.queryAllByRole('button', { name: /^Trả lời bình luận của/ })).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: 'Trả lời' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Báo cáo bình luận của/ })).toHaveLength(5)
+    expect(screen.getByRole('button', { name: 'Gửi bình luận' })).toBeInTheDocument()
+  })
+
+  it('off: comments that already have a parentId still show nested', async () => {
+    flags.replies = false
+    renderIt()
+    await screen.findByText('Nội dung 3')
+    expect(article('Nội dung 1').closest('li').querySelector('ul')).toContainElement(article('Nội dung 2'))
+    expect(article('Nội dung 2').closest('li').querySelector('ul')).toContainElement(article('Nội dung 3'))
+    expect(screen.getAllByRole('article')).toHaveLength(5)
   })
 })

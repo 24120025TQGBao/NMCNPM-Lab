@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { comments as commentsApi } from '../../lib/api'
+import { COMMENT_REPLIES_ENABLED } from '../../lib/config'
 import { formatDateTime } from '../../lib/format'
 import { withRedirect } from '../../lib/redirect'
 import { Alert } from '../../components/ui/Alert'
@@ -45,7 +46,9 @@ function CommentNode({ node, replyingTo, onReply, onReport, onSubmitReply, onCan
         {/* Luôn là text thuần: React tự escape, không dùng dangerouslySetInnerHTML. */}
         <p className="mt-1 break-words whitespace-pre-line">{comment.content}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button variant="secondary" aria-label={t.replyTo(name)} onClick={() => onReply(node)}>{t.reply}</Button>
+          {COMMENT_REPLIES_ENABLED && (
+            <Button variant="secondary" aria-label={t.replyTo(name)} onClick={() => onReply(node)}>{t.reply}</Button>
+          )}
           <Button variant="secondary" aria-label={t.reportComment(name)} onClick={() => onReport(comment)}>{t.report}</Button>
         </div>
         {replyingTo === comment.id && (
