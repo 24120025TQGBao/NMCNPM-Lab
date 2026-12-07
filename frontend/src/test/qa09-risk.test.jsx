@@ -49,9 +49,9 @@ describe('QA09 route boundaries', () => {
   })
 })
 
-// PO03 section3 is decided; BE17 fields and the real allergy warning UI are not present.
+// BE18 now provides warning IDs in backend code; the real frontend warning UI is still absent.
 // These TODOs must be replaced by RTL tests of the actual feature, never counted as PASS.
-describe('QA09 allergy warning — waiting for BE17 and frontend feature', () => {
+describe('QA09 allergy warning — waiting for the real frontend feature', () => {
   it.todo('unknown ingredient remains visible with a warning in both suggestion tabs')
   it.todo('filtered and unknown dishes never claim allergy safety')
   it.todo('guest temporary allergy selection survives navigation within the tab session')

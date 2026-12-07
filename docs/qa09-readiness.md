@@ -1,5 +1,7 @@
 # QA09 / KAN-289 — 29/11/2026
 
+> Hiện trạng 07/12: [qa09-update-2026-12-07.md](qa09-update-2026-12-07.md). BE18 backend đã có code/GET thật đạt; blocker còn lại là component/state dị ứng frontend và xác nhận contract hai tab. Risk vẫn 21 PASS/3TODO, không đếm TODO là đạt.
+
 > Hiện trạng 06/12 ở [qa09-update-2026-12-06.md](qa09-update-2026-12-06.md): main đã cập nhật, bộ risk trên `fix/ui@b95b0a0` đạt 21 test và còn 3 TODO dị ứng; CI bản đã push xanh, bản local mới chưa push.
 
 ## Context refresh01/12
