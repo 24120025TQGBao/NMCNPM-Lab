@@ -141,5 +141,12 @@ export async function fetchMockSuggestions({ exclude = '', the = '', random = fa
   }
 
   const take = Math.max(1, Number(limit) || 1)
-  return { data: filtered.slice(0, take) }
+  // FE14: giống BE18, luôn có is_incomplete và unknown_allergy_ingredient_ids. Món id 2 giả lập "nguyên liệu chưa rõ".
+  return {
+    data: filtered.slice(0, take).map((item) => ({
+      ...item,
+      is_incomplete: false,
+      unknown_allergy_ingredient_ids: item.id === 2 ? [211] : [],
+    })),
+  }
 }

@@ -3,6 +3,19 @@
 const str = (v) => (typeof v === 'string' ? v : null)
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
+// FE14 (contract 8.6): nguyên liệu chưa phân loại dị ứng. Chỉ có ID, không có tên (xem docs/sprint3-fe-handoff/fe14.md).
+// allergyAssessed = backend đã đánh giá dị ứng cho món này: có cả unknown_allergy_ingredient_ids (mảng)
+// và is_incomplete (boolean). Thiếu một trong hai (backend cũ, chưa lọc) thì KHÔNG được coi là "không thấy".
+function mapAllergyAssessment(raw) {
+  const ids = Array.isArray(raw.unknown_allergy_ingredient_ids)
+    ? [...new Set(raw.unknown_allergy_ingredient_ids.filter((id) => Number.isSafeInteger(id) && id > 0))]
+    : []
+  return {
+    unknownAllergyIngredientIds: ids,
+    allergyAssessed: Array.isArray(raw.unknown_allergy_ingredient_ids) && typeof raw.is_incomplete === 'boolean',
+  }
+}
+
 /**
  * Ánh xạ món ăn gợi ý từ GET /api/suggestions
  * API format (mục 5.3):
@@ -26,6 +39,8 @@ export function mapSuggestionDish(raw) {
     cookTimeMinutes: num(raw.cook_time_minutes) ?? num(raw.thoi_gian_che_bien) ?? null,
     flavor: str(raw.flavor) ?? str(raw.khau_vi) ?? null,
     tags: Array.isArray(raw.tags) ? raw.tags : Array.isArray(raw.the) ? raw.the : [],
+    isIncomplete: raw.is_incomplete === true,
+    ...mapAllergyAssessment(raw),
   }
 }
 
@@ -101,6 +116,7 @@ export function mapMatchDish(raw) {
     missing,
     readiness,
     isIncomplete: Boolean(raw.is_incomplete ?? raw.chua_day_du ?? false),
+    ...mapAllergyAssessment(raw),
   }
 }
 
