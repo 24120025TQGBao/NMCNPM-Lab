@@ -1,6 +1,7 @@
 export { ApiError } from './errors'
 export { dishes } from './services/dishes'
 export { me } from './services/me'
+export { allergyGroups } from './services/allergyGroups'
 export { posts } from './services/posts'
 export { comments } from './services/comments'
 export { reactions } from './services/reactions'

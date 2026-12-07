@@ -6,6 +6,7 @@ import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { RequireRole } from '../features/auth/RequireRole'
+import ProfilePage from '../features/profile/ProfilePage'
 import CommunityPage from '../features/community/CommunityPage'
 import PostDetailPage from '../features/posts/PostDetailPage'
 import CreatePostPage from '../features/posts/CreatePostPage'
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: 'posts/new', element: <CreatePostPage /> },
+          { path: 'me/profile', element: <ProfilePage /> },
           { path: 'posts/:id/edit', element: wip(f.editPost) },
           { path: 'me/drafts', element: wip(f.drafts) },
           { path: 'saved', element: wip(f.saved) },

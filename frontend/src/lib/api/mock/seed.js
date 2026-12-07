@@ -125,6 +125,16 @@ export const COMMENTS = [
   { id: 304, post_id: 21, author: USERS.thao, content: 'Đã thử, đồng ý với đánh giá này.', created_at: day(10, 9), edited_at: null },
 ]
 
+// DỮ LIỆU GIẢ: nhóm dị ứng mẫu cho mock vì backend chưa có GET /api/allergy-groups (docs/sprint3-fe-handoff.md).
+// ID và tên KHÔNG phải dữ liệu thật trong bảng nhom_di_ung.
+export const ALLERGY_GROUPS = [
+  { id: 1, slug: 'hai-san', name: 'Hải sản (dữ liệu giả)' },
+  { id: 2, slug: 'dau-phong', name: 'Đậu phộng (dữ liệu giả)' },
+  { id: 3, slug: 'sua', name: 'Sữa (dữ liệu giả)' },
+  { id: 4, slug: 'trung', name: 'Trứng (dữ liệu giả)' },
+  { id: 5, slug: 'gluten', name: 'Gluten (dữ liệu giả)' },
+]
+
 // Báo cáo ban đầu (cho màn hình quản trị): bài bị ẩn đã được xử lý, một bình luận đang chờ.
 export const REPORTS = [
   {

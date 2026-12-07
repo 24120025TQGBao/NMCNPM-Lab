@@ -201,3 +201,75 @@ describe('recipes and failure simulation', () => {
     expect((await call('GET', '/posts/1')).body.data.title).not.toBe('bị sửa')
   })
 })
+
+describe('profile and allergies routes (contract 8.1)', () => {
+  const put = (path, body, session = alice) => call('PUT', path, { session, body })
+  const profile = { display_name: 'Minh', avatar_url: null, dietary_notes: 'Ít cay' }
+
+  it('requires login except for the allergy group list', async () => {
+    for (const path of ['/me/profile', '/me/allergies']) {
+      expect((await call('GET', path)).status).toBe(401)
+      expect((await call('PUT', path, { body: {} })).status).toBe(401)
+    }
+    const groups = await call('GET', '/allergy-groups')
+    expect(groups.status).toBe(200)
+    expect(groups.body.data.length).toBeGreaterThan(3)
+    expect(groups.body.data[0]).toEqual(expect.objectContaining({ id: expect.any(Number), slug: expect.any(String), name: expect.stringContaining('dữ liệu giả') }))
+  })
+
+  it('saves a profile and reads it back per user, ignoring user_id', async () => {
+    expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual({ display_name: 'Alice', avatar_url: null, dietary_notes: null })
+    const saved = await put('/me/profile', { ...profile, display_name: '  Minh ', user_id: 'x' })
+    expect(saved.body.data).toEqual(profile)
+    expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual(profile)
+    expect((await call('GET', '/me/profile', { session: bob })).body.data.display_name).toBe('Bob')
+  })
+
+  it('requires all three profile fields and validates each', async () => {
+    const bad = async (body, field) => {
+      const r = await put('/me/profile', body)
+      expect(r.status).toBe(400)
+      expect(r.body.error.details.map((d) => d.field)).toContain(field)
+    }
+    await bad({ display_name: 'A', avatar_url: null }, 'dietary_notes')
+    await bad({ display_name: 'A', dietary_notes: null }, 'avatar_url')
+    await bad({ avatar_url: null, dietary_notes: null }, 'display_name')
+    await bad({ ...profile, display_name: '  ' }, 'display_name')
+    await bad({ ...profile, avatar_url: 'ftp://x.test/a.png' }, 'avatar_url')
+    await bad({ ...profile, dietary_notes: 'x'.repeat(2001) }, 'dietary_notes')
+    await bad({ ...profile, dietary_notes: '   ' }, 'dietary_notes')
+    await bad({ ...profile, vai_tro: 'ADMIN' }, 'vai_tro')
+    expect((await put('/me/profile', { ...profile, dietary_notes: 'x'.repeat(2000), avatar_url: 'https://x.test/a.png' })).status).toBe(200)
+  })
+
+  it('replaces allergies as a whole and returns ids ascending', async () => {
+    expect((await call('GET', '/me/allergies', { session: alice })).body.data).toEqual({ allergy_group_ids: [], ingredient_restrictions: [] })
+    const saved = await put('/me/allergies', {
+      allergy_group_ids: [3, 1],
+      ingredient_restrictions: [{ ingredient_id: 210, type: 'AVOID' }, { ingredient_id: 100, type: 'ALLERGY' }],
+    })
+    expect(saved.body.data).toEqual({
+      allergy_group_ids: [1, 3],
+      ingredient_restrictions: [{ ingredient_id: 100, type: 'ALLERGY' }, { ingredient_id: 210, type: 'AVOID' }],
+    })
+    expect((await put('/me/allergies', { allergy_group_ids: [], ingredient_restrictions: [] })).body.data)
+      .toEqual({ allergy_group_ids: [], ingredient_restrictions: [] })
+  })
+
+  it('rejects missing arrays, duplicates, unknown groups, bad types and extra fields', async () => {
+    const cases = [
+      [{ allergy_group_ids: [1] }, 'ingredient_restrictions'],
+      [{ ingredient_restrictions: [] }, 'allergy_group_ids'],
+      [{ allergy_group_ids: [1, 1], ingredient_restrictions: [] }, 'allergy_group_ids'],
+      [{ allergy_group_ids: [999], ingredient_restrictions: [] }, 'allergy_group_ids'],
+      [{ allergy_group_ids: [], ingredient_restrictions: [{ ingredient_id: 1, type: 'ALLERGY' }, { ingredient_id: 1, type: 'AVOID' }] }, 'ingredient_restrictions'],
+      [{ allergy_group_ids: [], ingredient_restrictions: [{ ingredient_id: 1, type: 'MAYBE' }] }, 'ingredient_restrictions'],
+      [{ allergy_group_ids: [], ingredient_restrictions: [], extra: 1 }, 'extra'],
+    ]
+    for (const [body, field] of cases) {
+      const r = await put('/me/allergies', body)
+      expect(r.status).toBe(400)
+      expect(r.body.error.details.map((d) => d.field)).toContain(field)
+    }
+  })
+})
