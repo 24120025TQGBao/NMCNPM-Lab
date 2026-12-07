@@ -89,3 +89,14 @@ export const createPostSchema = z
       seen.add(key);
     });
   });
+
+
+  export const setReactionSchema = z.object({
+  value: z.literal('like').nullable()
+});
+
+export const createCommentSchema = z.object({
+  content: textField('Nội dung bình luận', {
+    max: 2000
+  })
+});
