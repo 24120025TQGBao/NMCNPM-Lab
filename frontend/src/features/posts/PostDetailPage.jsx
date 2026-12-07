@@ -45,7 +45,7 @@ export default function PostDetailPage() {
   if (state.status === 'loading') return <Spinner label={vi.post.loading} />
   if (state.status === 'unavailable') {
     return (
-      <EmptyState title={vi.post.unavailableTitle} action={<Button to="/">{vi.post.backToFeed}</Button>}>
+      <EmptyState title={vi.post.unavailableTitle} action={<Button to="/community">{vi.post.backToFeed}</Button>}>
         {vi.post.unavailableBody}
       </EmptyState>
     )
@@ -56,7 +56,7 @@ export default function PostDetailPage() {
         <Alert tone="error">{state.error}</Alert>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={retry}>{vi.post.retry}</Button>
-          <Button to="/" variant="secondary">{vi.post.backToFeed}</Button>
+          <Button to="/community" variant="secondary">{vi.post.backToFeed}</Button>
         </div>
       </div>
     )
@@ -68,7 +68,7 @@ export default function PostDetailPage() {
   return (
     <article className="max-w-3xl">
       {posted && <Alert tone="success" className="mb-4">{vi.createPost.posted}</Alert>}
-      <Button to="/" variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
+      <Button to="/community" variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
       <h1 className="font-serif text-[32px] leading-[38px] font-semibold break-words md:text-5xl md:leading-[56px]">{post.title}</h1>
       <div aria-hidden="true" className="mt-3 h-[5px] w-16 bg-lemon-gold" />
       {post.dish?.name && <p className="mt-4 font-semibold text-jungle-green">{vi.post.dish(post.dish.name)}</p>}
