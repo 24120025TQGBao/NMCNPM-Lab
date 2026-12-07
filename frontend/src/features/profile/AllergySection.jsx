@@ -6,7 +6,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
 import { vi } from '../../i18n/vi'
-import IngredientPicker from '../ingredient-match/components/IngredientPicker'
+import { IngredientSearchInput } from './IngredientSearchInput'
 
 const t = vi.profile.allergies
 const INPUT_ID = 'restriction-input'
@@ -161,7 +161,7 @@ export function AllergySection() {
 
       <h3 className="mt-6 font-semibold">{t.ingredientsTitle}</h3>
       <label htmlFor={INPUT_ID} className="mt-2 mb-1 block text-sm font-semibold">{t.ingredientInputLabel}</label>
-      <IngredientPicker inputId={INPUT_ID} placeholder={t.ingredientPlaceholder} disabled={submitting} onSelectIngredient={addIngredient} error={addError} />
+      <IngredientSearchInput id={INPUT_ID} placeholder={t.ingredientPlaceholder} disabled={submitting} onSelect={addIngredient} error={addError} />
       {restrictions.length === 0 ? (
         <p className="mt-3 text-ink-muted">{t.noRestrictions}</p>
       ) : (

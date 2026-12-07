@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapAllergies, mapAllergyGroup, mapDish, mapDishList, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
+import { mapAllergies, mapAllergyGroup, mapDish, mapIngredientOption, mapDishList, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
 
 describe('mapDish', () => {
   it('maps the DB-column shape returned by main', () => {
@@ -141,5 +141,17 @@ describe('allergy mappers', () => {
   it('maps an allergy group', () => {
     expect(mapAllergyGroup({ id: 2, slug: 'hai-san', name: 'Hải sản' })).toEqual({ id: 2, slug: 'hai-san', name: 'Hải sản' })
     expect(mapAllergyGroup({ id: 'x' })).toEqual({ id: null, slug: '', name: '' })
+  })
+})
+
+describe('mapIngredientOption (contract 7.2)', () => {
+  it('maps id, name and the pantry flag', () => {
+    expect(mapIngredientOption({ id: 5, name: 'Cà chua', is_basic_pantry: false })).toEqual({ id: 5, name: 'Cà chua', isBasicPantry: false })
+    expect(mapIngredientOption({ id: 9, name: 'Muối', is_basic_pantry: true }).isBasicPantry).toBe(true)
+  })
+  it('does not accept a non-integer id (it would be saved into allergy lists)', () => {
+    expect(mapIngredientOption({ id: '5', name: 'x' }).id).toBeNull()
+    expect(mapIngredientOption({ id: 0, name: 'x' }).id).toBeNull()
+    expect(mapIngredientOption(null)).toEqual({ id: null, name: '', isBasicPantry: false })
   })
 })

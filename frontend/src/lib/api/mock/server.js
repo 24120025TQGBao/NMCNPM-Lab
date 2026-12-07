@@ -2,7 +2,7 @@
 // import.meta.env.DEV và VITE_USE_MOCK === 'true'. Trả { status, body } đúng hình dạng contract thật
 // ({ data, meta } | { error: { code, message, details } }, snake_case) và đi qua cùng đường chuẩn hóa lỗi
 // như phản hồi thật. Dữ liệu mất khi tải lại trang.
-import { ALLERGY_GROUPS, CATEGORIES, COMMENTS, DISHES, POSTS, RECIPES, REACTIONS, REPORTS } from './seed'
+import { ALLERGY_GROUPS, CATEGORIES, COMMENTS, DISHES, INGREDIENTS, POSTS, RECIPES, REACTIONS, REPORTS } from './seed'
 
 const options = { latencyMs: 300 }
 let state = freshState()
@@ -56,6 +56,7 @@ const FAILURES = {
 }
 
 const clone = (v) => structuredClone(v)
+const foldVietnamese = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
 const nowIso = () => new Date().toISOString()
 const newId = () => state.nextId++ // id số nguyên như backend thật
 const isPositiveInt = (v) => Number.isSafeInteger(v) && v > 0
@@ -370,6 +371,19 @@ const routes = [
     }
     state.allergies[userId] = saved
     return ok(clone(saved))
+  }],
+  // Công khai. Tìm theo tiền tố, không phân biệt hoa thường và dấu (như contract 7.2). Dữ liệu giả.
+  ['GET', '/ingredients', ({ query }) => {
+    const search = typeof query?.search === 'string' ? query.search.trim() : ''
+    if (search.length < 1 || search.length > 50) return invalid('search', 'search phải có từ 1 đến 50 ký tự')
+    const limit = query?.limit === undefined ? 8 : Number(query.limit)
+    if (!Number.isInteger(limit) || limit < 1 || limit > 20) return invalid('limit', 'limit phải là số nguyên từ 1 đến 20')
+    const needle = foldVietnamese(search)
+    const found = INGREDIENTS
+      .filter((item) => foldVietnamese(item.name).startsWith(needle))
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+      .slice(0, limit)
+    return ok(clone(found))
   }],
   // Công khai. Dữ liệu giả vì backend chưa có endpoint này.
   ['GET', '/allergy-groups', () => ok(clone(ALLERGY_GROUPS))],

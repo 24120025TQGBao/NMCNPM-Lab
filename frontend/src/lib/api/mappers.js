@@ -136,6 +136,15 @@ export function mapReport(raw) {
   }
 }
 
+// GET /api/ingredients (contract 7.2): { id, name, is_basic_pantry }.
+export function mapIngredientOption(raw) {
+  return {
+    id: Number.isSafeInteger(raw?.id) && raw.id > 0 ? raw.id : null,
+    name: str(raw?.name) ?? '',
+    isBasicPantry: raw?.is_basic_pantry === true,
+  }
+}
+
 // Hồ sơ (contract 8.1): { display_name, avatar_url, dietary_notes }.
 export function mapProfile(raw) {
   return {

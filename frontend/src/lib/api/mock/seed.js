@@ -157,3 +157,6 @@ export const RECIPES = [
   rec(4, DISHES[2], 'Cơm tấm sườn nướng', 60, [ing('sườn', 4, 'miếng'), ing('gạo tấm', 300, 'g')], ['Ướp và nướng sườn.', 'Nấu cơm tấm.']),
   rec(5, DISHES[3], 'Bánh mì trứng', 15, [ing('bánh mì', 2, 'ổ'), ing('trứng', 2, 'quả')], [], true),
 ]
+
+// DỮ LIỆU GIẢ cho GET /ingredients của mock: lấy từ nguyên liệu trong công thức mẫu (ID trùng ID trong công thức mẫu, không phải ID thật).
+export const INGREDIENTS = [...ingredientIds].map(([name, id]) => ({ id, name: name.charAt(0).toUpperCase() + name.slice(1), is_basic_pantry: ['muối', 'nước mắm'].includes(name) }))

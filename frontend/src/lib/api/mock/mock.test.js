@@ -273,3 +273,21 @@ describe('profile and allergies routes (contract 8.1)', () => {
     }
   })
 })
+
+describe('GET /ingredients (contract 7.2)', () => {
+  it('searches by prefix, ignoring case and diacritics, and honors limit', async () => {
+    const r = await call('GET', '/ingredients', { query: { search: 'XUONG' } })
+    expect(r.status).toBe(200)
+    expect(r.body.data.map((i) => i.name)).toEqual(['Xương bò'])
+    expect(r.body.data[0]).toEqual({ id: expect.any(Number), name: 'Xương bò', is_basic_pantry: false })
+    const many = await call('GET', '/ingredients', { query: { search: 'h', limit: 1 } })
+    expect(many.body.data).toHaveLength(1)
+    expect((await call('GET', '/ingredients', { query: { search: 'zzz' } })).body).toEqual({ data: [] })
+  })
+  it('validates search and limit like the backend and needs no login', async () => {
+    expect((await call('GET', '/ingredients', { query: {} })).status).toBe(400)
+    expect((await call('GET', '/ingredients', { query: { search: 'x'.repeat(51) } })).status).toBe(400)
+    expect((await call('GET', '/ingredients', { query: { search: 'a', limit: 21 } })).status).toBe(400)
+    expect((await call('GET', '/ingredients', { query: { search: 'a', limit: 0 } })).status).toBe(400)
+  })
+})

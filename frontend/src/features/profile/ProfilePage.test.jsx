@@ -10,10 +10,9 @@ vi.mock('../../lib/api', async (orig) => ({
   ...(await orig()),
   me: { getProfile: vi.fn(), updateProfile: vi.fn(), getAllergies: vi.fn(), updateAllergies: vi.fn() },
   allergyGroups: { list: vi.fn() },
+  ingredients: { search: vi.fn() },
 }))
-vi.mock('../../api/ingredientsApi', () => ({ searchIngredients: vi.fn() }))
-const { me, allergyGroups } = await import('../../lib/api')
-const { searchIngredients } = await import('../../api/ingredientsApi')
+const { me, allergyGroups, ingredients } = await import('../../lib/api')
 
 const GROUPS = [
   { id: 1, slug: 'hai-san', name: 'Hải sản' },
@@ -21,6 +20,7 @@ const GROUPS = [
   { id: 3, slug: 'sua', name: 'Sữa' },
 ]
 const INGREDIENTS = [{ id: 7, name: 'Tôm', isBasicPantry: false }, { id: 8, name: 'Cà chua', isBasicPantry: false }]
+const norm = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const PROFILE = { displayName: 'Minh', avatarUrl: null, dietaryNotes: 'Ít cay' }
 const EMPTY_ALLERGIES = { allergyGroupIds: [], ingredientRestrictions: [] }
 const apiError = (status, body = null) => parseApiError(status, body)
@@ -46,7 +46,7 @@ beforeEach(() => {
   me.getAllergies.mockResolvedValue(EMPTY_ALLERGIES)
   allergyGroups.list.mockResolvedValue(GROUPS)
   refreshProfile.mockResolvedValue(undefined)
-  searchIngredients.mockImplementation(async ({ search }) => INGREDIENTS.filter((i) => i.name.toLowerCase().includes(search.toLowerCase())))
+  ingredients.search.mockImplementation(async (q) => INGREDIENTS.filter((i) => norm(i.name).startsWith(norm(q))))
 })
 
 describe('ProfilePage loading', () => {
@@ -229,6 +229,36 @@ describe('ProfilePage profile form', () => {
 })
 
 describe('ProfilePage allergies', () => {
+  it('searches ingredients through the real ingredients service with the typed text', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByText('Chưa có nguyên liệu nào trong danh sách.')
+    await user.type(within(allergySection()).getByLabelText('Thêm nguyên liệu'), 'tô')
+    await screen.findByRole('option', { name: 'Tôm' })
+    expect(ingredients.search).toHaveBeenLastCalledWith('tô', expect.objectContaining({ limit: 8, signal: expect.any(AbortSignal) }))
+  })
+
+  it('shows "no match" and a retryable hint when the search fails', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByText('Chưa có nguyên liệu nào trong danh sách.')
+    await user.type(within(allergySection()).getByLabelText('Thêm nguyên liệu'), 'zz')
+    expect(await screen.findByText('Không tìm thấy nguyên liệu này.')).toBeInTheDocument()
+    ingredients.search.mockRejectedValueOnce(apiError(500))
+    await user.type(within(allergySection()).getByLabelText('Thêm nguyên liệu'), 'z')
+    expect(await screen.findByText(/Không tải được gợi ý/)).toBeInTheDocument()
+  })
+
+  it('adds an ingredient with the keyboard (arrow keys then Enter)', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByText('Chưa có nguyên liệu nào trong danh sách.')
+    await user.type(within(allergySection()).getByLabelText('Thêm nguyên liệu'), 'c')
+    await screen.findByRole('option', { name: 'Cà chua' })
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(await screen.findByLabelText('Loại hạn chế của Cà chua')).toHaveValue('ALLERGY')
+  })
+
   async function ready() {
     renderPage()
     await screen.findByRole('button', { name: 'Hải sản' })
