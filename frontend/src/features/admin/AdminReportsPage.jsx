@@ -138,6 +138,12 @@ export default function AdminReportsPage() {
     } catch (err) {
       const described = describeAdminError(err, 'resolve')
       if (described.kind === 'unauthorized') { navigate(loginUrl); return }
+      if (described.kind === 'gone' && decision === 'RESOLVED') {
+        // 404 khi ẩn: đích đã bị ẩn (có thể bởi báo cáo khác) hoặc báo cáo không còn chờ. Giữ dòng, gợi ý chọn Bỏ qua.
+        setDialog(null)
+        setNotice({ tone: 'warning', text: t.notice.targetHidden })
+        return
+      }
       if (described.kind === 'gone') {
         setDialog(null)
         setNotice({ tone: 'warning', text: t.notice.gone })

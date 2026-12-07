@@ -221,7 +221,31 @@ describe('AdminReportsPage resolve and dismiss', () => {
     expect(within(dialog()).getByRole('button', { name: 'Bỏ qua báo cáo' })).toBeEnabled()
   })
 
-  it('on 404 tells the admin the report is gone and reloads the list', async () => {
+  it('on 404 while hiding, keeps the row and suggests "Bỏ qua" (content may be hidden by another report)', async () => {
+    const user = userEvent.setup()
+    admin.listReports.mockResolvedValue(pageOf([report(2), report(1)]))
+    admin.resolveReport.mockRejectedValueOnce(apiError(404, { error: { code: 'NOT_FOUND', message: '' } }))
+    admin.resolveReport.mockResolvedValueOnce({ id: 1, status: 'DISMISSED' })
+    renderPage()
+    expect(await screen.findByText('Trang 1 / 1 · 2 báo cáo')).toBeInTheDocument()
+    await user.click(within(row(1)).getByRole('button', { name: 'Ẩn nội dung' }))
+    await typeReason(user, 'Vi phạm')
+    await user.click(within(dialog()).getByRole('button', { name: 'Ẩn nội dung' }))
+    expect(await screen.findByText('Nội dung có thể đã bị ẩn bởi báo cáo khác. Hãy chọn Bỏ qua.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // Dòng được giữ lại, không tải lại, total không đổi.
+    expect(row(1)).toBeInTheDocument()
+    expect(screen.getByText('Trang 1 / 1 · 2 báo cáo')).toBeInTheDocument()
+    expect(admin.listReports).toHaveBeenCalledTimes(1)
+    // Admin chọn Bỏ qua thì xử lý được bình thường.
+    await user.click(within(row(1)).getByRole('button', { name: 'Bỏ qua' }))
+    await typeReason(user, 'Đã bị ẩn')
+    await user.click(within(dialog()).getByRole('button', { name: 'Bỏ qua báo cáo' }))
+    await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Báo cáo #1' })).not.toBeInTheDocument())
+    expect(admin.resolveReport).toHaveBeenLastCalledWith(1, { decision: 'DISMISSED', reason: 'Đã bị ẩn' })
+  })
+
+  it('on 404 while dismissing, tells the admin the report is gone and reloads the list', async () => {
     const user = userEvent.setup()
     admin.listReports
       .mockResolvedValueOnce(pageOf([report(1)]))
@@ -229,9 +253,9 @@ describe('AdminReportsPage resolve and dismiss', () => {
     admin.resolveReport.mockRejectedValue(apiError(404, { error: { code: 'NOT_FOUND', message: '' } }))
     renderPage()
     await screen.findByRole('list', { name: 'Danh sách báo cáo' })
-    await user.click(within(row(1)).getByRole('button', { name: 'Ẩn nội dung' }))
+    await user.click(within(row(1)).getByRole('button', { name: 'Bỏ qua' }))
     await typeReason(user, 'ok')
-    await user.click(within(dialog()).getByRole('button', { name: 'Ẩn nội dung' }))
+    await user.click(within(dialog()).getByRole('button', { name: 'Bỏ qua báo cáo' }))
     expect(await screen.findByText('Báo cáo đã được xử lý hoặc không còn. Danh sách đã được tải lại.')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(await screen.findByText('Không có báo cáo nào')).toBeInTheDocument()

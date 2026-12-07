@@ -253,6 +253,7 @@ export const vi = {
       locked: (name) => `Đã khóa tài khoản${name ? ` "${name}"` : ''}.`,
       unlocked: 'Đã mở khóa tài khoản.',
       gone: 'Báo cáo đã được xử lý hoặc không còn. Danh sách đã được tải lại.',
+      targetHidden: 'Nội dung có thể đã bị ẩn bởi báo cáo khác. Hãy chọn Bỏ qua.',
     },
     errors: {
       forbidden: 'Bạn không có quyền thực hiện thao tác này.',

@@ -18,7 +18,7 @@
 | 9 | Chưa có API liệt kê tài khoản bị khóa. | FE16 thêm ô "Mở khóa theo mã" (nhập UUID + lý do). | Hương |
 | 10 | Giới hạn độ sâu bình luận (PO03 mục 4) vẫn mở. FE giả định tối đa 3 cấp. | Cần cả nhóm chốt. | Cả nhóm |
 | 11 | Sau khi `RESOLVED` một báo cáo `POST`, bài bị ẩn nên `GET /api/posts/:id` trả 404 và FE không còn lấy được `author.id` để khóa tác giả. Đề xuất `target_author_id` (cùng #8) để khóa được cả sau khi ẩn. | FE16: nút "Khóa tác giả" chỉ ở báo cáo `PENDING`; admin phải khóa trước khi ẩn bài. | Hương |
-| 12 | `PUT /api/admin/reports/:id/resolution` chưa nói rõ `RESOLVED` có xử lý luôn các báo cáo `PENDING` khác cùng đích hay không. | FE16 không giả định: chỉ cập nhật dòng vừa xử lý; báo cáo còn lại nếu đã hết hiệu lực thì 404 và FE tải lại danh sách. | Hương (ghi rõ trong contract) |
+| 12 | `PUT /api/admin/reports/:id/resolution` chưa nói rõ hành vi khi **một đích có nhiều báo cáo**: `RESOLVED` có xử lý luôn các báo cáo `PENDING` khác cùng đích không, và báo cáo còn lại sẽ trả gì (404?). **Cần Hương xác nhận và ghi vào contract.** | FE16 không giả định: chỉ cập nhật dòng vừa xử lý. Khi `RESOLVED` trả 404, FE giữ dòng và hiện "Nội dung có thể đã bị ẩn bởi báo cáo khác. Hãy chọn Bỏ qua."; khi `DISMISSED` trả 404 thì tải lại danh sách. | Hương |
 
 **Phía frontend đã có sẵn nhưng lệch contract (sẽ sửa ở các phase sau):** `mapReport` đọc `excerpt`, `report_count`, `resolution{...}` mà contract không có (contract trả `reporter_id`, `resolved_by`, `resolved_at`, `resolution_reason`); `services/admin.js` còn `hideContent` và mock `/admin/content/:type/:id/hide` theo giả định cũ.
 
@@ -74,4 +74,4 @@ Các mục Phase 1 trở đi sẽ được điền khi làm.
 
 **Giới hạn đã biết:** xem mục 1 #8, #11, #12. `PUT .../resolution` chỉ trả `{ id, status }` nên dòng cập nhật tại chỗ để `resolvedBy = null` (đến khi tải lại).
 
-**Kết quả `lint/test/build` (so với gốc Phase 0):** lint 0 lỗi, cùng 4 cảnh báo; test 30 file, **278 pass** (gốc 29 file, 238); build OK, bản production không chứa mock. Chưa chụp ảnh: chế độ mock vẫn cần phiên Supabase thật (`auth: true`), nên chưa chạy được `npm run dev` ở môi trường này.
+**Kết quả `lint/test/build` (so với gốc Phase 0):** lint 0 lỗi, cùng 4 cảnh báo; test 30 file, **279 pass** (gốc 29 file, 238); build OK, bản production không chứa mock. Chưa chụp ảnh. Để chụp: cần **backend đang chạy** (trang đăng nhập gọi `GET /api/me` để lấy hồ sơ, không có thì không vào được) và đăng nhập bằng tài khoản có `nguoi_dung.vai_tro = 'ADMIN'`; sau đó chạy `VITE_USE_MOCK=true npm run dev` để dữ liệu báo cáo lấy từ mock (mock coi mọi người đã đăng nhập là admin, nhưng `RequireRole` vẫn đọc `vai_tro` từ `/api/me` thật).
