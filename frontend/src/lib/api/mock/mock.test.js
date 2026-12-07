@@ -123,29 +123,64 @@ describe('create post', () => {
 describe('reactions, comments, reports', () => {
   const postId = 1
 
-  it('sets, switches and clears a reaction with updated counts', async () => {
-    const before = (await call('GET', `/posts/${postId}`)).body.data
-    const liked = (await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })).body.data
-    expect(liked).toMatchObject({ my_reaction: 'like', like_count: before.like_count + 1 })
-    const switched = (await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'dislike' } })).body.data
-    expect(switched).toMatchObject({ my_reaction: 'dislike', like_count: before.like_count, dislike_count: before.dislike_count + 1 })
-    const cleared = (await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: null } })).body.data
-    expect(cleared).toMatchObject({ my_reaction: null, dislike_count: before.dislike_count })
+  it('likes and un-likes like BE19: only like or null, returns { my_reaction, like_count } without dislike_count', async () => {
+    const before = (await call('GET', `/posts/${postId}`, { session: alice })).body.data
+    expect(before).toMatchObject({ my_reaction: null })
+    expect(before).toHaveProperty('share_count')
+    const liked = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
+    expect(liked.body.data).toEqual({ my_reaction: 'like', like_count: before.like_count + 1 })
+    const again = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
+    expect(again.body.data.like_count).toBe(before.like_count + 1) // đặt lại đúng giá trị: số đếm không đổi
+    expect((await call('GET', `/posts/${postId}`, { session: alice })).body.data).toMatchObject({ my_reaction: 'like', like_count: before.like_count + 1 })
+    expect((await call('GET', `/posts/${postId}`)).body.data.my_reaction).toBeNull() // khách
+    const cleared = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: null } })
+    expect(cleared.body.data).toEqual({ my_reaction: null, like_count: before.like_count })
+    expect((await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'dislike' } })).status).toBe(400)
     expect((await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'love' } })).status).toBe(400)
     expect((await call('PUT', `/posts/${postId}/reaction`, { body: { value: 'like' } })).status).toBe(401)
+    expect((await call('PUT', '/posts/999999/reaction', { session: alice, body: { value: 'like' } })).status).toBe(404)
   })
 
-  it('rejects blank comments, marks edited ones, and only lets the author change them', async () => {
-    expect((await call('POST', `/posts/${postId}/comments`, { session: alice, body: { content: '   ' } })).status).toBe(400)
-    const c = (await call('POST', `/posts/${postId}/comments`, { session: alice, body: { content: 'Hay quá' } })).body.data
-    expect(c.edited_at).toBeNull()
-    expect((await call('PATCH', `/comments/${c.id}`, { session: bob, body: { content: 'x' } })).status).toBe(403)
-    const edited = (await call('PATCH', `/comments/${c.id}`, { session: alice, body: { content: 'Rất hay' } })).body.data
-    expect(edited.edited_at).not.toBeNull()
-    expect((await call('DELETE', `/comments/${c.id}`, { session: bob })).status).toBe(403)
-    expect((await call('DELETE', `/comments/${c.id}`, { session: alice })).status).toBe(204)
-    const list = (await call('GET', `/posts/${postId}/comments`, { query: {} })).body
-    expect(list.data.some((x) => x.id === c.id)).toBe(false)
+  it('creates comments with parent_id like contract 8.5 and validates content and parent', async () => {
+    const post = (body, session = alice, id = postId) => call('POST', `/posts/${id}/comments`, { session, body })
+    expect((await post({ content: '   ' })).status).toBe(400)
+    expect((await post({ content: 'x'.repeat(2001) })).status).toBe(400)
+    expect((await post({ content: 'x'.repeat(2000) })).status).toBe(201)
+    expect((await post({ content: 'Hay quá' }, undefined)).status).toBe(201)
+    expect((await call('POST', `/posts/${postId}/comments`, { body: { content: 'x' } })).status).toBe(401)
+    const root = (await post({ content: 'Gốc' })).body.data
+    expect(root).toMatchObject({ post_id: postId, parent_id: null, author: { display_name: 'Alice' } })
+    const reply = (await post({ content: 'Trả lời', parent_id: root.id }, bob)).body.data
+    expect(reply.parent_id).toBe(root.id)
+    for (const bad of [999999, 'x', 0, -1]) {
+      const r = await post({ content: 'x', parent_id: bad })
+      expect(r.status).toBe(400)
+      expect(r.body.error.details[0].field).toBe('parent_id')
+    }
+    // Cha thuộc bài khác thì 400.
+    expect((await post({ content: 'x', parent_id: 303 })).status).toBe(400)
+    const list = (await call('GET', `/posts/${postId}/comments`, { query: { limit: 50 } })).body
+    expect(list.data.find((c) => c.id === reply.id)).toMatchObject({ parent_id: root.id })
+    expect(list.data.every((c) => 'parent_id' in c)).toBe(true)
+    const times = list.data.map((c) => c.created_at)
+    expect(times).toEqual([...times].sort())
+  })
+
+  it('shares a post: requires login, counts each call, returns the post URL', async () => {
+    expect((await call('POST', `/posts/${postId}/share`)).status).toBe(401)
+    const first = await call('POST', `/posts/${postId}/share`, { session: alice })
+    expect(first.body.data).toMatchObject({ share_count: 1, share_url: expect.stringContaining(`/posts/${postId}`) })
+    expect((await call('POST', `/posts/${postId}/share`, { session: bob })).body.data.share_count).toBe(2)
+    expect((await call('GET', `/posts/${postId}`)).body.data.share_count).toBe(2)
+    expect((await call('POST', '/posts/999999/share', { session: alice })).status).toBe(404)
+  })
+
+  it('has a four-level seed thread and no longer has PATCH/DELETE comment routes', async () => {
+    const list = (await call('GET', '/posts/1/comments', { query: { limit: 50 } })).body.data
+    const parent = Object.fromEntries(list.map((c) => [c.id, c.parent_id]))
+    expect([parent[301], parent[305], parent[306], parent[307]]).toEqual([null, 301, 305, 306])
+    expect((await call('PATCH', '/comments/301', { session: alice, body: { content: 'x' } })).status).toBe(404)
+    expect((await call('DELETE', '/comments/301', { session: alice })).status).toBe(404)
   })
 
   it('returns 409 for a duplicate report by the same user', async () => {

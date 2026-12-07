@@ -118,11 +118,15 @@ export const REACTIONS = {
   [21]: { [USERS.hung.id]: 'like' },
 }
 
+// Danh sách phẳng có parent_id (contract 8.5). Bài 1 có chuỗi 4 cấp (301 → 305 → 306 → 307) để thử thụt tối đa 3 cấp.
 export const COMMENTS = [
-  { id: 301, post_id: 1, author: USERS.lan, content: 'Mình làm theo và nước dùng rất trong, cảm ơn bạn!', created_at: day(7, 8), edited_at: null },
-  { id: 302, post_id: 1, author: USERS.hung, content: 'Có thể thay xương ống bằng xương đuôi không?', created_at: day(7, 10), edited_at: day(7, 11) },
-  { id: 303, post_id: 4, author: USERS.minh, content: 'Sườn ướp qua đêm đúng là khác hẳn.', created_at: day(9, 9), edited_at: null },
-  { id: 304, post_id: 21, author: USERS.thao, content: 'Đã thử, đồng ý với đánh giá này.', created_at: day(10, 9), edited_at: null },
+  { id: 301, post_id: 1, parent_id: null, author: USERS.lan, content: 'Mình làm theo và nước dùng rất trong, cảm ơn bạn!', created_at: day(7, 8), edited_at: null },
+  { id: 302, post_id: 1, parent_id: null, author: USERS.hung, content: 'Có thể thay xương ống bằng xương đuôi không?', created_at: day(7, 10), edited_at: day(7, 11) },
+  { id: 303, post_id: 4, parent_id: null, author: USERS.minh, content: 'Sườn ướp qua đêm đúng là khác hẳn.', created_at: day(9, 9), edited_at: null },
+  { id: 304, post_id: 21, parent_id: null, author: USERS.thao, content: 'Đã thử, đồng ý với đánh giá này.', created_at: day(10, 9), edited_at: null },
+  { id: 305, post_id: 1, parent_id: 301, author: USERS.minh, content: 'Vui vì bạn thích! Nhớ chần xương kỹ nhé.', created_at: day(7, 9), edited_at: null },
+  { id: 306, post_id: 1, parent_id: 305, author: USERS.lan, content: 'Chần bao lâu thì vừa bạn?', created_at: day(7, 12), edited_at: null },
+  { id: 307, post_id: 1, parent_id: 306, author: USERS.minh, content: 'Khoảng 5 phút là đủ.', created_at: day(7, 13), edited_at: null },
 ]
 
 // Báo cáo ban đầu (cho màn hình quản trị): bài bị ẩn đã được xử lý, một bình luận đang chờ.

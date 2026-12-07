@@ -7,6 +7,8 @@ import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Spinner } from '../../components/ui/Spinner'
 import { vi } from '../../i18n/vi'
+import { CommentsSection } from './CommentsSection'
+import { PostInteractions } from './PostInteractions'
 
 // 404 (không tồn tại, bị ẩn, bị xóa) và 400 (id không phải số nguyên dương) đều hiện như không còn khả dụng.
 const isUnavailable = (err) => err?.status === 404 || err?.status === 400
@@ -77,6 +79,7 @@ export default function PostDetailPage() {
         {when && <> · <time dateTime={post.createdAt}>{when}</time></>}
       </p>
       {body && <p className="mt-6 break-words whitespace-pre-line">{body}</p>}
+      <PostInteractions key={`like-${post.id}`} post={post} />
 
       <section aria-labelledby="post-ingredients" className="mt-8">
         <h2 id="post-ingredients" className="font-serif text-2xl font-semibold">{vi.post.ingredients}</h2>
@@ -118,6 +121,8 @@ export default function PostDetailPage() {
           </ol>
         )}
       </section>
+
+      <CommentsSection key={`comments-${post.id}`} postId={post.id} />
     </article>
   )
 }

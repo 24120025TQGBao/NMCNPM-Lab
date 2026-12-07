@@ -11,6 +11,9 @@ export function PostCard({ post }) {
   const meta = [
     post.ingredientCount > 0 ? vi.post.ingredientCount(post.ingredientCount) : null,
     post.stepCount > 0 ? vi.post.stepCount(post.stepCount) : null,
+    // Số đếm chỉ hiện khi API có trả (null là chưa biết, không hiện 0).
+    post.likeCount != null ? vi.post.interactions.likeCount(post.likeCount) : null,
+    post.commentCount != null ? vi.post.interactions.commentCount(post.commentCount) : null,
   ].filter(Boolean)
   return (
     <li className="overflow-hidden rounded-card border border-border bg-white shadow-card">
