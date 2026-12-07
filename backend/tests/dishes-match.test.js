@@ -7,10 +7,33 @@ import { createDishesMatchRouter } from '../src/routes/dishes-match.routes.js';
 // hỗ trợ order()/range() như PostgREST để chạy cả truy vấn đếm nguyên liệu lẫn truy vấn lọc Q4.
 function createFakeClient({ pages = [[]], rpcError = null, ingredients = [], images = {}, failTable = null } = {}) {
   const queries = [];
-  const rpc = vi.fn(async (_name, args) => {
-    if (rpcError) return { data: null, error: rpcError };
-    return { data: pages[args.p_offset / 500] ?? [], error: null };
-  });
+  const rpc = vi.fn(async (name, args) => {
+  if (name === 'recipe_allergy_assessment') {
+    return {
+      data: [{
+        excluded: false,
+        unknown_ingredient_ids: []
+      }],
+      error: null
+    };
+  }
+
+  if (name !== 'match_dishes_v2') {
+    throw new Error(`Unexpected RPC: ${name}`);
+  }
+
+  if (rpcError) {
+    return {
+      data: null,
+      error: rpcError
+    };
+  }
+
+  return {
+    data: pages[args.p_offset / 500] ?? [],
+    error: null
+  };
+});
 
   const from = vi.fn(table => {
     const filters = [];
@@ -62,7 +85,12 @@ const miss = (id, name, role = 'SECONDARY') => ({ ma_nl: id, ten_nl: name, role,
 
 // Một dòng của match_dishes (cột đúng như migration 202611220001).
 function row(dishId, recipeId, missing, extra = {}) {
-  const readiness = missing.length === 0 ? 'COOK_NOW' : missing.length <= 2 ? 'MISSING_1_2' : 'NEED_SHOPPING';
+  const readiness = missing.length === 0
+    ? 'COOK_NOW'
+    : missing.length <= 2
+      ? 'MISSING_1_2'
+      : 'NEED_SHOPPING';
+
   return {
     ma_mon: dishId,
     ten_mon: `Món ${dishId}`,
@@ -75,6 +103,7 @@ function row(dishId, recipeId, missing, extra = {}) {
     missing_ingredients: missing,
     readiness,
     is_incomplete: false,
+    unknown_allergy_ingredients: [],
     ...extra
   };
 }
@@ -119,13 +148,21 @@ describe('GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dis
       expect(response.body.data[0]).toEqual({
         id: 1,
         name: 'Món 1',
+        recipe_id: 101,
         image_url: 'https://img/1.jpg',
         match_ratio: 0.6667,
         have_count: 2,
         total_count: 3,
-        missing: [{ id: 3, name: 'Hành lá', role: 'SECONDARY' }],
+        missing: [
+          {
+            id: 3,
+            name: 'Hành lá',
+            role: 'SECONDARY'
+          }
+        ],
         readiness: 'MISSING_1_2',
-        is_incomplete: false
+        is_incomplete: false,
+        unknown_allergy_ingredient_ids: []
       });
     });
 
@@ -312,8 +349,20 @@ describe('GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dis
       await get(app, 'ingredients=46&pantry=false');
 
       expect(rpc.mock.calls.map(call => call[1])).toEqual([
-        { p_ingredient_ids: [46], p_include_pantry: false, p_limit: 500, p_offset: 0 },
-        { p_ingredient_ids: [46], p_include_pantry: false, p_limit: 500, p_offset: 500 }
+        {
+          p_ingredient_ids: [46],
+          p_include_pantry: false,
+          p_limit: 500,
+          p_offset: 0,
+          p_allergy_group_ids: []
+        },
+        {
+          p_ingredient_ids: [46],
+          p_include_pantry: false,
+          p_limit: 500,
+          p_offset: 500,
+          p_allergy_group_ids: []
+        }
       ]);
     });
 
