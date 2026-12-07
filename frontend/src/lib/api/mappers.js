@@ -116,24 +116,26 @@ export function mapComment(raw) {
   }
 }
 
+// Contract 8.3. Không có excerpt/số lần báo cáo: giao diện chỉ hiện liên kết tới đích.
+// status: 'PENDING' | 'RESOLVED' | 'DISMISSED'. Trường chưa xử lý là null.
 export function mapReport(raw) {
   return {
     id: raw?.id ?? null,
     targetType: str(raw?.target_type), // 'POST' | 'COMMENT'
     targetId: raw?.target_id ?? null,
-    excerpt: str(raw?.excerpt) ?? '',
     reason: str(raw?.reason) ?? '',
-    reportCount: count(raw?.report_count) || 1,
+    status: str(raw?.status) ?? 'PENDING',
+    reporterId: str(raw?.reporter_id),
+    resolvedBy: str(raw?.resolved_by),
+    resolvedAt: str(raw?.resolved_at),
+    resolutionReason: str(raw?.resolution_reason),
     createdAt: str(raw?.created_at),
-    status: str(raw?.status) ?? 'PENDING', // 'PENDING' | 'RESOLVED'
-    resolution: raw?.resolution
-      ? {
-        handledBy: str(raw.resolution.handled_by) ?? '',
-        handledAt: str(raw.resolution.handled_at),
-        reason: str(raw.resolution.reason) ?? '',
-      }
-      : null,
   }
+}
+
+// Kết quả PUT /admin/reports/:id/resolution và PUT /admin/users/:id/status: { id, status }.
+export function mapModerationResult(raw) {
+  return { id: raw?.id ?? null, status: str(raw?.status) }
 }
 
 export function mapRecipeSummary(raw) {
