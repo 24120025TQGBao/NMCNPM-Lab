@@ -5,6 +5,7 @@ import { withRedirect } from '../../lib/redirect'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
+import { useAllergyFilter } from '../allergy/useAllergyFilter'
 import { vi } from '../../i18n/vi'
 import { IngredientSearchInput } from './IngredientSearchInput'
 
@@ -19,6 +20,7 @@ function chipClass(pressed) {
 
 export function AllergySection() {
   const navigate = useNavigate()
+  const { profileChanged } = useAllergyFilter() // FE14: kết quả gợi ý đã lọc theo hồ sơ cũ phải bị xóa
   const { pathname, search } = useLocation()
   const loginUrl = withRedirect('/login', pathname + search)
 
@@ -107,6 +109,7 @@ export function AllergySection() {
       setSelected(data.allergyGroupIds)
       setRestrictions(data.ingredientRestrictions)
       setSaved(true)
+      profileChanged()
     } catch (err) {
       if (err.status === 401) { navigate(loginUrl); return }
       if (err.status === 409) { setFormError(vi.profile.missing); return }

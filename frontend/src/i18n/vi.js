@@ -76,6 +76,20 @@ export const vi = {
     empty: 'Chưa có món nào. Thêm dữ liệu mẫu trong supabase/seed.sql để bắt đầu.',
     noDescription: 'Chưa có mô tả.',
   },
+  // FE14 (PO03 mục 3): KHÔNG dùng chữ khẳng định món "an toàn". Tối đa chỉ nói "Không thấy nguyên liệu bạn đã chọn".
+  allergyFilter: {
+    barTitle: 'Nhóm dị ứng cần tránh',
+    barHint: 'Món có nguyên liệu thuộc nhóm bạn chọn sẽ bị loại khỏi kết quả. Lựa chọn chỉ lưu trong tab trình duyệt này.',
+    groupsLoading: 'Đang tải nhóm dị ứng…',
+    groupsFailed: 'Chưa tải được danh sách nhóm dị ứng.',
+    retry: 'Thử lại',
+    clear: 'Bỏ chọn tất cả',
+    unknownGroup: (id) => `Nhóm #${id}`,
+    profileActive: 'Đang lọc theo hồ sơ của bạn',
+    profileLink: 'Xem hồ sơ dị ứng',
+    notFound: 'Không thấy nguyên liệu bạn đã chọn',
+    unknown: 'Chưa xác định được nguyên liệu này có chứa chất dị ứng bạn đã chọn hay không',
+  },
   ingredientMatch: {
     incompleteDish: 'Chưa đủ dữ liệu thành phần để kết luận',
   },

@@ -1,10 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { getSuggestions } from '../../api/suggestionsApi'
 import { useSuggestSession } from './SuggestSessionContext'
+import { useAllergyFilter } from '../allergy/useAllergyFilter'
 
 export function useDishSuggestions() {
   const { state, dispatch } = useSuggestSession()
   const { chips, region, history, index, skippedIds } = state.suggest
+  // FE14: bộ lọc dị ứng. Chưa sẵn sàng (đang khôi phục phiên đăng nhập, hoặc kết quả cũ chưa được xóa) thì không gọi API.
+  const allergy = useAllergyFilter()
+  const { ready, filterKey, groupIds, authenticated } = allergy
+  const filterKeyRef = useRef(filterKey)
+  useEffect(() => { filterKeyRef.current = filterKey })
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -21,6 +27,8 @@ export function useDishSuggestions() {
       const currentChips = customChips !== undefined ? customChips : chips
       const currentRegion = customRegion !== undefined ? customRegion : region
       const baseHistory = freshSession ? [] : history
+      if (!ready) return
+      const keyAtStart = filterKeyRef.current
 
       setLoading(true)
       setError(null)
@@ -34,9 +42,13 @@ export function useDishSuggestions() {
           random,
           limit: 1,
           vung_mien: currentRegion,
+          allergyGroupIds: groupIds,
+          authenticated,
         })
 
         if (currentReqId !== requestIdRef.current) return
+        // Bộ lọc dị ứng đã đổi trong lúc chờ: bỏ kết quả cũ (vòng tự gọi lại sẽ lấy theo bộ lọc mới).
+        if (filterKeyRef.current !== keyAtStart) return
 
         if (!dishes || dishes.length === 0) {
           setIsExhausted(true)
@@ -51,7 +63,7 @@ export function useDishSuggestions() {
           }
         }
       } catch (err) {
-        if (currentReqId === requestIdRef.current) {
+        if (currentReqId === requestIdRef.current && filterKeyRef.current === keyAtStart) {
           setError(err?.message || 'Không thể tải gợi ý món ăn')
         }
       } finally {
@@ -60,15 +72,15 @@ export function useDishSuggestions() {
         }
       }
     },
-    [chips, region, history, dispatch]
+    [chips, region, history, dispatch, ready, groupIds, authenticated]
   )
 
   // Vào tab lần đầu nếu chưa có history thì tự gọi (FR-10)
   useEffect(() => {
-    if (history.length === 0 && !isExhausted && !loading && !error) {
+    if (ready && history.length === 0 && !isExhausted && !loading && !error) {
       fetchNewDish()
     }
-  }, [history.length, isExhausted, loading, error, fetchNewDish])
+  }, [ready, history.length, isExhausted, loading, error, fetchNewDish])
 
   // Gợi ý khác / Bỏ qua (FR-12, FR-14)
   const nextDish = useCallback(
@@ -151,7 +163,7 @@ export function useDishSuggestions() {
     setIsExhausted(false)
   }, [])
 
-  const currentDish = index >= 0 && index < history.length ? history[index] : null
+  const currentDish = ready && index >= 0 && index < history.length ? history[index] : null
   const isCurrentSkipped = currentDish ? skippedIds.includes(currentDish.id) : false
 
   return {
@@ -161,7 +173,7 @@ export function useDishSuggestions() {
     region,
     history,
     index,
-    loading,
+    loading: loading || !ready,
     error,
     isExhausted,
     nextDish,

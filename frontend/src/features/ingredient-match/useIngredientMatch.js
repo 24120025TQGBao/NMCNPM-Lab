@@ -1,11 +1,17 @@
-import { useState, useCallback, useMemo, useRef } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { matchDishes } from '../../api/dishMatchApi'
 import { useSuggestSession } from '../suggest/SuggestSessionContext'
 import { groupMatchResults } from './groupMatchResults'
+import { useAllergyFilter } from '../allergy/useAllergyFilter'
 
 export function useIngredientMatch() {
   const { state, dispatch } = useSuggestSession()
-  const { ingredients, pantry, results, queryKey } = state.match
+  const { ingredients, pantry, queryKey } = state.match
+  // FE14: kết quả của bộ lọc dị ứng khác (hoặc chưa được xóa) không được hiện ra.
+  const { ready, filterKey, groupIds, authenticated } = useAllergyFilter()
+  const results = ready ? state.match.results : null
+  const filterKeyRef = useRef(filterKey)
+  useEffect(() => { filterKeyRef.current = filterKey })
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -54,6 +60,8 @@ export function useIngredientMatch() {
       if (ingredients.length === 0) {
         return { success: false, reason: 'EMPTY_INGREDIENTS' }
       }
+      if (!ready) return { success: false, reason: 'ALLERGY_FILTER_LOADING' }
+      const keyAtStart = filterKeyRef.current
 
       const currentPantry = overridePantry !== undefined ? overridePantry : pantry
       const sortedIds = ingredients.map((i) => i.id).sort((a, b) => a - b)
@@ -77,9 +85,16 @@ export function useIngredientMatch() {
         const data = await matchDishes({
           ingredients: sortedIds,
           pantry: currentPantry,
+          allergyGroupIds: groupIds,
+          authenticated,
           signal: controller.signal,
         })
 
+        if (filterKeyRef.current !== keyAtStart) {
+          // Bộ lọc dị ứng đổi trong lúc chờ: bỏ kết quả cũ, người dùng bấm tìm lại.
+          if (!controller.signal.aborted) setLoading(false)
+          return { success: false, reason: 'ALLERGY_FILTER_CHANGED' }
+        }
         if (!controller.signal.aborted) {
           dispatch({
             type: 'SET_MATCH_RESULTS',
@@ -96,7 +111,7 @@ export function useIngredientMatch() {
         }
       }
     },
-    [ingredients, pantry, results, queryKey, dispatch]
+    [ingredients, pantry, results, queryKey, dispatch, ready, groupIds, authenticated]
   )
 
   // Đổi trạng thái tủ bếp cơ bản (FR-32)
