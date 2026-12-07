@@ -51,3 +51,35 @@ Hiện trạng đã đọc, ảnh hưởng tới các phase sau:
 - Mock server đã có các route reaction/comments/reports/admin theo giả định cũ, cần chỉnh theo contract ở Phase 2 và 4.
 
 Các mục Phase 1 trở đi sẽ được điền khi làm.
+
+### Phase 1 — FE12 và FE15 (nhánh `linh/fe12-fe15-verify`)
+
+#### FE12 (KAN-268) — chỉ kiểm tra, không sửa code
+
+Commit của Hương: `4389256`. Chạy `CreatePostPage.test.jsx` và `postFormValidation.test.js`: pass (nằm trong 80 test của nhóm `features/posts` + `features/auth` + `redirect`).
+
+| Tiêu chí nghiệm thu | Kết quả | Bằng chứng |
+|---|---|---|
+| Không tick nguyên liệu chính thì không cho gửi, có thông báo rõ | **Đạt** | Test `blocks an otherwise valid recipe without a selected primary ingredient`: không gọi `posts.create`, hiện "Chọn ít nhất một nguyên liệu chính." trong nhóm Nguyên liệu (`role="alert"`, được focus). `postFormValidation.test.js`: `requires an explicit primary on the ingredient list`. |
+| Gửi đúng `role` | **Đạt** | Test `submits the chosen roles...`: `posts.create` nhận `PRIMARY`/`SECONDARY` đúng từng dòng. `mappers.test.js`: `toCreatePostBody` đổi sang `role` snake_case đúng contract 8.4. Role gắn đúng dòng sau khi xóa dòng (test `keeps checked and unchecked roles attached...`). |
+| Lỗi 400 từ backend (`details[].field = ingredients`) hiện đúng chỗ | **Đạt** | Test `shows the backend ingredients error in the group...`. |
+| "Bài nháp cũ không mất dữ liệu" | **Đạt một phần, tiêu chí chưa rõ nghĩa** | Xem bên dưới. |
+
+Về "bài nháp cũ không mất dữ liệu": code hiện **không có tính năng nháp** (form không gửi `status`, `/me/drafts` vẫn là trang "Đang xây dựng"). Những gì kiểm tra được:
+- Dữ liệu đang nhập **không mất** khi gửi lỗi 400, 5xx, mất mạng, hoặc đóng hộp thoại đăng nhập lại (các test `keeps all data...`, `keeps the form when the re-login dialog is cancelled`). Lỗi 401 gửi lại được mà không phải gõ lại.
+- Rời trang khi còn dữ liệu chưa gửi thì có hỏi xác nhận (`useBlocker` + `beforeunload`).
+- Bài **đã đăng** từ trước, thiếu `role`, vẫn hiển thị bình thường: `mapIngredient` mặc định `SECONDARY` (`mappers.test.js` dòng 55).
+
+Điểm cần bạn hoặc Hương xác nhận: AC này nghĩa là (a) bài đã đăng cũ không bị lỗi, (b) dữ liệu form không mất khi lỗi, hay (c) có bản nháp lưu lại? Nếu là (c) thì chưa làm và cũng chưa có API nháp trong contract.
+
+Thiếu nhỏ (không sửa theo yêu cầu): dữ liệu form chỉ nằm trong state, tải lại tab là mất (có cảnh báo `beforeunload`, không lưu `sessionStorage`).
+
+#### FE15 (KAN-271)
+
+Đã kiểm tra, **đạt**: khách vào `/posts/new` bị chuyển sang `/login?redirectTo=%2Fposts%2Fnew`; `RequireRole` chặn `USER` ("Bạn không có quyền truy cập") và khách; `safeRedirect` chặn URL ngoài.
+
+Đã bổ sung:
+- `features/auth/useRequireMember.js` + `useRequireMember.test.jsx`. Hàm trả về `true` nếu là thành viên. Khách hoặc tài khoản `blocked` thì chuyển sang `/login?redirectTo=<đường dẫn + query>` và trả `false`. Khi `status === 'loading'` trả `false` **mà không chuyển trang**, để người đã đăng nhập không bị đẩy ra khi phiên chưa khôi phục xong.
+- `guards.test.jsx`: `redirectTo` giữ nguyên query string (`RequireAuth`, `RequireRole`); đăng nhập xong quay lại đúng trang kèm query; URL ngoài bị chặn sau đăng nhập (`https://`, `//`, `/\`, `javascript:`, đường dẫn không có `/` đầu) và quay về `/`.
+- `lib/redirect.test.js`: thêm ca `javascript:`, `data:`, ký tự điều khiển, kiểu không phải chuỗi, fallback tùy chọn, và vòng `withRedirect` → `safeRedirect` với query string.
+- `app/UserMenu.test.jsx`: link `/admin/reports` hiện với `ADMIN`; không hiện với `USER`, thành viên chưa tải hồ sơ, hay khách (kể cả khi còn hồ sơ `ADMIN` cũ). Menu "Quản trị" đã có sẵn nên không sửa code menu.
