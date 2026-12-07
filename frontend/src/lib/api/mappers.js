@@ -173,6 +173,7 @@ export function toCreatePostBody(input) {
     title: input.title,
     ingredients: (input.ingredients ?? []).map((i) => {
       const row = { quantity: i.toTaste ? null : i.quantity ?? null, unit: i.unit || null }
+      if (i.role !== undefined) row.role = i.role
       if (i.ingredientId) row.ingredient_id = toIntegerId(i.ingredientId)
       else row.name = i.name
       return row

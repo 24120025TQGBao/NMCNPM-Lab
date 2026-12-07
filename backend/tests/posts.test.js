@@ -2,8 +2,20 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import * as supabaseLib from '../src/lib/supabase.js';
+import { hasPrimaryIngredient } from '../src/utils/primaryIngredient.js';
 
 const AUTH = { Authorization: 'Bearer valid-token' };
+const missingPrimaryError = {
+  code: 'VALIDATION_ERROR',
+  message: 'Công thức phải có ít nhất một nguyên liệu chính',
+  details: [{ field: 'ingredients', message: 'Chọn ít nhất một nguyên liệu có role PRIMARY' }]
+};
+
+it('requires an explicit PRIMARY regardless of ingredient order', () => {
+  expect(hasPrimaryIngredient([])).toBe(false);
+  expect(hasPrimaryIngredient([{}, { role: 'SECONDARY' }])).toBe(false);
+  expect(hasPrimaryIngredient([{ role: 'SECONDARY' }, { role: 'PRIMARY' }])).toBe(true);
+});
 
 const validBody = () => ({
   dish_id: 17,
@@ -99,6 +111,7 @@ describe('POST /api/posts (BE03)', () => {
       expect(args.p_dish_id).toBe(17);
       expect(args.p_title).toBe('Phở bò nhà làm, nước dùng trong');
       expect(args.p_ingredients).toHaveLength(3);
+      expect(args.p_ingredients.map(ingredient => ingredient.role)).toEqual(['PRIMARY', undefined, undefined]);
       expect(args.p_steps).toHaveLength(2);
     });
 
@@ -129,6 +142,18 @@ describe('POST /api/posts (BE03)', () => {
   });
 
   describe('Validation trả 400 theo từng trường', () => {
+    it.each([
+      ['all roles are SECONDARY', [{ name: 'Hành', role: 'SECONDARY' }, { name: 'Tiêu', role: 'SECONDARY' }]],
+      ['all roles are omitted', [{ name: 'Hành' }, { name: 'Tiêu' }]]
+    ])('rejects a recipe when %s before calling the RPC', async (_scenario, ingredients) => {
+      mockAuth();
+      const { rpc } = mockRpc({ data: createdPost, error: null });
+      const res = await send({ ...validBody(), ingredients });
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ error: missingPrimaryError });
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
     it.each([
       ['title', { title: ' \t\n ' }],
       ['content', { content: ' \t\n ' }],
@@ -251,6 +276,23 @@ describe('POST /api/posts (BE03)', () => {
   });
 
   describe('Lỗi từ cơ sở dữ liệu (RPC)', () => {
+    it('returns the same missing-PRIMARY error when the database rejects the request', async () => {
+      mockAuth();
+      mockRpc({ data: null, error: { message: 'ERR_PRIMARY_INGREDIENT_REQUIRED' } });
+      const res = await send(validBody());
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ error: missingPrimaryError });
+    });
+
+    it('maps an invalid ingredient role from the database to a validation error', async () => {
+      mockAuth();
+      mockRpc({ data: null, error: { message: 'ERR_INGREDIENT_ROLE_INVALID' } });
+      const res = await send(validBody());
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(fields(res)).toEqual(['ingredients']);
+    });
+
     it('Món ăn không tồn tại trả 400 tại trường dish_id', async () => {
       mockAuth();
       mockRpc({ data: null, error: { message: 'ERR_DISH_NOT_FOUND' } });
@@ -270,11 +312,12 @@ describe('POST /api/posts (BE03)', () => {
 
     it('Lỗi giữa chừng trả 500, không lộ chi tiết và backend không tự ghi bảng nào', async () => {
       mockAuth();
-      const { rpc, from } = mockRpc({ data: null, error: { message: 'boom: secret sql detail' } });
+      const { rpc, from } = mockRpc({ data: null, error: { code: '23514', message: 'boom: secret sql detail' } });
       const res = await send(validBody());
       expect(res.status).toBe(500);
       expect(res.body.error.code).toBe('INTERNAL_ERROR');
       expect(JSON.stringify(res.body)).not.toContain('boom');
+      expect(console.error).toHaveBeenCalledWith('[POSTS SERVICE ERROR - createPost]', '23514');
       // Toàn bộ việc ghi nằm trong 1 lệnh RPC (1 transaction), backend không ghi lẻ từng bảng
       expect(rpc).toHaveBeenCalledTimes(1);
       expect(from).not.toHaveBeenCalled();
