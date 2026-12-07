@@ -1,5 +1,7 @@
 # QA08a / KAN-301 — test plan nháp29/11/2026
 
+> Revision 07/12: [qa08a-contract-delta-2026-12-07.md](qa08a-contract-delta-2026-12-07.md) bổ sung C48–C53 theo PR43/PR45 và thay các blocker cũ đã được gỡ. Tổng 53 case, vẫn cần PO/contract review.
+
 > Cập nhật 06/12: [qa08a-schema-delta-2026-12-06.md](qa08a-schema-delta-2026-12-06.md) bổ sung C42–C47 và ghi nhận schema Supabase đã khác BE13/BE17. Đọc cùng 41 case ngày 01/12; vẫn cần contract đồng bộ và PO duyệt, không dùng các trạng thái lịch sử dưới đây làm hiện trạng.
 
 > Cập nhật01/12: BE17 đã có ở `8969979`, không còn blocked vì chưa có contract. Bản test case endpoint cụ thể là [qa08a-contract-cases-2026-12-01.md](qa08a-contract-cases-2026-12-01.md). Các đoạn TBD dưới đây là bản nháp29/11, được thay thế ở những mục BE17 đã chốt. Vẫn cần PO duyệt, official Sprint3 AC IDs và làm rõ BE18/BE19/độ sâu bình luận.
