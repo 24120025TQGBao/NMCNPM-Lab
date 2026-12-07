@@ -744,9 +744,10 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | `GET /api/me` | Đã có, trả hồ sơ tài khoản và vai trò theo mục 2.6 |
 | `GET`, `PUT /api/me/profile` | Đã triển khai trong BE13 |
 | `GET`, `PUT /api/me/allergies` | Đã triển khai trong BE13 |
-| `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Đã triển khai trong BE16 |
+| `GET /api/admin/reports`, `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Đã triển khai trong BE16 |
 | `POST /api/posts` và `ingredients[].role` | Đã có. BE15 kiểm tra ít nhất một `PRIMARY` ở backend và RPC |
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
+| `PUT /api/posts/:id/reaction` | Chưa triển khai (mục 8.7) |
 | `GET /api/dishes` | Đã có. Tham số và cảnh báo dị ứng chưa triển khai |
 
 Các endpoint dùng envelope lỗi ở mục 1.2. Backend validate body, query và params theo hợp đồng từng route. ID bài, bình luận, báo cáo, nhóm dị ứng và nguyên liệu là số nguyên dương an toàn trong JSON. ID tài khoản là UUID. Người thực hiện thao tác luôn lấy từ token Supabase đã xác minh. ID trên URL quản trị chỉ chỉ định tài khoản đích.
@@ -813,13 +814,32 @@ Các route HTTP dưới đây **đã triển khai**. Schema có `bao_cao`, `nhat
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
+| `GET /api/admin/reports` | Bearer token của `ADMIN ACTIVE`. Query tùy chọn `status` (`PENDING`, `RESOLVED`, `DISMISSED`), `page`, `limit` theo mục 1.3 | `200` với `{ "data": [Report], "meta": { "page": 1, "limit": 20, "total": 1 } }`, mới nhất trước | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 | `POST /api/reports` | Bearer token của thành viên `ACTIVE`. Body `{ "target_type": "POST", "target_id": 51, "reason": "Nội dung không phù hợp" }` | `201` với `{ "data": { "id": 8, "target_type": "POST", "target_id": 51, "status": "PENDING" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích đã xóa mềm, không tồn tại hoặc bị RLS ẩn), `409 PROFILE_NOT_FOUND`, `409 REPORT_ALREADY_EXISTS`, `500 INTERNAL_ERROR` |
 | `PUT /api/admin/reports/:id/resolution` | Bearer token của `ADMIN ACTIVE`, `:id` là mã báo cáo. Body `{ "decision": "RESOLVED", "reason": "Đã xác minh vi phạm" }` | `200` với `{ "data": { "id": 8, "status": "RESOLVED" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (không tìm thấy báo cáo đang chờ hoặc đích cần ẩn), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 | `PUT /api/admin/users/:id/status` | Bearer token của `ADMIN ACTIVE`, `:id` là UUID tài khoản đích. Body `{ "status": "LOCKED", "reason": "Vi phạm quy định cộng đồng" }` | `200` với `{ "data": { "id": "44444444-4444-4444-4444-444444444444", "status": "LOCKED" } }` | `400 VALIDATION_ERROR` (kể cả tự khóa), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 
+Ví dụ `Report` trong `data` của `GET /api/admin/reports`:
+
+```json
+{
+  "id": 8,
+  "target_type": "POST",
+  "target_id": 51,
+  "reason": "Nội dung không phù hợp",
+  "status": "PENDING",
+  "reporter_id": "11111111-1111-4111-8111-111111111111",
+  "resolved_by": null,
+  "resolved_at": null,
+  "resolution_reason": null,
+  "created_at": "2026-12-07T01:00:00.000Z"
+}
+```
+
 - `reason` bắt buộc là chuỗi có nội dung sau trim. Gửi báo cáo cho đúng một đích, `POST` hoặc `COMMENT`. ID ánh xạ sang `bao_cao.ma_bai` hoặc `ma_bl`. Người gửi lấy từ token. Mỗi người chỉ được báo cáo cùng một đích một lần.
+- `GET /api/admin/reports` đọc bảng `bao_cao` dưới JWT của admin nên RLS áp dụng. `target_type` suy ra từ `ma_bai` (`POST`) hoặc `ma_bl` (`COMMENT`). `status` không gửi thì trả mọi trạng thái.
 - `decision` nhận `RESOLVED` hoặc `DISMISSED`, áp dụng cho báo cáo `PENDING`. `resolve_report` ghi người xử lý, thời điểm và lý do. Với `RESOLVED`, RPC gọi `moderate_content` để ẩn nội dung và xử lý báo cáo trong cùng giao dịch. Với `DISMISSED`, nội dung giữ nguyên. REST ánh xạ lỗi phân quyền của RPC sang `403` và lỗi không tìm thấy sang `404`.
-- `status` nhận `LOCKED` để khóa hoặc `ACTIVE` để mở khóa. `set_account_state` đổi trạng thái và ghi lý do vào lịch sử khi trạng thái thay đổi. Backend đọc lại trạng thái ở mỗi request bảo vệ và trả `403` cho tài khoản `LOCKED`. Supabase Auth vẫn có thể cấp phiên vì RPC chỉ đổi trạng thái PostgreSQL. Chặn cấp phiên cần đồng bộ riêng với Supabase Auth Admin.
+- `status` nhận `LOCKED` để khóa hoặc `ACTIVE` để mở khóa. `set_account_state` đổi trạng thái và ghi lý do vào lịch sử khi trạng thái thay đổi. Backend đọc lại trạng thái ở mỗi request bảo vệ và trả `403` cho tài khoản `LOCKED`. Sau khi RPC đổi trạng thái, backend gọi Supabase Auth Admin (`ban_duration`) để chặn cấp phiên khi `LOCKED` và gỡ chặn khi `ACTIVE`. Nếu bước đồng bộ lỗi, API trả `500 INTERNAL_ERROR`; admin gửi lại cùng yêu cầu để hoàn tất. Route cần `SUPABASE_SERVICE_ROLE_KEY` trong môi trường backend.
 
 ### 8.4. Vai trò nguyên liệu khi đăng bài (KAN-263)
 
@@ -896,12 +916,27 @@ Ví dụ response `200` dự kiến khi áp dụng lọc. Phần tử giữ các
 
 Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được nguyên liệu này có chứa chất dị ứng bạn đã chọn hay không”. Khi không có xung đột đã biết, câu mô tả tối đa là “Không thấy nguyên liệu bạn đã chọn”. Tránh khẳng định món “an toàn”. Quy tắc PO03 mục 3 áp dụng cho cả hai tab gợi ý. Backend của hai tab chưa nối cảnh báo từ schema v2.
 
+### 8.7. Phản ứng bài viết (US 16)
+
+Route **chưa triển khai**. Mô tả dưới đây là request và response dự kiến để TV2 tích hợp. Schema có bảng `cam_xuc` với `loai_cam_xuc` nhận `LIKE` hoặc `DISLIKE`.
+
+| Endpoint | Request | Thành công | Lỗi |
+|---|---|---|---|
+| `PUT /api/posts/:id/reaction` | Bearer token của thành viên `ACTIVE`, `:id` là mã bài. Body `{ "value": "like" }`, `"dislike"` hoặc `null` | `200`, `{ "data": { "my_reaction": "like", "like_count": 12, "dislike_count": 1 } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (bài không công khai hoặc không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
+
+Mỗi người có tối đa một phản ứng cho mỗi bài. Gửi `like` hoặc `dislike` để đặt hoặc đổi, gửi `null` để bỏ phản ứng. Gửi lại đúng giá trị đang có vẫn trả `200` với số đếm hiện tại. `my_reaction` là `null` khi không còn phản ứng. Người thực hiện lấy từ token, backend bỏ qua `user_id` trong body. Số đếm chỉ tính phản ứng trên bài công khai.
+
+Giả định chưa được TV3 xác nhận: ràng buộc một người một phản ứng cho mỗi bài ở bảng `cam_xuc`.
+
 ---
 
 ## 9. Lịch sử thay đổi Sprint 3
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-267 bổ sung contract phản ứng bài viết (mục 8.7, chưa triển khai). |
+| 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 thêm `GET /api/admin/reports` cho admin xem danh sách báo cáo (có lọc `status`, phân trang). |
+| 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 đồng bộ khóa và mở khóa tài khoản với Supabase Auth (`ban_duration`), cập nhật mục 8.3. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-267 ghi contract hồ sơ, dị ứng, vai trò và quyền, báo cáo, khóa tài khoản, quy tắc `PRIMARY`, `parent_id` và lọc dị ứng. Đối chiếu route backend với migration schema v2, đánh dấu phần chưa triển khai và ghi giả định độ sâu. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 cập nhật trạng thái ba route báo cáo và kiểm duyệt, ghi việc gắn `requireAdmin`, bổ sung lỗi `409 PROFILE_NOT_FOUND` và nêu rõ `404` cho nội dung bị xóa mềm hoặc bị RLS ẩn. Làm rõ phạm vi khóa tài khoản trong PostgreSQL và Supabase Auth. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-264 cập nhật trạng thái bốn route hồ sơ và dị ứng, ghi các RPC đọc và ghi, làm rõ cách bỏ qua `user_id` trong body và thứ tự ID của danh sách trả về. |
