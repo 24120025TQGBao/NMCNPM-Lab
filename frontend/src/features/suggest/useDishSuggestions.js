@@ -8,8 +8,9 @@ export function useDishSuggestions() {
   const { chips, region, history, index, skippedIds } = state.suggest
   // FE14: bộ lọc dị ứng. Chưa sẵn sàng (đang khôi phục phiên đăng nhập, hoặc kết quả cũ chưa được xóa) thì không gọi API.
   const allergy = useAllergyFilter()
-  const { ready, filterKey, groupIds, authenticated } = allergy
+  const { ready, filterKey, groupIds, authenticated, requestRelogin } = allergy
   const filterKeyRef = useRef(filterKey)
+  const fetchRef = useRef(null) // bản mới nhất của fetchNewDish, dùng để chạy lại sau khi đăng nhập lại
   useEffect(() => { filterKeyRef.current = filterKey })
 
   const [loading, setLoading] = useState(false)
@@ -23,7 +24,7 @@ export function useDishSuggestions() {
   // freshSession = true: phiên mới (đổi chip, vùng miền, xóa chọn, bắt đầu lại).
   // Khi đó KHÔNG dùng history cũ từ closure để exclude (QĐ 1.1, FR-15).
   const fetchNewDish = useCallback(
-    async ({ random = false, customChips, customRegion, freshSession = false } = {}) => {
+    async ({ random = false, customChips, customRegion, freshSession = false, afterRelogin = false } = {}) => {
       const currentChips = customChips !== undefined ? customChips : chips
       const currentRegion = customRegion !== undefined ? customRegion : region
       const baseHistory = freshSession ? [] : history
@@ -65,6 +66,11 @@ export function useDishSuggestions() {
       } catch (err) {
         if (currentReqId === requestIdRef.current && filterKeyRef.current === keyAtStart) {
           setError(err?.message || 'Không thể tải gợi ý món ăn')
+          // 401 (token hết hạn): mở ReloginDialog, đăng nhập xong thì chạy lại đúng một lần.
+          // Nếu lần chạy lại vẫn 401 thì chỉ hiện lỗi, không mở lại hộp thoại và không tự thử nữa.
+          if (err?.status === 401 && authenticated && !afterRelogin) {
+            requestRelogin(() => fetchRef.current({ random, customChips, customRegion, freshSession, afterRelogin: true }))
+          }
         }
       } finally {
         if (currentReqId === requestIdRef.current) {
@@ -72,8 +78,9 @@ export function useDishSuggestions() {
         }
       }
     },
-    [chips, region, history, dispatch, ready, groupIds, authenticated]
+    [chips, region, history, dispatch, ready, groupIds, authenticated, requestRelogin]
   )
+  useEffect(() => { fetchRef.current = fetchNewDish })
 
   // Vào tab lần đầu nếu chưa có history thì tự gọi (FR-10)
   useEffect(() => {

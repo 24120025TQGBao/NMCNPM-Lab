@@ -10,6 +10,7 @@ export const defaultAllergyFilter = {
   filterKey: 'none',
   setGroupIds: () => {},
   profileChanged: () => {},
+  requestRelogin: () => {},
 }
 
 export const AllergyFilterContext = createContext(defaultAllergyFilter)

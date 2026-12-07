@@ -147,7 +147,7 @@ describe('stale results never show under another filter', () => {
 
   it('profileChanged() clears results (member edited the profile)', async () => {
     auth = { status: 'member' }
-    seedSession({ allergyKey: 'profile', suggest: { history: [sugg(1)], index: 0 }, match: { ...withIngredient, results: [matchDish(1)], queryKey: '1|true' } })
+    seedSession({ allergyKey: 'profile:', suggest: { history: [sugg(1)], index: 0 }, match: { ...withIngredient, results: [matchDish(1)], queryKey: '1|true' } })
     const { result } = renderHook(useAll, { wrapper: Wrapper })
     await waitFor(() => expect(result.current.m.results).toHaveLength(1))
     act(() => result.current.filter.profileChanged())
@@ -159,7 +159,7 @@ describe('member', () => {
   it('sends only the Bearer (authenticated) and never the temporary guest choice', async () => {
     auth = { status: 'member' }
     sessionStorage.setItem('hnag.guestAllergyGroups', '[2,5]')
-    seedSession({ allergyKey: 'profile', suggest: {}, match: withIngredient })
+    seedSession({ allergyKey: 'profile:', suggest: {}, match: withIngredient })
     const { result } = renderHook(useAll, { wrapper: Wrapper })
     await waitFor(() => expect(result.current.s.currentDish).not.toBeNull())
     expect(lastSuggestCall()).toMatchObject({ allergyGroupIds: [], authenticated: true })
@@ -197,6 +197,16 @@ describe('member', () => {
     const { result, rerender } = renderHook(useAll, { wrapper: Wrapper })
     await waitFor(() => expect(result.current.m.results).toHaveLength(1))
     auth = { status: 'member' }
+    rerender()
+    await waitFor(() => expect(result.current.m.results).toBeNull())
+  })
+
+  it('logging in as a different account clears results built for the previous profile', async () => {
+    auth = { status: 'member', session: { user: { id: 'u1' } } }
+    seedSession({ allergyKey: 'profile:u1', suggest: { history: [sugg(1)], index: 0 }, match: { ...withIngredient, results: [matchDish(1)], queryKey: '1|true' } })
+    const { result, rerender } = renderHook(useAll, { wrapper: Wrapper })
+    await waitFor(() => expect(result.current.m.results).toHaveLength(1))
+    auth = { status: 'member', session: { user: { id: 'u2' } } }
     rerender()
     await waitFor(() => expect(result.current.m.results).toBeNull())
   })

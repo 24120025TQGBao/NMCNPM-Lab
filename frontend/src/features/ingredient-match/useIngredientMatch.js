@@ -8,9 +8,10 @@ export function useIngredientMatch() {
   const { state, dispatch } = useSuggestSession()
   const { ingredients, pantry, queryKey } = state.match
   // FE14: kết quả của bộ lọc dị ứng khác (hoặc chưa được xóa) không được hiện ra.
-  const { ready, filterKey, groupIds, authenticated } = useAllergyFilter()
+  const { ready, filterKey, groupIds, authenticated, requestRelogin } = useAllergyFilter()
   const results = ready ? state.match.results : null
   const filterKeyRef = useRef(filterKey)
+  const findRef = useRef(null) // bản mới nhất của findDishes, dùng để chạy lại sau khi đăng nhập lại
   useEffect(() => { filterKeyRef.current = filterKey })
 
   const [loading, setLoading] = useState(false)
@@ -56,7 +57,7 @@ export function useIngredientMatch() {
 
   // Tìm món
   const findDishes = useCallback(
-    async (overridePantry) => {
+    async (overridePantry, afterRelogin = false) => {
       if (ingredients.length === 0) {
         return { success: false, reason: 'EMPTY_INGREDIENTS' }
       }
@@ -107,12 +108,17 @@ export function useIngredientMatch() {
         if (!controller.signal.aborted) {
           setError(err?.message || 'Không tìm được món lúc này. Vui lòng thử lại.')
           setLoading(false)
+          // 401: xem useDishSuggestions. Chạy lại đúng một lần sau khi đăng nhập lại.
+          if (err?.status === 401 && authenticated && !afterRelogin) {
+            requestRelogin(() => findRef.current(overridePantry, true))
+          }
           return { success: false, error: err }
         }
       }
     },
-    [ingredients, pantry, results, queryKey, dispatch, ready, groupIds, authenticated]
+    [ingredients, pantry, results, queryKey, dispatch, ready, groupIds, authenticated, requestRelogin]
   )
+  useEffect(() => { findRef.current = findDishes })
 
   // Đổi trạng thái tủ bếp cơ bản (FR-32)
   const togglePantry = useCallback(
