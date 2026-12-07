@@ -63,14 +63,14 @@ Commit của Hương: `4389256`. Chạy `CreatePostPage.test.jsx` và `postFormV
 | Không tick nguyên liệu chính thì không cho gửi, có thông báo rõ | **Đạt** | Test `blocks an otherwise valid recipe without a selected primary ingredient`: không gọi `posts.create`, hiện "Chọn ít nhất một nguyên liệu chính." trong nhóm Nguyên liệu (`role="alert"`, được focus). `postFormValidation.test.js`: `requires an explicit primary on the ingredient list`. |
 | Gửi đúng `role` | **Đạt** | Test `submits the chosen roles...`: `posts.create` nhận `PRIMARY`/`SECONDARY` đúng từng dòng. `mappers.test.js`: `toCreatePostBody` đổi sang `role` snake_case đúng contract 8.4. Role gắn đúng dòng sau khi xóa dòng (test `keeps checked and unchecked roles attached...`). |
 | Lỗi 400 từ backend (`details[].field = ingredients`) hiện đúng chỗ | **Đạt** | Test `shows the backend ingredients error in the group...`. |
-| "Bài nháp cũ không mất dữ liệu" | **Đạt một phần, tiêu chí chưa rõ nghĩa** | Xem bên dưới. |
+| "Bài nháp cũ không mất dữ liệu" | **Đạt theo cách hiểu tạm, chờ PO xác nhận** | Xem bên dưới. |
 
 Về "bài nháp cũ không mất dữ liệu": code hiện **không có tính năng nháp** (form không gửi `status`, `/me/drafts` vẫn là trang "Đang xây dựng"). Những gì kiểm tra được:
 - Dữ liệu đang nhập **không mất** khi gửi lỗi 400, 5xx, mất mạng, hoặc đóng hộp thoại đăng nhập lại (các test `keeps all data...`, `keeps the form when the re-login dialog is cancelled`). Lỗi 401 gửi lại được mà không phải gõ lại.
 - Rời trang khi còn dữ liệu chưa gửi thì có hỏi xác nhận (`useBlocker` + `beforeunload`).
 - Bài **đã đăng** từ trước, thiếu `role`, vẫn hiển thị bình thường: `mapIngredient` mặc định `SECONDARY` (`mappers.test.js` dòng 55).
 
-Điểm cần bạn hoặc Hương xác nhận: AC này nghĩa là (a) bài đã đăng cũ không bị lỗi, (b) dữ liệu form không mất khi lỗi, hay (c) có bản nháp lưu lại? Nếu là (c) thì chưa làm và cũng chưa có API nháp trong contract.
+**Chờ PO xác nhận.** Tạm hiểu tiêu chí "bài nháp cũ không mất dữ liệu" là: (a) dữ liệu form không mất khi gửi lỗi, và (b) bài đã đăng cũ thiếu `role` vẫn hiển thị. Cả hai đều đạt theo bằng chứng trên. **Không làm lưu nháp** (chưa có API nháp trong contract). Nếu PO muốn bản nháp lưu lại thì là việc mới, cần contract và backend trước.
 
 Thiếu nhỏ (không sửa theo yêu cầu): dữ liệu form chỉ nằm trong state, tải lại tab là mất (có cảnh báo `beforeunload`, không lưu `sessionStorage`).
 
