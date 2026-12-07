@@ -2,15 +2,15 @@ import { AppError } from '../utils/AppError.js';
 
 const PROFILE_COLUMNS = 'ma_nd, ten_hien_thi, anh_dai_dien, vai_tro, trang_thai';
 
-export async function getCurrentProfile(client, userId) {
+export async function getCurrentProfile(client, userId, columns = PROFILE_COLUMNS) {
   const { data, error } = await client
     .from('nguoi_dung')
-    .select(PROFILE_COLUMNS)
+    .select(columns)
     .eq('ma_nd', userId)
     .maybeSingle();
 
   if (error) {
-    console.error('[ME SERVICE ERROR]', error);
+    console.error('[ME SERVICE ERROR]', error.code);
     throw new AppError(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống khi tải hồ sơ');
   }
 

@@ -75,6 +75,9 @@ export const vi = {
     empty: 'Chưa có món nào. Thêm dữ liệu mẫu trong supabase/seed.sql để bắt đầu.',
     noDescription: 'Chưa có mô tả.',
   },
+  ingredientMatch: {
+    incompleteDish: 'Chưa đủ dữ liệu thành phần để kết luận',
+  },
   community: {
     title: 'Cộng đồng',
     subtitle: 'Công thức và đánh giá quán từ những người cùng yêu ăn ngon.',
@@ -130,6 +133,9 @@ export const vi = {
     ingredientUnit: (n) => `Đơn vị ${n}`,
     toTaste: 'Tùy khẩu vị',
     toTasteFor: (n) => `Tùy khẩu vị, nguyên liệu ${n}`,
+    primaryIngredient: 'Nguyên liệu chính',
+    primaryIngredientFor: (n) => `Nguyên liệu chính, dòng ${n}`,
+    primaryIngredientHint: 'Đánh dấu nguyên liệu chính để hệ thống gợi ý món chính xác hơn.',
     addIngredient: 'Thêm nguyên liệu',
     removeIngredient: (n) => `Xóa nguyên liệu ${n}`,
     steps: 'Các bước thực hiện',
@@ -148,6 +154,7 @@ export const vi = {
       contentTooLong: 'Nội dung tối đa 2000 ký tự.',
       ingredientsRequired: 'Thêm ít nhất 1 nguyên liệu.',
       ingredientsTooMany: 'Tối đa 50 nguyên liệu.',
+      primaryIngredientRequired: 'Chọn ít nhất một nguyên liệu chính.',
       ingredientNameRequired: 'Nhập tên nguyên liệu.',
       quantityPositive: 'Định lượng phải là số lớn hơn 0, hoặc chọn “Tùy khẩu vị”.',
       unitLength: 'Đơn vị tối đa 30 ký tự.',

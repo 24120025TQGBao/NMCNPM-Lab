@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ImageOff, AlertTriangle } from 'lucide-react'
+import { vi } from '../../../i18n/vi'
 
 export default function MatchDishCard({ dish }) {
   const location = useLocation()
   const [imageError, setImageError] = useState(false)
+  const hasIngredients = dish.totalCount > 0
 
   // Tính phần trăm khớp
   const percentage = Math.round(dish.matchRatio * 100)
@@ -42,44 +44,43 @@ export default function MatchDishCard({ dish }) {
         </h4>
 
         {/* Thanh tiến độ */}
-        <div className="mt-2 space-y-1">
-          <div className="flex justify-between items-center text-xs">
-            <span className="font-semibold text-jungle-green">{percentage}% khớp</span>
-            <span className="text-muted">
-              Có {dish.haveCount}/{dish.totalCount} nguyên liệu
-            </span>
-          </div>
+        {hasIngredients && (
+          <div className="mt-2 space-y-1">
+            <div className="flex justify-between items-center text-xs">
+              <span className="font-semibold text-jungle-green">{percentage}% khớp</span>
+              <span className="text-muted">
+                Có {dish.haveCount}/{dish.totalCount} nguyên liệu
+              </span>
+            </div>
 
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percentage}
-            aria-label={`Mức khớp ${percentage}%`}
-            className="h-2 w-full overflow-hidden rounded-full bg-border"
-          >
             <div
-              className={`h-full transition-all duration-500 motion-reduce:transition-none rounded-full ${                percentage >= 80
-                  ? 'bg-emerald-500'
-                  : percentage >= 50
-                    ? 'bg-lemon-gold'
-                    : 'bg-amber-500'
-              }`}
-              style={{ width: `${percentage}%` }}
-            />
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percentage}
+              aria-label={`Mức khớp ${percentage}%`}
+              className="h-2 w-full overflow-hidden rounded-full bg-border"
+            >
+              <div
+                className={`h-full transition-all duration-500 motion-reduce:transition-none rounded-full ${
+                  percentage >= 80 ? 'bg-emerald-500' : percentage >= 50 ? 'bg-lemon-gold' : 'bg-amber-500'
+                }`}
+                style={{ width: `${percentage}%` }}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Cảnh báo chưa đủ dữ liệu (QĐ 4.4) */}
-        {dish.isIncomplete && (
+        {(!hasIngredients || dish.isIncomplete) && (
           <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
             <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
-            <span>Chưa đủ dữ liệu thành phần để kết luận</span>
+            <span>{vi.ingredientMatch.incompleteDish}</span>
           </div>
         )}
 
         {/* Chip nguyên liệu thiếu */}
-        {dish.missing && dish.missing.length > 0 && (
+        {hasIngredients && visibleMissing.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
             <span className="text-muted mr-1 font-medium">Thiếu:</span>
             {visibleMissing.map((m) => (
