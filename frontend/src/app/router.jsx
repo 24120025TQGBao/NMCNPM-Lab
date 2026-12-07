@@ -17,6 +17,7 @@ import RecipeDetailPage from '../pages/RecipeDetailPage'
 import DishRecipesPage from '../pages/DishRecipesPage'
 import { ROLE_ADMIN } from '../lib/config'
 import { vi } from '../i18n/vi'
+import HomePage from '../pages/HomePage'
 
 const f = vi.construction.features
 const wip = (name) => <UnderConstructionPage feature={name} />
@@ -27,7 +28,8 @@ export const router = createBrowserRouter([
     path: '/',
     element: <AppLayout />,
     children: [
-      { index: true, element: <CommunityPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'community', element: <CommunityPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'posts/:id', element: <PostDetailPage /> },
