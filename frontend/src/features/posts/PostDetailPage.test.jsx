@@ -20,7 +20,7 @@ const detail = {
 
 function renderAt(path = '/posts/7') {
   const router = createMemoryRouter(
-    [{ path: '/', element: <p>bảng tin</p> }, { path: '/posts/:id', element: <PostDetailPage /> }],
+    [{ path: '/community', element: <p>bảng tin</p> }, { path: '/posts/:id', element: <PostDetailPage /> }],
     { initialEntries: [path] },
   )
   render(<RouterProvider router={router} />)
