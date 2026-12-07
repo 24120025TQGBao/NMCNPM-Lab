@@ -40,19 +40,26 @@ function setup() {
   const saveReport = vi.fn().mockResolvedValue({ data: { ma_bao_cao: 8, trang_thai: 'PENDING' }, error: null });
   const insert = vi.fn(() => ({ select: () => ({ single: saveReport }) }));
   const rpc = vi.fn().mockResolvedValue({ error: null });
+  const listQuery = {};
+  for (const name of ['select', 'order', 'eq']) listQuery[name] = vi.fn(() => listQuery);
+  listQuery.range = vi.fn().mockResolvedValue({ data: [], error: null, count: 0 });
   const clientFor = vi.spyOn(supabase, 'createUserClient').mockImplementation(token => ({
     rpc: (name, args) => rpc(token, name, args),
     from: table => {
       if (table === 'nguoi_dung') {
         return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: roles[token] }) }) }) };
       }
-      if (table === 'bao_cao') return { insert };
+      if (table === 'bao_cao') return { insert, select: listQuery.select };
       if (table === 'bai_dang' || table === 'binh_luan') return targetQuery;
       throw new Error('Unexpected table');
     }
   }));
+
+  const updateUserById = vi.fn().mockResolvedValue({ error: null });
+  vi.spyOn(supabase, 'getServiceRoleClient').mockReturnValue({ auth: { admin: { updateUserById } } });
+
   const app = request(createApp());
-  return { app, clientFor, findTarget, insert, rpc, roles, saveReport, targetQuery };
+  return { app, clientFor, findTarget, insert, rpc, roles, saveReport, targetQuery, updateUserById, listQuery };
 }
 
 function send(app, method, path, body, token) {
@@ -150,7 +157,7 @@ describe('report and moderation routes', () => {
   });
 
   it('locks and unlocks the URL account with the admin token and rechecks member access', async () => {
-    const { app, roles, rpc, insert } = setup();
+    const { app, roles, rpc, insert, updateUserById } = setup();
     rpc.mockImplementation(async (_token, _name, args) => {
       roles[MEMBER_TOKEN].trang_thai = args.new_state;
       return { error: null };
@@ -163,11 +170,41 @@ describe('report and moderation routes', () => {
       expect(rpc).toHaveBeenLastCalledWith(ADMIN_TOKEN, 'set_account_state', {
         user_id: MEMBER, new_state: status, reason: statusInput.reason
       });
+      expect(updateUserById).toHaveBeenLastCalledWith(MEMBER, {
+        ban_duration: status === 'LOCKED' ? '876000h' : 'none'
+      });
       const memberResponse = await send(app, 'post', reportPath, reportInput, MEMBER_TOKEN);
       expect(memberResponse.status).toBe(status === 'LOCKED' ? 403 : 201);
       if (status === 'LOCKED') expect(memberResponse.body.error.code).toBe('FORBIDDEN');
     }
     expect(insert).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns 500 when the Supabase Auth ban cannot be synchronised, so the admin can retry', async () => {
+    const { app, updateUserById } = setup();
+    updateUserById.mockResolvedValue({ error: { status: 500 } });
+    const response = await send(app, 'put', statusPath, statusInput, ADMIN_TOKEN);
+    expect(response.status).toBe(500);
+    expect(response.body.error.code).toBe('INTERNAL_ERROR');
+  });
+
+  it('lists reports for an admin with pagination and status filter', async () => {
+    const { app, listQuery } = setup();
+    listQuery.range.mockResolvedValue({
+      data: [{ ma_bao_cao: 8, ma_bai: 51, ma_bl: null, ly_do: 'Nội dung không phù hợp', trang_thai: 'PENDING',
+        ma_nguoi_bao_cao: MEMBER, ma_nguoi_xu_ly: null, thoi_diem_xu_ly: null, ly_do_xu_ly: null,
+        tao_luc: '2026-12-07T01:00:00.000Z' }],
+      error: null, count: 1
+    });
+    const ok = await send(app, 'get', '/api/admin/reports?status=PENDING&page=1&limit=20', undefined, ADMIN_TOKEN);
+    expect(ok.status).toBe(200);
+    expect(ok.body.meta).toEqual({ page: 1, limit: 20, total: 1 });
+    expect(ok.body.data[0]).toMatchObject({ id: 8, target_type: 'POST', target_id: 51, status: 'PENDING' });
+    expect(listQuery.eq).toHaveBeenCalledWith('trang_thai', 'PENDING');
+    expect(listQuery.range).toHaveBeenCalledWith(0, 19);
+    expect((await send(app, 'get', '/api/admin/reports', undefined, MEMBER_TOKEN)).status).toBe(403);
+    expect((await send(app, 'get', '/api/admin/reports')).status).toBe(401);
+    expect((await send(app, 'get', '/api/admin/reports?status=BAD', undefined, ADMIN_TOKEN)).status).toBe(400);
   });
 
   it('returns 409 for an authenticated caller without a profile', async () => {

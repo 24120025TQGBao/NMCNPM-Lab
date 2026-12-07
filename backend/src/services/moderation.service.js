@@ -1,6 +1,7 @@
-import { createUserClient } from '../lib/supabase.js';
+import { createUserClient, getServiceRoleClient } from '../lib/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { getCurrentProfile } from './me.service.js';
+import { getPaginationRange } from '../utils/pagination.js';
 
 const reportTargets = {
   POST: { table: 'bai_dang', idColumn: 'ma_bai' },
@@ -65,11 +66,54 @@ export async function resolveReport({ accessToken }, id, { decision, reason }) {
   return { id, status: decision };
 }
 
+const BAN_FOREVER = '876000h';
+
+async function syncAuthBan(id, status) {
+  const { error } = await getServiceRoleClient().auth.admin.updateUserById(id, {
+    ban_duration: status === 'LOCKED' ? BAN_FOREVER : 'none'
+  });
+  if (error) {
+    console.error('[MODERATION] auth ban sync failed', error.status ?? error.code);
+    throw new AppError(500, 'INTERNAL_ERROR',
+      'Đã đổi trạng thái tài khoản nhưng chưa đồng bộ được với hệ thống đăng nhập. Hãy thử lại thao tác này');
+  }
+}
+
 export async function setAccountStatus({ accessToken }, id, { status, reason }) {
   await runModerationRpc(accessToken, 'set_account_state', {
     user_id: id,
     new_state: status,
     reason
   }, 'Không tìm thấy tài khoản');
+  await syncAuthBan(id, status);
   return { id, status };
+}
+
+export async function listReports({ accessToken }, { page, limit, status }) {
+  const { from, to } = getPaginationRange(page, limit);
+    let query = createUserClient(accessToken).from('bao_cao')
+    .select('ma_bao_cao, ma_bai, ma_bl, ly_do, trang_thai, ma_nguoi_bao_cao, ma_nguoi_xu_ly, thoi_diem_xu_ly, ly_do_xu_ly, tao_luc',
+      { count: 'exact' })
+    .order('tao_luc', { ascending: false })
+    .order('ma_bao_cao', { ascending: false });
+  if (status) query = query.eq('trang_thai', status);
+
+  const { data, error, count } = await query.range(from, to);
+  if (error) throwDatabaseError(error, 'Không tìm thấy báo cáo');
+
+  return {
+    data: data.map(row => ({
+      id: row.ma_bao_cao,
+      target_type: row.ma_bai != null ? 'POST' : 'COMMENT',
+      target_id: row.ma_bai ?? row.ma_bl,
+      reason: row.ly_do,
+      status: row.trang_thai,
+      reporter_id: row.ma_nguoi_bao_cao,
+      resolved_by: row.ma_nguoi_xu_ly,
+      resolved_at: row.thoi_diem_xu_ly,
+      resolution_reason: row.ly_do_xu_ly,
+      created_at: row.tao_luc
+    })),
+    meta: { page, limit, total: count ?? 0 }
+  };
 }

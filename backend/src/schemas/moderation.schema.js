@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginationQuerySchema } from '../utils/pagination.js';
 
 const idMessage = 'Mã phải là số nguyên dương trong phạm vi an toàn';
 const positiveId = z.number({
@@ -34,4 +35,10 @@ export const accountIdSchema = z.object({
 export const accountStatusSchema = z.object({
   status: z.enum(['ACTIVE', 'LOCKED'], { message: 'Trạng thái phải là ACTIVE hoặc LOCKED' }),
   reason
+});
+
+export const listReportsQuerySchema = paginationQuerySchema.extend({
+  status: z.enum(['PENDING', 'RESOLVED', 'DISMISSED'], {
+    message: 'Trạng thái phải là PENDING, RESOLVED hoặc DISMISSED'
+  }).optional()
 });

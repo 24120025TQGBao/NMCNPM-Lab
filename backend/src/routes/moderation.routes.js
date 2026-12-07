@@ -2,9 +2,9 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
 import {
-  accountIdSchema, accountStatusSchema, createReportSchema, reportIdSchema, reportResolutionSchema
+  accountIdSchema, accountStatusSchema, createReportSchema, reportIdSchema, reportResolutionSchema, listReportsQuerySchema
 } from '../schemas/moderation.schema.js';
-import { createReport, resolveReport, setAccountStatus } from '../services/moderation.service.js';
+import { createReport, resolveReport, setAccountStatus, listReports } from '../services/moderation.service.js';
 
 export const moderationRouter = Router();
 
@@ -26,4 +26,9 @@ moderationRouter.put('/admin/users/:id/status', requireAuth, requireAdmin, async
   const input = accountStatusSchema.parse(req.body);
   const data = await setAccountStatus(req.auth, id, input);
   res.status(200).json({ data });
+});
+
+moderationRouter.get('/admin/reports', requireAuth, requireAdmin, async (req, res) => {
+  const query = listReportsQuerySchema.parse(req.query);
+  res.status(200).json(await listReports(req.auth, query));
 });
