@@ -1,5 +1,7 @@
 # QA07 / KAN-287 — chuẩn bị29/11/2026
 
+> Mới nhất 07/12: [qa07-update-2026-12-07.md](qa07-update-2026-12-07.md). Audit lặp lại vẫn 72 món ACTIVE/0 đủ bốn trường nguồn; chưa có bàn giao DA07/DB19 để nghiệm thu 10–15 ca tính tay.
+
 > Cập nhật mới nhất 06/12: xem [qa07-update-2026-12-06.md](qa07-update-2026-12-06.md). Audit GET-only dữ liệu thật: 72 món ACTIVE, 0 món đủ cả bốn trường nguồn; vẫn chờ DA07/DB19. Nội dung ngày cũ bên dưới là lịch sử.
 
 ## Context refresh01/12
