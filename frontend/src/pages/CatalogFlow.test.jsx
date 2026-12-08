@@ -66,7 +66,7 @@ describe('S2-03 / S2-04 catalog flow', () => {
     expect(router.state.location.search).toContain('search=pho')
   })
 
-  it('paginates on the server, resets page when a filter changes and preserves page on browser Back', async () => {
+  it('paginates on the server, resets page when filters are submitted and preserves page on browser Back', async () => {
     const user = userEvent.setup()
     get.mockImplementation(async (path, options = {}) => {
       if (path !== '/dishes') return mockGet(path, options)
@@ -81,9 +81,18 @@ describe('S2-03 / S2-04 catalog flow', () => {
     await user.click(screen.getByRole('button', { name: 'Trang sau' }))
     await screen.findByText('Trang 3 / 3')
     expect(screen.getByRole('button', { name: 'Trang sau' })).toBeDisabled()
+    const requestsBeforeEditing = get.mock.calls.length
+    await user.type(screen.getByRole('searchbox'), 'ga')
     await user.selectOptions(screen.getByRole('combobox', { name: 'Khẩu vị' }), 'CAY')
+    expect(get).toHaveBeenCalledTimes(requestsBeforeEditing)
+    expect(router.state.location.search).toBe('?page=3')
+    expect(screen.getByText('Trang 3 / 3')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Tìm món', exact: true }))
     await screen.findByText('Trang 1 / 3')
-    expect(get).toHaveBeenCalledWith('/dishes', expect.objectContaining({ query: expect.objectContaining({ page: 1, flavor: 'CAY', limit: 12 }) }))
+    expect(get).toHaveBeenCalledTimes(requestsBeforeEditing + 1)
+    expect(get).toHaveBeenLastCalledWith('/dishes', expect.objectContaining({
+      query: expect.objectContaining({ search: 'ga', page: 1, flavor: 'CAY', limit: 12 }),
+    }))
   })
 
   it('shows loading, an empty result and clears all filters', async () => {
@@ -91,8 +100,18 @@ describe('S2-03 / S2-04 catalog flow', () => {
     const router = open('/search?search=khong-co-mon&flavor=CAY')
     expect(screen.getByText('Đang tìm món ăn…')).toBeInTheDocument()
     await screen.findByRole('heading', { name: 'Không tìm thấy món phù hợp' })
-    await user.click(screen.getAllByRole('button', { name: 'Xóa bộ lọc' })[0])
+    const requestsBeforeClearing = get.mock.calls.length
+    await user.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }))
+    const search = screen.getByRole('searchbox')
+    expect(search).toHaveValue('')
+    expect(screen.getByRole('combobox', { name: 'Khẩu vị' })).toHaveValue('')
+    expect(get).toHaveBeenCalledTimes(requestsBeforeClearing)
+    expect(screen.getByRole('heading', { name: 'Không tìm thấy món phù hợp' })).toBeInTheDocument()
+    await user.click(search)
+    await user.keyboard('{Enter}')
     await screen.findByText('Tìm thấy 5 món ăn')
+    expect(search).toHaveFocus()
+    expect(get).toHaveBeenCalledTimes(requestsBeforeClearing + 1)
     expect(router.state.location.search).toBe('')
   })
 
