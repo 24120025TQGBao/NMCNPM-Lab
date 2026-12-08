@@ -1,50 +1,75 @@
 import * as postsService from '../services/posts.service.js';
+
 import {
   listPostsQuerySchema,
+  listCommentsQuerySchema,
   postIdParamSchema,
   createPostSchema,
   setReactionSchema,
   createCommentSchema
 } from '../schemas/posts.schema.js';
 
+// GET /api/posts
 export async function getPostsHandler(req, res, next) {
   try {
     const query = listPostsQuerySchema.parse(req.query);
+
     const result = await postsService.listPosts(query);
+
     return res.status(200).json(result);
+
   } catch (err) {
     return next(err);
   }
 }
 
+// GET /api/posts/:id
 export async function getPostByIdHandler(req, res, next) {
   try {
-    const { id } = postIdParamSchema.parse(req.params);
-    const post = await postsService.getPostById(id);
-    return res.status(200).json({ data: post });
+    const { id } =
+      postIdParamSchema.parse(req.params);
+
+    const post = await postsService.getPostById(
+      id,
+      req.auth?.accessToken
+    );
+
+    // Không cache chung response chứa my_reaction.
+    res.set('Cache-Control', 'private, no-store');
+    res.vary('Authorization');
+
+    return res.status(200).json({
+      data: post
+    });
+
   } catch (err) {
     return next(err);
   }
 }
 
+// POST /api/posts
 export async function createPostHandler(req, res, next) {
   try {
     const input = createPostSchema.parse(req.body);
+
     const { accessToken } = req.auth;
 
-    const newPost = await postsService.createPost({ accessToken, input });
+    const newPost = await postsService.createPost({
+      accessToken,
+      input
+    });
 
-    return res.status(201).json({ data: newPost });
+    return res.status(201).json({
+      data: newPost
+    });
+
   } catch (err) {
     return next(err);
   }
 }
 
-export async function setReactionHandler(
-  req,
-  res,
-  next
-) {
+// PUT /api/posts/:id/reaction
+export async function setReactionHandler(req, res, next) {
   try {
     const { id } =
       postIdParamSchema.parse(req.params);
@@ -54,70 +79,86 @@ export async function setReactionHandler(
 
     const { accessToken } = req.auth;
 
-    const result =
-      await postsService.setPostReaction({
-        accessToken,
-        postId: id,
-        value
-      });
+    const result = await postsService.setPostReaction({
+      accessToken,
+      postId: id,
+      value
+    });
 
     return res.status(200).json({
       data: result
     });
+
   } catch (err) {
     return next(err);
   }
 }
 
-export async function createCommentHandler(
-  req,
-  res,
-  next
-) {
+// GET /api/posts/:id/comments
+export async function getCommentsHandler(req, res, next) {
   try {
     const { id } =
       postIdParamSchema.parse(req.params);
 
-    const { content } =
+    const query =
+      listCommentsQuerySchema.parse(req.query);
+
+    const result = await postsService.listPostComments({
+      postId: id,
+      ...query
+    });
+
+    return res.status(200).json(result);
+
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// POST /api/posts/:id/comments
+export async function createCommentHandler(req, res, next) {
+  try {
+    const { id } =
+      postIdParamSchema.parse(req.params);
+
+    const { content, parent_id } =
       createCommentSchema.parse(req.body);
 
     const { accessToken } = req.auth;
 
-    const result =
-      await postsService.createPostComment({
-        accessToken,
-        postId: id,
-        content
-      });
+    const result = await postsService.createPostComment({
+      accessToken,
+      postId: id,
+      content,
+      parentId: parent_id ?? null
+    });
 
     return res.status(201).json({
       data: result
     });
+
   } catch (err) {
     return next(err);
   }
 }
 
-export async function sharePostHandler(
-  req,
-  res,
-  next
-) {
+// POST /api/posts/:id/share
+export async function sharePostHandler(req, res, next) {
   try {
     const { id } =
       postIdParamSchema.parse(req.params);
 
     const { accessToken } = req.auth;
 
-    const result =
-      await postsService.sharePost({
-        accessToken,
-        postId: id
-      });
+    const result = await postsService.sharePost({
+      accessToken,
+      postId: id
+    });
 
     return res.status(200).json({
       data: result
     });
+
   } catch (err) {
     return next(err);
   }

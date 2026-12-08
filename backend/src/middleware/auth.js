@@ -2,6 +2,7 @@ import { getAnonClient } from '../lib/supabase.js';
 
 export async function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
+
   if (!authHeader) {
     return res.status(401).json({
       error: {
@@ -12,6 +13,7 @@ export async function requireAuth(req, res, next) {
   }
 
   const match = authHeader.match(/^Bearer\s+(\S+)$/i);
+
   if (!match) {
     return res.status(401).json({
       error: {
@@ -25,7 +27,9 @@ export async function requireAuth(req, res, next) {
 
   try {
     const supabase = getAnonClient();
-    const { data, error } = await supabase.auth.getUser(token);
+
+    const { data, error } =
+      await supabase.auth.getUser(token);
 
     if (error || !data?.user) {
       return res.status(401).json({
@@ -42,8 +46,10 @@ export async function requireAuth(req, res, next) {
     };
 
     return next();
+
   } catch (err) {
     console.error('[AUTH ERROR]', err);
+
     return res.status(500).json({
       error: {
         code: 'INTERNAL_ERROR',
@@ -53,3 +59,13 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+// Xác thực tùy chọn.
+// Khách vẫn được đọc bài viết công khai.
+// Nếu có token thì phải xác thực token.
+export async function optionalAuth(req, res, next) {
+  if (req.headers.authorization === undefined) {
+    return next();
+  }
+
+  return requireAuth(req, res, next);
+}

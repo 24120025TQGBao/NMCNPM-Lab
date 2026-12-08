@@ -1,4 +1,3 @@
-
 import { Router } from 'express';
 
 import {
@@ -6,38 +5,60 @@ import {
   getPostByIdHandler,
   createPostHandler,
   setReactionHandler,
+  getCommentsHandler,
   createCommentHandler,
   sharePostHandler
 } from '../controllers/posts.controller.js';
 
-import { requireAuth } from '../middleware/auth.js';
+import {
+  requireAuth,
+  optionalAuth
+} from '../middleware/auth.js';
 
 export const postsRouter = Router();
 
-// Xem danh sách bài công khai
-postsRouter.get('/', getPostsHandler);
+// Xem danh sách bài công khai.
+postsRouter.get(
+  '/',
+  getPostsHandler
+);
 
-// Xem chi tiết bài công khai
-postsRouter.get('/:id', getPostByIdHandler);
+// Xem chi tiết bài công khai.
+// Token không bắt buộc.
+postsRouter.get(
+  '/:id',
+  optionalAuth,
+  getPostByIdHandler
+);
 
-// Tạo bài viết
-postsRouter.post('/', requireAuth, createPostHandler);
+// Xem danh sách bình luận công khai.
+postsRouter.get(
+  '/:id/comments',
+  getCommentsHandler
+);
 
-// Thêm hoặc bỏ Like
+// Tạo bài viết.
+postsRouter.post(
+  '/',
+  requireAuth,
+  createPostHandler
+);
+
+// Thêm hoặc bỏ Like.
 postsRouter.put(
   '/:id/reaction',
   requireAuth,
   setReactionHandler
 );
 
-// Thêm bình luận
+// Tạo bình luận hoặc trả lời bình luận.
 postsRouter.post(
   '/:id/comments',
   requireAuth,
   createCommentHandler
 );
 
-// Chia sẻ bài viết
+// Chia sẻ bài viết.
 postsRouter.post(
   '/:id/share',
   requireAuth,
