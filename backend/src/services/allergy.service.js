@@ -1,21 +1,13 @@
 import { AppError } from '../utils/AppError.js';
 import { getAllMatches } from './dishes-match.service.js';
 
-export async function validateAllergyGroups(
-  client,
-  allergyGroupIds
-) {
-  if (allergyGroupIds.length === 0) {
-    return;
-  }
+export async function validateAllergyGroups(client, allergyGroupIds) {
+  if (allergyGroupIds.length === 0) return;
 
-  const { data, error } = await client.rpc(
-    'recipe_allergy_assessment',
-    {
-      p_recipe_id: null,
-      p_group_ids: allergyGroupIds
-    }
-  );
+  const { data, error } = await client.rpc('recipe_allergy_assessment', {
+    p_recipe_id: null,
+    p_group_ids: allergyGroupIds
+  });
 
   if (error?.code === '22023') {
     throw new AppError(
@@ -31,25 +23,15 @@ export async function validateAllergyGroups(
     );
   }
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
   if (!Array.isArray(data) || data.length !== 1) {
     throw new Error('Invalid allergy assessment');
   }
 }
 
-export async function getEligibleDishes(
-  client,
-  allergyGroupIds
-) {
-  const rows = await getAllMatches(
-    client,
-    [],
-    false,
-    allergyGroupIds
-  );
+export async function getEligibleDishes(client, allergyGroupIds) {
+  const rows = await getAllMatches(client, [], false, allergyGroupIds);
 
   const eligible = new Map();
 
@@ -63,12 +45,8 @@ export async function getEligibleDishes(
 
     const dishId = Number(row.ma_mon);
 
-    const recipeId = row.ma_ct == null
-      ? null
-      : Number(row.ma_ct);
-
-    const unknownIds =
-      row.unknown_allergy_ingredients.map(Number);
+    const recipeId = row.ma_ct == null ? null : Number(row.ma_ct);
+    const unknownIds = row.unknown_allergy_ingredients.map(Number);
 
     const ids = [
       dishId,
@@ -76,21 +54,49 @@ export async function getEligibleDishes(
       ...(recipeId === null ? [] : [recipeId])
     ];
 
-    if (ids.some(id =>
-      !Number.isSafeInteger(id) || id < 1
-    )) {
+    if (ids.some(id => !Number.isSafeInteger(id) || id < 1)) {
       throw new Error('Invalid database ID');
     }
 
     eligible.set(dishId, {
       recipe_id: recipeId,
-
-      is_incomplete:
-        row.is_incomplete || recipeId === null,
-
+      is_incomplete: row.is_incomplete || recipeId === null,
       unknown_allergy_ingredient_ids: unknownIds
     });
   }
 
   return eligible;
+}
+
+export async function assessCatalogRecipe(client, recipeId, allergyGroupIds) {
+  const { data, error } = await client.rpc('recipe_allergy_assessment', {
+    p_recipe_id: recipeId,
+    p_group_ids: allergyGroupIds
+  });
+
+  if (error) throw error;
+
+  if (!Array.isArray(data) || data.length !== 1) {
+    throw new Error('Invalid recipe allergy assessment');
+  }
+
+  const assessment = data[0];
+
+  if (
+    typeof assessment.excluded !== 'boolean' ||
+    !Array.isArray(assessment.unknown_ingredient_ids)
+  ) {
+    throw new Error('Invalid allergy assessment fields');
+  }
+
+  const unknownIds = assessment.unknown_ingredient_ids.map(Number);
+
+  if (unknownIds.some(id => !Number.isSafeInteger(id) || id < 1)) {
+    throw new Error('Invalid allergy ingredient ID');
+  }
+
+  return {
+    excluded: assessment.excluded,
+    unknown_allergy_ingredient_ids: [...new Set(unknownIds)]
+  };
 }
