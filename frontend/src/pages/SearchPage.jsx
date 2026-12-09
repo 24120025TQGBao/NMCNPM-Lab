@@ -9,6 +9,9 @@ import { Spinner } from '../components/ui/Spinner'
 import { CatalogError, DishImage, Pagination } from '../features/dishes/CatalogUI'
 import { positivePage } from '../features/dishes/catalogNavigation'
 import { useCatalogResource } from '../features/dishes/useCatalogResource'
+import { AllergyFilterBar } from '../features/allergy/AllergyFilterBar'
+import { AllergyNote } from '../features/allergy/AllergyNote'
+import { useAllergyFilter } from '../features/allergy/useAllergyFilter'
 
 const LIMIT = 12
 const flavors = [['MAN', 'Mặn'], ['CAY', 'Cay'], ['NGOT', 'Ngọt'], ['CHUA', 'Chua'], ['THANH', 'Thanh đạm']]
@@ -29,6 +32,7 @@ function FilterSelect({ label, name, value, children, onChange, disabled }) {
 }
 
 export default function SearchPage() {
+  const allergy = useAllergyFilter()
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const search = (params.get('search') ?? '').slice(0, 100)
@@ -36,9 +40,12 @@ export default function SearchPage() {
   const flavor = params.get('flavor') ?? ''
   const maxCookTime = params.get('max_cook_time') ?? ''
   const page = positivePage(params.get('page'))
-  const load = useCallback((signal) => dishes.search({ search, category, flavor, maxCookTime, page, limit: LIMIT, signal }),
-    [search, category, flavor, maxCookTime, page])
-  const result = useCatalogResource(load)
+  const load = useCallback((signal) => allergy.ready
+    ? dishes.search({ search, category, flavor, maxCookTime, page, limit: LIMIT, signal,
+      allergyGroupIds: allergy.groupIds, authenticated: allergy.authenticated })
+    : new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })),
+  [search, category, flavor, maxCookTime, page, allergy.ready, allergy.authenticated, allergy.groupIds])
+  const result = useCatalogResource(load, allergy.filterKey)
   const loadCategories = useCallback((signal) => dishes.categories({ signal }), [])
   const categories = useCatalogResource(loadCategories)
 
@@ -55,6 +62,7 @@ export default function SearchPage() {
   return (
     <>
       <PageHeader title="Tìm món ăn" subtitle="Tìm món bạn thích và chọn công thức để tự nấu tại nhà." />
+      <AllergyFilterBar />
       <form role="search" onSubmit={(event) => event.preventDefault()} className="mb-8 space-y-5 rounded-card border border-border bg-surface p-5 sm:p-6">
         <label className="block space-y-2 font-medium">
           <span>Tên món ăn</span>
@@ -104,6 +112,7 @@ export default function SearchPage() {
                       <div className="space-y-2 p-5">
                         <h2 className="break-words text-2xl font-semibold text-jungle-green">{dish.name}</h2>
                         <p className="break-words text-ink-muted">{dish.description || 'Chưa có mô tả món ăn.'}</p>
+                        <AllergyNote dish={dish} />
                         <span className="inline-block pt-2 font-semibold text-jungle-green">Xem món và công thức</span>
                       </div>
                     </Link>

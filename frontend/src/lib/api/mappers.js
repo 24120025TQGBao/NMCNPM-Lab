@@ -26,6 +26,10 @@ export function mapDish(raw) {
     description: str(raw.description) ?? str(raw.mo_ta_ngan) ?? '',
     imageUrl: str(raw.image_url) ?? str(raw.hinh_anh),
     cookTimeMinutes: num(raw.cook_time_minutes),
+    isIncomplete: raw.is_incomplete === true,
+    allergyAssessed: Array.isArray(raw.unknown_allergy_ingredient_ids) && typeof raw.is_incomplete === 'boolean',
+    unknownAllergyIngredientIds: Array.isArray(raw.unknown_allergy_ingredient_ids) ? raw.unknown_allergy_ingredient_ids : [],
+    unknownAllergyIngredients: Array.isArray(raw.unknown_allergy_ingredients) ? raw.unknown_allergy_ingredients : [],
   }
 }
 
