@@ -58,11 +58,15 @@ async function runModerationRpc(accessToken, name, args, notFoundMessage) {
 }
 
 export async function resolveReport({ accessToken }, id, { decision, reason }) {
-  await runModerationRpc(accessToken, 'resolve_report', {
+  const { error } = await createUserClient(accessToken).rpc('resolve_report', {
     report_id: id,
     decision,
     reason
-  }, 'Không tìm thấy báo cáo đang chờ xử lý hoặc nội dung cần ẩn');
+  });
+  if (error?.code === 'P0001' && error.message?.includes('ERR_REPORT_ALREADY_PROCESSED')) {
+    throw new AppError(409, 'REPORT_ALREADY_PROCESSED', 'Báo cáo đã được xử lý');
+  }
+  if (error) throwDatabaseError(error, 'Không tìm thấy báo cáo hoặc nội dung cần ẩn');
   return { id, status: decision };
 }
 

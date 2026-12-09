@@ -171,7 +171,7 @@ export const createPostSchema = z
 
 // Schema thêm hoặc bỏ Like.
 export const setReactionSchema = z.object({
-  value: z.literal('like').nullable()
+  value: z.enum(['like', 'dislike']).nullable()
 });
 
 // Schema tạo bình luận hoặc trả lời bình luận.

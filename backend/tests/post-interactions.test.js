@@ -91,11 +91,11 @@ describe('US16 - Post interactions', () => {
       .post('/api/posts/1/share')
       .set(AUTH);
 
-  const reactionArgs = liked => [
+  const reactionArgs = value => [
     'set_post_reaction',
     {
       p_post_id: POST_ID,
-      p_liked: liked
+      p_value: value
     }
   ];
 
@@ -187,7 +187,7 @@ describe('US16 - Post interactions', () => {
       expect(clientSpy).toHaveBeenCalledWith('valid-token');
 
       expect(rpc).toHaveBeenCalledWith(
-        ...reactionArgs(true)
+        ...reactionArgs('like')
       );
     });
 
@@ -209,7 +209,7 @@ describe('US16 - Post interactions', () => {
       expect(rpc).toHaveBeenCalledTimes(3);
 
       for (const call of rpc.mock.calls) {
-        expect(call).toEqual(reactionArgs(true));
+        expect(call).toEqual(reactionArgs('like'));
       }
     });
 
@@ -227,7 +227,7 @@ describe('US16 - Post interactions', () => {
       expect(res.body.data).toEqual(UNLIKE);
 
       expect(rpc).toHaveBeenCalledWith(
-        ...reactionArgs(false)
+        ...reactionArgs(null)
       );
     });
 
@@ -249,12 +249,11 @@ describe('US16 - Post interactions', () => {
       expect(rpc).toHaveBeenCalledTimes(2);
 
       for (const call of rpc.mock.calls) {
-        expect(call).toEqual(reactionArgs(false));
+        expect(call).toEqual(reactionArgs(null));
       }
     });
 
     it.each([
-      { value: 'dislike' },
       { value: true },
       { value: false },
       { value: 'LOVE' },
@@ -301,7 +300,7 @@ describe('US16 - Post interactions', () => {
 
       expect(res.status).toBe(200);
       expect(rpc).toHaveBeenCalledWith(
-        ...reactionArgs(true)
+        ...reactionArgs('like')
       );
     });
   });

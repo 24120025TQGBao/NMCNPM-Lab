@@ -144,6 +144,7 @@ export function mapReport(raw) {
     id: raw?.id ?? null,
     targetType: str(raw?.target_type), // 'POST' | 'COMMENT'
     targetId: raw?.target_id ?? null,
+    targetAuthorId: str(raw?.target_author_id),
     reason: str(raw?.reason) ?? '',
     status: str(raw?.status) ?? 'PENDING',
     reporterId: str(raw?.reporter_id),

@@ -123,19 +123,20 @@ describe('create post', () => {
 describe('reactions, comments, reports', () => {
   const postId = 1
 
-  it('likes and un-likes like BE19: only like or null, returns { my_reaction, like_count } without dislike_count', async () => {
+  it('likes, dislikes and clears one reaction with separate counts', async () => {
     const before = (await call('GET', `/posts/${postId}`, { session: alice })).body.data
     expect(before).toMatchObject({ my_reaction: null })
     expect(before).toHaveProperty('share_count')
     const liked = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
-    expect(liked.body.data).toEqual({ my_reaction: 'like', like_count: before.like_count + 1 })
+    expect(liked.body.data).toEqual({ my_reaction: 'like', like_count: before.like_count + 1, dislike_count: before.dislike_count })
     const again = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
     expect(again.body.data.like_count).toBe(before.like_count + 1) // đặt lại đúng giá trị: số đếm không đổi
     expect((await call('GET', `/posts/${postId}`, { session: alice })).body.data).toMatchObject({ my_reaction: 'like', like_count: before.like_count + 1 })
     expect((await call('GET', `/posts/${postId}`)).body.data.my_reaction).toBeNull() // khách
     const cleared = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: null } })
-    expect(cleared.body.data).toEqual({ my_reaction: null, like_count: before.like_count })
-    expect((await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'dislike' } })).status).toBe(400)
+    expect(cleared.body.data).toEqual({ my_reaction: null, like_count: before.like_count, dislike_count: before.dislike_count })
+    const disliked = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'dislike' } })
+    expect(disliked.body.data).toEqual({ my_reaction: 'dislike', like_count: before.like_count, dislike_count: before.dislike_count + 1 })
     expect((await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'love' } })).status).toBe(400)
     expect((await call('PUT', `/posts/${postId}/reaction`, { body: { value: 'like' } })).status).toBe(401)
     expect((await call('PUT', '/posts/999999/reaction', { session: alice, body: { value: 'like' } })).status).toBe(404)
@@ -230,7 +231,7 @@ describe('admin moderation routes (contract 8.3)', () => {
     expect((await call('PUT', '/admin/reports/403/resolution', { body: { decision: 'RESOLVED', reason: 'x' } })).status).toBe(401)
   })
 
-  it('RESOLVED hides the target and resolves only that report; the post becomes 404', async () => {
+  it('RESOLVED hides the target and resolves pending reports for it', async () => {
     const done = await call('PUT', '/admin/reports/403/resolution', { session: admin, body: { decision: 'RESOLVED', reason: 'Sai công thức' } })
     expect(done.status).toBe(200)
     expect(done.body.data).toEqual({ id: 403, status: 'RESOLVED' })
@@ -238,8 +239,8 @@ describe('admin moderation routes (contract 8.3)', () => {
     const resolved = (await call('GET', '/admin/reports', { session: admin, query: { status: 'RESOLVED' } })).body.data
     expect(resolved.find((r) => r.id === 403)).toMatchObject({ resolved_by: admin.userId, resolution_reason: 'Sai công thức' })
     expect(resolved.find((r) => r.id === 403).resolved_at).toBeTruthy()
-    // Đã xử lý rồi thì 404.
-    expect((await call('PUT', '/admin/reports/403/resolution', { session: admin, body: { decision: 'RESOLVED', reason: 'lại' } })).status).toBe(404)
+    // Đã xử lý rồi thì 409.
+    expect((await call('PUT', '/admin/reports/403/resolution', { session: admin, body: { decision: 'RESOLVED', reason: 'lại' } })).status).toBe(409)
   })
 
   it('DISMISSED keeps the content visible', async () => {

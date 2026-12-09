@@ -10,6 +10,7 @@ export function describeAdminError(err, op) {
   const status = err?.status
   if (status === 401) return { kind: 'unauthorized', general: vi.errors.unauthorized }
   if (status === 403) return { kind: 'forbidden', general: t.forbidden }
+  if (status === 409 && err?.code === 'REPORT_ALREADY_PROCESSED') return { kind: 'processed', general: t.reportGone }
   if (status === 404) {
     return op === 'resolve'
       ? { kind: 'gone', general: t.reportGone }

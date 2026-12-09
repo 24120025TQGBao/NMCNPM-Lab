@@ -147,6 +147,7 @@ export async function fetchMockSuggestions({ exclude = '', the = '', random = fa
       ...item,
       is_incomplete: false,
       unknown_allergy_ingredient_ids: item.id === 2 ? [211] : [],
+      unknown_allergy_ingredients: item.id === 2 ? [{ id: 211, name: 'Nguyên liệu chưa rõ' }] : [],
     })),
   }
 }

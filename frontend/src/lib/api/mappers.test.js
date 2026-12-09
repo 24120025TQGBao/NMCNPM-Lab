@@ -160,10 +160,10 @@ describe('mapReport (contract 8.3)', () => {
   const uuid = '11111111-1111-4111-8111-111111111111'
   it('maps a pending report', () => {
     expect(mapReport({
-      id: 8, target_type: 'POST', target_id: 51, reason: 'Nội dung không phù hợp', status: 'PENDING',
+      id: 8, target_type: 'POST', target_id: 51, target_author_id: uuid, reason: 'Nội dung không phù hợp', status: 'PENDING',
       reporter_id: uuid, resolved_by: null, resolved_at: null, resolution_reason: null, created_at: '2026-12-07T01:00:00.000Z',
     })).toEqual({
-      id: 8, targetType: 'POST', targetId: 51, reason: 'Nội dung không phù hợp', status: 'PENDING',
+      id: 8, targetType: 'POST', targetId: 51, targetAuthorId: uuid, reason: 'Nội dung không phù hợp', status: 'PENDING',
       reporterId: uuid, resolvedBy: null, resolvedAt: null, resolutionReason: null, createdAt: '2026-12-07T01:00:00.000Z',
     })
   })

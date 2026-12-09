@@ -132,6 +132,9 @@ function setup({
   };
 
   const allergyClient = {
+    from: vi.fn(() => ({
+      select: () => ({ in: (_column, ids) => Promise.resolve({ data: ids.map(id => ({ ma_nl: id, ten_nl: `Nguyên liệu ${id}` })), error: null }) })
+    })),
     rpc: vi.fn(async (name, args) => {
 
       if (name !== 'recipe_allergy_assessment') {
@@ -261,6 +264,7 @@ describe('Catalog allergy filtering', () => {
     expect(
       dish.unknown_allergy_ingredient_ids
     ).toEqual([5, 6]);
+    expect(dish.unknown_allergy_ingredients).toEqual([{ id: 5, name: 'Nguyên liệu 5' }, { id: 6, name: 'Nguyên liệu 6' }]);
   });
 
   it('marks a dish without public recipes as incomplete', async () => {

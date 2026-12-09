@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { admin, posts as postsApi } from '../../lib/api'
+import { admin } from '../../lib/api'
 import { PAGE_SIZE } from '../../lib/config'
 import { formatDateTime } from '../../lib/format'
 import { withRedirect } from '../../lib/redirect'
@@ -24,7 +24,7 @@ const DIALOGS = {
   dismiss: { op: 'resolve', decision: 'DISMISSED', variant: 'secondary', texts: t.dialog.dismiss },
 }
 
-function ReportRow({ report, lookup, onHide, onDismiss, onLock }) {
+function ReportRow({ report, onHide, onDismiss, onLock }) {
   const pending = report.status === 'PENDING'
   const resolvedAt = formatDateTime(report.resolvedAt)
   const created = formatDateTime(report.createdAt)
@@ -52,13 +52,10 @@ function ReportRow({ report, lookup, onHide, onDismiss, onLock }) {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => onHide(report)}>{t.actions.hide}</Button>
           <Button variant="secondary" onClick={() => onDismiss(report)}>{t.actions.dismiss}</Button>
-          <Button variant="secondary" disabled={!isPost || lookup.reportId === report.id} onClick={() => onLock(report)}>
-            {lookup.reportId === report.id ? t.actions.lockingAuthor : t.actions.lockAuthor}
-          </Button>
-          {!isPost && <span className="text-sm text-ink-muted">{t.actions.lockUnsupported}</span>}
+          <Button variant="secondary" disabled={!report.targetAuthorId} onClick={() => onLock(report)}>{t.actions.lockAuthor}</Button>
+          {!report.targetAuthorId && <span className="text-sm text-ink-muted">{t.actions.lockUnsupported}</span>}
         </div>
       )}
-      {lookup.error && lookup.errorFor === report.id && <Alert tone="error" className="mt-3">{lookup.error}</Alert>}
     </li>
   )
 }
@@ -75,7 +72,6 @@ export default function AdminReportsPage() {
   const [state, setState] = useState(LOADING)
   const [notice, setNotice] = useState(null)
   const [dialog, setDialog] = useState(null) // { kind: 'hide' | 'dismiss' | 'lock', report, author? }
-  const [lookup, setLookup] = useState({ reportId: null, error: '', errorFor: null })
 
   useEffect(() => {
     const controller = new AbortController()
@@ -110,26 +106,6 @@ export default function AdminReportsPage() {
   }
   const goPage = (next) => { setPage(next); setState(LOADING) }
 
-  // Chờ xử lý: bỏ dòng khỏi danh sách và giảm total. Bộ lọc khác: cập nhật tại chỗ.
-  function applyDecision(report, decision, reason) {
-    if (filter === 'PENDING') {
-      const total = Math.max(0, state.total - 1)
-      if (state.items.length <= 1 && total > 0) {
-        // Trang vừa hết dòng nhưng còn báo cáo ở trang khác: tải lại, lùi trang nếu cần.
-        reloadList(Math.min(page, Math.max(1, Math.ceil(total / PAGE_SIZE))))
-        return
-      }
-      setState((prev) => ({ ...prev, items: prev.items.filter((r) => r.id !== report.id), total }))
-      return
-    }
-    setState((prev) => ({
-      ...prev,
-      items: prev.items.map((r) => (r.id === report.id
-        ? { ...r, status: decision, resolvedBy: null, resolvedAt: new Date().toISOString(), resolutionReason: reason }
-        : r)),
-    }))
-  }
-
   async function confirmDecision(kind, reason) {
     const { report } = dialog
     const { decision } = DIALOGS[kind]
@@ -138,13 +114,7 @@ export default function AdminReportsPage() {
     } catch (err) {
       const described = describeAdminError(err, 'resolve')
       if (described.kind === 'unauthorized') { navigate(loginUrl); return }
-      if (described.kind === 'gone' && decision === 'RESOLVED') {
-        // 404 khi ẩn: đích đã bị ẩn (có thể bởi báo cáo khác) hoặc báo cáo không còn chờ. Giữ dòng, gợi ý chọn Bỏ qua.
-        setDialog(null)
-        setNotice({ tone: 'warning', text: t.notice.targetHidden })
-        return
-      }
-      if (described.kind === 'gone') {
+      if (described.kind === 'gone' || described.kind === 'processed') {
         setDialog(null)
         setNotice({ tone: 'warning', text: t.notice.gone })
         reloadList()
@@ -153,25 +123,14 @@ export default function AdminReportsPage() {
       throw err
     }
     setDialog(null)
-    applyDecision(report, decision, reason)
+    reloadList() // quyết định RESOLVED có thể xử lý nhiều báo cáo cùng đích
     setNotice({ tone: 'success', text: decision === 'RESOLVED' ? t.notice.hidden(report.id) : t.notice.dismissed(report.id) })
   }
 
-  async function startLock(report) {
-    if (lookup.reportId !== null) return
+  function startLock(report) {
+    if (!report.targetAuthorId) return
     setNotice(null)
-    setLookup({ reportId: report.id, error: '', errorFor: null })
-    try {
-      const post = await postsApi.get(report.targetId)
-      if (!post?.author?.id) throw Object.assign(new Error(), { status: 404 })
-      setLookup({ reportId: null, error: '', errorFor: null })
-      setDialog({ kind: 'lock', report, author: post.author })
-    } catch (err) {
-      if (err.status === 401) { navigate(loginUrl); return }
-      // Bài đã ẩn hoặc xóa thì GET công khai trả 404 nên không lấy được tác giả.
-      const message = err.status === 404 || err.status === 400 ? t.errors.authorNotFound : err.message || vi.errors.generic
-      setLookup({ reportId: null, error: message, errorFor: report.id })
-    }
+    setDialog({ kind: 'lock', report, author: { id: report.targetAuthorId } })
   }
 
   async function confirmLock(reason) {
@@ -208,7 +167,6 @@ export default function AdminReportsPage() {
             <ReportRow
               key={report.id}
               report={report}
-              lookup={lookup}
               onHide={(r) => setDialog({ kind: 'hide', report: r })}
               onDismiss={(r) => setDialog({ kind: 'dismiss', report: r })}
               onLock={startLock}

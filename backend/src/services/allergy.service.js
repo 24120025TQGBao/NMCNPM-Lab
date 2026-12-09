@@ -1,5 +1,6 @@
 import { AppError } from '../utils/AppError.js';
 import { getAllMatches } from './dishes-match.service.js';
+import { getUnknownAllergyIngredients, describeUnknownAllergyIngredients } from './allergy-ingredients.service.js';
 
 export async function validateAllergyGroups(client, allergyGroupIds) {
   if (allergyGroupIds.length === 0) return;
@@ -65,6 +66,12 @@ export async function getEligibleDishes(client, allergyGroupIds) {
     });
   }
 
+  const names = await getUnknownAllergyIngredients(client,
+    [...eligible.values()].flatMap(item => item.unknown_allergy_ingredient_ids));
+  for (const item of eligible.values()) {
+    item.unknown_allergy_ingredients = describeUnknownAllergyIngredients(
+      item.unknown_allergy_ingredient_ids, names);
+  }
   return eligible;
 }
 
@@ -95,8 +102,11 @@ export async function assessCatalogRecipe(client, recipeId, allergyGroupIds) {
     throw new Error('Invalid allergy ingredient ID');
   }
 
+  const ids = [...new Set(unknownIds)];
+  const names = await getUnknownAllergyIngredients(client, ids);
   return {
     excluded: assessment.excluded,
-    unknown_allergy_ingredient_ids: [...new Set(unknownIds)]
+    unknown_allergy_ingredient_ids: ids,
+    unknown_allergy_ingredients: describeUnknownAllergyIngredients(ids, names)
   };
 }

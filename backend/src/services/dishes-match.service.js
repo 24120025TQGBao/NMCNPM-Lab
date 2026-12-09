@@ -1,3 +1,4 @@
+import { getUnknownAllergyIngredients, describeUnknownAllergyIngredients } from './allergy-ingredients.service.js';
 
 const RPC_PAGE_SIZE = 500;
 const LOOKUP_BATCH_SIZE = 100;
@@ -228,7 +229,14 @@ export function createDishesMatchService(client) {
         getIngredientCounts(client, recipeIds)
       ]);
       // Giữ nguyên thứ tự của RPC: món đủ dữ liệu trước, rồi % khớp giảm dần, ít thiếu hơn, rồi id (docs/api.md 7.3).
-      return kept.map(row => adaptRow(row, images, counts));
+      const result = kept.map(row => adaptRow(row, images, counts));
+      const names = await getUnknownAllergyIngredients(client,
+        result.flatMap(dish => dish.unknown_allergy_ingredient_ids));
+      return result.map(dish => ({
+        ...dish,
+        unknown_allergy_ingredients: describeUnknownAllergyIngredients(
+          dish.unknown_allergy_ingredient_ids, names)
+      }));
     }
   };
 }

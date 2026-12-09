@@ -299,6 +299,12 @@ describe('card warnings and wording', () => {
     expect(screen.queryByText(NOT_FOUND)).not.toBeInTheDocument()
   })
 
+  it('shows the ingredient name when the API provides one', () => {
+    sessionStorage.setItem('hnag.guestAllergyGroups', '[2]')
+    renderCards({ unknownAllergyIngredientIds: [211], unknownAllergyIngredients: [{ id: 211, name: 'Đậu phộng' }] })
+    expect(screen.getAllByText(/Đậu phộng/)).toHaveLength(2)
+  })
+
   it('guest with groups and an assessed dish without unknowns: "Không thấy nguyên liệu bạn đã chọn"', () => {
     sessionStorage.setItem('hnag.guestAllergyGroups', '[2]')
     renderCards({})

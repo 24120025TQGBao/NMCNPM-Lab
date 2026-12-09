@@ -162,7 +162,8 @@ describe('GET /api/dishes/match: KAN-257 (Q4 filter, readiness of incomplete dis
         ],
         readiness: 'MISSING_1_2',
         is_incomplete: false,
-        unknown_allergy_ingredient_ids: []
+        unknown_allergy_ingredient_ids: [],
+        unknown_allergy_ingredients: []
       });
     });
 

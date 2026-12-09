@@ -55,10 +55,10 @@ const create = (id, parent = null) =>
     [id, 'Reply', parent]
   );
 
-const react = (id, liked) =>
+const react = (id, value) =>
   call(
     'select public.set_post_reaction($1, $2) as value',
-    [id, liked]
+    [id, value]
   );
 
 const share = id =>
@@ -91,6 +91,23 @@ beforeAll(async () => {
 
     await db.exec(sql);
   }
+
+  await db.exec(`
+    INSERT INTO nguoi_dung(ma_nd,ten_hien_thi,email) VALUES ('${A}','A','a@private.test');
+    INSERT INTO mon_an VALUES (1,'Dish','ACTIVE');
+    INSERT INTO cong_thuc(ma_mon,ma_nguoi_tao,ten_ct) VALUES (1,'${A}','Recipe');
+    INSERT INTO bai_dang(ma_tac_gia,loai_bai,ma_ct,tieu_de,noi_dung,trang_thai)
+      VALUES ('${A}','RECIPE',1,'Old','Text','PUBLIC');
+    INSERT INTO cam_xuc(ma_nd,ma_bai) VALUES ('${A}',1);
+  `);
+
+  const upgrade = await readFile(
+    new URL('../../supabase/pending/like_dislike.sql', import.meta.url),
+    'utf8'
+  );
+  await db.exec(upgrade);
+  const { rows: legacy } = await db.query('select loai_cam_xuc from cam_xuc where ma_nd=$1', [A]);
+  expect(legacy).toEqual([{ loai_cam_xuc: 'LIKE' }]);
 }, 30000);
 
 afterAll(async () => {
@@ -171,7 +188,7 @@ beforeEach(async () => {
   await identity('authenticated', A);
 });
 
-describe('BE19 PostgreSQL migration', () => {
+describe('Integrated post interactions PostgreSQL draft', () => {
   it('Public page ordering and hidden comment filtering', async () => {
     await identity('anon');
 
@@ -253,7 +270,7 @@ describe('BE19 PostgreSQL migration', () => {
     });
 
     await expect(
-      react(1, true)
+      react(1, 'like')
     ).rejects.toMatchObject({
       code: '42501'
     });
@@ -265,14 +282,26 @@ describe('BE19 PostgreSQL migration', () => {
     });
   });
 
+  it('separates likes and dislikes, switches atomically, and preserves counts in reads', async () => {
+    expect(await react(1, 'like')).toMatchObject({ my_reaction: 'like', like_count: 1, dislike_count: 0 });
+    expect(await react(1, 'dislike')).toMatchObject({ my_reaction: 'dislike', like_count: 0, dislike_count: 1 });
+    expect(await detail(1)).toMatchObject({ my_reaction: 'dislike', like_count: 0, dislike_count: 1 });
+    await identity('authenticated', B);
+    expect(await react(1, 'like')).toMatchObject({ like_count: 1, dislike_count: 1 });
+    expect((await feed()).data.find(p => p.id === 1)).toMatchObject({ like_count: 1, dislike_count: 1 });
+    await identity('authenticated', A);
+    expect(await react(1, null)).toMatchObject({ my_reaction: null, like_count: 1, dislike_count: 0 });
+    await expect(react(1, 'love')).rejects.toThrow('ERR_VALIDATION');
+  });
+
   it('Actual counts and per-user reaction state', async () => {
     // Thành viên A Like hai lần.
     expect(
-      (await react(1, true)).like_count
+      (await react(1, 'like')).like_count
     ).toBe(1);
 
     expect(
-      (await react(1, true)).like_count
+      (await react(1, 'like')).like_count
     ).toBe(1);
 
     await share(1);
@@ -332,8 +361,8 @@ describe('BE19 PostgreSQL migration', () => {
     // Thành viên A bỏ Like hai lần.
     await identity('authenticated', A);
 
-    await react(1, false);
-    await react(1, false);
+    await react(1, null);
+    await react(1, null);
 
     expect(await detail(1)).toMatchObject({
       like_count: 0,

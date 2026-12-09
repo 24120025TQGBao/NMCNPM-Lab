@@ -2,7 +2,19 @@
 
 ## Kết luận
 
-**NOT READY FOR SPRINT 4.** Chưa có bản tích hợp trên `main`, chưa kiểm chứng migration trên database của dự án, chưa đối chiếu được toàn bộ issue Sprint 3 từ Jira, và các khoảng cách D2–D5 còn tồn tại. Không bấm Complete/Start Sprint. PO quyết định sau khi có bằng chứng nghiệm thu.
+**NOT READY FOR SPRINT 4.** Chưa có bản tích hợp trên `main`, chưa kiểm chứng migration trên database của dự án, chưa đối chiếu được toàn bộ issue Sprint 3 từ Jira, và D2–D5 mới được kiểm thử trên fixture, chưa nghiệm thu với database thật. Không bấm Complete/Start Sprint. PO quyết định sau khi có bằng chứng nghiệm thu.
+
+## Tiếp tục tích hợp ngày 09/12/2026
+
+- Đã dùng `gh` với tài khoản GitHub đang xác thực để đổi base PR #37 sang `huong/sprint3`, đổi tiêu đề và cập nhật body. PR #37 ở head `385e2ab`, trạng thái OPEN. GitHub connector từng trả 403, nhưng `gh` thực hiện được.
+- Tạo nhánh `huong/integration-sprint3-20261209` từ `385e2ab`; merge cục bộ #47, #45, `linh/fe14-allergy-filter` (đã gồm FE13), `linh/fe16-admin`, `linh/fe17-interactions` và #46. Merge commit gần nhất trước sửa tích hợp: `dd55c0c`. Giải quyết conflict ở mock gate, router/i18n, PRIMARY khi đăng bài, tương tác bài viết và test. #44 đã nằm trong #47 theo ancestry, không merge lặp.
+- Trên nhánh tích hợp, D2 đã có bản nháp `supabase/pending/resolve_reports.sql`: xác nhận vi phạm ẩn đích và giải quyết mọi báo cáo PENDING cùng loại/ID trong giao dịch; khóa dòng đích để tuần tự hóa admin; đích đã HIDDEN được chấp nhận; DISMISSED chỉ xử lý một báo cáo; báo cáo đã xử lý trả 409. Frontend tải lại list/total/phân trang từ API. PGlite kiểm thử nhiều báo cáo và quyết định cũ, nhưng chưa kiểm thử cạnh tranh hai kết nối thật.
+- D3 frontend dùng `target_author_id` từ API cho cả POST và COMMENT, kể cả khi bài đã ẩn; thiếu tác giả thì vô hiệu hóa nút khóa. Không còn phụ thuộc GET bài công khai.
+- D5 backend trả thêm `unknown_allergy_ingredients` với ID/tên đọc từ `nguyen_lieu` trên suggestions, dishes/match và catalog. FE hiển thị tên trong cảnh báo nhưng không khẳng định món an toàn. Adapter mock cập nhật tương ứng.
+- Quyết định Like/Dislike đã được tích hợp ở API, mock, FE và bản nháp `supabase/pending/like_dislike.sql` sau BE19. Mỗi người chỉ có một phản ứng trên một bài, chuyển đổi hoặc xóa, đếm riêng; migration giữ phản ứng LIKE cũ. Hai bản nháp SQL **chưa áp dụng lên Supabase chung** và chưa cấp version migration vì chưa đọc được lịch sử remote.
+- Gate trên nhánh tích hợp hiện tại, trước khi commit: backend `npm test` 457 Vitest + 10 Node PASS, `npm run lint` PASS; frontend `npm test` 512 PASS, `npm run lint` PASS (4 warning cũ), `npm run build` PASS. Database test là PGlite fixture; API test dùng mock client/loopback. Chưa có smoke/E2E với API và database thật.
+- Đọc Supabase REST đúng ref bằng cấu hình local ở chế độ chỉ đọc: `nhom_di_ung` và `nguyen_lieu_nhom_di_ung` trả 200; OpenAPI expose `bao_cao`, `binh_luan`, `cam_xuc` (chưa có cột loại phản ứng), các RPC kiểm duyệt và dị ứng. `ho_so_an_uong` trả 404 PGRST205 qua Data API (không chứng minh bảng vật lý thiếu); `bao_cao` trả 403. Supabase MCP vẫn từ chối ref `zccymzcmljwqurdgfvul` và chỉ liệt kê project khác, nên chưa kiểm tra được migration history, RLS, grants và schema đầy đủ.
+- Atlassian connector chưa có trong phiên nên chưa đọc KAN-267, danh sách Sprint 3 hay backlog Sprint 4. Không cập nhật Jira hoặc trạng thái task khi chưa có bằng chứng.
 
 ## Phạm vi đã làm và bằng chứng
 
@@ -16,17 +28,17 @@
 
 | PR | Head / base lúc kiểm kê | Kết luận |
 |---|---|---|
-| #37 PO03 | `091404f` / `main` | Đã push nhánh; cần chuyển base sang `huong/sprint3` để tránh lặp #43. GitHub connector từ chối cập nhật metadata PR với HTTP 403 `Resource not accessible by integration`; chưa đổi được base/body. |
+| #37 PO03 | `091404f` / `main` | Đã đổi base sang `huong/sprint3`, title/body bằng `gh`; OPEN. Chưa merge. |
 | #43 KAN-266/267 | `981f562` / `main` | Chứa chuỗi PO03 → BE17 → BE14 → BE16 → BE13 → BE15. Chưa merge: D2/D3 và migration triển khai chưa đạt. |
 | #44 QA08 UI | `287a223` / `main` | Toàn bộ head là tổ tiên của #47; tránh merge hai lần, xác nhận #47 là PR thay thế khi đạt gate. |
 | #47 V7 + QA08 | `44f7339` / `huong/sprint3` | Chứa `fix/ui` và #44 theo ancestry; chờ backend/FE Sprint 3 tích hợp và QA retest. |
 | #45 BE18 | `8d3f73c` / `main` | Có thêm lọc `/dishes` và search, nhưng chưa chứng minh D4 trên database thật và tên nguyên liệu cảnh báo D5. Cần review logic món nhiều công thức, auth và phân trang sau tích hợp. |
-| #46 BE19 | `5fc7802` / `main` | Contract PR chỉ hỗ trợ `like`/`null`, trong khi mục 8.7 hiện có `dislike`; mâu thuẫn nghiệp vụ cần PO chốt trước merge. |
+| #46 BE19 | `5fc7802` / `main` | Đã chốt đầy đủ Like/Dislike/null; sửa trên nhánh tích hợp và bản nháp SQL, chưa đưa ngược vào head PR #46 hoặc merge main. |
 | #42 DA05 | `0782c74` / `main` | Crawler phụ thuộc DB20 và giấy phép/nguồn đã duyệt; chưa chứng minh dữ liệu nạp và QA07 trên bản tích hợp. |
 | #48 tìm kiếm | `ee94da1` / `main` | Branch phân kỳ 79 commit từ main, đổi hành vi tìm khi bấm nút; cần rebase/review cùng V7 và API search trước merge. |
 | #38 QA09, #39 QA08a, #40 QA07, #41 QA08 | Draft | Giữ draft. Bằng chứng hiện có chạy trên các candidate riêng, chưa nghiệm thu bản tích hợp. |
 
-Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, `linh/fe16-admin`, `linh/fe17-interactions` đã có trên remote nhưng chưa có PR riêng trong danh sách #37–#48. Cần tạo PR đúng task sau khi xác định dependency và giải quyết phần giao nhau. `linh/fe14-allergy-filter` đã có gate mock DEV ở commit `6905c5a`; bản sửa PO03 đồng bộ bốn adapter còn lại ở mức gate. Không tự merge các branch FE vào `main` khi contract/backend chưa đạt.
+Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, `linh/fe16-admin`, `linh/fe17-interactions` đã có trên remote nhưng chưa có PR riêng trong danh sách #37–#48. FE14 (gồm FE13), FE16, FE17 đã được merge trên nhánh tích hợp; cần PR và nghiệm thu trước khi vào main. `linh/fe14-allergy-filter` đã có gate mock DEV ở commit `6905c5a`; bản sửa PO03 đồng bộ bốn adapter còn lại ở mức gate. Không tự merge các branch FE vào `main` khi contract/backend chưa đạt.
 
 ## Database
 
@@ -37,13 +49,13 @@ Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, 
 | Phạm vi | Hiện trạng / việc cần hoàn thành | Phụ trách theo PR |
 |---|---|---|
 | D1 | Gate production đã sửa trên PO03; cần test production bundle và API thật sau tích hợp. | PO03, FE14 |
-| D2 | `resolve_report` hiện xử lý một báo cáo; chưa có giao dịch giải quyết mọi `PENDING` cùng loại/ID, cạnh tranh admin, đích đã ẩn, lỗi 409 và refresh total/phân trang. | #43, DB17, FE16 |
-| D3 | Backend `listReports` đã trả `target_author_id` trên nhánh PO03, kể cả bản ghi báo cáo đã xử lý theo unit test. Cần thử đích ẩn trên database thật, tích hợp FE16 và thử khóa/mở khóa trên Auth thật. | #43, FE16 |
-| D4 | #45 chưa ở nền tích hợp; cần chứng minh lọc trên bốn route, từng công thức, trước pagination, token sai và RLS thật. | #45, FE14, DB15/16 |
-| D5 | `GET /api/allergy-groups` và tên trong restrictions đã có trên nhánh PO03, chưa thử với database dự án. Vẫn thiếu `unknown_allergy_ingredients` và tích hợp FE; UI không được tạo trang danh mục mới. | BE13/BE18, FE14 |
-| BE19 | Quy tắc `dislike` trong contract khác PR #46; PO quyết định trước khi sửa hoặc merge. | PO, #46 |
+| D2 | Đã có bản nháp SQL/PGlite và refresh frontend cho nhiều báo cáo; chưa kiểm thử concurrency trên Postgres thật hoặc áp migration. | #43, DB17, FE16 |
+| D3 | Backend trả `target_author_id`; FE16 đã dùng cho cả POST/COMMENT. Cần thử đích ẩn và khóa/mở trên database/Auth thật. | #43, FE16 |
+| D4 | #45 đã ở nền tích hợp; test mock/loopback PASS cho bốn route và phân trang. Cần kiểm chứng RLS, token và dữ liệu thật, đối chiếu QA. | #45, FE14, DB15/16 |
+| D5 | `GET /api/allergy-groups` và tên trong restrictions đã có trên nhánh PO03, chưa thử với database dự án. Đã thêm `unknown_allergy_ingredients` và cảnh báo FE trên nền tích hợp, chưa kiểm thử DB thật; UI không được tạo trang danh mục mới. | BE13/BE18, FE14 |
+| BE19 | PO đã chốt Like/Dislike/null; nhánh tích hợp đã sửa API/FE, SQL ở dạng nháp chờ migration history. | PO, #46 |
 | Jira | Plugin Atlassian chưa cài/kết nối, board không mở được qua web. Không xác định được Sprint ID, toàn bộ issue, assignee, AC hay workflow. | PO cấp kết nối Jira |
-| GitHub PR metadata | Đã push code, nhưng kết nối GitHub trả 403 khi sửa base/body PR #37. Chưa đổi metadata; không giả nhận đã cập nhật mô tả PR. | Quyền GitHub integration |
+| GitHub PR metadata | Đã cập nhật PR #37 bằng `gh`; connector 403 không còn chặn công việc GitHub. | PO03 |
 
 ## Ma trận Jira Sprint 3 (chưa đủ dữ liệu)
 

@@ -3,7 +3,7 @@
 const str = (v) => (typeof v === 'string' ? v : null)
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
-// FE14 (contract 8.6): nguyên liệu chưa phân loại dị ứng. Chỉ có ID, không có tên (xem docs/sprint3-fe-handoff/fe14.md).
+// FE14 (contract 8.6): giữ ID và tên nguyên liệu chưa phân loại dị ứng.
 // allergyAssessed = backend đã đánh giá dị ứng cho món này: có cả unknown_allergy_ingredient_ids (mảng)
 // và is_incomplete (boolean). Thiếu một trong hai (backend cũ, chưa lọc) thì KHÔNG được coi là "không thấy".
 function mapAllergyAssessment(raw) {
@@ -12,6 +12,10 @@ function mapAllergyAssessment(raw) {
     : []
   return {
     unknownAllergyIngredientIds: ids,
+    unknownAllergyIngredients: Array.isArray(raw.unknown_allergy_ingredients)
+      ? raw.unknown_allergy_ingredients.filter((item) => Number.isSafeInteger(item?.id) && item.id > 0 && typeof item.name === 'string')
+        .map((item) => ({ id: item.id, name: item.name }))
+      : [],
     allergyAssessed: Array.isArray(raw.unknown_allergy_ingredient_ids) && typeof raw.is_incomplete === 'boolean',
   }
 }

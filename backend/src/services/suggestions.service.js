@@ -379,6 +379,8 @@ export function createSuggestionsService(
 
           unknown_allergy_ingredient_ids:
             assessment?.unknown_allergy_ingredient_ids ?? [],
+          unknown_allergy_ingredients:
+            assessment?.unknown_allergy_ingredients ?? [],
 
           ...(assessment
             ? {

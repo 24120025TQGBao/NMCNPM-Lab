@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Flag, Link2, ThumbsUp } from 'lucide-react'
+import { Flag, Link2, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { reactions, shares } from '../../lib/api'
 import { copyText } from '../../lib/clipboard'
 import { withRedirect } from '../../lib/redirect'
@@ -15,22 +15,21 @@ import { ReportDialog } from './ReportDialog'
 const t = vi.post.interactions
 const COPIED_MS = 3000
 
-// Thích, sao chép liên kết và báo cáo bài viết. Số đếm chưa có trong response thì ẩn (không hiện 0).
-// Chỉ có nút Thích (BE19 chưa có Không thích). Khách bấm Thích hoặc Báo cáo thì chuyển sang đăng nhập.
+// Thích/Không thích, sao chép liên kết và báo cáo bài viết. Số đếm chưa có trong response thì ẩn.
 export function PostInteractions({ post }) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const { status } = useAuth()
   const requireMember = useRequireMember()
 
-  const [reaction, setReaction] = useState({ mine: post.myReaction, count: post.likeCount })
+  const [reaction, setReaction] = useState({ mine: post.myReaction, likeCount: post.likeCount, dislikeCount: post.dislikeCount })
   const [shareCount, setShareCount] = useState(post.shareCount)
   const [error, setError] = useState('')
   const [copy, setCopy] = useState('idle') // idle | copied | manual
   const [reporting, setReporting] = useState(false)
   const [reported, setReported] = useState(false)
-  const [likePending, setLikePending] = useState(false)
-  const liking = useRef(false)
+  const [reactionPending, setReactionPending] = useState(false)
+  const changingReaction = useRef(false)
   const timer = useRef(null)
   const alive = useRef(true)
   const linkRef = useRef(null)
@@ -45,19 +44,29 @@ export function PostInteractions({ post }) {
 
   const url = `${window.location.origin}/posts/${post.id}`
 
-  async function toggleLike() {
+  async function toggleReaction(value) {
     if (!requireMember()) return
-    if (liking.current) return
-    liking.current = true
-    setLikePending(true)
+    if (changingReaction.current) return
+    changingReaction.current = true
+    setReactionPending(true)
     setError('')
     const before = reaction
-    const next = before.mine === 'like' ? null : 'like'
-    const optimistic = { mine: next, count: before.count === null ? null : Math.max(0, before.count + (next === 'like' ? 1 : -1)) }
+    const next = before.mine === value ? null : value
+    const updateCount = (count, kind) => count == null ? null
+      : Math.max(0, count + Number(next === kind) - Number(before.mine === kind))
+    const optimistic = {
+      mine: next,
+      likeCount: updateCount(before.likeCount, 'like'),
+      dislikeCount: updateCount(before.dislikeCount, 'dislike'),
+    }
     setReaction(optimistic) // cập nhật lạc quan
     try {
       const result = await reactions.set(post.id, next)
-      if (alive.current) setReaction({ mine: result.myReaction, count: result.likeCount ?? optimistic.count })
+      if (alive.current) setReaction({
+        mine: result.myReaction,
+        likeCount: result.likeCount ?? optimistic.likeCount,
+        dislikeCount: result.dislikeCount ?? optimistic.dislikeCount,
+      })
     } catch (err) {
       if (!alive.current) return
       setReaction(before) // hoàn tác
@@ -65,8 +74,8 @@ export function PostInteractions({ post }) {
       if (described.kind === 'unauthorized') navigate(withRedirect('/login', pathname + search))
       else setError(described.message)
     } finally {
-      liking.current = false
-      if (alive.current) setLikePending(false)
+      changingReaction.current = false
+      if (alive.current) setReactionPending(false)
     }
   }
 
@@ -99,10 +108,15 @@ export function PostInteractions({ post }) {
   return (
     <section aria-label={t.groupLabel} className="mt-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant={reaction.mine === 'like' ? 'accent' : 'secondary'} aria-pressed={reaction.mine === 'like'} disabled={likePending} onClick={toggleLike}>
+        <Button variant={reaction.mine === 'like' ? 'accent' : 'secondary'} aria-pressed={reaction.mine === 'like'} disabled={reactionPending} onClick={() => toggleReaction('like')}>
           <ThumbsUp aria-hidden="true" size={18} strokeWidth={1.5} />
           {t.like}
-          {reaction.count !== null && <span aria-label={t.likeCount(reaction.count)}>{reaction.count}</span>}
+          {reaction.likeCount != null && <span aria-label={t.likeCount(reaction.likeCount)}>{reaction.likeCount}</span>}
+        </Button>
+        <Button variant={reaction.mine === 'dislike' ? 'accent' : 'secondary'} aria-pressed={reaction.mine === 'dislike'} disabled={reactionPending} onClick={() => toggleReaction('dislike')}>
+          <ThumbsDown aria-hidden="true" size={18} strokeWidth={1.5} />
+          {t.dislike}
+          {reaction.dislikeCount != null && <span aria-label={t.dislikeCount(reaction.dislikeCount)}>{reaction.dislikeCount}</span>}
         </Button>
         <Button variant="secondary" onClick={copyLink}>
           <Link2 aria-hidden="true" size={18} strokeWidth={1.5} />

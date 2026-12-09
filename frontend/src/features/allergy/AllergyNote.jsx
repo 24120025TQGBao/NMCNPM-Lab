@@ -11,13 +11,14 @@ const t = vi.allergyFilter
 export function AllergyNote({ dish }) {
   const { mode } = useAllergyFilter()
   const unknownIds = dish.unknownAllergyIngredientIds ?? []
+  const unknownNames = (dish.unknownAllergyIngredients ?? []).map((item) => item.name).filter(Boolean)
   const uncertain = unknownIds.length > 0 || (mode !== 'none' && (!dish.allergyAssessed || dish.isIncomplete))
 
   if (uncertain) {
     return (
       <p role="note" className="mt-2 flex items-start gap-1.5 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-        <span>{t.unknown}</span>
+        <span>{t.unknown}{unknownNames.length > 0 ? `: ${unknownNames.join(', ')}` : ''}</span>
       </p>
     )
   }

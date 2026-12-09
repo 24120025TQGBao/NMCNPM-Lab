@@ -28,6 +28,7 @@ describe('adapters.js', () => {
       tags: ['TROI_MUA'],
       isIncomplete: false,
       unknownAllergyIngredientIds: [],
+      unknownAllergyIngredients: [],
       allergyAssessed: false,
     })
   })
@@ -72,6 +73,7 @@ describe('adapters.js', () => {
       readiness: 'MISSING_1_2',
       isIncomplete: true,
       unknownAllergyIngredientIds: [],
+      unknownAllergyIngredients: [],
       allergyAssessed: false,
     })
   })
@@ -80,6 +82,13 @@ describe('adapters.js', () => {
 describe('allergy assessment fields (contract 8.6)', () => {
   const sugg = { id: 1, name: 'A' }
   const match = { id: 1, name: 'A', is_incomplete: false }
+
+  it('keeps unknown ingredient names alongside IDs', () => {
+    const mapped = mapSuggestionDish({ ...sugg, is_incomplete: false,
+      unknown_allergy_ingredient_ids: [211], unknown_allergy_ingredients: [{ id: 211, name: 'Đậu phộng' }] })
+    expect(mapped.unknownAllergyIngredientIds).toEqual([211])
+    expect(mapped.unknownAllergyIngredients).toEqual([{ id: 211, name: 'Đậu phộng' }])
+  })
 
   it('suggestion: assessed only when both unknown_allergy_ingredient_ids and is_incomplete are present', () => {
     expect(mapSuggestionDish({ ...sugg, unknown_allergy_ingredient_ids: [], is_incomplete: false })).toMatchObject({ allergyAssessed: true, unknownAllergyIngredientIds: [], isIncomplete: false })

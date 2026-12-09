@@ -162,5 +162,6 @@ export async function fetchMockDishMatch({ ingredients = '', pantry = true } = {
   const data = structuredClone(MOCK_MATCH_DISHES).map((dish) => ({
     ...dish,
     unknown_allergy_ingredient_ids: dish.id === 101 ? [211] : [],
+      unknown_allergy_ingredients: dish.id === 101 ? [{ id: 211, name: 'Nguyên liệu chưa rõ' }] : [],
   }))
   return { data: pantry ? data : withoutPantry(data) }}

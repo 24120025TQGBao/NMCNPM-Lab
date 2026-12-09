@@ -144,7 +144,8 @@ describe('GET /api/suggestions', () => {
         flavor: null,
         tags: ['BUA_SANG', 'LUOI_NAU', 'TROI_MUA'],
         region: 'BAC',
-        unknown_allergy_ingredient_ids: []
+        unknown_allergy_ingredient_ids: [],
+        unknown_allergy_ingredients: []
       });
   });
 
@@ -175,7 +176,9 @@ describe('GET /api/suggestions', () => {
           flavor: null,
           tags: ['NAU_CHO_4', 'TROI_MUA'],
           region: null,
-          unknown_allergy_ingredient_ids: []
+          unknown_allergy_ingredient_ids: [],
+          unknown_allergy_ingredients: [],
+        unknown_allergy_ingredients: []
         }
       ]);
   });

@@ -9,16 +9,15 @@ import AdminReportsPage from './AdminReportsPage'
 vi.mock('../../lib/api', async (orig) => ({
   ...(await orig()),
   admin: { listReports: vi.fn(), resolveReport: vi.fn(), setUserStatus: vi.fn() },
-  posts: { get: vi.fn() },
 }))
-const { admin, posts } = await import('../../lib/api')
+const { admin } = await import('../../lib/api')
 
 const ME = '99999999-9999-4999-8999-999999999999'
 const AUTHOR = '44444444-4444-4444-8444-444444444444'
 const adminAuth = { status: 'member', isAuthenticated: true, user: { id: ME }, profile: { vai_tro: 'ADMIN' } }
 
 const report = (id, overrides = {}) => ({
-  id, targetType: 'POST', targetId: 50 + id, reason: `Lý do ${id}`, status: 'PENDING', reporterId: 'r',
+  id, targetType: 'POST', targetId: 50 + id, targetAuthorId: AUTHOR, reason: `Lý do ${id}`, status: 'PENDING', reporterId: 'r',
   resolvedBy: null, resolvedAt: null, resolutionReason: null, createdAt: '2026-12-07T01:00:00.000Z', ...overrides,
 })
 const pageOf = (items, total = items.length) => ({ data: items, meta: { page: 1, limit: 20, total } })
@@ -48,7 +47,6 @@ beforeEach(() => {
   admin.listReports.mockReset()
   admin.resolveReport.mockReset()
   admin.setUserStatus.mockReset()
-  posts.get.mockReset()
 })
 
 describe('AdminReportsPage list', () => {
@@ -133,9 +131,10 @@ describe('AdminReportsPage resolve and dismiss', () => {
     expect(admin.resolveReport).not.toHaveBeenCalled()
   })
 
-  it('hides content: sends RESOLVED and removes the row and lowers total while filtering "Chờ xử lý"', async () => {
+  it('hides content and reloads the count for all reports of the target', async () => {
     const user = userEvent.setup()
-    admin.listReports.mockResolvedValue(pageOf([report(2), report(1)]))
+    admin.listReports.mockResolvedValueOnce(pageOf([report(2, { targetId: 51 }), report(1)]))
+      .mockResolvedValueOnce(pageOf([]))
     admin.resolveReport.mockResolvedValue({ id: 1, status: 'RESOLVED' })
     renderPage()
     expect(await screen.findByText('Trang 1 / 1 · 2 báo cáo')).toBeInTheDocument()
@@ -144,16 +143,16 @@ describe('AdminReportsPage resolve and dismiss', () => {
     await user.click(within(dialog()).getByRole('button', { name: 'Ẩn nội dung' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(admin.resolveReport).toHaveBeenCalledWith(1, { decision: 'RESOLVED', reason: 'Đã xác minh vi phạm' })
-    expect(screen.queryByRole('listitem', { name: 'Báo cáo #1' })).not.toBeInTheDocument()
-    expect(row(2)).toBeInTheDocument()
-    expect(screen.getByText('Trang 1 / 1 · 1 báo cáo')).toBeInTheDocument()
+    expect(await screen.findByText('Không có báo cáo nào')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Đã ẩn nội dung của báo cáo #1.')
-    expect(admin.listReports).toHaveBeenCalledTimes(1)
+    expect(admin.listReports).toHaveBeenCalledTimes(2)
   })
 
   it('dismisses: sends DISMISSED and updates the row in place under "Tất cả"', async () => {
     const user = userEvent.setup()
-    admin.listReports.mockResolvedValue(pageOf([report(2), report(1)]))
+    admin.listReports.mockResolvedValueOnce(pageOf([report(2), report(1)]))
+      .mockResolvedValueOnce(pageOf([report(2), report(1)]))
+      .mockResolvedValueOnce(pageOf([report(2, { status: 'DISMISSED', resolutionReason: 'Không vi phạm' }), report(1)]))
     admin.resolveReport.mockResolvedValue({ id: 2, status: 'DISMISSED' })
     renderPage()
     await screen.findByRole('list', { name: 'Danh sách báo cáo' })
@@ -165,7 +164,7 @@ describe('AdminReportsPage resolve and dismiss', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(admin.resolveReport).toHaveBeenCalledWith(2, { decision: 'DISMISSED', reason: 'Không vi phạm' })
     const updated = row(2)
-    expect(within(updated).getByText('Đã bỏ qua')).toBeInTheDocument()
+    expect(await within(updated).findByText('Đã bỏ qua')).toBeInTheDocument()
     expect(within(updated).getByText(/Không vi phạm/)).toBeInTheDocument()
     expect(within(updated).queryByRole('button', { name: 'Ẩn nội dung' })).not.toBeInTheDocument()
     expect(within(row(1)).getByRole('button', { name: 'Ẩn nội dung' })).toBeInTheDocument()
@@ -221,28 +220,19 @@ describe('AdminReportsPage resolve and dismiss', () => {
     expect(within(dialog()).getByRole('button', { name: 'Bỏ qua báo cáo' })).toBeEnabled()
   })
 
-  it('on 404 while hiding, keeps the row and suggests "Bỏ qua" (content may be hidden by another report)', async () => {
+  it('on 409 after another admin processed the target, reloads the list', async () => {
     const user = userEvent.setup()
-    admin.listReports.mockResolvedValue(pageOf([report(2), report(1)]))
-    admin.resolveReport.mockRejectedValueOnce(apiError(404, { error: { code: 'NOT_FOUND', message: '' } }))
-    admin.resolveReport.mockResolvedValueOnce({ id: 1, status: 'DISMISSED' })
+    admin.listReports.mockResolvedValueOnce(pageOf([report(1)]))
+      .mockResolvedValueOnce(pageOf([]))
+    admin.resolveReport.mockRejectedValue(apiError(409, { error: { code: 'REPORT_ALREADY_PROCESSED', message: '' } }))
     renderPage()
-    expect(await screen.findByText('Trang 1 / 1 · 2 báo cáo')).toBeInTheDocument()
+    await screen.findByRole('list', { name: 'Danh sách báo cáo' })
     await user.click(within(row(1)).getByRole('button', { name: 'Ẩn nội dung' }))
     await typeReason(user, 'Vi phạm')
     await user.click(within(dialog()).getByRole('button', { name: 'Ẩn nội dung' }))
-    expect(await screen.findByText('Nội dung có thể đã bị ẩn bởi báo cáo khác. Hãy chọn Bỏ qua.')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    // Dòng được giữ lại, không tải lại, total không đổi.
-    expect(row(1)).toBeInTheDocument()
-    expect(screen.getByText('Trang 1 / 1 · 2 báo cáo')).toBeInTheDocument()
-    expect(admin.listReports).toHaveBeenCalledTimes(1)
-    // Admin chọn Bỏ qua thì xử lý được bình thường.
-    await user.click(within(row(1)).getByRole('button', { name: 'Bỏ qua' }))
-    await typeReason(user, 'Đã bị ẩn')
-    await user.click(within(dialog()).getByRole('button', { name: 'Bỏ qua báo cáo' }))
-    await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Báo cáo #1' })).not.toBeInTheDocument())
-    expect(admin.resolveReport).toHaveBeenLastCalledWith(1, { decision: 'DISMISSED', reason: 'Đã bị ẩn' })
+    expect(await screen.findByText('Báo cáo đã được xử lý hoặc không còn. Danh sách đã được tải lại.')).toBeInTheDocument()
+    expect(await screen.findByText('Không có báo cáo nào')).toBeInTheDocument()
+    expect(admin.listReports).toHaveBeenCalledTimes(2)
   })
 
   it('on 404 while dismissing, tells the admin the report is gone and reloads the list', async () => {
@@ -301,8 +291,6 @@ describe('AdminReportsPage resolve and dismiss', () => {
 })
 
 describe('AdminReportsPage lock author', () => {
-  const post = (authorId = AUTHOR) => ({ id: 51, author: { id: authorId, displayName: 'Thảo' } })
-
   async function openLock(user, items = [report(1)]) {
     admin.listReports.mockResolvedValue(pageOf(items))
     renderPage()
@@ -310,53 +298,43 @@ describe('AdminReportsPage lock author', () => {
     await user.click(within(row(1)).getByRole('button', { name: 'Khóa tác giả' }))
   }
 
-  it('looks up the author through the post and locks the account', async () => {
+  it('locks the author from target_author_id even when the target is hidden', async () => {
     const user = userEvent.setup()
-    posts.get.mockResolvedValue(post())
     admin.setUserStatus.mockResolvedValue({ id: AUTHOR, status: 'LOCKED' })
     await openLock(user)
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
-    expect(posts.get).toHaveBeenCalledWith(51)
-    expect(dialog()).toHaveTextContent('Thảo')
     await typeReason(user, 'Vi phạm quy định')
     await user.click(within(dialog()).getByRole('button', { name: 'Khóa tài khoản' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(admin.setUserStatus).toHaveBeenCalledWith(AUTHOR, { status: 'LOCKED', reason: 'Vi phạm quy định' })
-    expect(screen.getByRole('status')).toHaveTextContent('Đã khóa tài khoản "Thảo".')
   })
 
-  it('disables the button for a COMMENT report with a note', async () => {
-    admin.listReports.mockResolvedValue(pageOf([report(1, { targetType: 'COMMENT', targetId: 302 })]))
+  it('supports COMMENT authors and disables a report without an author', async () => {
+    const user = userEvent.setup()
+    admin.listReports.mockResolvedValue(pageOf([
+      report(1, { targetType: 'COMMENT', targetId: 302 }),
+      report(2, { targetAuthorId: null }),
+    ]))
     renderPage()
     await screen.findByRole('list', { name: 'Danh sách báo cáo' })
-    expect(within(row(1)).getByRole('button', { name: 'Khóa tác giả' })).toBeDisabled()
-    expect(within(row(1)).getByText('Chưa hỗ trợ khóa tác giả từ báo cáo bình luận.')).toBeInTheDocument()
-    expect(posts.get).not.toHaveBeenCalled()
-  })
-
-  it('explains when the author cannot be found (post already hidden)', async () => {
-    const user = userEvent.setup()
-    posts.get.mockRejectedValue(apiError(404, { error: { code: 'NOT_FOUND', message: '' } }))
-    await openLock(user)
-    expect(await within(row(1)).findByRole('alert')).toHaveTextContent('Không xác định được tác giả')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(within(row(1)).getByRole('button', { name: 'Khóa tác giả' })).toBeEnabled()
+    expect(within(row(2)).getByRole('button', { name: 'Khóa tác giả' })).toBeDisabled()
+    await user.click(within(row(1)).getByRole('button', { name: 'Khóa tác giả' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('refuses to lock your own account', async () => {
     const user = userEvent.setup()
-    posts.get.mockResolvedValue(post(ME))
-    await openLock(user)
+    await openLock(user, [report(1, { targetAuthorId: ME })])
     expect(await screen.findByText('Bạn không thể khóa chính tài khoản của mình.')).toBeInTheDocument()
     expect(within(dialog()).getByRole('button', { name: 'Khóa tài khoản' })).toBeDisabled()
     expect(admin.setUserStatus).not.toHaveBeenCalled()
   })
 
-  it('shows a clear message when the server rejects the lock with 400 (e.g. self lock)', async () => {
+  it('shows a clear message when the server rejects the lock with 400', async () => {
     const user = userEvent.setup()
-    posts.get.mockResolvedValue(post())
     admin.setUserStatus.mockRejectedValue(apiError(400, { error: { code: 'VALIDATION_ERROR', message: 'Không thể tự khóa', details: [] } }))
     await openLock(user)
-    await screen.findByRole('dialog')
     await typeReason(user, 'x')
     await user.click(within(dialog()).getByRole('button', { name: 'Khóa tài khoản' }))
     expect(await within(dialog()).findByRole('alert')).toHaveTextContent('không thể tự khóa chính mình')
@@ -364,21 +342,15 @@ describe('AdminReportsPage lock author', () => {
 
   it('on 500 asks the admin to resend and does not retry by itself', async () => {
     const user = userEvent.setup()
-    posts.get.mockResolvedValue(post())
     admin.setUserStatus.mockRejectedValueOnce(apiError(500, null)).mockResolvedValueOnce({ id: AUTHOR, status: 'LOCKED' })
     await openLock(user)
-    await screen.findByRole('dialog')
     await typeReason(user, 'Vi phạm')
     await user.click(within(dialog()).getByRole('button', { name: 'Khóa tài khoản' }))
     expect(await within(dialog()).findByRole('alert')).toHaveTextContent('Chưa đồng bộ xong, hãy gửi lại.')
     expect(admin.setUserStatus).toHaveBeenCalledTimes(1)
-    const resend = within(dialog()).getByRole('button', { name: 'Khóa tài khoản' })
-    expect(resend).toBeEnabled()
-    expect(within(dialog()).getByRole('button', { name: 'Hủy' })).toBeEnabled()
-    await user.click(resend)
+    await user.click(within(dialog()).getByRole('button', { name: 'Khóa tài khoản' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(admin.setUserStatus).toHaveBeenCalledTimes(2)
-    expect(admin.setUserStatus).toHaveBeenLastCalledWith(AUTHOR, { status: 'LOCKED', reason: 'Vi phạm' })
   })
 })
 

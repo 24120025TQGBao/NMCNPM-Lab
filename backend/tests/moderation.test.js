@@ -237,6 +237,13 @@ describe('report and moderation routes', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it('maps an already processed report to 409', async () => {
+    const { app, rpc } = setup();
+    rpc.mockResolvedValue({ error: { code: 'P0001', message: 'ERR_REPORT_ALREADY_PROCESSED' } });
+    const response = await send(app, 'put', resolutionPath, resolutionInput, ADMIN_TOKEN);
+    expect(response).toMatchObject({ status: 409, body: { error: { code: 'REPORT_ALREADY_PROCESSED' } } });
+  });
+
   it.each([
     [resolutionPath, resolutionInput, 'P0002', 404, 'NOT_FOUND'],
     [statusPath, statusInput, 'P0002', 404, 'NOT_FOUND'],

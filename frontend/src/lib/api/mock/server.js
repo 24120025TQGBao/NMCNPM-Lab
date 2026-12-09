@@ -100,12 +100,12 @@ const dishRef = (dishId) => {
   return { id: dishId, name: dish?.name ?? 'Món ăn' }
 }
 
-// Giống BE19: chỉ có Thích. Dữ liệu 'dislike' cũ trong seed bị bỏ qua.
 function reactionCounts(postId, userId) {
   const map = state.reactions[postId] ?? {}
   return {
     like_count: Object.values(map).filter((v) => v === 'like').length,
-    my_reaction: userId && map[userId] === 'like' ? 'like' : null,
+    dislike_count: Object.values(map).filter((v) => v === 'dislike').length,
+    my_reaction: userId ? (map[userId] ?? null) : null,
   }
 }
 
@@ -126,6 +126,7 @@ function postSummary(post, userId) {
     comment_count: visibleComments(post.id).length,
     share_count: state.shares[post.id] ?? 0,
     like_count: reactionCounts(post.id, userId).like_count,
+    dislike_count: reactionCounts(post.id, userId).dislike_count,
     my_reaction: userId ? reactionCounts(post.id, userId).my_reaction : null,
   }
   if (post.restaurant) out.restaurant = post.restaurant
@@ -383,18 +384,18 @@ const routes = [
   // Công khai. Dữ liệu giả vì backend chưa có endpoint này.
   ['GET', '/allergy-groups', () => ok(clone(ALLERGY_GROUPS))],
 
-  // Giống BE19: body { value: 'like' | null }, trả { my_reaction, like_count } (không có dislike).
+  // Contract 8.7: một cảm xúc mỗi người và bài viết.
   ['PUT', '/posts/:id/reaction', ({ params, body, session, userId }) => {
     if (!session) return unauthorized()
     const post = findVisiblePost(params.id, userId)
     if (!post) return notFound('Không tìm thấy bài viết')
     const value = body?.value
-    if (value !== null && value !== 'like') return invalid('value', 'Giá trị phải là like hoặc null')
+    if (value !== null && value !== 'like' && value !== 'dislike') return invalid('value', 'Giá trị phải là like, dislike hoặc null')
     const map = (state.reactions[post.id] ??= {})
     if (value === null) delete map[userId]
     else map[userId] = value
-    const { like_count, my_reaction } = reactionCounts(post.id, userId)
-    return ok({ my_reaction, like_count })
+    const { like_count, dislike_count, my_reaction } = reactionCounts(post.id, userId)
+    return ok({ my_reaction, like_count, dislike_count })
   }],
 
   // Contract 8.5. Công khai, danh sách phẳng cũ trước, cha bị ẩn thì con vẫn giữ parent_id của cha.
@@ -461,22 +462,30 @@ const routes = [
     const items = state.reports
       .filter((r) => !status || r.status === status)
       .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
-    return paginate(items, query, clone)
+    return paginate(items, query, (report) => {
+      const target = report.target_type === 'POST'
+        ? state.posts.find((p) => p.id === report.target_id)
+        : state.comments.find((c) => c.id === report.target_id)
+      return { ...clone(report), target_author_id: target?.author?.id ?? null }
+    })
   }],
   ['PUT', '/admin/reports/:id/resolution', ({ params, body, session, userId }) => {
     if (!session) return unauthorized()
     const decision = body?.decision
     if (decision !== 'RESOLVED' && decision !== 'DISMISSED') return invalid('decision', 'decision phải là RESOLVED hoặc DISMISSED')
     if (blank(body?.reason)) return invalid('reason', 'Phải nhập lý do xử lý')
-    const report = state.reports.find((r) => r.id === params.id && r.status === 'PENDING')
-    if (!report) return notFound('Không tìm thấy báo cáo đang chờ xử lý')
+    const report = state.reports.find((r) => r.id === params.id)
+    if (!report) return notFound('Không tìm thấy báo cáo')
+    if (report.status !== 'PENDING') return fail(409, 'REPORT_ALREADY_PROCESSED', 'Báo cáo đã được xử lý')
     if (decision === 'RESOLVED') {
-      // Giống RPC thật: ẩn nội dung và xử lý báo cáo; đích không còn thì 404 và không đổi gì.
+      // Một quyết định vi phạm xử lý mọi báo cáo còn chờ của cùng đích.
       const list = report.target_type === 'POST' ? state.posts : state.comments
-      const target = list.find((item) => item.id === report.target_id && !item.hidden)
+      const target = list.find((item) => item.id === report.target_id)
       if (!target) return notFound('Không tìm thấy nội dung cần ẩn')
       target.hidden = true
-      Object.assign(report, { status: 'RESOLVED', resolved_by: userId, resolved_at: nowIso(), resolution_reason: body.reason.trim() })
+      for (const pending of state.reports.filter((r) => r.status === 'PENDING' && r.target_type === report.target_type && r.target_id === report.target_id)) {
+        Object.assign(pending, { status: 'RESOLVED', resolved_by: userId, resolved_at: nowIso(), resolution_reason: body.reason.trim() })
+      }
     } else {
       Object.assign(report, { status: 'DISMISSED', resolved_by: userId, resolved_at: nowIso(), resolution_reason: body.reason.trim() })
     }

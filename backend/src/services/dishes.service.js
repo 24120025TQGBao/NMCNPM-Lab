@@ -117,7 +117,8 @@ export function createDishesService(client) {
         ...dish,
         recipe_id: null,
         is_incomplete: true,
-        unknown_allergy_ingredient_ids: []
+        unknown_allergy_ingredient_ids: [],
+        unknown_allergy_ingredients: []
       };
     }
 
@@ -151,7 +152,8 @@ export function createDishesService(client) {
         ...dish,
         recipe_id: recipeId,
         is_incomplete: recipe.incomplete,
-        unknown_allergy_ingredient_ids: assessment.unknown_allergy_ingredient_ids
+        unknown_allergy_ingredient_ids: assessment.unknown_allergy_ingredient_ids,
+        unknown_allergy_ingredients: assessment.unknown_allergy_ingredients
       };
     }
 

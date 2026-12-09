@@ -35,6 +35,7 @@ function renderIt(post = basePost, authValue = member) {
   )
 }
 const likeButton = () => screen.getByRole('button', { name: /^Thích/ })
+const dislikeButton = () => screen.getByRole('button', { name: /^Không thích/ })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -144,9 +145,20 @@ describe('like button', () => {
     expect(reactions.set).toHaveBeenCalledTimes(1)
   })
 
-  it('has no dislike button', () => {
-    renderIt()
-    expect(screen.queryByRole('button', { name: /không thích/i })).not.toBeInTheDocument()
+  it('switches from like to dislike and clears dislike', async () => {
+    const user = userEvent.setup()
+    reactions.set.mockResolvedValueOnce({ myReaction: 'dislike', likeCount: 2, dislikeCount: 1 })
+      .mockResolvedValueOnce({ myReaction: null, likeCount: 2, dislikeCount: 0 })
+    renderIt({ ...basePost, myReaction: 'like', dislikeCount: 0 })
+    await user.click(dislikeButton())
+    expect(reactions.set).toHaveBeenCalledWith(7, 'dislike')
+    await waitFor(() => expect(dislikeButton()).toHaveAttribute('aria-pressed', 'true'))
+    expect(likeButton()).toHaveTextContent('2')
+    expect(dislikeButton()).toHaveTextContent('1')
+    await user.click(dislikeButton())
+    expect(reactions.set).toHaveBeenCalledWith(7, null)
+    await waitFor(() => expect(dislikeButton()).toHaveAttribute('aria-pressed', 'false'))
+    expect(dislikeButton()).toHaveTextContent('0')
   })
 })
 
