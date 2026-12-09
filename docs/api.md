@@ -750,7 +750,7 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
 | `PUT /api/posts/:id/reaction` | Chưa triển khai (mục 8.7) |
 | `GET /api/dishes` | Đã có. Tham số và cảnh báo dị ứng chưa triển khai |
-| `GET /api/allergy-groups` | Chưa triển khai; danh mục công khai từ `nhom_di_ung` |
+| `GET /api/allergy-groups` | Đã triển khai trên nhánh PO03; chưa kiểm chứng trên database dự án |
 | Lọc dị ứng trên suggestions, dishes/match, dishes và dishes/search | Chưa tích hợp đầy đủ trên nền Sprint 3 |
 
 Các endpoint dùng envelope lỗi ở mục 1.2. Backend validate body, query và params theo hợp đồng từng route. ID bài, bình luận, báo cáo, nhóm dị ứng và nguyên liệu là số nguyên dương an toàn trong JSON. ID tài khoản là UUID. Người thực hiện thao tác luôn lấy từ token Supabase đã xác minh. ID trên URL quản trị chỉ chỉ định tài khoản đích.
@@ -801,7 +801,7 @@ Hai PUT dùng RPC `update_own_profile` và `replace_own_allergies`. GET dị ứ
 
 Response GET và PUT thêm `name` trong mỗi phần tử `ingredient_restrictions`, lấy từ `nguyen_lieu.ten_nl`. Body PUT giữ nguyên `{ ingredient_id, type }`, không nhận tên do client gửi. Phần bổ sung response này **chưa triển khai**.
 
-`GET /api/allergy-groups` là route công khai, chỉ đọc `nhom_di_ung` và trả `200` với `{ "data": [{ "id": 2, "slug": "seafood", "name": "Hải sản" }] }`. ID và tên chỉ là ví dụ; giá trị thực lấy từ database. Danh sách theo ID tăng dần, không chứa hồ sơ dị ứng riêng tư. Lỗi `500 INTERNAL_ERROR`. Route này **chưa triển khai**; frontend dùng nó cho thanh tìm kiếm/bộ lọc, hai tab gợi ý và hồ sơ hiện có, không tạo trang danh mục.
+`GET /api/allergy-groups` là route công khai, chỉ đọc `nhom_di_ung` và trả `200` với `{ "data": [{ "id": 2, "slug": "seafood", "name": "Hải sản" }] }`. ID và tên chỉ là ví dụ; giá trị thực lấy từ database. Danh sách theo ID tăng dần, không chứa hồ sơ dị ứng riêng tư. Lỗi `500 INTERNAL_ERROR`. Route đã triển khai trên nhánh PO03 nhưng chưa kiểm chứng trên database dự án; frontend dùng nó cho thanh tìm kiếm/bộ lọc, hai tab gợi ý và hồ sơ hiện có, không tạo trang danh mục.
 
 ### 8.2. Vai trò và quyền (KAN-265)
 

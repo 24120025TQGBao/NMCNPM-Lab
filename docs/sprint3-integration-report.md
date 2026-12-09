@@ -7,8 +7,8 @@
 ## Phạm vi đã làm và bằng chứng
 
 - Fetch tất cả branch ngày 09/12/2026; working tree ban đầu sạch. `origin/main` là `b253f63`, `huong/sprint3` là `981f562`, PR #37 cũ `7ec77b1` đứng trước Sprint 3 đúng 12 commit. Đã fast-forward nhánh PO03 đến `981f562`, không có conflict. Commit PO03 `091404f` đã push lên remote.
-- Cập nhật `docs/api.md` mục 8.1, 8.3, 8.6, bảng lỗi và lịch sử; chốt D1–D5 trong `docs/sprint3-decisions.md`. Phần chưa triển khai được đánh dấu. Sửa bốn adapter frontend để mock chỉ bật khi `DEV` và cờ tường minh `VITE_USE_MOCK_API=true`; `.env.example` mặc định `false`.
-- Gate trên nền PO03: backend `npm test` 336 Vitest + 10 Node PASS với quyền loopback; backend `npm run lint` PASS. Frontend sau sửa adapter: `npm test` 237/237 PASS, `npm run lint` PASS (4 warning hiện có), `npm run build` PASS. Lần chạy backend đầu trong sandbox FAIL 298 ca do `listen EPERM 127.0.0.1`; lần chạy lại với loopback PASS. Đây là test mock/fixture, không phải E2E trên Supabase thật.
+- Cập nhật `docs/api.md` mục 8.1, 8.3, 8.6, bảng lỗi và lịch sử; chốt D1–D5 trong `docs/sprint3-decisions.md`. Phần chưa triển khai được đánh dấu. Sửa bốn adapter frontend để mock chỉ bật khi `DEV` và cờ tường minh `VITE_USE_MOCK_API=true`; `.env.example` mặc định `false`. Thêm `GET /api/allergy-groups` đọc công khai `nhom_di_ung`, chỉ trả ID/slug/tên; test route gồm dữ liệu, rỗng và lỗi database.
+- Gate trên nền PO03: backend `npm test` 339 Vitest + 10 Node PASS sau khi thêm route danh mục, với quyền loopback; backend `npm run lint` PASS. Frontend sau sửa adapter: `npm test` 237/237 PASS, `npm run lint` PASS (4 warning hiện có), `npm run build` PASS. Lần chạy backend đầu trong sandbox FAIL 298 ca do `listen EPERM 127.0.0.1`; lần chạy lại với loopback PASS. Đây là test mock/fixture, không phải E2E trên Supabase thật.
 - GitHub status tại `091404f`: Vercel backend và frontend báo success; không thấy GitHub Actions run qua connector. Chưa smoke test các deployment này.
 
 ## PR và dependency
@@ -39,7 +39,7 @@ Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, 
 | D2 | `resolve_report` hiện xử lý một báo cáo; chưa có giao dịch giải quyết mọi `PENDING` cùng loại/ID, cạnh tranh admin, đích đã ẩn, lỗi 409 và refresh total/phân trang. | #43, DB17, FE16 |
 | D3 | `listReports` hiện không trả `target_author_id`; cần truy tác giả cả khi đích ẩn/đã xử lý, và thử khóa/mở khóa trên Auth thật. | #43, FE16 |
 | D4 | #45 chưa ở nền tích hợp; cần chứng minh lọc trên bốn route, từng công thức, trước pagination, token sai và RLS thật. | #45, FE14, DB15/16 |
-| D5 | Chưa có `GET /api/allergy-groups`, tên trong restrictions và `unknown_allergy_ingredients`; UI không được tạo trang danh mục mới. | BE13/BE18, FE14 |
+| D5 | `GET /api/allergy-groups` đã có trên nhánh PO03, chưa thử với database dự án. Vẫn thiếu tên trong restrictions và `unknown_allergy_ingredients`; UI không được tạo trang danh mục mới. | BE13/BE18, FE14 |
 | BE19 | Quy tắc `dislike` trong contract khác PR #46; PO quyết định trước khi sửa hoặc merge. | PO, #46 |
 | Jira | Plugin Atlassian chưa cài/kết nối, board không mở được qua web. Không xác định được Sprint ID, toàn bộ issue, assignee, AC hay workflow. | PO cấp kết nối Jira |
 | GitHub PR metadata | Đã push code, nhưng kết nối GitHub trả 403 khi sửa base/body PR #37. Chưa đổi metadata; không giả nhận đã cập nhật mô tả PR. | Quyền GitHub integration |
