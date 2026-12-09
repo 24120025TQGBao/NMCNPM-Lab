@@ -134,6 +134,7 @@ describe('GET /api/suggestions', () => {
       expect(response.status).toBe(200);
       expect(Object.keys(response.body)).toEqual(['data']);
       expect(response.body.data).toHaveLength(1);
+
       expect(response.body.data[0]).toEqual({
         id: 1,
         name: 'Món 1',
@@ -142,22 +143,27 @@ describe('GET /api/suggestions', () => {
         cook_time_minutes: 30,
         flavor: null,
         tags: ['BUA_SANG', 'LUOI_NAU', 'TROI_MUA'],
-        region: 'BAC'
+        region: 'BAC',
+        unknown_allergy_ingredient_ids: []
       });
-    });
+  });
 
-    it('ignores an Authorization header', async () => {
+    it('rejects an invalid Authorization header', async () => {
       const { app } = appWith();
 
-      const response = await request(app).get('/api/suggestions').set('Authorization', 'Bearer not-a-real-token');
+      const response = await request(app)
+        .get('/api/suggestions')
+        .set('Authorization', 'InvalidToken');
 
-      expect(response.status).toBe(200);
-    });
+      expect(response.status).toBe(401);
+      expect(response.body.error.code).toBe('UNAUTHORIZED');
+  });
 
     it('returns flavor as null, tags as [] and cook time as null when the data is missing', async () => {
       const { app } = appWith();
 
-      const response = await request(app).get('/api/suggestions?exclude=1,3,6&limit=10');
+      const response = await request(app)
+        .get('/api/suggestions?exclude=1,3,6&limit=10');
 
       expect(response.body.data).toEqual([
         {
@@ -168,10 +174,11 @@ describe('GET /api/suggestions', () => {
           cook_time_minutes: null,
           flavor: null,
           tags: ['NAU_CHO_4', 'TROI_MUA'],
-          region: null
+          region: null,
+          unknown_allergy_ingredient_ids: []
         }
       ]);
-    });
+  });
 
     it('uses the minimum time of ACTIVE recipes only as cook_time_minutes', async () => {
       const { app } = appWith();

@@ -29,22 +29,44 @@ function chunks(items, size) {
   return result;
 }
 
-async function getAllMatches(client, ingredientIds, includePantry) {
+export async function getAllMatches(
+  client,
+  ingredientIds,
+  includePantry,
+  allergyGroupIds = []
+) {
   const rows = [];
   let offset = 0;
+
   while (true) {
-    const batch = requireRows(await client.rpc('match_dishes', {
-      p_ingredient_ids: ingredientIds,
-      p_include_pantry: includePantry,
-      p_limit: RPC_PAGE_SIZE,
-      p_offset: offset
-    }), 'match_dishes');
-    if (batch.length > RPC_PAGE_SIZE) throw new Error('DB12 exceeded RPC page size');
+    const batch = requireRows(
+      await client.rpc('match_dishes_v2', {
+        p_ingredient_ids: ingredientIds,
+        p_include_pantry: includePantry,
+        p_limit: RPC_PAGE_SIZE,
+        p_offset: offset,
+        p_allergy_group_ids: allergyGroupIds
+      }),
+      'match_dishes_v2'
+    );
+
+    if (batch.length > RPC_PAGE_SIZE) {
+      throw new Error('DB12 exceeded RPC page size');
+    }
+
     rows.push(...batch);
-    if (batch.length < RPC_PAGE_SIZE) break;
+
+    if (batch.length < RPC_PAGE_SIZE) {
+      break;
+    }
+
     offset += batch.length;
-    if (!Number.isSafeInteger(offset)) throw new Error('Dish match offset overflow');
+
+    if (!Number.isSafeInteger(offset)) {
+      throw new Error('Dish match offset overflow');
+    }
   }
+
   return rows;
 }
 
@@ -145,24 +167,51 @@ function adaptRow(row, images, counts) {
     : rawReadiness === 'COOK_NOW' ? 'READY' : rawReadiness;
   const totalCount = recipeId === null ? 0 : counts.get(recipeId) ?? 0;
   if (totalCount < missingCount) throw new Error('Insufficient ingredient count metadata');
+  if (!Array.isArray(row.unknown_allergy_ingredients)) {
+  throw new Error('Invalid allergy assessment');
+}
 
+  const unknownAllergyIngredientIds =
+    row.unknown_allergy_ingredients.map(
+      id => positiveId(id, 'allergy ingredient ID')
+  );
   return {
-    id,
-    name: row.ten_mon,
-    image_url: images.get(id) ?? null,
-    match_ratio: percent === null ? 0 : Number((percent / 100).toFixed(4)),
-    have_count: totalCount - missingCount,
-    total_count: totalCount,
-    missing,
-    readiness,
-    is_incomplete: isIncomplete
+  id,
+  name: row.ten_mon,
+
+  recipe_id: recipeId,
+
+  image_url: images.get(id) ?? null,
+
+  match_ratio: percent === null
+    ? 0
+    : Number((percent / 100).toFixed(4)),
+
+  have_count: totalCount - missingCount,
+  total_count: totalCount,
+
+  missing,
+  readiness,
+  is_incomplete: isIncomplete,
+
+  unknown_allergy_ingredient_ids:
+    unknownAllergyIngredientIds
   };
 }
 
 export function createDishesMatchService(client) {
   return {
-    async matchDishes({ ingredientIds, includePantry }) {
-      const rows = await getAllMatches(client, ingredientIds, includePantry);
+    async matchDishes({
+      ingredientIds,
+      includePantry,
+      allergyGroupIds = []
+    }) {
+      const rows = await getAllMatches(
+        client,
+        ingredientIds,
+        includePantry,
+        allergyGroupIds
+      );
       if (rows.length === 0) return [];
 
       // Lọc Q4 trước khi tra ảnh và số nguyên liệu, để không truy vấn cho các món bị loại.

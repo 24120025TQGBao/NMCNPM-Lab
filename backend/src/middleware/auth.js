@@ -53,3 +53,10 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+export async function optionalAuth(req, res, next) {
+  if (req.headers.authorization === undefined) {
+    return next();
+  }
+
+  return requireAuth(req, res, next);
+}
