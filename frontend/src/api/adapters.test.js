@@ -26,6 +26,9 @@ describe('adapters.js', () => {
       cookTimeMinutes: 30,
       flavor: 'CHUA',
       tags: ['TROI_MUA'],
+      isIncomplete: false,
+      unknownAllergyIngredientIds: [],
+      allergyAssessed: false,
     })
   })
 
@@ -68,6 +71,32 @@ describe('adapters.js', () => {
       missing: [{ id: 3, name: 'Hành lá', role: 'SECONDARY' }],
       readiness: 'MISSING_1_2',
       isIncomplete: true,
+      unknownAllergyIngredientIds: [],
+      allergyAssessed: false,
     })
+  })
+})
+
+describe('allergy assessment fields (contract 8.6)', () => {
+  const sugg = { id: 1, name: 'A' }
+  const match = { id: 1, name: 'A', is_incomplete: false }
+
+  it('suggestion: assessed only when both unknown_allergy_ingredient_ids and is_incomplete are present', () => {
+    expect(mapSuggestionDish({ ...sugg, unknown_allergy_ingredient_ids: [], is_incomplete: false })).toMatchObject({ allergyAssessed: true, unknownAllergyIngredientIds: [], isIncomplete: false })
+    expect(mapSuggestionDish({ ...sugg, unknown_allergy_ingredient_ids: [] }).allergyAssessed).toBe(false) // backend chưa lọc
+    expect(mapSuggestionDish({ ...sugg, is_incomplete: false }).allergyAssessed).toBe(false)
+    expect(mapSuggestionDish(sugg).allergyAssessed).toBe(false)
+  })
+
+  it('suggestion: keeps valid unknown IDs, dedupes, drops invalid ones; reads is_incomplete', () => {
+    const mapped = mapSuggestionDish({ ...sugg, is_incomplete: true, unknown_allergy_ingredient_ids: [211, 5, 211, 0, -1, 1.5, '7', null] })
+    expect(mapped.unknownAllergyIngredientIds).toEqual([211, 5])
+    expect(mapped.isIncomplete).toBe(true)
+  })
+
+  it('match dish: same rules', () => {
+    expect(mapMatchDish({ ...match, unknown_allergy_ingredient_ids: [211] })).toMatchObject({ allergyAssessed: true, unknownAllergyIngredientIds: [211] })
+    expect(mapMatchDish(match).allergyAssessed).toBe(false)
+    expect(mapMatchDish({ ...match, unknown_allergy_ingredient_ids: 'x' })).toMatchObject({ allergyAssessed: false, unknownAllergyIngredientIds: [] })
   })
 })

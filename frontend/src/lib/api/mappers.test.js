@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapDish, mapDishList, mapPostDetail, mapPostPage, mapPostSummary, toCreatePostBody } from './mappers'
+import { mapAllergies, mapAllergyGroup, mapDish, mapIngredientOption, mapDishList, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
 
 describe('mapDish', () => {
   it('maps the DB-column shape returned by main', () => {
@@ -100,5 +100,58 @@ describe('toCreatePostBody', () => {
       ],
       steps: [{ content: 'a' }, { content: 'b' }],
     })
+  })
+})
+
+describe('profile mappers (contract 8.1)', () => {
+  it('maps a profile between snake_case and camelCase', () => {
+    expect(mapProfile({ display_name: 'Minh', avatar_url: null, dietary_notes: 'Ít cay' }))
+      .toEqual({ displayName: 'Minh', avatarUrl: null, dietaryNotes: 'Ít cay' })
+    expect(mapProfile(null)).toEqual({ displayName: '', avatarUrl: null, dietaryNotes: null })
+  })
+  it('always sends all three fields, turning blank avatar and notes into null and trimming', () => {
+    expect(toProfileBody({ displayName: '  Minh  ', avatarUrl: '   ', dietaryNotes: '' }))
+      .toEqual({ display_name: 'Minh', avatar_url: null, dietary_notes: null })
+    expect(toProfileBody({ displayName: 'Minh', avatarUrl: ' https://x.test/a.png ', dietaryNotes: ' Ít cay ' }))
+      .toEqual({ display_name: 'Minh', avatar_url: 'https://x.test/a.png', dietary_notes: 'Ít cay' })
+  })
+  it('never sends user_id', () => {
+    const body = toProfileBody({ displayName: 'a', userId: 'x', user_id: 'y' })
+    expect(Object.keys(body).sort()).toEqual(['avatar_url', 'dietary_notes', 'display_name'])
+    expect(Object.keys(toAllergiesBody({ user_id: 'z' })).sort()).toEqual(['allergy_group_ids', 'ingredient_restrictions'])
+  })
+})
+
+describe('allergy mappers', () => {
+  it('maps restrictions and drops invalid rows', () => {
+    expect(mapAllergies({
+      allergy_group_ids: [2, 'x', -1, 5],
+      ingredient_restrictions: [{ ingredient_id: 100, type: 'ALLERGY' }, { ingredient_id: 210, type: 'AVOID' }, { ingredient_id: 3, type: 'OTHER' }, { type: 'AVOID' }],
+    })).toEqual({
+      allergyGroupIds: [2, 5],
+      ingredientRestrictions: [{ ingredientId: 100, type: 'ALLERGY' }, { ingredientId: 210, type: 'AVOID' }],
+    })
+    expect(mapAllergies(null)).toEqual({ allergyGroupIds: [], ingredientRestrictions: [] })
+  })
+  it('always sends both arrays, using [] when empty', () => {
+    expect(toAllergiesBody({})).toEqual({ allergy_group_ids: [], ingredient_restrictions: [] })
+    expect(toAllergiesBody({ allergyGroupIds: [2], ingredientRestrictions: [{ ingredientId: 100, type: 'ALLERGY' }] }))
+      .toEqual({ allergy_group_ids: [2], ingredient_restrictions: [{ ingredient_id: 100, type: 'ALLERGY' }] })
+  })
+  it('maps an allergy group', () => {
+    expect(mapAllergyGroup({ id: 2, slug: 'hai-san', name: 'Hải sản' })).toEqual({ id: 2, slug: 'hai-san', name: 'Hải sản' })
+    expect(mapAllergyGroup({ id: 'x' })).toEqual({ id: null, slug: '', name: '' })
+  })
+})
+
+describe('mapIngredientOption (contract 7.2)', () => {
+  it('maps id, name and the pantry flag', () => {
+    expect(mapIngredientOption({ id: 5, name: 'Cà chua', is_basic_pantry: false })).toEqual({ id: 5, name: 'Cà chua', isBasicPantry: false })
+    expect(mapIngredientOption({ id: 9, name: 'Muối', is_basic_pantry: true }).isBasicPantry).toBe(true)
+  })
+  it('does not accept a non-integer id (it would be saved into allergy lists)', () => {
+    expect(mapIngredientOption({ id: '5', name: 'x' }).id).toBeNull()
+    expect(mapIngredientOption({ id: 0, name: 'x' }).id).toBeNull()
+    expect(mapIngredientOption(null)).toEqual({ id: null, name: '', isBasicPantry: false })
   })
 })

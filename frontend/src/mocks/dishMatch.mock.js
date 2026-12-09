@@ -158,5 +158,9 @@ export async function fetchMockDishMatch({ ingredients = '', pantry = true } = {
   }
 
   // Giả lập kết quả trả về theo contract đã xếp ty_le_khop giảm dần
-  const data = structuredClone(MOCK_MATCH_DISHES)
+  // FE14: giống BE18, luôn có unknown_allergy_ingredient_ids. Món 101 giả lập "nguyên liệu chưa rõ".
+  const data = structuredClone(MOCK_MATCH_DISHES).map((dish) => ({
+    ...dish,
+    unknown_allergy_ingredient_ids: dish.id === 101 ? [211] : [],
+  }))
   return { data: pantry ? data : withoutPantry(data) }}

@@ -2,7 +2,7 @@
 // import.meta.env.DEV và VITE_USE_MOCK === 'true'. Trả { status, body } đúng hình dạng contract thật
 // ({ data, meta } | { error: { code, message, details } }, snake_case) và đi qua cùng đường chuẩn hóa lỗi
 // như phản hồi thật. Dữ liệu mất khi tải lại trang.
-import { CATEGORIES, COMMENTS, DISHES, POSTS, RECIPES, REACTIONS, REPORTS } from './seed'
+import { ALLERGY_GROUPS, CATEGORIES, COMMENTS, DISHES, INGREDIENTS, POSTS, RECIPES, REACTIONS, REPORTS } from './seed'
 
 const options = { latencyMs: 300 }
 let state = freshState()
@@ -15,6 +15,8 @@ function freshState() {
     reports: structuredClone(REPORTS),
     reactions: structuredClone(REACTIONS),
     reportedBy: new Set(), // `${userId}|${targetType}|${targetId}` để trả 409 khi báo cáo trùng
+    profiles: {}, // userId -> { display_name, avatar_url, dietary_notes }
+    allergies: {}, // userId -> { allergy_group_ids, ingredient_restrictions }
     nextId: 1000,
   }
 }
@@ -54,6 +56,7 @@ const FAILURES = {
 }
 
 const clone = (v) => structuredClone(v)
+const foldVietnamese = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
 const nowIso = () => new Date().toISOString()
 const newId = () => state.nextId++ // id số nguyên như backend thật
 const isPositiveInt = (v) => Number.isSafeInteger(v) && v > 0
@@ -153,6 +156,55 @@ function findVisiblePost(id, userId) {
   if (!post || post.hidden) return null
   if ((post.status ?? 'PUBLISHED') === 'DRAFT' && post.author.id !== userId) return null
   return post
+}
+
+// ----- Hồ sơ và dị ứng (contract 8.1; kiểm tra giống backend/src/schemas/profile.schema.js) -----
+const profileOf = (userId, session) => (state.profiles[userId] ??= {
+  display_name: session?.displayName || 'Thành viên', avatar_url: null, dietary_notes: null,
+})
+const allergiesOf = (userId) => (state.allergies[userId] ??= { allergy_group_ids: [], ingredient_restrictions: [] })
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
+const sameIds = (ids) => new Set(ids).size === ids.length
+const isHttpUrl = (v) => {
+  try {
+    const url = new URL(v)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && Boolean(url.hostname)
+  } catch { return false }
+}
+function unknownFields(body, allowed) {
+  return Object.keys(body).filter((key) => key !== 'user_id' && !allowed.includes(key))
+}
+
+function validateProfileBody(body) {
+  if (!isPlainObject(body)) return [{ field: 'body', message: 'Body phải là một đối tượng' }]
+  const details = unknownFields(body, ['display_name', 'avatar_url', 'dietary_notes']).map((field) => ({ field, message: 'Có trường ngoài cấu trúc hồ sơ' }))
+  if (blank(body.display_name)) details.push({ field: 'display_name', message: 'Tên hiển thị không được để trống' })
+  if (body.avatar_url === undefined) details.push({ field: 'avatar_url', message: 'Cần gửi avatar_url (null để xóa)' })
+  else if (body.avatar_url !== null && (typeof body.avatar_url !== 'string' || !isHttpUrl(body.avatar_url.trim()))) {
+    details.push({ field: 'avatar_url', message: 'Đường dẫn ảnh phải dùng HTTP hoặc HTTPS' })
+  }
+  if (body.dietary_notes === undefined) details.push({ field: 'dietary_notes', message: 'Cần gửi dietary_notes (null để xóa)' })
+  else if (body.dietary_notes !== null) {
+    if (blank(body.dietary_notes)) details.push({ field: 'dietary_notes', message: 'Ghi chú ăn uống không được để trống' })
+    else if ([...body.dietary_notes.trim()].length > 2000) details.push({ field: 'dietary_notes', message: 'Ghi chú ăn uống tối đa 2000 ký tự' })
+  }
+  return details
+}
+
+function validateAllergiesBody(body) {
+  if (!isPlainObject(body)) return [{ field: 'body', message: 'Body phải là một đối tượng' }]
+  const details = unknownFields(body, ['allergy_group_ids', 'ingredient_restrictions']).map((field) => ({ field, message: 'Có trường ngoài cấu trúc dị ứng' }))
+  const groups = body.allergy_group_ids
+  if (!Array.isArray(groups) || !groups.every(isPositiveInt)) details.push({ field: 'allergy_group_ids', message: 'Phải là mảng mã nguyên dương (gửi [] để xóa)' })
+  else if (!sameIds(groups)) details.push({ field: 'allergy_group_ids', message: 'Danh sách không được chứa mã trùng lặp' })
+  else if (groups.some((id) => !ALLERGY_GROUPS.some((g) => g.id === id))) details.push({ field: 'allergy_group_ids', message: 'Có nhóm dị ứng không tồn tại' })
+  const rows = body.ingredient_restrictions
+  if (!Array.isArray(rows) || !rows.every((r) => isPlainObject(r) && isPositiveInt(r.ingredient_id) && (r.type === 'ALLERGY' || r.type === 'AVOID'))) {
+    details.push({ field: 'ingredient_restrictions', message: 'Mỗi phần tử cần ingredient_id nguyên dương và type ALLERGY hoặc AVOID (gửi [] để xóa)' })
+  } else if (!sameIds(rows.map((r) => r.ingredient_id))) {
+    details.push({ field: 'ingredient_restrictions', message: 'Danh sách không được chứa mã trùng lặp' })
+  }
+  return details
 }
 
 // ----- Kiểm tra dữ liệu bài đăng (theo bảng Validation trong api.md) -----
@@ -286,6 +338,55 @@ const routes = [
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
     return paginate(items, query, (p) => postSummary(p, userId))
   }],
+
+  ['GET', '/me/profile', ({ session, userId }) => {
+    if (!session) return unauthorized()
+    return ok(clone(profileOf(userId, session)))
+  }],
+  ['PUT', '/me/profile', ({ body, session, userId }) => {
+    if (!session) return unauthorized()
+    const details = validateProfileBody(body)
+    if (details.length) return invalidAll(details)
+    const saved = {
+      display_name: body.display_name.trim(),
+      avatar_url: body.avatar_url === null ? null : body.avatar_url.trim(),
+      dietary_notes: body.dietary_notes === null ? null : body.dietary_notes.trim(),
+    }
+    state.profiles[userId] = saved
+    return ok(clone(saved))
+  }],
+  ['GET', '/me/allergies', ({ session, userId }) => {
+    if (!session) return unauthorized()
+    return ok(clone(allergiesOf(userId)))
+  }],
+  ['PUT', '/me/allergies', ({ body, session, userId }) => {
+    if (!session) return unauthorized()
+    const details = validateAllergiesBody(body)
+    if (details.length) return invalidAll(details)
+    const saved = {
+      allergy_group_ids: [...body.allergy_group_ids].sort((a, b) => a - b),
+      ingredient_restrictions: body.ingredient_restrictions
+        .map(({ ingredient_id, type }) => ({ ingredient_id, type }))
+        .sort((a, b) => a.ingredient_id - b.ingredient_id),
+    }
+    state.allergies[userId] = saved
+    return ok(clone(saved))
+  }],
+  // Công khai. Tìm theo tiền tố, không phân biệt hoa thường và dấu (như contract 7.2). Dữ liệu giả.
+  ['GET', '/ingredients', ({ query }) => {
+    const search = typeof query?.search === 'string' ? query.search.trim() : ''
+    if (search.length < 1 || search.length > 50) return invalid('search', 'search phải có từ 1 đến 50 ký tự')
+    const limit = query?.limit === undefined ? 8 : Number(query.limit)
+    if (!Number.isInteger(limit) || limit < 1 || limit > 20) return invalid('limit', 'limit phải là số nguyên từ 1 đến 20')
+    const needle = foldVietnamese(search)
+    const found = INGREDIENTS
+      .filter((item) => foldVietnamese(item.name).startsWith(needle))
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+      .slice(0, limit)
+    return ok(clone(found))
+  }],
+  // Công khai. Dữ liệu giả vì backend chưa có endpoint này.
+  ['GET', '/allergy-groups', () => ok(clone(ALLERGY_GROUPS))],
 
   ['PUT', '/posts/:id/reaction', ({ params, body, session, userId }) => {
     if (!session) return unauthorized()

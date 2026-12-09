@@ -136,6 +136,59 @@ export function mapReport(raw) {
   }
 }
 
+// GET /api/ingredients (contract 7.2): { id, name, is_basic_pantry }.
+export function mapIngredientOption(raw) {
+  return {
+    id: Number.isSafeInteger(raw?.id) && raw.id > 0 ? raw.id : null,
+    name: str(raw?.name) ?? '',
+    isBasicPantry: raw?.is_basic_pantry === true,
+  }
+}
+
+// Hồ sơ (contract 8.1): { display_name, avatar_url, dietary_notes }.
+export function mapProfile(raw) {
+  return {
+    displayName: str(raw?.display_name) ?? '',
+    avatarUrl: str(raw?.avatar_url),
+    dietaryNotes: str(raw?.dietary_notes),
+  }
+}
+
+// Luôn gửi đủ ba trường; chuỗi rỗng (sau trim) thành null cho ảnh và ghi chú. Không có user_id.
+export function toProfileBody({ displayName, avatarUrl, dietaryNotes }) {
+  const nullable = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+  return {
+    display_name: typeof displayName === 'string' ? displayName.trim() : '',
+    avatar_url: nullable(avatarUrl),
+    dietary_notes: nullable(dietaryNotes),
+  }
+}
+
+const positiveInt = (v) => (Number.isSafeInteger(v) && v > 0 ? v : null)
+
+// Dị ứng (contract 8.1): { allergy_group_ids: [id], ingredient_restrictions: [{ ingredient_id, type }] }.
+// Response chỉ có ID nguyên liệu, không có tên.
+export function mapAllergies(raw) {
+  const groups = Array.isArray(raw?.allergy_group_ids) ? raw.allergy_group_ids.map(positiveInt).filter((id) => id !== null) : []
+  const restrictions = (Array.isArray(raw?.ingredient_restrictions) ? raw.ingredient_restrictions : [])
+    .map((row) => ({ ingredientId: positiveInt(row?.ingredient_id), type: row?.type === 'AVOID' ? 'AVOID' : row?.type === 'ALLERGY' ? 'ALLERGY' : null }))
+    .filter((row) => row.ingredientId !== null && row.type !== null)
+  return { allergyGroupIds: groups, ingredientRestrictions: restrictions }
+}
+
+// PUT thay thế toàn bộ: luôn gửi cả hai mảng.
+export function toAllergiesBody({ allergyGroupIds = [], ingredientRestrictions = [] }) {
+  return {
+    allergy_group_ids: allergyGroupIds,
+    ingredient_restrictions: ingredientRestrictions.map((row) => ({ ingredient_id: row.ingredientId, type: row.type })),
+  }
+}
+
+// GET /api/allergy-groups (chưa có backend): { id, slug, name }.
+export function mapAllergyGroup(raw) {
+  return { id: positiveInt(raw?.id), slug: str(raw?.slug) ?? '', name: str(raw?.name) ?? '' }
+}
+
 export function mapRecipeSummary(raw) {
   const ingredientCount = Array.isArray(raw?.ingredients) ? raw.ingredients.length : count(raw?.ingredient_count)
   return {

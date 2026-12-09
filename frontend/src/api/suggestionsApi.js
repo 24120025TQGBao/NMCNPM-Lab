@@ -4,7 +4,9 @@ import { fetchMockSuggestions } from '../mocks/suggestions.mock'
 
 const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === 'true'
 
-export async function getSuggestions({ exclude, the, random, limit = 1, vung_mien, signal } = {}) {
+// FE14: khách gửi allergyGroupIds (CSV allergy_group_ids); thành viên gửi authenticated=true (chỉ Bearer,
+// backend lọc theo hồ sơ) và KHÔNG gửi lựa chọn tạm của khách.
+export async function getSuggestions({ exclude, the, random, limit = 1, vung_mien, allergyGroupIds, authenticated = false, signal } = {}) {
   if (USE_MOCK) {
     const raw = await fetchMockSuggestions({ exclude, the, random, limit, vung_mien })
     return mapSuggestionList(raw)
@@ -16,8 +18,9 @@ export async function getSuggestions({ exclude, the, random, limit = 1, vung_mie
     random: random ? 'true' : undefined,
     limit,
     vung_mien,
+    allergy_group_ids: !authenticated && allergyGroupIds?.length ? allergyGroupIds.join(',') : undefined,
   }
 
-  const raw = await get('/suggestions', { query, signal })
+  const raw = await get('/suggestions', { query, auth: authenticated, signal })
   return mapSuggestionList(raw)
 }
