@@ -17,6 +17,7 @@ function freshState() {
     reportedBy: new Set(), // `${userId}|${targetType}|${targetId}` để trả 409 khi báo cáo trùng
     profiles: {}, // userId -> { display_name, avatar_url, dietary_notes }
     allergies: {}, // userId -> { allergy_group_ids, ingredient_restrictions }
+    userStatus: {}, // userId -> 'LOCKED' | 'ACTIVE' (mặc định ACTIVE)
     nextId: 1000,
   }
 }
@@ -57,6 +58,8 @@ const FAILURES = {
 
 const clone = (v) => structuredClone(v)
 const foldVietnamese = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
+const REPORT_STATUSES = ['PENDING', 'RESOLVED', 'DISMISSED']
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const nowIso = () => new Date().toISOString()
 const newId = () => state.nextId++ // id số nguyên như backend thật
 const isPositiveInt = (v) => Number.isSafeInteger(v) && v > 0
@@ -139,16 +142,6 @@ function postDetail(post, userId) {
 function commentOut(c) {
   return { id: c.id, post_id: c.post_id, author: c.author, content: c.content, created_at: c.created_at, edited_at: c.edited_at }
 }
-
-function excerptOf(report) {
-  const target = report.target_type === 'POST'
-    ? state.posts.find((p) => p.id === report.target_id)
-    : state.comments.find((c) => c.id === report.target_id)
-  const text = target ? (target.title ?? target.content ?? '') : ''
-  return text.length > 120 ? `${text.slice(0, 117)}…` : text
-}
-
-const reportOut = (report) => ({ ...report, excerpt: excerptOf(report) })
 
 // Bài người dùng thấy được: đã đăng, chưa bị ẩn; bản nháp chỉ chủ bài thấy.
 function findVisiblePost(id, userId) {
@@ -449,47 +442,59 @@ const routes = [
       : state.comments.some((c) => c.id === body.target_id)
     if (!exists) return notFound('Không tìm thấy nội dung bị báo cáo')
     const key = `${userId}|${targetType}|${body.target_id}`
-    if (state.reportedBy.has(key)) return fail(409, 'CONFLICT', 'Bạn đã báo cáo nội dung này')
+    if (state.reportedBy.has(key)) return fail(409, 'REPORT_ALREADY_EXISTS', 'Bạn đã báo cáo nội dung này')
     state.reportedBy.add(key)
-    const pending = state.reports.find((r) => r.target_type === targetType && r.target_id === body.target_id && r.status === 'PENDING')
-    if (pending) pending.report_count += 1
-    else {
-      state.reports.push({
-        id: newId(), target_type: targetType, target_id: body.target_id, reason: body.reason.trim(),
-        report_count: 1, created_at: nowIso(), status: 'PENDING', resolution: null,
-      })
+    const report = {
+      id: newId(), target_type: targetType, target_id: body.target_id, reason: body.reason.trim(), status: 'PENDING',
+      reporter_id: userId, resolved_by: null, resolved_at: null, resolution_reason: null, created_at: nowIso(),
     }
-    return created({ target_type: targetType, target_id: body.target_id })
+    state.reports.push(report)
+    return created({ id: report.id, target_type: targetType, target_id: body.target_id, status: 'PENDING' })
   }],
 
   // Mock coi mọi người đã đăng nhập là quản trị viên. Để thử nhánh 403 dùng __citrusMock.failNext(403).
   ['GET', '/admin/reports', ({ query, session }) => {
     if (!session) return unauthorized()
     const status = query?.status
-    if (status !== undefined && status !== 'PENDING' && status !== 'RESOLVED') return invalid('status', 'Trạng thái phải là PENDING hoặc RESOLVED')
-    const items = state.reports.filter((r) => !status || r.status === status).sort((a, b) => b.created_at.localeCompare(a.created_at))
-    return paginate(items, query, reportOut)
+    if (status !== undefined && !REPORT_STATUSES.includes(status)) return invalid('status', 'Trạng thái phải là PENDING, RESOLVED hoặc DISMISSED')
+    const items = state.reports
+      .filter((r) => !status || r.status === status)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
+    return paginate(items, query, clone)
   }],
-  ['POST', '/admin/content/:type/:id/hide', ({ params, body, session }) => {
+  ['PUT', '/admin/reports/:id/resolution', ({ params, body, session, userId }) => {
     if (!session) return unauthorized()
-    if (params.type !== 'posts' && params.type !== 'comments') return notFound()
-    if (blank(body?.reason)) return invalid('reason', 'Phải nhập lý do ẩn nội dung')
-    const list = params.type === 'posts' ? state.posts : state.comments
-    const target = list.find((item) => item.id === params.id)
-    if (!target) return notFound('Không tìm thấy nội dung')
-    target.hidden = true
-    const targetType = params.type === 'posts' ? 'POST' : 'COMMENT'
-    const resolution = { handled_by: session.displayName || 'Quản trị viên', handled_at: nowIso(), reason: body.reason.trim() }
-    const related = state.reports.filter((r) => r.target_type === targetType && r.target_id === params.id)
-    if (!related.length) {
-      related.push({
-        id: newId(), target_type: targetType, target_id: params.id, reason: 'Ẩn trực tiếp bởi quản trị viên',
-        report_count: 0, created_at: nowIso(), status: 'PENDING', resolution: null,
-      })
-      state.reports.push(related[0])
+    const decision = body?.decision
+    if (decision !== 'RESOLVED' && decision !== 'DISMISSED') return invalid('decision', 'decision phải là RESOLVED hoặc DISMISSED')
+    if (blank(body?.reason)) return invalid('reason', 'Phải nhập lý do xử lý')
+    const report = state.reports.find((r) => r.id === params.id && r.status === 'PENDING')
+    if (!report) return notFound('Không tìm thấy báo cáo đang chờ xử lý')
+    if (decision === 'RESOLVED') {
+      // Giống RPC thật: ẩn nội dung và xử lý báo cáo; đích không còn thì 404 và không đổi gì.
+      const list = report.target_type === 'POST' ? state.posts : state.comments
+      const target = list.find((item) => item.id === report.target_id && !item.hidden)
+      if (!target) return notFound('Không tìm thấy nội dung cần ẩn')
+      target.hidden = true
+      Object.assign(report, { status: 'RESOLVED', resolved_by: userId, resolved_at: nowIso(), resolution_reason: body.reason.trim() })
+    } else {
+      Object.assign(report, { status: 'DISMISSED', resolved_by: userId, resolved_at: nowIso(), resolution_reason: body.reason.trim() })
     }
-    for (const r of related) { r.status = 'RESOLVED'; r.resolution = resolution }
-    return ok(reportOut(related[0]))
+    return ok({ id: report.id, status: report.status })
+  }],
+  // Dùng :userId (không phải :id) vì mock chỉ ép :id thành số nguyên.
+  ['PUT', '/admin/users/:userId/status', ({ params, body, session, userId }) => {
+    if (!session) return unauthorized()
+    if (!UUID_RE.test(params.userId)) return invalid('id', 'id tài khoản phải là UUID')
+    const status = body?.status
+    if (status !== 'LOCKED' && status !== 'ACTIVE') return invalid('status', 'status phải là LOCKED hoặc ACTIVE')
+    if (blank(body?.reason)) return invalid('reason', 'Phải nhập lý do')
+    if (params.userId === userId) return invalid('id', 'Không thể khóa hoặc mở khóa chính tài khoản của bạn')
+    const known = new Set([
+      ...state.posts.map((p) => p.author.id), ...state.comments.map((c) => c.author.id), ...state.reports.map((r) => r.reporter_id),
+    ])
+    if (!known.has(params.userId)) return notFound('Không tìm thấy tài khoản')
+    state.userStatus[params.userId] = status
+    return ok({ id: params.userId, status })
   }],
 ]
 

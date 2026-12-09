@@ -153,22 +153,86 @@ describe('reactions, comments, reports', () => {
     expect((await call('POST', '/reports', { session: alice, body: report })).status).toBe(201)
     const dup = await call('POST', '/reports', { session: alice, body: report })
     expect(dup.status).toBe(409)
-    expect(dup.body.error.code).toBe('CONFLICT')
+    expect(dup.body.error.code).toBe('REPORT_ALREADY_EXISTS')
     expect((await call('POST', '/reports', { session: bob, body: report })).status).toBe(201)
   })
 
-  it('hiding content resolves its reports and removes the post from feed and detail, but admin still sees an excerpt', async () => {
-    const target = 7
-    const hidden = await call('POST', `/admin/content/posts/${target}/hide`, { session: alice, body: { reason: '' } })
-    expect(hidden.status).toBe(400)
-    const done = await call('POST', `/admin/content/posts/${target}/hide`, { session: alice, body: { reason: 'Sai công thức' } })
+  it('creates a report in the contract shape and lists it for the admin', async () => {
+    const created = await call('POST', '/reports', { session: alice, body: { target_type: 'POST', target_id: postId, reason: 'Spam' } })
+    expect(created.status).toBe(201)
+    expect(created.body.data).toMatchObject({ target_type: 'POST', target_id: postId, status: 'PENDING' })
+    expect(Number.isInteger(created.body.data.id)).toBe(true)
+    const list = (await call('GET', '/admin/reports', { session: bob, query: { status: 'PENDING' } })).body.data
+    const item = list.find((r) => r.id === created.body.data.id)
+    expect(item).toMatchObject({ reporter_id: 'user-alice', resolved_by: null, resolved_at: null, resolution_reason: null })
+    expect(item).not.toHaveProperty('excerpt')
+    expect(item).not.toHaveProperty('report_count')
+  })
+})
+
+describe('admin moderation routes (contract 8.3)', () => {
+  const admin = { authenticated: true, userId: '99999999-9999-4999-8999-999999999999', displayName: 'Admin' }
+  const author = '00000000-0000-4000-8000-000000000204'
+
+  it('requires login, validates status filter and paginates newest first', async () => {
+    expect((await call('GET', '/admin/reports', { query: {} })).status).toBe(401)
+    expect((await call('GET', '/admin/reports', { session: admin, query: { status: 'HIDDEN' } })).status).toBe(400)
+    const all = await call('GET', '/admin/reports', { session: admin, query: { limit: 2 } })
+    expect(all.body.meta).toEqual({ page: 1, limit: 2, total: 4 })
+    expect(all.body.data).toHaveLength(2)
+    const dates = all.body.data.map((r) => r.created_at)
+    expect(dates).toEqual([...dates].sort().reverse())
+    const dismissed = await call('GET', '/admin/reports', { session: admin, query: { status: 'DISMISSED' } })
+    expect(dismissed.body.data.map((r) => r.id)).toEqual([404])
+  })
+
+  it('validates the resolution body', async () => {
+    const put = (body) => call('PUT', '/admin/reports/403/resolution', { session: admin, body })
+    expect((await put({ decision: 'HIDE', reason: 'x' })).status).toBe(400)
+    const noReason = await put({ decision: 'RESOLVED', reason: '  ' })
+    expect(noReason.status).toBe(400)
+    expect(noReason.body.error.details[0].field).toBe('reason')
+    expect((await call('PUT', '/admin/reports/403/resolution', { body: { decision: 'RESOLVED', reason: 'x' } })).status).toBe(401)
+  })
+
+  it('RESOLVED hides the target and resolves only that report; the post becomes 404', async () => {
+    const done = await call('PUT', '/admin/reports/403/resolution', { session: admin, body: { decision: 'RESOLVED', reason: 'Sai công thức' } })
     expect(done.status).toBe(200)
-    expect(done.body.data).toMatchObject({ status: 'RESOLVED', resolution: { reason: 'Sai công thức' } })
-    expect(done.body.data.excerpt).toContain('Cơm tấm')
-    expect((await call('GET', `/posts/${target}`)).status).toBe(404)
-    expect((await call('GET', '/posts', { query: { limit: 50 } })).body.data.some((p) => p.id === target)).toBe(false)
-    const pending = await call('GET', '/admin/reports', { session: alice, query: { status: 'PENDING' } })
-    expect(pending.body.data.some((r) => r.target_id === target)).toBe(false)
+    expect(done.body.data).toEqual({ id: 403, status: 'RESOLVED' })
+    expect((await call('GET', '/posts/7')).status).toBe(404)
+    const resolved = (await call('GET', '/admin/reports', { session: admin, query: { status: 'RESOLVED' } })).body.data
+    expect(resolved.find((r) => r.id === 403)).toMatchObject({ resolved_by: admin.userId, resolution_reason: 'Sai công thức' })
+    expect(resolved.find((r) => r.id === 403).resolved_at).toBeTruthy()
+    // Đã xử lý rồi thì 404.
+    expect((await call('PUT', '/admin/reports/403/resolution', { session: admin, body: { decision: 'RESOLVED', reason: 'lại' } })).status).toBe(404)
+  })
+
+  it('DISMISSED keeps the content visible', async () => {
+    const done = await call('PUT', '/admin/reports/403/resolution', { session: admin, body: { decision: 'DISMISSED', reason: 'Không vi phạm' } })
+    expect(done.body.data).toEqual({ id: 403, status: 'DISMISSED' })
+    expect((await call('GET', '/posts/7')).status).toBe(200)
+    expect((await call('GET', '/admin/reports', { session: admin, query: { status: 'PENDING' } })).body.data.map((r) => r.id)).toEqual([402])
+  })
+
+  it('returns 404 for an unknown report id and 400 for a non-integer id', async () => {
+    expect((await call('PUT', '/admin/reports/9999/resolution', { session: admin, body: { decision: 'DISMISSED', reason: 'x' } })).status).toBe(404)
+    expect((await call('PUT', '/admin/reports/abc/resolution', { session: admin, body: { decision: 'DISMISSED', reason: 'x' } })).status).toBe(400)
+  })
+
+  it('locks and unlocks an account, rejecting bad input, self-lock and unknown accounts', async () => {
+    const put = (id, body, session = admin) => call('PUT', `/admin/users/${id}/status`, { session, body })
+    expect((await put(author, { status: 'LOCKED', reason: 'Vi phạm' })).body.data).toEqual({ id: author, status: 'LOCKED' })
+    expect((await put(author, { status: 'ACTIVE', reason: 'Khiếu nại đúng' })).body.data).toEqual({ id: author, status: 'ACTIVE' })
+    expect((await put(author, { status: 'BANNED', reason: 'x' })).status).toBe(400)
+    expect((await put(author, { status: 'LOCKED', reason: '' })).status).toBe(400)
+    expect((await put('not-a-uuid', { status: 'LOCKED', reason: 'x' })).status).toBe(400)
+    expect((await put(admin.userId, { status: 'LOCKED', reason: 'x' })).status).toBe(400)
+    expect((await put('00000000-0000-4000-8000-000000000999', { status: 'LOCKED', reason: 'x' })).status).toBe(404)
+    expect((await call('PUT', `/admin/users/${author}/status`, { body: { status: 'LOCKED', reason: 'x' } })).status).toBe(401)
+  })
+
+  it('no longer has the old hide-content route', async () => {
+    expect((await call('POST', '/admin/content/posts/7/hide', { session: admin, body: { reason: 'x' } })).status).toBe(404)
   })
 })
 

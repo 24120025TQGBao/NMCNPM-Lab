@@ -7,6 +7,7 @@ import RegisterPage from '../features/auth/RegisterPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { RequireRole } from '../features/auth/RequireRole'
 import ProfilePage from '../features/profile/ProfilePage'
+import AdminReportsPage from '../features/admin/AdminReportsPage'
 import CommunityPage from '../features/community/CommunityPage'
 import PostDetailPage from '../features/posts/PostDetailPage'
 import CreatePostPage from '../features/posts/CreatePostPage'
@@ -54,7 +55,7 @@ export const router = createBrowserRouter([
       },
       {
         element: <RequireRole role={ROLE_ADMIN} />,
-        children: [{ path: 'admin/reports', element: wip(f.adminReports) }],
+        children: [{ path: 'admin/reports', element: <AdminReportsPage /> }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

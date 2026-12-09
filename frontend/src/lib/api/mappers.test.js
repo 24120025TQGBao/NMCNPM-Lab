@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapAllergies, mapAllergyGroup, mapDish, mapIngredientOption, mapDishList, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
+import { mapAllergies, mapAllergyGroup, mapDish, mapIngredientOption, mapDishList, mapModerationResult, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, mapReport, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
 
 describe('mapDish', () => {
   it('maps the DB-column shape returned by main', () => {
@@ -153,5 +153,42 @@ describe('mapIngredientOption (contract 7.2)', () => {
     expect(mapIngredientOption({ id: '5', name: 'x' }).id).toBeNull()
     expect(mapIngredientOption({ id: 0, name: 'x' }).id).toBeNull()
     expect(mapIngredientOption(null)).toEqual({ id: null, name: '', isBasicPantry: false })
+  })
+})
+
+describe('mapReport (contract 8.3)', () => {
+  const uuid = '11111111-1111-4111-8111-111111111111'
+  it('maps a pending report', () => {
+    expect(mapReport({
+      id: 8, target_type: 'POST', target_id: 51, reason: 'Nội dung không phù hợp', status: 'PENDING',
+      reporter_id: uuid, resolved_by: null, resolved_at: null, resolution_reason: null, created_at: '2026-12-07T01:00:00.000Z',
+    })).toEqual({
+      id: 8, targetType: 'POST', targetId: 51, reason: 'Nội dung không phù hợp', status: 'PENDING',
+      reporterId: uuid, resolvedBy: null, resolvedAt: null, resolutionReason: null, createdAt: '2026-12-07T01:00:00.000Z',
+    })
+  })
+  it('maps a resolved report', () => {
+    expect(mapReport({
+      id: 9, target_type: 'COMMENT', target_id: 3, reason: 'Spam', status: 'RESOLVED', reporter_id: uuid,
+      resolved_by: '22222222-2222-4222-8222-222222222222', resolved_at: '2026-12-07T02:00:00.000Z', resolution_reason: 'Đã xác minh', created_at: '2026-12-07T01:00:00.000Z',
+    })).toMatchObject({ targetType: 'COMMENT', status: 'RESOLVED', resolvedBy: '22222222-2222-4222-8222-222222222222', resolutionReason: 'Đã xác minh' })
+  })
+  it('does not read the old assumed fields (excerpt, report_count, resolution)', () => {
+    const report = mapReport({ id: 1, target_type: 'POST', target_id: 2, reason: 'x', status: 'PENDING', excerpt: 'cũ', report_count: 5, resolution: { reason: 'cũ' } })
+    expect(report).not.toHaveProperty('excerpt')
+    expect(report).not.toHaveProperty('reportCount')
+    expect(report).not.toHaveProperty('resolution')
+    expect(report.resolutionReason).toBeNull()
+  })
+  it('tolerates missing fields', () => {
+    expect(mapReport({})).toMatchObject({ id: null, targetType: null, targetId: null, reason: '', status: 'PENDING', reporterId: null, createdAt: null })
+  })
+})
+
+describe('mapModerationResult', () => {
+  it('keeps id and status', () => {
+    expect(mapModerationResult({ id: 8, status: 'RESOLVED' })).toEqual({ id: 8, status: 'RESOLVED' })
+    expect(mapModerationResult({ id: 'u', status: 'LOCKED' })).toEqual({ id: 'u', status: 'LOCKED' })
+    expect(mapModerationResult(null)).toEqual({ id: null, status: null })
   })
 })

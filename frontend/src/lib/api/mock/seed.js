@@ -136,14 +136,25 @@ export const ALLERGY_GROUPS = [
 ]
 
 // Báo cáo ban đầu (cho màn hình quản trị): bài bị ẩn đã được xử lý, một bình luận đang chờ.
+// Báo cáo ban đầu (cho màn hình quản trị), đúng shape contract 8.3 (không có excerpt/report_count).
+// Dữ liệu giả: bài 8 đã bị ẩn và báo cáo đã xử lý; hai báo cáo đang chờ; một báo cáo đã bỏ qua.
 export const REPORTS = [
   {
-    id: 401, target_type: 'POST', target_id: 8, reason: 'Nội dung không phù hợp', report_count: 3,
-    created_at: day(6, 8), status: 'RESOLVED',
-    resolution: { handled_by: 'Quản trị viên', handled_at: day(6, 10), reason: 'Vi phạm quy định cộng đồng' },
+    id: 401, target_type: 'POST', target_id: 8, reason: 'Nội dung không phù hợp', status: 'RESOLVED',
+    reporter_id: USERS.lan.id, resolved_by: uuid(900), resolved_at: day(6, 10), resolution_reason: 'Vi phạm quy định cộng đồng', created_at: day(6, 8),
   },
-  { id: 402, target_type: 'COMMENT', target_id: 302, reason: 'Spam', report_count: 1, created_at: day(10, 8), status: 'PENDING', resolution: null },
-  { id: 403, target_type: 'POST', target_id: 7, reason: 'Sai thông tin công thức', report_count: 2, created_at: day(10, 13), status: 'PENDING', resolution: null },
+  {
+    id: 402, target_type: 'COMMENT', target_id: 302, reason: 'Spam', status: 'PENDING',
+    reporter_id: USERS.minh.id, resolved_by: null, resolved_at: null, resolution_reason: null, created_at: day(10, 8),
+  },
+  {
+    id: 403, target_type: 'POST', target_id: 7, reason: 'Sai thông tin công thức', status: 'PENDING',
+    reporter_id: USERS.thao.id, resolved_by: null, resolved_at: null, resolution_reason: null, created_at: day(10, 13),
+  },
+  {
+    id: 404, target_type: 'POST', target_id: 4, reason: 'Nghi ngờ sao chép nội dung', status: 'DISMISSED',
+    reporter_id: USERS.hung.id, resolved_by: uuid(900), resolved_at: day(9, 15), resolution_reason: 'Không tìm thấy vi phạm', created_at: day(9, 12),
+  },
 ]
 
 // Công thức theo món (GET /dishes/:id/recipes, /recipes/:id). Một công thức cố ý thiếu bước (QĐ 4.4).
