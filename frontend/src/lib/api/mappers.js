@@ -4,6 +4,8 @@
 
 const str = (v) => (typeof v === 'string' ? v : null)
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+// Số đếm có thể không có trong response (BE19 chưa trả trên GET /posts): null nghĩa là chưa biết, giao diện ẩn thay vì hiện 0.
+const optCount = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
 const count = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0)
 
 // { page, limit, total } theo contract; thiếu meta thì suy ra từ số phần tử (dạng mảng thuần trên main).
@@ -67,10 +69,12 @@ function mapPostBase(raw) {
     dish: raw?.dish ? { id: raw.dish.id ?? null, name: str(raw.dish.name) ?? '' } : null,
     author: mapAuthor(raw?.author),
     status: str(raw?.status) ?? 'PUBLISHED',
-    likeCount: count(raw?.like_count),
-    dislikeCount: count(raw?.dislike_count),
-    commentCount: count(raw?.comment_count),
-    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : null,
+    likeCount: optCount(raw?.like_count),
+    dislikeCount: optCount(raw?.dislike_count), // chỉ có ở contract 8.7; BE19 và giao diện chưa dùng
+    commentCount: optCount(raw?.comment_count),
+    shareCount: optCount(raw?.share_count),
+    // 'like' | 'dislike' | null (chưa thả) | undefined (response không có my_reaction nên chưa biết).
+    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : raw?.my_reaction === null ? null : undefined,
     // Chỉ bài đánh giá quán (giả định):
     restaurant: raw?.restaurant
       ? {
@@ -103,11 +107,14 @@ export function mapPostPage(body) {
   return { data: items.map(mapPostSummary), meta: mapMeta(body?.meta, items.length) }
 }
 
+// Contract 8.5: danh sách phẳng, luôn có parent_id (null là bình luận gốc). BE19 (POST) chưa trả parent_id.
 export function mapComment(raw) {
   const editedAt = str(raw?.edited_at)
+  const parent = raw?.parent_id
   return {
     id: raw?.id ?? null,
     postId: raw?.post_id ?? null,
+    parentId: Number.isSafeInteger(parent) && parent > 0 ? parent : null,
     content: str(raw?.content) ?? '',
     author: mapAuthor(raw?.author),
     createdAt: str(raw?.created_at),
@@ -118,6 +125,20 @@ export function mapComment(raw) {
 
 // Contract 8.3. Không có excerpt/số lần báo cáo: giao diện chỉ hiện liên kết tới đích.
 // status: 'PENDING' | 'RESOLVED' | 'DISMISSED'. Trường chưa xử lý là null.
+// PUT /api/posts/:id/reaction: BE19 trả { my_reaction, like_count }; contract 8.7 còn có dislike_count.
+export function mapReactionResult(raw) {
+  return {
+    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : null,
+    likeCount: optCount(raw?.like_count),
+    dislikeCount: optCount(raw?.dislike_count),
+  }
+}
+
+// POST /api/posts/:id/share (BE19, chưa có trong contract): { share_count, share_url }.
+export function mapShareResult(raw) {
+  return { shareCount: optCount(raw?.share_count), shareUrl: str(raw?.share_url) }
+}
+
 export function mapReport(raw) {
   return {
     id: raw?.id ?? null,

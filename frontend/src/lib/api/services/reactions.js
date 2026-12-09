@@ -1,15 +1,12 @@
 import { put } from '../client'
-import { unwrap } from '../mappers'
+import { mapReactionResult, unwrap } from '../mappers'
 
 export const reactions = {
-  // PUT /api/posts/:id/reaction body { value: 'like' | 'dislike' | null } (giả định).
-  // Trả { myReaction, likeCount, dislikeCount } sau khi cập nhật.
+  // PUT /api/posts/:id/reaction body { value: 'like' | null } (BE19). Contract 8.7 còn có 'dislike' nhưng BE19 chưa nhận
+  // và giao diện chưa có nút Không thích, nên chỉ cho phép 'like' hoặc null (bỏ thích).
+  // Trả { myReaction, likeCount, dislikeCount } (BE19 không có dislike_count nên dislikeCount là null).
   async set(postId, value, { signal } = {}) {
-    const data = unwrap(await put(`/posts/${encodeURIComponent(postId)}/reaction`, { value }, { auth: true, signal, mockable: true }))
-    return {
-      myReaction: data?.my_reaction === 'like' || data?.my_reaction === 'dislike' ? data.my_reaction : null,
-      likeCount: data?.like_count ?? 0,
-      dislikeCount: data?.dislike_count ?? 0,
-    }
+    if (value !== 'like' && value !== null) throw new TypeError("value chỉ nhận 'like' hoặc null")
+    return mapReactionResult(unwrap(await put(`/posts/${encodeURIComponent(postId)}/reaction`, { value }, { auth: true, signal, mockable: true })))
   },
 }

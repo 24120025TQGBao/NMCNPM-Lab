@@ -3,10 +3,18 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { ApiError } from '../../lib/api'
+import { AuthContext } from '../auth/AuthContext'
 import PostDetailPage from './PostDetailPage'
 
-vi.mock('../../lib/api', async (orig) => ({ ...(await orig()), posts: { get: vi.fn() } }))
-const { posts } = await import('../../lib/api')
+vi.mock('../../lib/api', async (orig) => ({
+  ...(await orig()),
+  posts: { get: vi.fn() },
+  comments: { list: vi.fn(), create: vi.fn() },
+  reactions: { set: vi.fn() },
+  shares: { create: vi.fn() },
+  reports: { create: vi.fn() },
+}))
+const { posts, comments } = await import('../../lib/api')
 
 const detail = {
   id: 7, title: 'Phở bò nhà làm', content: 'Nước dùng ninh 6 tiếng.', createdAt: '2026-11-10T03:00:00Z',
@@ -23,11 +31,19 @@ function renderAt(path = '/posts/7') {
     [{ path: '/community', element: <p>bảng tin</p> }, { path: '/posts/:id', element: <PostDetailPage /> }],
     { initialEntries: [path] },
   )
-  render(<RouterProvider router={router} />)
+  render(
+    <AuthContext.Provider value={{ status: 'member', isAuthenticated: true }}>
+      <RouterProvider router={router} />
+    </AuthContext.Provider>,
+  )
   return router
 }
 
-beforeEach(() => { posts.get.mockReset() })
+beforeEach(() => {
+  posts.get.mockReset()
+  comments.list.mockReset()
+  comments.list.mockResolvedValue({ data: [], meta: { page: 1, limit: 50, total: 0 } })
+})
 
 describe('PostDetailPage', () => {
   it('shows loading then the post', async () => {

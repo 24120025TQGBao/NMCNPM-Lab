@@ -14,6 +14,7 @@ function freshState() {
     comments: structuredClone(COMMENTS),
     reports: structuredClone(REPORTS),
     reactions: structuredClone(REACTIONS),
+    shares: {}, // postId -> số lượt chia sẻ
     reportedBy: new Set(), // `${userId}|${targetType}|${targetId}` để trả 409 khi báo cáo trùng
     profiles: {}, // userId -> { display_name, avatar_url, dietary_notes }
     allergies: {}, // userId -> { allergy_group_ids, ingredient_restrictions }
@@ -99,13 +100,12 @@ const dishRef = (dishId) => {
   return { id: dishId, name: dish?.name ?? 'Món ăn' }
 }
 
+// Giống BE19: chỉ có Thích. Dữ liệu 'dislike' cũ trong seed bị bỏ qua.
 function reactionCounts(postId, userId) {
   const map = state.reactions[postId] ?? {}
-  const values = Object.values(map)
   return {
-    like_count: values.filter((v) => v === 'like').length,
-    dislike_count: values.filter((v) => v === 'dislike').length,
-    my_reaction: userId ? map[userId] ?? null : null,
+    like_count: Object.values(map).filter((v) => v === 'like').length,
+    my_reaction: userId && map[userId] === 'like' ? 'like' : null,
   }
 }
 
@@ -124,7 +124,9 @@ function postSummary(post, userId) {
     ingredient_count: post.ingredients.length,
     step_count: post.steps.length,
     comment_count: visibleComments(post.id).length,
-    ...reactionCounts(post.id, userId),
+    share_count: state.shares[post.id] ?? 0,
+    like_count: reactionCounts(post.id, userId).like_count,
+    my_reaction: userId ? reactionCounts(post.id, userId).my_reaction : null,
   }
   if (post.restaurant) out.restaurant = post.restaurant
   return out
@@ -140,7 +142,7 @@ function postDetail(post, userId) {
 }
 
 function commentOut(c) {
-  return { id: c.id, post_id: c.post_id, author: c.author, content: c.content, created_at: c.created_at, edited_at: c.edited_at }
+  return { id: c.id, post_id: c.post_id, parent_id: c.parent_id ?? null, author: c.author, content: c.content, created_at: c.created_at, edited_at: c.edited_at }
 }
 
 // Bài người dùng thấy được: đã đăng, chưa bị ẩn; bản nháp chỉ chủ bài thấy.
@@ -381,54 +383,53 @@ const routes = [
   // Công khai. Dữ liệu giả vì backend chưa có endpoint này.
   ['GET', '/allergy-groups', () => ok(clone(ALLERGY_GROUPS))],
 
+  // Giống BE19: body { value: 'like' | null }, trả { my_reaction, like_count } (không có dislike).
   ['PUT', '/posts/:id/reaction', ({ params, body, session, userId }) => {
     if (!session) return unauthorized()
     const post = findVisiblePost(params.id, userId)
     if (!post) return notFound('Không tìm thấy bài viết')
     const value = body?.value
-    if (value !== null && value !== 'like' && value !== 'dislike') return invalid('value', 'Giá trị phải là like, dislike hoặc null')
+    if (value !== null && value !== 'like') return invalid('value', 'Giá trị phải là like hoặc null')
     const map = (state.reactions[post.id] ??= {})
     if (value === null) delete map[userId]
     else map[userId] = value
-    const { like_count, dislike_count, my_reaction } = reactionCounts(post.id, userId)
-    return ok({ my_reaction, like_count, dislike_count })
+    const { like_count, my_reaction } = reactionCounts(post.id, userId)
+    return ok({ my_reaction, like_count })
   }],
 
+  // Contract 8.5. Công khai, danh sách phẳng cũ trước, cha bị ẩn thì con vẫn giữ parent_id của cha.
   ['GET', '/posts/:id/comments', ({ params, query, userId }) => {
     if (!findVisiblePost(params.id, userId)) return notFound('Không tìm thấy bài viết')
-    const items = visibleComments(params.id).sort((a, b) => a.created_at.localeCompare(b.created_at))
+    const items = visibleComments(params.id).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id)
     return paginate(items, query, commentOut)
   }],
   ['POST', '/posts/:id/comments', ({ params, body, session, userId }) => {
     if (!session) return unauthorized()
     if (!findVisiblePost(params.id, userId)) return notFound('Không tìm thấy bài viết')
     if (blank(body?.content)) return invalid('content', 'Bình luận không được để trống')
-    if (body.content.length > 1000) return invalid('content', 'Bình luận không được vượt quá 1000 ký tự')
+    if ([...body.content.trim()].length > 2000) return invalid('content', 'Bình luận không được vượt quá 2000 ký tự')
+    let parentId = null
+    if (body.parent_id !== undefined && body.parent_id !== null) {
+      if (!isPositiveInt(body.parent_id)) return invalid('parent_id', 'parent_id phải là số nguyên dương')
+      const parent = visibleComments(params.id).find((c) => c.id === body.parent_id)
+      if (!parent) return invalid('parent_id', 'Bình luận cha không hợp lệ, không công khai hoặc thuộc bài khác')
+      parentId = parent.id
+    }
     const comment = {
-      id: newId(), post_id: params.id, author: { id: userId, display_name: session.displayName || 'Bạn' },
+      id: newId(), post_id: params.id, parent_id: parentId, author: { id: userId, display_name: session.displayName || 'Bạn' },
       content: body.content.trim(), created_at: nowIso(), edited_at: null,
     }
     state.comments.push(comment)
     return created(commentOut(comment))
   }],
-  ['PATCH', '/comments/:id', ({ params, body, session, userId }) => {
+  // BE19 (chưa có trong contract). Mỗi lần gọi ghi một lượt chia sẻ.
+  ['POST', '/posts/:id/share', ({ params, session, userId }) => {
     if (!session) return unauthorized()
-    const comment = state.comments.find((c) => c.id === params.id && !c.hidden)
-    if (!comment) return notFound('Không tìm thấy bình luận')
-    if (comment.author.id !== userId) return forbidden()
-    if (blank(body?.content)) return invalid('content', 'Bình luận không được để trống')
-    if (body.content.length > 1000) return invalid('content', 'Bình luận không được vượt quá 1000 ký tự')
-    comment.content = body.content.trim()
-    comment.edited_at = nowIso()
-    return ok(commentOut(comment))
-  }],
-  ['DELETE', '/comments/:id', ({ params, session, userId }) => {
-    if (!session) return unauthorized()
-    const comment = state.comments.find((c) => c.id === params.id && !c.hidden)
-    if (!comment) return notFound('Không tìm thấy bình luận')
-    if (comment.author.id !== userId) return forbidden()
-    state.comments = state.comments.filter((c) => c.id !== comment.id)
-    return noContent()
+    const post = findVisiblePost(params.id, userId)
+    if (!post) return notFound('Không tìm thấy bài viết')
+    state.shares[post.id] = (state.shares[post.id] ?? 0) + 1
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173'
+    return ok({ share_count: state.shares[post.id], share_url: `${origin}/posts/${post.id}` })
   }],
 
   ['POST', '/reports', ({ body, session, userId }) => {

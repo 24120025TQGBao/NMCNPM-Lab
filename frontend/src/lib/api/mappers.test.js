@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapAllergies, mapAllergyGroup, mapDish, mapIngredientOption, mapDishList, mapModerationResult, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, mapReport, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
+import { mapAllergies, mapAllergyGroup, mapComment, mapDish, mapDishList, mapIngredientOption, mapModerationResult, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, mapReactionResult, mapReport, mapShareResult, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
 
 describe('mapDish', () => {
   it('maps the DB-column shape returned by main', () => {
@@ -41,7 +41,7 @@ describe('post mappers', () => {
     expect(p).toMatchObject({
       id: 'p1', title: 'Phở', type: 'RECIPE', status: 'PUBLISHED', createdAt: '2026-11-06T09:30:00.000Z',
       dish: { id: 'd1', name: 'Phở bò' }, author: { id: 'u1', displayName: 'Minh' },
-      likeCount: 0, commentCount: 0, myReaction: null, ingredientCount: 0, stepCount: 0, restaurant: null,
+      likeCount: null, dislikeCount: null, commentCount: null, shareCount: null, myReaction: undefined, ingredientCount: 0, stepCount: 0, restaurant: null,
     })
     expect(p).not.toHaveProperty('email')
   })
@@ -190,5 +190,31 @@ describe('mapModerationResult', () => {
     expect(mapModerationResult({ id: 8, status: 'RESOLVED' })).toEqual({ id: 8, status: 'RESOLVED' })
     expect(mapModerationResult({ id: 'u', status: 'LOCKED' })).toEqual({ id: 'u', status: 'LOCKED' })
     expect(mapModerationResult(null)).toEqual({ id: null, status: null })
+  })
+})
+
+describe('interaction mappers (BE19 / contract 8.5, 8.7)', () => {
+  it('keeps counts as null when the post response has none, and 0 when it says 0', () => {
+    expect(mapPostSummary({ ...rawPost })).toMatchObject({ likeCount: null, commentCount: null, shareCount: null, myReaction: undefined })
+    expect(mapPostSummary({ ...rawPost, like_count: 0, comment_count: 0, share_count: 0, my_reaction: null }))
+      .toMatchObject({ likeCount: 0, commentCount: 0, shareCount: 0, myReaction: null })
+    expect(mapPostSummary({ ...rawPost, like_count: -1, comment_count: '3' })).toMatchObject({ likeCount: null, commentCount: null })
+    expect(mapPostSummary({ ...rawPost, my_reaction: 'like', like_count: 4 })).toMatchObject({ myReaction: 'like', likeCount: 4 })
+  })
+  it('maps a reaction result without dislike_count (BE19)', () => {
+    expect(mapReactionResult({ my_reaction: 'like', like_count: 3 })).toEqual({ myReaction: 'like', likeCount: 3, dislikeCount: null })
+    expect(mapReactionResult({ my_reaction: null, like_count: 0 })).toEqual({ myReaction: null, likeCount: 0, dislikeCount: null })
+    expect(mapReactionResult({ my_reaction: 'dislike', like_count: 1, dislike_count: 2 })).toMatchObject({ myReaction: 'dislike', dislikeCount: 2 })
+  })
+  it('maps a comment with parent_id, defaulting to a root comment', () => {
+    const raw = { id: 15, post_id: 51, parent_id: 14, content: 'Hay', author: { id: 'u', display_name: 'Minh' }, created_at: '2026-12-07T01:00:00.000Z' }
+    expect(mapComment(raw)).toMatchObject({ id: 15, postId: 51, parentId: 14, content: 'Hay', author: { id: 'u', displayName: 'Minh' }, edited: false })
+    expect(mapComment({ ...raw, parent_id: null }).parentId).toBeNull()
+    expect(mapComment({ ...raw, parent_id: undefined }).parentId).toBeNull() // BE19 chưa trả parent_id
+    expect(mapComment({ ...raw, parent_id: 'x' }).parentId).toBeNull()
+  })
+  it('maps a share result', () => {
+    expect(mapShareResult({ share_count: 2, share_url: 'http://x/posts/1' })).toEqual({ shareCount: 2, shareUrl: 'http://x/posts/1' })
+    expect(mapShareResult(null)).toEqual({ shareCount: null, shareUrl: null })
   })
 })
