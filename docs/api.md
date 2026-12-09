@@ -875,7 +875,7 @@ PO03 chọn công thức khớp nhất cho từng món, ưu tiên công thức d
 
 ### 8.5. Bình luận có `parent_id`
 
-Cả hai route **chưa triển khai**. Migration `202611280004_community_foundation.sql` thêm `binh_luan.parent_id` nullable, tham chiếu `binh_luan.ma_bl`. Cha phải `PUBLIC` và thuộc cùng bài khi tạo trả lời. DB giữ nguyên quan hệ cha sau khi tạo.
+Hai route đã có trên nhánh tích hợp Sprint 3; migration liên quan chưa xác minh trên Supabase chung. Migration `202611280004_community_foundation.sql` thêm `binh_luan.parent_id` nullable, tham chiếu `binh_luan.ma_bl`. Cha phải `PUBLIC` và thuộc cùng bài khi tạo trả lời. DB giữ nguyên quan hệ cha sau khi tạo.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
@@ -927,13 +927,13 @@ Ví dụ response `200` dự kiến khi áp dụng lọc. Phần tử giữ các
 
 Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được nguyên liệu này có chứa chất dị ứng bạn đã chọn hay không”. Khi không có xung đột đã biết, câu mô tả tối đa là “Không thấy nguyên liệu bạn đã chọn”. Tránh khẳng định món “an toàn”. Quy tắc PO03 mục 3 áp dụng cho cả hai tab gợi ý. Backend của hai tab chưa nối cảnh báo từ schema v2.
 
-Phạm vi lọc bao gồm `GET /api/suggestions`, `GET /api/dishes/match`, `GET /api/dishes` và `GET /api/dishes/search` nếu frontend dùng route này. Giữ query `allergy_group_ids` và validation nêu trên trên mọi route. `unknown_allergy_ingredients` bổ sung tên lấy từ `nguyen_lieu` và luôn đi cùng `unknown_allergy_ingredient_ids`. Loại công thức xung đột trước xếp hạng, chọn ngẫu nhiên, giới hạn và phân trang; `meta.total` đếm tập sau lọc. Với món nhiều công thức, đánh giá từng công thức riêng, không dùng dữ kiện của công thức bị loại cho công thức khác. Giữ PRIMARY, trọng số đối sánh, đánh dấu công thức thiếu dữ liệu và ưu tiên dataset khi bằng điểm. Không tự nới điều kiện khi không có kết quả. Hai tab gợi ý và trang tìm kiếm dùng API thật. Khách lưu lựa chọn trong `sessionStorage`; thành viên dùng hồ sơ của chính mình qua JWT đã xác minh. Token sai/hết hạn trả `401`, không chuyển thành khách. Phần tích hợp toàn bộ route và tên nguyên liệu **chưa hoàn tất**.
+Phạm vi lọc bao gồm `GET /api/suggestions`, `GET /api/dishes/match`, `GET /api/dishes` và `GET /api/dishes/search` nếu frontend dùng route này. Giữ query `allergy_group_ids` và validation nêu trên trên mọi route. `unknown_allergy_ingredients` bổ sung tên lấy từ `nguyen_lieu` và luôn đi cùng `unknown_allergy_ingredient_ids`. Loại công thức xung đột trước xếp hạng, chọn ngẫu nhiên, giới hạn và phân trang; `meta.total` đếm tập sau lọc. Với món nhiều công thức, đánh giá từng công thức riêng, không dùng dữ kiện của công thức bị loại cho công thức khác. Giữ PRIMARY, trọng số đối sánh, đánh dấu công thức thiếu dữ liệu và ưu tiên dataset khi bằng điểm. Không tự nới điều kiện khi không có kết quả. Hai tab gợi ý và trang tìm kiếm dùng API thật. Khách lưu lựa chọn trong `sessionStorage`; thành viên dùng hồ sơ của chính mình qua JWT đã xác minh. Token sai/hết hạn trả `401`, không chuyển thành khách. Bốn route và tên nguyên liệu đã nối trên nhánh tích hợp; còn cần kiểm chứng RLS và dữ liệu thật.
 
-Production chỉ gọi API thật. Mock ở `suggestionsApi.js`, `dishMatchApi.js`, `ingredientsApi.js`, `ingredientEnhancementsApi.js` và `frontend/src/lib/api` chỉ được bật trong development bằng cờ tường minh; API lỗi không fallback mock. Phần đồng bộ adapter và kiểm chứng production **chưa hoàn tất**.
+Production chỉ gọi API thật. Mock ở `suggestionsApi.js`, `dishMatchApi.js`, `ingredientsApi.js`, `ingredientEnhancementsApi.js` và `frontend/src/lib/api` chỉ được bật trong development bằng cờ tường minh; API lỗi không fallback mock. Adapter đã được đồng bộ trên nhánh tích hợp; cần smoke test production/preview với API thật.
 
 ### 8.7. Phản ứng bài viết (US 16)
 
-Route **chưa triển khai**. Mô tả dưới đây là request và response dự kiến để TV2 tích hợp. Schema có bảng `cam_xuc` với `loai_cam_xuc` nhận `LIKE` hoặc `DISLIKE`.
+Route đã có trên nhánh tích hợp Sprint 3. SQL bổ sung Like/Dislike ở `supabase/pending/like_dislike.sql` mới là bản nháp, chưa áp dụng lên Supabase chung. Schema mục tiêu có `cam_xuc.loai_cam_xuc` nhận `LIKE` hoặc `DISLIKE`.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|

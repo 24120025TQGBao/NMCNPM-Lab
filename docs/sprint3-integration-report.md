@@ -18,6 +18,8 @@
 - PR #48 chỉ có commit mới `ee94da1` so với merge base. Đã cherry-pick thành `64f878e`, giải quyết conflict giữ bộ lọc dị ứng và cảnh báo trên `/search`; test CatalogFlow PASS. PR #48 gốc vẫn OPEN và không cần merge riêng sau khi PR #49 được nghiệm thu.
 - CI PR #49 sau push `76dd1a1`: Vercel backend/frontend và GitGuardian PASS; hai GitHub Actions checks đang PENDING khi kiểm tra, Supabase Preview SKIPPING. Chưa xem đây là gate E2E.
 - Review #42: `sources.json` ghi `giay_phep: null`, báo cáo trong branch ghi 5 URL đã lưu nhưng không kiểm chứng được trên DB20 hiện tại; không merge crawler hoặc chạy crawl vào dữ liệu chung trước khi xác nhận nguồn/giấy phép và DB20.
+- Review QA draft: #38 có risk suite và ba TODO dị ứng từ nền cũ, cần cập nhật lên nhánh tích hợp; #39 là test plan/tài liệu, chưa có execution trên build mới; #40 có oracle `node --test` 6 PASS trên bản trích đọc từ branch nhưng chưa có dataset 10–15 món và DB19 để chạy live; #41 là chứng cứ một phần trên các candidate cũ, không phải nghiệm thu PR #49.
+- BE19: PGlite và route test xác nhận `parent_id` bình luận gốc/trả lời hợp lệ, trả danh sách phẳng và link chia sẻ từ `FRONTEND_URL`. FE dựng cây đến ba cấp, nhưng nút trả lời đang tắt mặc định ở production do migration chưa được xác minh; độ sâu tối đa vẫn là quyết định PO mở. Chưa có smoke test chia sẻ trên URL triển khai thật.
 - Atlassian connector chưa có trong phiên nên chưa đọc KAN-267, danh sách Sprint 3 hay backlog Sprint 4. Không cập nhật Jira hoặc trạng thái task khi chưa có bằng chứng.
 
 ## Phạm vi đã làm và bằng chứng
