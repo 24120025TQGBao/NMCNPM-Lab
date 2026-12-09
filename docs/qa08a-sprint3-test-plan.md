@@ -1,5 +1,7 @@
 # QA08a / KAN-301 — test plan nháp29/11/2026
 
+> Revision 09/12: [qa08a-contract-delta-2026-12-09.md](qa08a-contract-delta-2026-12-09.md) cập nhật FE14/BE19 đã có code, thêm C54–C60; tổng 60 case, còn chờ PO/AC review.
+
 > Revision 07/12: [qa08a-contract-delta-2026-12-07.md](qa08a-contract-delta-2026-12-07.md) bổ sung C48–C53 theo PR43/PR45 và thay các blocker cũ đã được gỡ. Tổng 53 case, vẫn cần PO/contract review.
 
 > Cập nhật 06/12: [qa08a-schema-delta-2026-12-06.md](qa08a-schema-delta-2026-12-06.md) bổ sung C42–C47 và ghi nhận schema Supabase đã khác BE13/BE17. Đọc cùng 41 case ngày 01/12; vẫn cần contract đồng bộ và PO duyệt, không dùng các trạng thái lịch sử dưới đây làm hiện trạng.
