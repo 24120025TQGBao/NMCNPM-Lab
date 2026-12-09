@@ -20,7 +20,7 @@
 - Review #42: `sources.json` ghi `giay_phep: null`, báo cáo trong branch ghi 5 URL đã lưu nhưng không kiểm chứng được trên DB20 hiện tại; không merge crawler hoặc chạy crawl vào dữ liệu chung trước khi xác nhận nguồn/giấy phép và DB20.
 - Review QA draft: #38 có risk suite và ba TODO dị ứng từ nền cũ, cần cập nhật lên nhánh tích hợp; #39 là test plan/tài liệu, chưa có execution trên build mới; #40 có oracle `node --test` 6 PASS trên bản trích đọc từ branch nhưng chưa có dataset 10–15 món và DB19 để chạy live; #41 là chứng cứ một phần trên các candidate cũ, không phải nghiệm thu PR #49.
 - BE19: PGlite và route test xác nhận `parent_id` bình luận gốc/trả lời hợp lệ, trả danh sách phẳng và link chia sẻ từ `FRONTEND_URL`. FE dựng cây đến ba cấp, nhưng nút trả lời đang tắt mặc định ở production do migration chưa được xác minh; độ sâu tối đa vẫn là quyết định PO mở. Chưa có smoke test chia sẻ trên URL triển khai thật.
-- Atlassian connector chưa có trong phiên nên chưa đọc KAN-267, danh sách Sprint 3 hay backlog Sprint 4. Không cập nhật Jira hoặc trạng thái task khi chưa có bằng chứng.
+- Atlassian plugin đã cài và tài khoản Primary đã cấp scope đọc Jira; bộ công cụ của cuộc chat này chưa nạp lệnh Atlassian (kiểm tra `ALL_TOOLS`), nên chưa đọc KAN-267, Sprint 3 hay backlog Sprint 4. Cần mở chat mới cùng workspace để nạp công cụ; không cập nhật Jira khi chưa có dữ liệu.
 
 ## Phạm vi đã làm và bằng chứng
 
@@ -49,7 +49,7 @@ Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, 
 
 ## Database
 
-`origin/db` có DB15/16/17 và các migration `202611280003_profiles_allergies.sql`, `202611280004_community_foundation.sql`, `202611280005_allergy_queries.sql`, `202611300001_db17_community_security.sql`. Nền `huong/sprint3` có `202611300001_profile_allergy_api.sql`. Hai file cuối trùng version `202611300001`; chưa được giải quyết và không đổi tên file đã áp dụng khi chưa có lịch sử migration thật. Kết nối Supabase hiện chỉ liệt kê project không liên quan `momo-scamdesk`; chưa có quyền project của “Hôm nay ăn gì?”. Chưa xác nhận schema v2, RPC, RLS, grant, DB19/20 hoặc migration đã áp dụng trên môi trường triển khai. Không reset hay ghi database chung.
+`origin/db` có DB15/16/17 và các migration `202611280003_profiles_allergies.sql`, `202611280004_community_foundation.sql`, `202611280005_allergy_queries.sql`, `202611300001_db17_community_security.sql`. Nền `huong/sprint3` có `202611300001_profile_allergy_api.sql`. Hai file cuối trùng version `202611300001`; chưa được giải quyết và không đổi tên file đã áp dụng khi chưa có lịch sử migration thật. Supabase plugin đã cài và tài khoản Primary có scope `projects:read`/`database:read`, nhưng kết nối MCP hiện chỉ liệt kê tổ chức/project `momo-scamdesk` và trả permission denied với ref dự án. Developer role trên dashboard người dùng chưa hiện qua OAuth này; cần kiểm tra/reconnect đúng tài khoản Supabase hoặc quyền tổ chức. Chưa xác nhận schema v2, RPC, RLS, grant, DB19/20 hoặc migration đã áp dụng trên môi trường triển khai. Không reset hay ghi database chung.
 
 ## Khoảng cách contract và blocker
 
@@ -61,7 +61,7 @@ Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, 
 | D4 | #45 và frontend tìm kiếm đã ở nền tích hợp; test mock/loopback PASS cho bốn route, phân trang và request khách/thành viên. Cần kiểm chứng RLS, token và dữ liệu thật, đối chiếu QA. | #45, FE14, DB15/16 |
 | D5 | `GET /api/allergy-groups` và tên trong restrictions đã có trên nhánh PO03, chưa thử với database dự án. Đã thêm `unknown_allergy_ingredients` và cảnh báo FE trên nền tích hợp, chưa kiểm thử DB thật; UI không được tạo trang danh mục mới. | BE13/BE18, FE14 |
 | BE19 | PO đã chốt Like/Dislike/null; nhánh tích hợp đã sửa API/FE, SQL ở dạng nháp chờ migration history. | PO, #46 |
-| Jira | Plugin Atlassian chưa cài/kết nối, board không mở được qua web. Không xác định được Sprint ID, toàn bộ issue, assignee, AC hay workflow. | PO cấp kết nối Jira |
+| Jira | Plugin đã cài/kết nối với scope đọc Jira nhưng tool chưa có trong cuộc chat đang mở; web không đọc được KAN-267. Chưa xác định Sprint ID, issue, assignee, AC hay workflow. | Mở chat mới cùng workspace để nạp tool |
 | GitHub PR metadata | Đã cập nhật PR #37 bằng `gh`; connector 403 không còn chặn công việc GitHub. | PO03 |
 
 ## Ma trận Jira Sprint 3 (chưa đủ dữ liệu)
