@@ -53,6 +53,7 @@ Mảng `details` chỉ có khi `code` là `VALIDATION_ERROR`.
 | 409 | `PROFILE_NOT_FOUND` | Tài khoản đã xác thực nhưng chưa có hồ sơ trong `nguoi_dung`. |
 | 404 | `NOT_FOUND` | Không tìm thấy tài nguyên hoặc endpoint không tồn tại. |
 | 500 | `INTERNAL_ERROR` | Lỗi máy chủ. Message chung chung, không lộ stack trace hay SQL. |
+| 409 | `REPORT_ALREADY_PROCESSED` | Báo cáo đã được xử lý; yêu cầu xử lý tiếp không ghi đè quyết định trước. Chưa triển khai. |
 
 ### 1.3. Phân trang
 
@@ -737,7 +738,7 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 
 ## 8. Sprint 3 — Hồ sơ, phân quyền, kiểm duyệt, đăng bài, bình luận và lọc dị ứng
 
-Đối chiếu backend trên nền PO03 (`7ec77b1`), quyết định [PO03](sprint3-decisions.md) mục 1–5 và schema v2 từ migration trên `origin/db` (`6495e46`). Các mục có nhãn **chưa triển khai** mô tả request và response dự kiến để TV2, TV4 tích hợp khi có code. DB15/DB16 có migration trên `origin/db` và cần được tích hợp vào nền triển khai của API Sprint 3.
+Đối chiếu backend trên nền Sprint 3 (`981f562`), quyết định [PO03](sprint3-decisions.md) mục 1–5 và D1–D5, cùng schema v2 trên `origin/db`. Các mục có nhãn **chưa triển khai** là contract đích, chưa phải bằng chứng hệ thống đã đáp ứng. DB15/DB16 cần được tích hợp và kiểm chứng trên database triển khai.
 
 | Endpoint hoặc hành vi | Trạng thái backend |
 |---|---|
@@ -749,6 +750,8 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
 | `PUT /api/posts/:id/reaction` | Chưa triển khai (mục 8.7) |
 | `GET /api/dishes` | Đã có. Tham số và cảnh báo dị ứng chưa triển khai |
+| `GET /api/allergy-groups` | Chưa triển khai; danh mục công khai từ `nhom_di_ung` |
+| Lọc dị ứng trên suggestions, dishes/match, dishes và dishes/search | Chưa tích hợp đầy đủ trên nền Sprint 3 |
 
 Các endpoint dùng envelope lỗi ở mục 1.2. Backend validate body, query và params theo hợp đồng từng route. ID bài, bình luận, báo cáo, nhóm dị ứng và nguyên liệu là số nguyên dương an toàn trong JSON. ID tài khoản là UUID. Người thực hiện thao tác luôn lấy từ token Supabase đã xác minh. ID trên URL quản trị chỉ chỉ định tài khoản đích.
 
@@ -796,6 +799,10 @@ PUT thay thế cả hai danh sách của chủ hồ sơ trong một giao dịch.
 
 Hai PUT dùng RPC `update_own_profile` và `replace_own_allergies`. GET dị ứng dùng RPC `get_own_allergies` để đọc cả hai danh sách từ cùng một snapshot của database. Các RPC nằm trong migration `202611300001_profile_allergy_api.sql`, áp dụng sau DB15/DB16.
 
+Response GET và PUT thêm `name` trong mỗi phần tử `ingredient_restrictions`, lấy từ `nguyen_lieu.ten_nl`. Body PUT giữ nguyên `{ ingredient_id, type }`, không nhận tên do client gửi. Phần bổ sung response này **chưa triển khai**.
+
+`GET /api/allergy-groups` là route công khai, chỉ đọc `nhom_di_ung` và trả `200` với `{ "data": [{ "id": 2, "slug": "seafood", "name": "Hải sản" }] }`. ID và tên chỉ là ví dụ; giá trị thực lấy từ database. Danh sách theo ID tăng dần, không chứa hồ sơ dị ứng riêng tư. Lỗi `500 INTERNAL_ERROR`. Route này **chưa triển khai**; frontend dùng nó cho thanh tìm kiếm/bộ lọc, hai tab gợi ý và hồ sơ hiện có, không tạo trang danh mục.
+
 ### 8.2. Vai trò và quyền (KAN-265)
 
 `GET /api/me` **đã có**. Request dùng Bearer token và không có body. Response `200` và lỗi `401`, `403`, `409`, `500` theo mục 2.6. Frontend đọc `vai_tro` (`USER` hoặc `ADMIN`) để hiển thị thao tác phù hợp. Vai trò do hệ thống cấp từ `nguoi_dung.vai_tro`.
@@ -816,7 +823,7 @@ Các route HTTP dưới đây **đã triển khai**. Schema có `bao_cao`, `nhat
 |---|---|---|---|
 | `GET /api/admin/reports` | Bearer token của `ADMIN ACTIVE`. Query tùy chọn `status` (`PENDING`, `RESOLVED`, `DISMISSED`), `page`, `limit` theo mục 1.3 | `200` với `{ "data": [Report], "meta": { "page": 1, "limit": 20, "total": 1 } }`, mới nhất trước | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 | `POST /api/reports` | Bearer token của thành viên `ACTIVE`. Body `{ "target_type": "POST", "target_id": 51, "reason": "Nội dung không phù hợp" }` | `201` với `{ "data": { "id": 8, "target_type": "POST", "target_id": 51, "status": "PENDING" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích đã xóa mềm, không tồn tại hoặc bị RLS ẩn), `409 PROFILE_NOT_FOUND`, `409 REPORT_ALREADY_EXISTS`, `500 INTERNAL_ERROR` |
-| `PUT /api/admin/reports/:id/resolution` | Bearer token của `ADMIN ACTIVE`, `:id` là mã báo cáo. Body `{ "decision": "RESOLVED", "reason": "Đã xác minh vi phạm" }` | `200` với `{ "data": { "id": 8, "status": "RESOLVED" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (không tìm thấy báo cáo đang chờ hoặc đích cần ẩn), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
+| `PUT /api/admin/reports/:id/resolution` | Bearer token của `ADMIN ACTIVE`, `:id` là mã báo cáo. Body `{ "decision": "RESOLVED", "reason": "Đã xác minh vi phạm" }` | `200` với `{ "data": { "id": 8, "status": "RESOLVED" } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (ID không tồn tại), `409 PROFILE_NOT_FOUND`, `409 REPORT_ALREADY_PROCESSED`, `500 INTERNAL_ERROR` |
 | `PUT /api/admin/users/:id/status` | Bearer token của `ADMIN ACTIVE`, `:id` là UUID tài khoản đích. Body `{ "status": "LOCKED", "reason": "Vi phạm quy định cộng đồng" }` | `200` với `{ "data": { "id": "44444444-4444-4444-4444-444444444444", "status": "LOCKED" } }` | `400 VALIDATION_ERROR` (kể cả tự khóa), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (đích không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 
 Ví dụ `Report` trong `data` của `GET /api/admin/reports`:
@@ -826,6 +833,7 @@ Ví dụ `Report` trong `data` của `GET /api/admin/reports`:
   "id": 8,
   "target_type": "POST",
   "target_id": 51,
+  "target_author_id": "44444444-4444-4444-4444-444444444444",
   "reason": "Nội dung không phù hợp",
   "status": "PENDING",
   "reporter_id": "11111111-1111-4111-8111-111111111111",
@@ -838,7 +846,9 @@ Ví dụ `Report` trong `data` của `GET /api/admin/reports`:
 
 - `reason` bắt buộc là chuỗi có nội dung sau trim. Gửi báo cáo cho đúng một đích, `POST` hoặc `COMMENT`. ID ánh xạ sang `bao_cao.ma_bai` hoặc `ma_bl`. Người gửi lấy từ token. Mỗi người chỉ được báo cáo cùng một đích một lần.
 - `GET /api/admin/reports` đọc bảng `bao_cao` dưới JWT của admin nên RLS áp dụng. `target_type` suy ra từ `ma_bai` (`POST`) hoặc `ma_bl` (`COMMENT`). `status` không gửi thì trả mọi trạng thái.
-- `decision` nhận `RESOLVED` hoặc `DISMISSED`, áp dụng cho báo cáo `PENDING`. `resolve_report` ghi người xử lý, thời điểm và lý do. Với `RESOLVED`, RPC gọi `moderate_content` để ẩn nội dung và xử lý báo cáo trong cùng giao dịch. Với `DISMISSED`, nội dung giữ nguyên. REST ánh xạ lỗi phân quyền của RPC sang `403` và lỗi không tìm thấy sang `404`.
+- `target_author_id` lấy từ tác giả thật của `bai_dang` hoặc `binh_luan`, không phải người báo cáo. Trả `null` nếu không thể xác định; frontend vô hiệu hóa thao tác khóa tương ứng. Phải có giá trị cả khi nội dung đã ẩn hoặc báo cáo đã xử lý. Trường này **chưa triển khai**.
+- `decision` nhận `RESOLVED` hoặc `DISMISSED`, chỉ áp dụng cho báo cáo `PENDING`. Với `RESOLVED`, ẩn nội dung và chuyển **toàn bộ** báo cáo `PENDING` cùng `target_type` và `target_id` thành `RESOLVED` trong **một giao dịch**; ghi người xử lý, thời điểm và lý do trên từng báo cáo. Giữ nguyên `RESOLVED`/`DISMISSED` cũ. Đích đã ẩn vẫn xử lý được báo cáo chờ. `POST` và `COMMENT` có cùng ID là hai đích khác nhau. Với `DISMISSED`, chỉ xử lý báo cáo đang xét, không ẩn nội dung. Hai admin cạnh tranh không được ghi đè kết quả; báo cáo đã xử lý trả `409 REPORT_ALREADY_PROCESSED`. Quy tắc hàng loạt và 409 **chưa triển khai**.
+- Sau thao tác, frontend tải lại danh sách, tổng số và phân trang từ server. Khóa/mở khóa tác giả là thao tác độc lập với giải quyết báo cáo; không tự động khóa tài khoản.
 - `status` nhận `LOCKED` để khóa hoặc `ACTIVE` để mở khóa. `set_account_state` đổi trạng thái và ghi lý do vào lịch sử khi trạng thái thay đổi. Backend đọc lại trạng thái ở mỗi request bảo vệ và trả `403` cho tài khoản `LOCKED`. Sau khi RPC đổi trạng thái, backend gọi Supabase Auth Admin (`ban_duration`) để chặn cấp phiên khi `LOCKED` và gỡ chặn khi `ACTIVE`. Nếu bước đồng bộ lỗi, API trả `500 INTERNAL_ERROR`; admin gửi lại cùng yêu cầu để hoàn tất. Route cần `SUPABASE_SERVICE_ROLE_KEY` trong môi trường backend.
 
 ### 8.4. Vai trò nguyên liệu khi đăng bài (KAN-263)
@@ -889,7 +899,7 @@ Ví dụ `Comment`:
 
 **Giả định tối đa 3 cấp hiển thị.** Bình luận gốc ở cấp 1. Trả lời từ cấp 3 trở đi gắn vào bình luận cấp 3 của nhánh và hiển thị cùng mức thụt lề. Migration không có giới hạn độ sâu. PO03 mục 4 vẫn để ngỏ quy tắc này.
 
-### 8.6. Lọc dị ứng cho `GET /api/dishes`
+### 8.6. Lọc dị ứng cho các API khám phá và đối sánh
 
 Route công khai **đã có**, nhận các query ở mục 2.5 và 7.4, trả `200` với `data` và `meta` hoặc lỗi `400 VALIDATION_ERROR`, `500 INTERNAL_ERROR`. Backend hiện dùng `search_public_dishes` hoặc `search_catalog_dishes`.
 
@@ -907,7 +917,8 @@ Ví dụ response `200` dự kiến khi áp dụng lọc. Phần tử giữ các
       "name": "Chả trứng",
       "description": null,
       "image_url": null,
-      "unknown_allergy_ingredient_ids": [211]
+      "unknown_allergy_ingredient_ids": [211],
+      "unknown_allergy_ingredients": [{ "id": 211, "name": "Ví dụ nguyên liệu" }]
     }
   ],
   "meta": { "page": 1, "limit": 20, "total": 1 }
@@ -915,6 +926,10 @@ Ví dụ response `200` dự kiến khi áp dụng lọc. Phần tử giữ các
 ```
 
 Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được nguyên liệu này có chứa chất dị ứng bạn đã chọn hay không”. Khi không có xung đột đã biết, câu mô tả tối đa là “Không thấy nguyên liệu bạn đã chọn”. Tránh khẳng định món “an toàn”. Quy tắc PO03 mục 3 áp dụng cho cả hai tab gợi ý. Backend của hai tab chưa nối cảnh báo từ schema v2.
+
+Phạm vi lọc bao gồm `GET /api/suggestions`, `GET /api/dishes/match`, `GET /api/dishes` và `GET /api/dishes/search` nếu frontend dùng route này. Giữ query `allergy_group_ids` và validation nêu trên trên mọi route. `unknown_allergy_ingredients` bổ sung tên lấy từ `nguyen_lieu` và luôn đi cùng `unknown_allergy_ingredient_ids`. Loại công thức xung đột trước xếp hạng, chọn ngẫu nhiên, giới hạn và phân trang; `meta.total` đếm tập sau lọc. Với món nhiều công thức, đánh giá từng công thức riêng, không dùng dữ kiện của công thức bị loại cho công thức khác. Giữ PRIMARY, trọng số đối sánh, đánh dấu công thức thiếu dữ liệu và ưu tiên dataset khi bằng điểm. Không tự nới điều kiện khi không có kết quả. Hai tab gợi ý và trang tìm kiếm dùng API thật. Khách lưu lựa chọn trong `sessionStorage`; thành viên dùng hồ sơ của chính mình qua JWT đã xác minh. Token sai/hết hạn trả `401`, không chuyển thành khách. Phần tích hợp toàn bộ route và tên nguyên liệu **chưa hoàn tất**.
+
+Production chỉ gọi API thật. Mock ở `suggestionsApi.js`, `dishMatchApi.js`, `ingredientsApi.js`, `ingredientEnhancementsApi.js` và `frontend/src/lib/api` chỉ được bật trong development bằng cờ tường minh; API lỗi không fallback mock. Phần đồng bộ adapter và kiểm chứng production **chưa hoàn tất**.
 
 ### 8.7. Phản ứng bài viết (US 16)
 
@@ -934,6 +949,7 @@ Giả định chưa được TV3 xác nhận: ràng buộc một người một 
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 09/12/2026 | PO03 | Chốt D1–D5: API thật production; báo cáo cùng đích; tác giả đích; lọc dị ứng trên bốn route; danh mục nhóm qua API và tên nguyên liệu. Đánh dấu rõ phần chưa triển khai. |
 | 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-267 bổ sung contract phản ứng bài viết (mục 8.7, chưa triển khai). |
 | 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 thêm `GET /api/admin/reports` cho admin xem danh sách báo cáo (có lọc `status`, phân trang). |
 | 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 đồng bộ khóa và mở khóa tài khoản với Supabase Auth (`ban_duration`), cập nhật mục 8.3. |
