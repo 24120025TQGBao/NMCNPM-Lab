@@ -2,7 +2,7 @@
 
 ## Kết luận
 
-**NOT READY FOR SPRINT 4.** Chưa có bản tích hợp trên `main`, chưa kiểm chứng migration trên database của dự án, chưa đối chiếu được toàn bộ issue Sprint 3 từ Jira, và D2–D5 mới được kiểm thử trên fixture, chưa nghiệm thu với database thật. Không bấm Complete/Start Sprint. PO quyết định sau khi có bằng chứng nghiệm thu.
+**NOT READY FOR SPRINT 4.** Chưa có bản tích hợp trên `main`, chưa kiểm chứng migration trên database của dự án, chưa đối chiếu được toàn bộ issue Sprint 3 từ Jira, và D2–D5 mới được kiểm thử bằng fixture/loopback, chưa nghiệm thu với database thật. Không bấm Complete/Start Sprint. PO quyết định sau khi có bằng chứng nghiệm thu.
 
 ## Tiếp tục tích hợp ngày 09/12/2026
 
@@ -12,10 +12,11 @@
 - D3 frontend dùng `target_author_id` từ API cho cả POST và COMMENT, kể cả khi bài đã ẩn; thiếu tác giả thì vô hiệu hóa nút khóa. Không còn phụ thuộc GET bài công khai.
 - D5 backend trả thêm `unknown_allergy_ingredients` với ID/tên đọc từ `nguyen_lieu` trên suggestions, dishes/match và catalog. FE hiển thị tên trong cảnh báo nhưng không khẳng định món an toàn. Adapter mock cập nhật tương ứng.
 - Quyết định Like/Dislike đã được tích hợp ở API, mock, FE và bản nháp `supabase/pending/like_dislike.sql` sau BE19. Mỗi người chỉ có một phản ứng trên một bài, chuyển đổi hoặc xóa, đếm riêng; migration giữ phản ứng LIKE cũ. Hai bản nháp SQL **chưa áp dụng lên Supabase chung** và chưa cấp version migration vì chưa đọc được lịch sử remote.
-- Gate trên nhánh tích hợp `7d6ede9`: backend `npm test` 457 Vitest + 10 Node PASS, `npm run lint` PASS; frontend `npm test` 516 PASS, `npm run lint` PASS (4 warning cũ), `npm run build` PASS. Database test là PGlite fixture; API test dùng mock client/loopback. Chưa có smoke/E2E với API và database thật.
+- Gate trên code tích hợp đến `76dd1a1`: backend `npm test` 457 Vitest + 10 Node PASS, `npm run lint` PASS; frontend `npm test` 516 PASS, `npm run lint` PASS (4 warning cũ), `npm run build` PASS. Database test là PGlite fixture; API test dùng mock client/loopback. Chưa có smoke/E2E với API và database thật.
 - Đọc Supabase REST đúng ref bằng cấu hình local ở chế độ chỉ đọc: `nhom_di_ung` và `nguyen_lieu_nhom_di_ung` trả 200; OpenAPI expose `bao_cao`, `binh_luan`, `cam_xuc` (chưa có cột loại phản ứng), các RPC kiểm duyệt và dị ứng. `ho_so_an_uong` trả 404 PGRST205 qua Data API (không chứng minh bảng vật lý thiếu); `bao_cao` trả 403. Supabase MCP vẫn từ chối ref `zccymzcmljwqurdgfvul` và chỉ liệt kê project khác, nên chưa kiểm tra được migration history, RLS, grants và schema đầy đủ.
 - D4 trang `/search` nay dùng cùng nguồn bộ lọc dị ứng với hai tab gợi ý: khách gửi nhóm từ phiên tạm, thành viên gửi token để backend đọc hồ sơ, cảnh báo hiện tên nguyên liệu chưa rõ. Test guest/member và client request PASS. Commit `7192306`.
 - PR #48 chỉ có commit mới `ee94da1` so với merge base. Đã cherry-pick thành `64f878e`, giải quyết conflict giữ bộ lọc dị ứng và cảnh báo trên `/search`; test CatalogFlow PASS. PR #48 gốc vẫn OPEN và không cần merge riêng sau khi PR #49 được nghiệm thu.
+- CI PR #49 sau push `76dd1a1`: Vercel backend/frontend và GitGuardian PASS; hai GitHub Actions checks đang PENDING khi kiểm tra, Supabase Preview SKIPPING. Chưa xem đây là gate E2E.
 - Review #42: `sources.json` ghi `giay_phep: null`, báo cáo trong branch ghi 5 URL đã lưu nhưng không kiểm chứng được trên DB20 hiện tại; không merge crawler hoặc chạy crawl vào dữ liệu chung trước khi xác nhận nguồn/giấy phép và DB20.
 - Atlassian connector chưa có trong phiên nên chưa đọc KAN-267, danh sách Sprint 3 hay backlog Sprint 4. Không cập nhật Jira hoặc trạng thái task khi chưa có bằng chứng.
 
@@ -31,7 +32,7 @@
 
 | PR | Head / base lúc kiểm kê | Kết luận |
 |---|---|---|
-| #37 PO03 | `091404f` / `main` | Đã đổi base sang `huong/sprint3`, title/body bằng `gh`; OPEN. Chưa merge. |
+| #37 PO03 | `385e2ab` / `huong/sprint3` | Đã đổi base sang `huong/sprint3`, title/body bằng `gh`; OPEN. Chưa merge. |
 | #43 KAN-266/267 | `981f562` / `main` | Chứa chuỗi PO03 → BE17 → BE14 → BE16 → BE13 → BE15. Chưa merge: D2/D3 và migration triển khai chưa đạt. |
 | #44 QA08 UI | `287a223` / `main` | Toàn bộ head là tổ tiên của #47; tránh merge hai lần, xác nhận #47 là PR thay thế khi đạt gate. |
 | #47 V7 + QA08 | `44f7339` / `huong/sprint3` | Chứa `fix/ui` và #44 theo ancestry; chờ backend/FE Sprint 3 tích hợp và QA retest. |
@@ -39,7 +40,7 @@
 | #46 BE19 | `5fc7802` / `main` | Đã chốt đầy đủ Like/Dislike/null; sửa trên nhánh tích hợp và bản nháp SQL, chưa đưa ngược vào head PR #46 hoặc merge main. |
 | #42 DA05 | `0782c74` / `main` | Crawler phụ thuộc DB20; `sources.json` để `giay_phep: null`; báo cáo lưu 5 URL trên branch chưa được xác minh trên DB chung/QA07. |
 | #48 tìm kiếm | `ee94da1` / `main` | Đã cherry-pick commit đơn `ee94da1` thành `64f878e` trên nhánh tích hợp và giữ D4; không merge PR cũ riêng. |
-| #49 tích hợp | `7d6ede9` / `huong/sprint3` | Draft PR; gồm #37, #47, #45, FE14/16/17 và #46 cùng sửa D2/D3/D5/Like-Dislike. Chưa merge main vì gate DB/Jira/E2E. |
+| #49 tích hợp | `huong/integration-sprint3-20261209` / `huong/sprint3` | Draft PR; gồm #37, #47, #45, FE14/16/17, #46 và cherry-pick #48 cùng sửa D2–D5/Like-Dislike. Chưa merge main vì gate DB/Jira/E2E. |
 | #38 QA09, #39 QA08a, #40 QA07, #41 QA08 | Draft | Giữ draft. Bằng chứng hiện có chạy trên các candidate riêng, chưa nghiệm thu bản tích hợp. |
 
 Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, `linh/fe16-admin`, `linh/fe17-interactions` đã có trên remote nhưng chưa có PR riêng trong danh sách #37–#48. FE14 (gồm FE13), FE16, FE17 đã được merge trên nhánh tích hợp; cần PR và nghiệm thu trước khi vào main. `linh/fe14-allergy-filter` đã có gate mock DEV ở commit `6905c5a`; bản sửa PO03 đồng bộ bốn adapter còn lại ở mức gate. Không tự merge các branch FE vào `main` khi contract/backend chưa đạt.
