@@ -10,6 +10,7 @@
 - Cập nhật `docs/api.md` mục 8.1, 8.3, 8.6, bảng lỗi và lịch sử; chốt D1–D5 trong `docs/sprint3-decisions.md`. Phần chưa triển khai được đánh dấu. Sửa bốn adapter frontend để mock chỉ bật khi `DEV` và cờ tường minh `VITE_USE_MOCK_API=true`; `.env.example` mặc định `false`. Thêm `GET /api/allergy-groups` đọc công khai `nhom_di_ung`, chỉ trả ID/slug/tên; test route gồm dữ liệu, rỗng và lỗi database. Danh sách báo cáo đọc tác giả từ đúng bảng POST/COMMENT theo nhóm ID; unit test kiểm tra hai loại cùng ID và báo cáo đã xử lý. GET/PUT dị ứng đọc tên nguyên liệu từ database và trả cùng từng hạn chế, không nhận tên từ body PUT.
 - Gate trên nền PO03: backend `npm test` 341 Vitest + 10 Node PASS sau khi thêm route danh mục, tác giả báo cáo và tên nguyên liệu, với quyền loopback; backend `npm run lint` PASS. Frontend sau sửa adapter: `npm test` 237/237 PASS, `npm run lint` PASS (4 warning hiện có), `npm run build` PASS. Lần chạy backend đầu trong sandbox FAIL 298 ca do `listen EPERM 127.0.0.1`; lần chạy lại với loopback PASS. Đây là test mock/fixture, không phải E2E trên Supabase thật.
 - GitHub status tại `091404f`: Vercel backend và frontend báo success; không thấy GitHub Actions run qua connector. Chưa smoke test các deployment này.
+- Commit sửa bổ sung trên nhánh PO03: `091404f` (D1 và contract), `b872d81` (API danh mục nhóm dị ứng), `747243a` (tác giả đích báo cáo và tên nguyên liệu trong hồ sơ). Không PR nào được merge vào `main` trong lần kiểm kê này.
 
 ## PR và dependency
 
