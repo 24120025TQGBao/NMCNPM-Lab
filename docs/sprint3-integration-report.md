@@ -6,15 +6,16 @@
 
 ## Phạm vi đã làm và bằng chứng
 
-- Fetch tất cả branch ngày 09/12/2026; working tree ban đầu sạch. `origin/main` là `b253f63`, `huong/sprint3` là `981f562`, PR #37 cũ `7ec77b1` đứng trước Sprint 3 đúng 12 commit. Đã fast-forward nhánh PO03 đến `981f562`, không có conflict.
+- Fetch tất cả branch ngày 09/12/2026; working tree ban đầu sạch. `origin/main` là `b253f63`, `huong/sprint3` là `981f562`, PR #37 cũ `7ec77b1` đứng trước Sprint 3 đúng 12 commit. Đã fast-forward nhánh PO03 đến `981f562`, không có conflict. Commit PO03 `091404f` đã push lên remote.
 - Cập nhật `docs/api.md` mục 8.1, 8.3, 8.6, bảng lỗi và lịch sử; chốt D1–D5 trong `docs/sprint3-decisions.md`. Phần chưa triển khai được đánh dấu. Sửa bốn adapter frontend để mock chỉ bật khi `DEV` và cờ tường minh `VITE_USE_MOCK_API=true`; `.env.example` mặc định `false`.
 - Gate trên nền PO03: backend `npm test` 336 Vitest + 10 Node PASS với quyền loopback; backend `npm run lint` PASS. Frontend sau sửa adapter: `npm test` 237/237 PASS, `npm run lint` PASS (4 warning hiện có), `npm run build` PASS. Lần chạy backend đầu trong sandbox FAIL 298 ca do `listen EPERM 127.0.0.1`; lần chạy lại với loopback PASS. Đây là test mock/fixture, không phải E2E trên Supabase thật.
+- GitHub status tại `091404f`: Vercel backend và frontend báo success; không thấy GitHub Actions run qua connector. Chưa smoke test các deployment này.
 
 ## PR và dependency
 
 | PR | Head / base lúc kiểm kê | Kết luận |
 |---|---|---|
-| #37 PO03 | `7ec77b1` / `main` trước cập nhật | Nhánh local đã đồng bộ nền Sprint 3 và cập nhật contract; cần push và chuyển base sang `huong/sprint3` để tránh lặp #43. |
+| #37 PO03 | `091404f` / `main` | Đã push nhánh; cần chuyển base sang `huong/sprint3` để tránh lặp #43. GitHub connector từ chối cập nhật metadata PR với HTTP 403 `Resource not accessible by integration`; chưa đổi được base/body. |
 | #43 KAN-266/267 | `981f562` / `main` | Chứa chuỗi PO03 → BE17 → BE14 → BE16 → BE13 → BE15. Chưa merge: D2/D3 và migration triển khai chưa đạt. |
 | #44 QA08 UI | `287a223` / `main` | Toàn bộ head là tổ tiên của #47; tránh merge hai lần, xác nhận #47 là PR thay thế khi đạt gate. |
 | #47 V7 + QA08 | `44f7339` / `huong/sprint3` | Chứa `fix/ui` và #44 theo ancestry; chờ backend/FE Sprint 3 tích hợp và QA retest. |
@@ -41,6 +42,7 @@ Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, 
 | D5 | Chưa có `GET /api/allergy-groups`, tên trong restrictions và `unknown_allergy_ingredients`; UI không được tạo trang danh mục mới. | BE13/BE18, FE14 |
 | BE19 | Quy tắc `dislike` trong contract khác PR #46; PO quyết định trước khi sửa hoặc merge. | PO, #46 |
 | Jira | Plugin Atlassian chưa cài/kết nối, board không mở được qua web. Không xác định được Sprint ID, toàn bộ issue, assignee, AC hay workflow. | PO cấp kết nối Jira |
+| GitHub PR metadata | Đã push code, nhưng kết nối GitHub trả 403 khi sửa base/body PR #37. Chưa đổi metadata; không giả nhận đã cập nhật mô tả PR. | Quyền GitHub integration |
 
 ## Ma trận Jira Sprint 3 (chưa đủ dữ liệu)
 
