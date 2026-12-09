@@ -2,8 +2,7 @@ import { get } from '../lib/api/client'
 import { mapSuggestionList } from './adapters'
 import { fetchMockSuggestions } from '../mocks/suggestions.mock'
 
-// Bật mock khi VITE_USE_MOCK_API === 'true' hoặc mặc định bật nếu chưa cấu hình
-const USE_MOCK = import.meta.env.VITE_USE_MOCK_API !== 'false'
+const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === 'true'
 
 export async function getSuggestions({ exclude, the, random, limit = 1, vung_mien, signal } = {}) {
   if (USE_MOCK) {
