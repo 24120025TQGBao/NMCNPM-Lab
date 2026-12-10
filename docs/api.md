@@ -738,7 +738,7 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 
 ## 8. Sprint 3 — Hồ sơ, phân quyền, kiểm duyệt, đăng bài, bình luận và lọc dị ứng
 
-Đối chiếu backend trên nền Sprint 3 (`981f562`), quyết định [PO03](sprint3-decisions.md) mục 1–5 và D1–D5, cùng schema v2 trên `origin/db`. Các mục có nhãn **chưa triển khai** là contract đích, chưa phải bằng chứng hệ thống đã đáp ứng. DB15/DB16 cần được tích hợp và kiểm chứng trên database triển khai.
+Đối chiếu backend trên nhánh tích hợp PR #49, quyết định [PO03](sprint3-decisions.md) mục 1–5 và D1–D5. Các mục có nhãn **chưa triển khai** là contract đích, chưa phải bằng chứng hệ thống đã đáp ứng. Migration Sprint 3 đã được kiểm thử local; DB chung còn chờ backup, rehearsal và PO duyệt.
 
 | Endpoint hoặc hành vi | Trạng thái backend |
 |---|---|
@@ -749,9 +749,9 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | `POST /api/posts` và `ingredients[].role` | Đã có. BE15 kiểm tra ít nhất một `PRIMARY` ở backend và RPC |
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
 | `PUT /api/posts/:id/reaction` | Chưa triển khai (mục 8.7) |
-| `GET /api/dishes` | Đã có. Tham số và cảnh báo dị ứng chưa triển khai |
+| `GET /api/dishes` và `GET /api/dishes/search` | Đã nối lọc và cảnh báo dị ứng trên nhánh tích hợp; chưa áp migration lên DB chung |
 | `GET /api/allergy-groups` | Đã triển khai trên nhánh PO03; chưa kiểm chứng trên database dự án |
-| Lọc dị ứng trên suggestions, dishes/match, dishes và dishes/search | Chưa tích hợp đầy đủ trên nền Sprint 3 |
+| Lọc dị ứng trên suggestions, dishes/match, dishes và dishes/search | Đã tích hợp trong PR #49; QA trên DB chung còn chờ migration |
 
 Các endpoint dùng envelope lỗi ở mục 1.2. Backend validate body, query và params theo hợp đồng từng route. ID bài, bình luận, báo cáo, nhóm dị ứng và nguyên liệu là số nguyên dương an toàn trong JSON. ID tài khoản là UUID. Người thực hiện thao tác luôn lấy từ token Supabase đã xác minh. ID trên URL quản trị chỉ chỉ định tài khoản đích.
 
@@ -795,9 +795,9 @@ Ví dụ `Restrictions` dùng trong body PUT và trong `data` của response:
 }
 ```
 
-PUT thay thế cả hai danh sách của chủ hồ sơ trong một giao dịch. Gửi cả hai mảng, dùng `[]` để xóa danh sách tương ứng. Nhóm lưu ở `di_ung_ho_so.ma_nhom` và tham chiếu `nhom_di_ung.ma_nhom`. Hạn chế theo nguyên liệu lưu ở `han_che_nguyen_lieu(ma_nl, loai_han_che)`. Mỗi nhóm hoặc nguyên liệu chỉ xuất hiện một lần trong mảng tương ứng. ID không tồn tại, trùng ID, `type` ngoài `ALLERGY`/`AVOID` hoặc trường ngoài cấu trúc trả `400`. Backend bỏ qua `user_id` ở cấp ngoài cùng của body. GET và PUT trả mỗi danh sách theo ID tăng dần. Thiếu hồ sơ trả `409 PROFILE_NOT_FOUND`.
+PUT thay thế cả hai danh sách của chủ hồ sơ trong một giao dịch. Gửi cả hai mảng, dùng `[]` để xóa danh sách tương ứng. `han_che_an_uong` là bảng canonical: nhóm lưu bằng `ma_nhom`, hạn chế nguyên liệu lưu bằng `ma_nl` và `loai_han_che`. Mỗi nhóm hoặc nguyên liệu chỉ xuất hiện một lần trong mảng tương ứng. ID không tồn tại, trùng ID, `type` ngoài `ALLERGY`/`AVOID` hoặc trường ngoài cấu trúc trả `400`. Backend bỏ qua `user_id` ở cấp ngoài cùng của body. GET và PUT trả mỗi danh sách theo ID tăng dần. Thiếu hồ sơ trả `409 PROFILE_NOT_FOUND`.
 
-Hai PUT dùng RPC `update_own_profile` và `replace_own_allergies`. GET dị ứng dùng RPC `get_own_allergies` để đọc cả hai danh sách từ cùng một snapshot của database. Các RPC nằm trong migration `202611300001_profile_allergy_api.sql`, áp dụng sau DB15/DB16.
+Hai PUT dùng RPC `update_own_profile` và `replace_own_allergies`. GET dị ứng dùng RPC `get_own_allergies` để đọc cả hai danh sách từ cùng một snapshot của database. Các RPC nằm trong migration `202612100002_be13_profile_allergy.sql`; đã PASS trên Supabase local và chưa áp lên DB chung.
 
 Response GET và PUT thêm `name` trong mỗi phần tử `ingredient_restrictions`, lấy từ `nguyen_lieu.ten_nl`. Body PUT giữ nguyên `{ ingredient_id, type }`, không nhận tên do client gửi. Backend đã triển khai trên nhánh PO03; chưa kiểm chứng trên database dự án.
 
@@ -903,11 +903,11 @@ Ví dụ `Comment`:
 
 Route công khai **đã có**, nhận các query ở mục 2.5 và 7.4, trả `200` với `data` và `meta` hoặc lỗi `400 VALIDATION_ERROR`, `500 INTERNAL_ERROR`. Backend hiện dùng `search_public_dishes` hoặc `search_catalog_dishes`.
 
-**Lọc dị ứng — chưa triển khai.** Request dự kiến thêm query tùy chọn `allergy_group_ids`, là CSV tối đa 1000 ID nhóm phân biệt, ví dụ `GET /api/dishes?allergy_group_ids=2,5&page=1`. Tham số rỗng, sai định dạng, trùng ID hoặc nhóm không tồn tại trả `400 VALIDATION_ERROR`. Khách giữ lựa chọn theo tab trong `sessionStorage` và gửi bằng query. Sau đăng nhập, frontend dùng hồ sơ và bỏ lựa chọn tạm khỏi request. Backend lấy nhóm lưu ở `di_ung_ho_so` và cả hạn chế `ALLERGY`/`AVOID` theo nguyên liệu của chính người dùng. Nếu gửi thêm nhóm qua query khi đã đăng nhập thì hợp với nhóm hồ sơ, theo RPC. Bearer token tùy chọn. Nếu có gửi Bearer token sai hoặc hết hạn, trả `401 UNAUTHORIZED`.
+**Lọc dị ứng — đã tích hợp trong PR #49, chờ migration DB chung.** Request nhận query tùy chọn `allergy_group_ids`, là CSV tối đa 1000 ID nhóm phân biệt, ví dụ `GET /api/dishes?allergy_group_ids=2,5&page=1`. Tham số rỗng, sai định dạng, trùng ID hoặc nhóm không tồn tại trả `400 VALIDATION_ERROR`. Khách giữ lựa chọn theo tab trong `sessionStorage` và gửi bằng query. Sau đăng nhập, frontend dùng hồ sơ và bỏ lựa chọn tạm khỏi request. Backend lấy nhóm và hạn chế `ALLERGY`/`AVOID` của chính người dùng từ `han_che_an_uong`. Nếu gửi thêm nhóm qua query khi đã đăng nhập thì hợp với nhóm hồ sơ, theo RPC. Bearer token tùy chọn. Nếu có gửi Bearer token sai hoặc hết hạn, trả `401 UNAUTHORIZED`.
 
-Khi lọc, đánh giá từng công thức đủ điều kiện. Loại công thức khớp hạn chế đã biết, và giữ món nếu còn công thức phù hợp hoặc thiếu dữ liệu để kết luận. Lọc trước phân trang để `meta.total` phản ánh kết quả. Nếu công thức được chọn cho món có nguyên liệu chưa phân loại, món vẫn hiển thị kèm ID cảnh báo. Dùng `recipe_allergy_assessment` của migration `202611280005_allergy_queries.sql` để ánh xạ `excluded` và `unknown_ingredient_ids`; không có ánh xạ hoặc có marker `chua_ro=true` đều được xem là chưa rõ. Khi có JWT, đánh giá dưới JWT để RPC đọc đúng hồ sơ theo RLS.
+Khi lọc, đánh giá từng công thức đủ điều kiện. Loại công thức khớp hạn chế đã biết, và giữ món nếu còn công thức phù hợp hoặc thiếu dữ liệu để kết luận. Lọc trước phân trang để `meta.total` phản ánh kết quả. Nếu công thức được chọn cho món có nguyên liệu chưa phân loại, món vẫn hiển thị kèm ID cảnh báo. Dùng `recipe_allergy_assessment` trong baseline `202612100001_hosted_baseline.sql` để ánh xạ `excluded` và `unknown_ingredient_ids`; không có ánh xạ hoặc có marker `chua_ro=true` đều được xem là chưa rõ. Khi có JWT, đánh giá dưới JWT để RPC đọc đúng hồ sơ theo RLS.
 
-Ví dụ response `200` dự kiến khi áp dụng lọc. Phần tử giữ các trường hiện có và thêm `unknown_allergy_ingredient_ids` (mảng rỗng nếu không có ID cảnh báo):
+Ví dụ response `200` khi áp dụng lọc. Phần tử giữ các trường hiện có và thêm `unknown_allergy_ingredient_ids` (mảng rỗng nếu không có ID cảnh báo):
 
 ```json
 {
@@ -925,7 +925,7 @@ Ví dụ response `200` dự kiến khi áp dụng lọc. Phần tử giữ các
 }
 ```
 
-Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được nguyên liệu này có chứa chất dị ứng bạn đã chọn hay không”. Khi không có xung đột đã biết, câu mô tả tối đa là “Không thấy nguyên liệu bạn đã chọn”. Tránh khẳng định món “an toàn”. Quy tắc PO03 mục 3 áp dụng cho cả hai tab gợi ý. Backend của hai tab chưa nối cảnh báo từ schema v2.
+Khi có ID cảnh báo, giao diện hiển thị “Chưa xác định được nguyên liệu này có chứa chất dị ứng bạn đã chọn hay không”. Khi không có xung đột đã biết, câu mô tả tối đa là “Không thấy nguyên liệu bạn đã chọn”. Tránh khẳng định món “an toàn”. Quy tắc PO03 mục 3 áp dụng cho cả hai tab gợi ý; backend đã nối cảnh báo trên nhánh tích hợp.
 
 Phạm vi lọc bao gồm `GET /api/suggestions`, `GET /api/dishes/match`, `GET /api/dishes` và `GET /api/dishes/search` nếu frontend dùng route này. Giữ query `allergy_group_ids` và validation nêu trên trên mọi route. `unknown_allergy_ingredients` bổ sung tên lấy từ `nguyen_lieu` và luôn đi cùng `unknown_allergy_ingredient_ids`. Loại công thức xung đột trước xếp hạng, chọn ngẫu nhiên, giới hạn và phân trang; `meta.total` đếm tập sau lọc. Với món nhiều công thức, đánh giá từng công thức riêng, không dùng dữ kiện của công thức bị loại cho công thức khác. Giữ PRIMARY, trọng số đối sánh, đánh dấu công thức thiếu dữ liệu và ưu tiên dataset khi bằng điểm. Không tự nới điều kiện khi không có kết quả. Hai tab gợi ý và trang tìm kiếm dùng API thật. Khách lưu lựa chọn trong `sessionStorage`; thành viên dùng hồ sơ của chính mình qua JWT đã xác minh. Token sai/hết hạn trả `401`, không chuyển thành khách. Bốn route và tên nguyên liệu đã nối trên nhánh tích hợp; còn cần kiểm chứng RLS và dữ liệu thật.
 
