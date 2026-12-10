@@ -1,6 +1,6 @@
 -- PostgreSQL-only acceptance check. Run on a fresh disposable database after
 -- backend/tests/fixtures/sprint1-schema.sql, both post-interaction migrations,
--- pending/like_dislike.sql, and tests/sprint3_reactions_rls_fixture.sql.
+-- migrations/202612100004_like_dislike.sql, and tests/sprint3_reactions_rls_fixture.sql.
 -- Never run remotely.
 \set ON_ERROR_STOP on
 BEGIN;

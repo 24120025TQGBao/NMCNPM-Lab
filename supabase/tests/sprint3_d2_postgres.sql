@@ -1,5 +1,5 @@
 -- PostgreSQL-only acceptance check. Run on a fresh disposable database after
--- tests/fixture.sql, apply.sql, and pending/resolve_reports.sql. Never run remotely.
+-- tests/fixture.sql, apply.sql, and migrations/202612100003_resolve_reports.sql. Never run remotely.
 \set ON_ERROR_STOP on
 BEGIN;
 

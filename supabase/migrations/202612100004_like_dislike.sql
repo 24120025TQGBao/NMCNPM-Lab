@@ -1,5 +1,4 @@
--- Draft only. Promote with the Supabase CLI after verifying remote migration history.
--- Apply after 202612080001_post_interactions_read_reply.sql. No live DB write authorized.
+-- BE19 Like/Dislike follows D2 and the audited hosted baseline.
 BEGIN;
 ALTER TABLE public.cam_xuc ADD COLUMN IF NOT EXISTS loai_cam_xuc text;
 UPDATE public.cam_xuc SET loai_cam_xuc = 'LIKE' WHERE loai_cam_xuc IS NULL;

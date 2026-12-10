@@ -11,7 +11,7 @@
 | 2 | **BE19**: không có `GET /api/posts/:id/comments` (contract 8.5). | `comments.list` chạy mock. | Châu |
 | 3 | **BE19**: `POST /api/posts/:id/comments` không nhận `parent_id`. Response không có `parent_id`; có thêm `edited_at`. | Trả lời bình luận chạy mock. FE vẫn gửi `parent_id` khi có. | Châu |
 | 4 | **BE19**: thêm `POST /api/posts/:id/share` (trả `share_count`, `share_url`), không có trong contract. | FE17 gọi khi đã đăng nhập; cần bổ sung vào `docs/api.md`. | Châu, Hương (contract) |
-| 5 | **BE19**: migration đặt sai thư mục `supabase/migrations/supabase/migrations/202612070001_post_interactions.sql`. | Không ảnh hưởng FE. | Châu |
+| 5 | **BE19**: migration đặt sai thư mục `supabase/migrations/supabase/legacy-migrations/202612070001_post_interactions.sql`. | Không ảnh hưởng FE. | Châu |
 | 6 | Chưa có API danh sách nhóm dị ứng (bảng `nhom_di_ung(ma_nhom, slug, ten_nhom)`). Đề xuất `GET /api/allergy-groups` công khai, trả `[{ id, slug, name }]`. | FE13, FE14 cần để hiện ô chọn; chạy mock. | Hương hoặc Châu |
 | 7 | `unknown_allergy_ingredient_ids` (BE18) chỉ có ID, không có tên nguyên liệu. | Cảnh báo hiển thị được nhưng không nêu tên nguyên liệu. Cân nhắc trả kèm tên. | Châu |
 | 8 | `GET /api/admin/reports` không trả ID tác giả của nội dung bị báo cáo. Với `POST` lấy qua `GET /api/posts/:id` → `author.id`; với `COMMENT` chưa có cách. | Nút "Khóa tác giả" bị vô hiệu với báo cáo `COMMENT`. Đề xuất thêm `target_author_id`. | Hương |

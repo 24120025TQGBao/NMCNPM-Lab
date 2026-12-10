@@ -1,0 +1,115 @@
+// Run explicitly after `supabase db reset --no-seed` on the unlinked local stack.
+// This script refuses any non-loopback API URL and only creates disposable local data.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createClient } from '@supabase/supabase-js';
+import request from 'supertest';
+
+const workdir = process.env.SPRINT3_SUPABASE_WORKDIR || '/private/tmp/nmcnpm-s3-local';
+const raw = execFileSync('supabase', ['status', '--workdir', workdir, '-o', 'json'], { encoding: 'utf8' });
+const local = JSON.parse(raw);
+const api = new URL(local.API_URL);
+assert.ok(['127.0.0.1', 'localhost'].includes(api.hostname), 'Local API only');
+assert.ok(local.SERVICE_ROLE_KEY && local.ANON_KEY, 'Local stack keys required');
+process.env.SUPABASE_URL = local.API_URL;
+process.env.SUPABASE_ANON_KEY = local.ANON_KEY;
+process.env.SUPABASE_SERVICE_ROLE_KEY = local.SERVICE_ROLE_KEY;
+process.env.NODE_ENV = 'test';
+const { default: app } = await import('../src/app.js');
+const service = createClient(local.API_URL, local.SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const anon = createClient(local.API_URL, local.ANON_KEY, { auth: { persistSession: false } });
+const stamp = Date.now();
+
+async function user(label, role) {
+  const email = `s3-${label}-${stamp}@example.invalid`;
+  const password = 'LocalOnlyStrongPass123!';
+  const made = await service.auth.admin.createUser({ email, password, email_confirm: true });
+  assert.ifError(made.error);
+  const id = made.data.user.id;
+  const profile = await service.from('nguoi_dung').upsert({ ma_nd: id, ten_hien_thi: label, vai_tro: role });
+  assert.ifError(profile.error);
+  const signed = await anon.auth.signInWithPassword({ email, password });
+  assert.ifError(signed.error);
+  return { id, token: signed.data.session.access_token };
+}
+
+async function insert(table, value) {
+  const result = await service.from(table).insert(value).select('*').single();
+  assert.ifError(result.error);
+  return result.data;
+}
+
+const [member, second, admin] = await Promise.all([
+  user('member', 'USER'), user('second', 'USER'), user('admin', 'ADMIN')
+]);
+const ingredient = await insert('nguyen_lieu', { ten_nl: `S3 API ingredient ${stamp}` });
+const group = await insert('nhom_di_ung', { slug: `s3-api-${stamp}`, ten_nhom: 'S3 API group' });
+let res = await request(app).get('/api/me/profile').set('Authorization', `Bearer ${member.token}`);
+assert.equal(res.status, 200, JSON.stringify(res.body));
+res = await request(app).put('/api/me/profile').set('Authorization', `Bearer ${member.token}`)
+  .send({ display_name: 'Updated member', avatar_url: null, dietary_notes: 'Local E2E note' });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+res = await request(app).put('/api/me/allergies').set('Authorization', `Bearer ${member.token}`)
+  .send({ allergy_group_ids: [group.ma_nhom], ingredient_restrictions: [{ ingredient_id: ingredient.ma_nl, type: 'AVOID' }] });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+res = await request(app).get('/api/me/allergies').set('Authorization', `Bearer ${member.token}`);
+assert.equal(res.status, 200, JSON.stringify(res.body));
+assert.deepEqual(res.body.data.allergy_group_ids, [group.ma_nhom]);
+assert.equal(res.body.data.ingredient_restrictions[0].name, ingredient.ten_nl);
+const memberClient = createClient(local.API_URL, local.ANON_KEY,
+  { global: { headers: { Authorization: `Bearer ${member.token}` } }, auth: { persistSession: false } });
+const hidden = await memberClient.from('ho_so_an_uong').select('ma_nd').eq('ma_nd', second.id);
+assert.ifError(hidden.error);
+assert.deepEqual(hidden.data, []);
+
+const dish = await insert('mon_an', { ten_mon: `S3 API dish ${stamp}`, trang_thai: 'ACTIVE' });
+const recipe = await insert('cong_thuc', {
+  ma_mon: dish.ma_mon, ma_nguoi_tao: member.id, ten_ct: 'S3 API recipe',
+  thoi_gian_phut: 10, trang_thai_thanh_phan: 'COMPLETE', trang_thai: 'ACTIVE'
+});
+await insert('ct_nguyen_lieu', { ma_ct: recipe.ma_ct, ma_nl: ingredient.ma_nl,
+  vai_tro_nl: 'PRIMARY', so_luong: 1, don_vi: 'g' });
+await insert('buoc_cong_thuc', { ma_ct: recipe.ma_ct, stt: 1, noi_dung: 'Cook' });
+const post = await insert('bai_dang', { ma_tac_gia: member.id, loai_bai: 'RECIPE',
+  ma_ct: recipe.ma_ct, tieu_de: 'S3 API post', noi_dung: 'Local E2E', trang_thai: 'PUBLIC' });
+res = await request(app).get('/api/dishes/match')
+  .query({ ingredients: String(ingredient.ma_nl), pantry: 'false' });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+assert.ok(res.body.data.some(row => row.id === dish.ma_mon && row.recipe_id === recipe.ma_ct),
+  JSON.stringify(res.body));
+res = await request(app).get('/api/dishes/match')
+  .set('Authorization', `Bearer ${member.token}`)
+  .query({ ingredients: String(ingredient.ma_nl), pantry: 'false' });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+assert.ok(!res.body.data.some(row => row.id === dish.ma_mon), JSON.stringify(res.body));
+res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
+  .set('Authorization', `Bearer ${second.token}`).send({ value: 'like' });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
+  .set('Authorization', `Bearer ${second.token}`).send({ value: 'dislike' });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+res = await request(app).get(`/api/posts/${post.ma_bai}`).set('Authorization', `Bearer ${second.token}`);
+assert.equal(res.status, 200, JSON.stringify(res.body));
+assert.equal(res.body.data.my_reaction, 'dislike');
+res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
+  .set('Authorization', `Bearer ${second.token}`).send({ value: null });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`).send({ value: 'like' });
+assert.equal(res.status, 401);
+
+const report1 = await insert('bao_cao', { ma_nguoi_bao_cao: second.id,
+  ma_bai: post.ma_bai, ly_do: 'Local report A' });
+const report2 = await insert('bao_cao', { ma_nguoi_bao_cao: admin.id,
+  ma_bai: post.ma_bai, ly_do: 'Local report B' });
+res = await request(app).put(`/api/admin/reports/${report1.ma_bao_cao}/resolution`)
+  .set('Authorization', `Bearer ${second.token}`).send({ decision: 'RESOLVED', reason: 'Local test' });
+assert.equal(res.status, 403);
+res = await request(app).put(`/api/admin/reports/${report1.ma_bao_cao}/resolution`)
+  .set('Authorization', `Bearer ${admin.token}`).send({ decision: 'RESOLVED', reason: 'Local test' });
+assert.equal(res.status, 200, JSON.stringify(res.body));
+const reports = await service.from('bao_cao').select('trang_thai,ly_do_xu_ly')
+  .in('ma_bao_cao', [report1.ma_bao_cao, report2.ma_bao_cao]);
+assert.ifError(reports.error);
+assert.equal(reports.data.length, 2);
+assert.ok(reports.data.every(row => row.trang_thai === 'RESOLVED' && row.ly_do_xu_ly === 'Local test'));
+console.log('PASS local API/JWT: profile, allergies, RLS, D4 matching, Like/Dislike/null, 401/403, D2 fan-out');

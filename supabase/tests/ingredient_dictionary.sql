@@ -1,11 +1,11 @@
 -- psql only: EMPTY disposable database, never production.
 \set ON_ERROR_STOP on
 \ir fixture.sql
-\ir ../migrations/202611110001_integrity.sql
-\ir ../migrations/202611110002_access.sql
-\ir ../migrations/202611110003_moderation.sql
-\ir ../migrations/202611110004_queries.sql
-\ir ../migrations/202611210001_discovery_metadata.sql
+\ir ../legacy-migrations/202611110001_integrity.sql
+\ir ../legacy-migrations/202611110002_access.sql
+\ir ../legacy-migrations/202611110003_moderation.sql
+\ir ../legacy-migrations/202611110004_queries.sql
+\ir ../legacy-migrations/202611210001_discovery_metadata.sql
 INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
 INSERT INTO nguoi_dung(ma_nd,vai_tro) VALUES ('00000000-0000-0000-0000-000000000001','USER'),('00000000-0000-0000-0000-000000000002','ADMIN');
 INSERT INTO mon_an(ma_mon,ten_mon) VALUES (1,'Món thử');
@@ -20,11 +20,11 @@ INSERT INTO ct_nguyen_lieu VALUES (1,10,10,'g','SECONDARY','thái nhỏ'),(1,11,
 INSERT INTO han_che_nguyen_lieu VALUES
  ('00000000-0000-0000-0000-000000000001',10,'AVOID'),('00000000-0000-0000-0000-000000000001',11,'ALLERGY');
 \ir ingredient_existing_registry_fixture.sql
-\ir ../migrations/202611210002_ingredient_dictionary.sql
+\ir ../legacy-migrations/202611210002_ingredient_dictionary.sql
 -- Add a custom synonym then rerun to prove it and merged data survive.
 INSERT INTO nguyen_lieu_dong_nghia(ten_goi,ma_nl) VALUES ('Hành thử',10);
 CREATE TEMP TABLE after_first_run AS SELECT to_jsonb(i) AS data FROM ct_nguyen_lieu i;
-\ir ../migrations/202611210002_ingredient_dictionary.sql
+\ir ../legacy-migrations/202611210002_ingredient_dictionary.sql
 BEGIN;
 CREATE FUNCTION public.test_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; END $$;

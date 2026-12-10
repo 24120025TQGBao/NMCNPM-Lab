@@ -1,0 +1,433 @@
+{
+  "project_ref": "zccymzcmljwqurdgfvul",
+  "sample_date": "2026-12-10",
+  "selected_ingredient_ids": [
+    3,
+    5,
+    6,
+    24,
+    13,
+    1
+  ],
+  "oracle": [
+    {
+      "ma_mon": 21,
+      "ma_ct": 13,
+      "match_percent": 71.43,
+      "missing_count": 1,
+      "missing_ids": [
+        4
+      ]
+    },
+    {
+      "ma_mon": 22,
+      "ma_ct": 14,
+      "match_percent": 23.53,
+      "missing_count": 7,
+      "missing_ids": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        76
+      ]
+    },
+    {
+      "ma_mon": 23,
+      "ma_ct": 15,
+      "match_percent": 26.67,
+      "missing_count": 6,
+      "missing_ids": [
+        8,
+        9,
+        12,
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "ma_mon": 24,
+      "ma_ct": 16,
+      "match_percent": 23.08,
+      "missing_count": 5,
+      "missing_ids": [
+        9,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "ma_mon": 25,
+      "ma_ct": 17,
+      "match_percent": 23.08,
+      "missing_count": 5,
+      "missing_ids": [
+        9,
+        16,
+        17,
+        18,
+        23
+      ]
+    },
+    {
+      "ma_mon": 26,
+      "ma_ct": 18,
+      "match_percent": 33.33,
+      "missing_count": 2,
+      "missing_ids": [
+        25,
+        26
+      ]
+    },
+    {
+      "ma_mon": 27,
+      "ma_ct": 19,
+      "match_percent": 17.65,
+      "missing_count": 7,
+      "missing_ids": [
+        9,
+        16,
+        17,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    {
+      "ma_mon": 28,
+      "ma_ct": 20,
+      "match_percent": 11.11,
+      "missing_count": 8,
+      "missing_ids": [
+        8,
+        9,
+        11,
+        16,
+        17,
+        28,
+        31,
+        33
+      ]
+    },
+    {
+      "ma_mon": 29,
+      "ma_ct": 21,
+      "match_percent": 17.39,
+      "missing_count": 10,
+      "missing_ids": [
+        8,
+        9,
+        17,
+        19,
+        28,
+        35,
+        37,
+        39,
+        40,
+        41
+      ]
+    },
+    {
+      "ma_mon": 30,
+      "ma_ct": 22,
+      "match_percent": 14.29,
+      "missing_count": 4,
+      "missing_ids": [
+        40,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "ma_mon": 31,
+      "ma_ct": 23,
+      "match_percent": 23.81,
+      "missing_count": 8,
+      "missing_ids": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ]
+    },
+    {
+      "ma_mon": 32,
+      "ma_ct": 24,
+      "match_percent": 25,
+      "missing_count": 9,
+      "missing_ids": [
+        9,
+        16,
+        17,
+        45,
+        46,
+        47,
+        50,
+        53,
+        54
+      ]
+    },
+    {
+      "ma_mon": 33,
+      "ma_ct": 25,
+      "match_percent": 20,
+      "missing_count": 6,
+      "missing_ids": [
+        8,
+        11,
+        28,
+        55,
+        56,
+        57
+      ]
+    },
+    {
+      "ma_mon": 34,
+      "ma_ct": 26,
+      "match_percent": 25,
+      "missing_count": 6,
+      "missing_ids": [
+        16,
+        17,
+        55,
+        59,
+        60,
+        307
+      ]
+    },
+    {
+      "ma_mon": 35,
+      "ma_ct": 27,
+      "match_percent": 27.27,
+      "missing_count": 4,
+      "missing_ids": [
+        55,
+        59,
+        61,
+        62
+      ]
+    }
+  ],
+  "hosted_rpc_actual": [
+    {
+      "ma_ct": 13,
+      "ma_mon": 21,
+      "missing_ids": [
+        4
+      ],
+      "match_percent": 71.43,
+      "missing_count": 1
+    },
+    {
+      "ma_ct": 14,
+      "ma_mon": 22,
+      "missing_ids": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        76
+      ],
+      "match_percent": 23.53,
+      "missing_count": 7
+    },
+    {
+      "ma_ct": 15,
+      "ma_mon": 23,
+      "missing_ids": [
+        8,
+        9,
+        12,
+        15,
+        16,
+        17
+      ],
+      "match_percent": 26.67,
+      "missing_count": 6
+    },
+    {
+      "ma_ct": 16,
+      "ma_mon": 24,
+      "missing_ids": [
+        9,
+        17,
+        18,
+        19,
+        20
+      ],
+      "match_percent": 23.08,
+      "missing_count": 5
+    },
+    {
+      "ma_ct": 17,
+      "ma_mon": 25,
+      "missing_ids": [
+        9,
+        16,
+        17,
+        18,
+        23
+      ],
+      "match_percent": 23.08,
+      "missing_count": 5
+    },
+    {
+      "ma_ct": 18,
+      "ma_mon": 26,
+      "missing_ids": [
+        25,
+        26
+      ],
+      "match_percent": 33.33,
+      "missing_count": 2
+    },
+    {
+      "ma_ct": 19,
+      "ma_mon": 27,
+      "missing_ids": [
+        9,
+        16,
+        17,
+        27,
+        28,
+        29,
+        30
+      ],
+      "match_percent": 17.65,
+      "missing_count": 7
+    },
+    {
+      "ma_ct": 20,
+      "ma_mon": 28,
+      "missing_ids": [
+        8,
+        9,
+        11,
+        16,
+        17,
+        28,
+        31,
+        33
+      ],
+      "match_percent": 11.11,
+      "missing_count": 8
+    },
+    {
+      "ma_ct": 21,
+      "ma_mon": 29,
+      "missing_ids": [
+        8,
+        9,
+        17,
+        19,
+        28,
+        35,
+        37,
+        39,
+        40,
+        41
+      ],
+      "match_percent": 17.39,
+      "missing_count": 10
+    },
+    {
+      "ma_ct": 22,
+      "ma_mon": 30,
+      "missing_ids": [
+        40,
+        42,
+        43,
+        44
+      ],
+      "match_percent": 14.29,
+      "missing_count": 4
+    },
+    {
+      "ma_ct": 23,
+      "ma_mon": 31,
+      "missing_ids": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "match_percent": 23.81,
+      "missing_count": 8
+    },
+    {
+      "ma_ct": 24,
+      "ma_mon": 32,
+      "missing_ids": [
+        9,
+        16,
+        17,
+        45,
+        46,
+        47,
+        50,
+        53,
+        54
+      ],
+      "match_percent": 25,
+      "missing_count": 9
+    },
+    {
+      "ma_ct": 25,
+      "ma_mon": 33,
+      "missing_ids": [
+        8,
+        11,
+        28,
+        55,
+        56,
+        57
+      ],
+      "match_percent": 20,
+      "missing_count": 6
+    },
+    {
+      "ma_ct": 26,
+      "ma_mon": 34,
+      "missing_ids": [
+        16,
+        17,
+        55,
+        59,
+        60,
+        307
+      ],
+      "match_percent": 25,
+      "missing_count": 6
+    },
+    {
+      "ma_ct": 27,
+      "ma_mon": 35,
+      "missing_ids": [
+        55,
+        59,
+        61,
+        62
+      ],
+      "match_percent": 27.27,
+      "missing_count": 4
+    }
+  ],
+  "differences": []
+}

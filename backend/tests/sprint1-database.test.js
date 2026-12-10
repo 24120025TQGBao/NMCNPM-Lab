@@ -119,7 +119,7 @@ beforeAll(async () => {
   for (const file of [
     'create_post_with_recipe.sql',
     'get_public_posts.sql',
-    'migrations/202611300002_require_primary_ingredient.sql'
+    'legacy-migrations/202611300002_require_primary_ingredient.sql'
   ]) {
     await db.exec(await readFile(new URL(`../../supabase/${file}`, import.meta.url), 'utf8'));
   }

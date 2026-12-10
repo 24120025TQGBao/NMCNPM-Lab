@@ -83,7 +83,7 @@ beforeAll(async () => {
   ]) {
     const sql = await readFile(
       new URL(
-        '../../supabase/migrations/' + file,
+        '../../supabase/legacy-migrations/' + file,
         import.meta.url
       ),
       'utf8'
@@ -102,7 +102,7 @@ beforeAll(async () => {
   `);
 
   const upgrade = await readFile(
-    new URL('../../supabase/pending/like_dislike.sql', import.meta.url),
+    new URL('../../supabase/migrations/202612100004_like_dislike.sql', import.meta.url),
     'utf8'
   );
   await db.exec(upgrade);

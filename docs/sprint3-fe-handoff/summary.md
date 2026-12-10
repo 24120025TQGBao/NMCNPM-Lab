@@ -89,7 +89,7 @@ Khi từng PR được merge vào `main` và CI xanh thì chuyển task tương 
 | 8 | **BE19 — `parent_id`:** `POST /api/posts/:id/comments` nhận và trả `parent_id` | BE19 bỏ qua `parent_id` (lưu thành bình luận gốc) | FE **ẩn nút "Trả lời"** bằng cờ `COMMENT_REPLIES_ENABLED` (mặc định tắt). **Khi Châu nhận `parent_id` thì bật bằng `VITE_COMMENT_REPLIES=true`** (xem `fe17.md`). Bình luận cũ có `parentId` vẫn hiển thị lồng nhau |
 | 9 | **BE19 — `dislike`:** `PUT /reaction` đang chỉ nhận `like \| null`; contract 8.7 có `dislike` và `dislike_count` | Lệch contract | FE chỉ làm nút Thích |
 | 10 | **BE19 — route share:** đưa `POST /api/posts/:id/share` (`share_count`, `share_url`) vào `docs/api.md` (cùng Hương); cân nhắc chống trùng | Route không có trong contract; mỗi lần gọi ghi thêm một lượt, nên một người bấm nhiều lần sẽ tăng số đếm | FE gọi khi đã đăng nhập, lỗi bị bỏ qua; khách chỉ sao chép |
-| 11 | **BE19 — migration** đặt sai thư mục `supabase/migrations/supabase/migrations/202612070001_post_interactions.sql` | Sai đường dẫn | Không ảnh hưởng FE |
+| 11 | **BE19 — migration** đặt sai thư mục `supabase/migrations/supabase/legacy-migrations/202612070001_post_interactions.sql` | Sai đường dẫn | Không ảnh hưởng FE |
 
 ### 3.2 Hương (contract, FE09, BE13, BE16)
 

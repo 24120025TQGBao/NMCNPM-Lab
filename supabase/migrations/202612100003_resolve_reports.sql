@@ -1,6 +1,4 @@
--- Draft only. Promote with Supabase CLI after verifying remote migration history.
--- Apply after 202611110003_moderation.sql and DB17's report security changes.
--- No live database write authorized.
+-- D2 follows the audited hosted baseline and BE13.
 BEGIN;
 CREATE OR REPLACE FUNCTION public.resolve_report(report_id bigint, decision text, reason text)
 RETURNS void

@@ -38,9 +38,9 @@ beforeAll(async () => {
     '202611110002_access.sql',
     '202611110003_moderation.sql'
   ]) {
-    await runSqlFile(`migrations/${file}`);
+    await runSqlFile(`legacy-migrations/${file}`);
   }
-  await runSqlFile('pending/resolve_reports.sql');
+  await runSqlFile('migrations/202612100003_resolve_reports.sql');
   await db.query('insert into auth.users(id) values ($1), ($2)', [MEMBER, ADMIN]);
   await db.query(`insert into nguoi_dung (ma_nd, ten_hien_thi, vai_tro)
     values ($1, 'Member', 'USER'), ($2, 'Admin', 'ADMIN')`, [MEMBER, ADMIN]);
