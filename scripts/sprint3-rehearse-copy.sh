@@ -16,7 +16,7 @@ if [[ "$evidence_dir" == "$repo_root" || "$evidence_dir" == "$repo_root/"* ]]; t
   exit 2
 fi
 container=supabase_db_nmcnpm-s3-local
-psql=(docker exec -i "$container" psql -h /var/run/postgresql -U supabase_admin -d "$copy_db" -X -v ON_ERROR_STOP=1)
+psql=(docker exec -i -e 'PGOPTIONS=-c lock_timeout=5s -c statement_timeout=60s' "$container" psql -h /var/run/postgresql -U supabase_admin -d "$copy_db" -X -v ON_ERROR_STOP=1)
 history=$(docker exec "$container" psql -h /var/run/postgresql -U supabase_admin -d "$copy_db" -X -At -c \
   "select string_agg(version,',' order by version) from supabase_migrations.schema_migrations")
 if [[ "$history" != 202612100001 ]]; then
@@ -31,11 +31,13 @@ printf 'version\tstarted_utc\tseconds\n' > "$result_dir/durations.tsv"
 previous="$result_dir/before-counts.json"
 
 for migration in "$repo_root"/supabase/migrations/20261210000[2-5]_*.sql \
-  "$repo_root"/supabase/migrations/20261210044605_*.sql; do
+  "$repo_root"/supabase/migrations/20261210044605_*.sql \
+  "$repo_root"/supabase/migrations/20261210131208_*.sql; do
   name=$(basename "$migration" .sql)
   version=${name%%_*}
   step=${version: -3}
   if [[ "$version" == 20261210044605 ]]; then step=006; fi
+  if [[ "$version" == 20261210131208 ]]; then step=007; fi
   started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   before=$(python3 -c 'import time; print(time.monotonic())')
   "${psql[@]}" -f /dev/stdin < "$migration" > "$result_dir/$name.log" 2>&1
@@ -54,4 +56,6 @@ done
 
 "${psql[@]}" -f /dev/stdin < "$repo_root/supabase/tests/sprint3_postflight.sql" \
   > "$result_dir/postflight.log"
+"${psql[@]}" -f /dev/stdin < "$repo_root/supabase/tests/sprint3_secure_post_recipe_rpc.sql" \
+  > "$result_dir/secure-post-rpc.log"
 printf 'PASS local copy migration chain: %s\n' "$copy_db"
