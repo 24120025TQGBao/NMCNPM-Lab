@@ -110,8 +110,12 @@ CREATE TABLE "public"."buoc_cong_thuc" (
 CREATE TABLE "public"."cam_xuc" (
   "ma_nd" uuid NOT NULL,
   "ma_bai" bigint NOT NULL,
+  "__baseline_dropped_column" text,
   "tao_luc" timestamp with time zone DEFAULT now() NOT NULL
 );
+
+-- The hosted table has a dropped physical column at attnum 3.
+ALTER TABLE "public"."cam_xuc" DROP COLUMN "__baseline_dropped_column";
 
 CREATE TABLE "public"."cong_thuc" (
   "ma_ct" bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -2743,6 +2747,10 @@ CREATE POLICY "raw_data_admin_allow" ON "app_private"."du_lieu_tho" AS PERMISSIV
 CREATE POLICY "raw_data_admin_limit" ON "app_private"."du_lieu_tho" AS RESTRICTIVE FOR ALL TO anon,authenticated USING (app_private.is_admin()) WITH CHECK (app_private.is_admin());
 
 GRANT USAGE ON SCHEMA public, app_private, extensions TO anon, authenticated, service_role;
+
+-- Supabase local defaults grant broad table/sequence privileges. Match hosted ACLs explicitly.
+REVOKE ALL ON ALL TABLES IN SCHEMA public, app_private FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public, app_private FROM PUBLIC, anon, authenticated, service_role;
 
 GRANT REFERENCES, SELECT, TRIGGER, TRUNCATE ON TABLE "public"."bai_dang" TO "anon";
 

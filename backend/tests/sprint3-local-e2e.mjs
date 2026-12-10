@@ -20,23 +20,40 @@ const service = createClient(local.API_URL, local.SERVICE_ROLE_KEY, { auth: { pe
 const anon = createClient(local.API_URL, local.ANON_KEY, { auth: { persistSession: false } });
 const stamp = Date.now();
 
+function literal(value) {
+  if (value === null) return 'NULL';
+  if (typeof value === 'number') return String(value);
+  return `'${String(value).replaceAll("'", "''")}'`;
+}
+
+function localSql(sql) {
+  return execFileSync('docker', ['exec', 'supabase_db_nmcnpm-s3-local', 'psql',
+    '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres', '-c', sql],
+  { encoding: 'utf8' }).trim();
+}
+
 async function user(label, role) {
   const email = `s3-${label}-${stamp}@example.invalid`;
   const password = 'LocalOnlyStrongPass123!';
   const made = await service.auth.admin.createUser({ email, password, email_confirm: true });
   assert.ifError(made.error);
   const id = made.data.user.id;
-  const profile = await service.from('nguoi_dung').upsert({ ma_nd: id, ten_hien_thi: label, vai_tro: role });
-  assert.ifError(profile.error);
+  localSql(`INSERT INTO public.nguoi_dung(ma_nd,ten_hien_thi,vai_tro)
+    VALUES (${literal(id)},${literal(label)},${literal(role)})
+    ON CONFLICT (ma_nd) DO UPDATE SET ten_hien_thi=excluded.ten_hien_thi,vai_tro=excluded.vai_tro`);
   const signed = await anon.auth.signInWithPassword({ email, password });
   assert.ifError(signed.error);
   return { id, token: signed.data.session.access_token };
 }
 
 async function insert(table, value) {
-  const result = await service.from(table).insert(value).select('*').single();
-  assert.ifError(result.error);
-  return result.data;
+  assert.match(table, /^[a-z_]+$/);
+  const columns = Object.keys(value);
+  assert.ok(columns.every(column => /^[a-z_]+$/.test(column)));
+  const sql = `WITH inserted AS (INSERT INTO public.${table} (${columns.join(',')})
+    VALUES (${Object.values(value).map(literal).join(',')}) RETURNING *)
+    SELECT row_to_json(inserted) FROM inserted`;
+  return JSON.parse(localSql(sql));
 }
 
 const [member, second, admin] = await Promise.all([
@@ -107,9 +124,9 @@ assert.equal(res.status, 403);
 res = await request(app).put(`/api/admin/reports/${report1.ma_bao_cao}/resolution`)
   .set('Authorization', `Bearer ${admin.token}`).send({ decision: 'RESOLVED', reason: 'Local test' });
 assert.equal(res.status, 200, JSON.stringify(res.body));
-const reports = await service.from('bao_cao').select('trang_thai,ly_do_xu_ly')
-  .in('ma_bao_cao', [report1.ma_bao_cao, report2.ma_bao_cao]);
-assert.ifError(reports.error);
-assert.equal(reports.data.length, 2);
-assert.ok(reports.data.every(row => row.trang_thai === 'RESOLVED' && row.ly_do_xu_ly === 'Local test'));
+const reports = JSON.parse(localSql(`SELECT json_agg(row_to_json(r)) FROM
+  (SELECT trang_thai,ly_do_xu_ly FROM public.bao_cao
+  WHERE ma_bao_cao IN (${report1.ma_bao_cao},${report2.ma_bao_cao})) r`));
+assert.equal(reports.length, 2);
+assert.ok(reports.every(row => row.trang_thai === 'RESOLVED' && row.ly_do_xu_ly === 'Local test'));
 console.log('PASS local API/JWT: profile, allergies, RLS, D4 matching, Like/Dislike/null, 401/403, D2 fan-out');
