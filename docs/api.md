@@ -933,7 +933,7 @@ Production chỉ gọi API thật. Mock ở `suggestionsApi.js`, `dishMatchApi.j
 
 ### 8.7. Phản ứng bài viết (US 16)
 
-Route đã có trên nhánh tích hợp Sprint 3. SQL bổ sung Like/Dislike ở `supabase/pending/like_dislike.sql` mới là bản nháp, chưa áp dụng lên Supabase chung. Schema mục tiêu có `cam_xuc.loai_cam_xuc` nhận `LIKE` hoặc `DISLIKE`.
+Route đã có trên nhánh tích hợp Sprint 3. SQL Like/Dislike là migration chính thức [`202612100004_like_dislike.sql`](../supabase/migrations/202612100004_like_dislike.sql), đã kiểm thử local nhưng chưa áp dụng lên Supabase chung. Schema mục tiêu có `cam_xuc.loai_cam_xuc` nhận `LIKE` hoặc `DISLIKE`; RPC boolean cũ tiếp tục hoạt động trong giai đoạn chuyển tiếp.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|

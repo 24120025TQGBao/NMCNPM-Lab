@@ -1,6 +1,6 @@
 # Kiểm toán schema Sprint 3 (10/12/2026)
 
-Project: `zccymzcmljwqurdgfvul`. Nguồn: Supabase MCP chỉ đọc `pg_catalog`, `information_schema` và [manifest máy đọc được](sprint3-hosted-schema-manifest.json). Database chung không bị sửa.
+Project: `zccymzcmljwqurdgfvul`. Nguồn: Supabase MCP chỉ đọc `pg_catalog`, `information_schema` và [manifest máy đọc được, commit archive cố định](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/fda2058afbd3b0d1f384ce6dd138c7b37d8896c3/docs/sprint3-hosted-schema-manifest.json). Database chung không bị sửa.
 
 | Hạng mục | Database thật | Repo trước đợt tích hợp | Quyết định |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Project: `zccymzcmljwqurdgfvul`. Nguồn: Supabase MCP chỉ đọc `pg_catalog`
 | BE13 | Không có `ho_so_an_uong` và ba RPC; `han_che_an_uong` có, hiện 0 hàng | BE13 cũ gọi `di_ung_ho_so` và `han_che_nguyen_lieu` vốn không có trên hosted | Migration mới không đụng hàng hạn chế cũ; `replace_own_allergies` dùng canonical table, transaction và khóa hồ sơ. |
 | DB20/DA05 | 10 raw rows, 10 URL, 0 `giay_phep` | Tài liệu nhánh crawler ghi 5 URL và `giay_phep: null` | Bảng tồn tại; QA cần kiểm tra nguồn, giấy phép và tiêu chí DA05/DB20 trước nghiệm thu. |
 
-Baseline được thử trên Supabase Postgres local 17.12 với 29 table, 49 function, 168 constraint thông thường, 226 policy và 34 trigger. Hai constraint trigger trong catalog được tạo bằng `CREATE CONSTRAINT TRIGGER` riêng. [Script kiểm toán](../supabase/tests/audit_hosted_baseline.py) so sánh 11 nhóm object/quyền với manifest: **PASS toàn bộ** (47 relation, 161 thuộc tính bảng, 170 constraint, 65 index, 226 policy, 34 trigger, 49 function/định nghĩa/ACL, 17 sequence ACL, 81 nhóm grant public và 6 grant private). Script chuẩn hóa CRLF trong thân hàm, thứ tự ACL và một cách in ngoặc thừa ở PostgreSQL 17.11/17.12; không bỏ qua khác biệt tên, quyền hoặc biểu thức khác. Sau baseline, chuỗi `002`–`005` áp thành công và E2E JWT/local cùng test BE13/D4 được chạy lại PASS. Chênh phiên bản DB thật 17.11 và local 17.12 vẫn cần preflight/backup trước production.
+Baseline được thử trên Supabase Postgres local 17.12 với 29 table, 49 function, 168 constraint thông thường, 226 policy và 34 trigger. Hai constraint trigger trong catalog được tạo bằng `CREATE CONSTRAINT TRIGGER` riêng. [Script kiểm toán](../supabase/tests/audit_hosted_baseline.py) so sánh 11 nhóm object/quyền với manifest: **PASS toàn bộ** (47 relation, 161 thuộc tính bảng, 170 constraint, 65 index, 226 policy, 34 trigger, 49 function/định nghĩa/ACL, 17 sequence ACL, 81 nhóm grant public và 6 grant private). Script chuẩn hóa CRLF thân hàm, thứ tự ACL và một cách in ngoặc dư ở PostgreSQL 17.11/17.12; không bỏ qua khác biệt tên, quyền hoặc biểu thức khác. Chuỗi `002`–`006` và E2E JWT/local đã PASS. Diff độc lập bằng `pg_dump --schema-only` của database thật **chưa chạy được** vì thiếu kết nối backup chỉ đọc đầy đủ; kết quả catalog không thay thế gate này.
 
 ## Gate theo Jira
 

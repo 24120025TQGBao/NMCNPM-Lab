@@ -4,11 +4,15 @@ Run only after `supabase db reset --version 202612100001 --no-seed` on
 the unlinked `nmcnpm-s3-local` stack. Never connects to the hosted database.
 """
 import json
+import argparse
 import re
 import subprocess
 from pathlib import Path
 
-MANIFEST = json.loads((Path(__file__).parents[2] / 'docs/sprint3-hosted-schema-manifest.json').read_text())
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--manifest', type=Path, required=True,
+                    help='Path to manifest from pinned archive commit')
+MANIFEST = json.loads(parser.parse_args().manifest.read_text())
 CONTAINER = 'supabase_db_nmcnpm-s3-local'
 SCHEMAS = "n.nspname IN ('public','app_private')"
 

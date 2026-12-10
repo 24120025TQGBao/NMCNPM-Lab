@@ -8,8 +8,8 @@ ALTER TABLE public.cam_xuc DROP CONSTRAINT IF EXISTS cam_xuc_loai_cam_xuc_check;
 ALTER TABLE public.cam_xuc ADD CONSTRAINT cam_xuc_loai_cam_xuc_check CHECK (loai_cam_xuc IN ('LIKE','DISLIKE'));
 CREATE INDEX IF NOT EXISTS cam_xuc_post_type_idx ON public.cam_xuc(ma_bai, loai_cam_xuc);
 
--- Prevent the old boolean overload from changing rows without the new contract.
-REVOKE ALL ON FUNCTION public.set_post_reaction(bigint, boolean) FROM PUBLIC, anon, authenticated;
+-- Keep the boolean signature during the deployment overlap. Replace its body
+-- below so a legacy LIKE request never reports success over a DISLIKE row.
 CREATE OR REPLACE FUNCTION public.set_post_reaction(p_post_id bigint, p_value text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -42,6 +42,21 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.set_post_reaction(bigint, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_post_reaction(bigint, text) TO authenticated;
+
+-- Legacy contract: true means LIKE, false means clear. Both paths use the
+-- canonical text RPC so DISLIKE is neither counted as LIKE nor silently kept.
+CREATE OR REPLACE FUNCTION public.set_post_reaction(p_post_id bigint, p_liked boolean)
+RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+DECLARE result jsonb;
+BEGIN
+  IF p_liked IS NULL THEN RAISE EXCEPTION 'ERR_VALIDATION'; END IF;
+  SELECT public.set_post_reaction(p_post_id,
+    CASE WHEN p_liked THEN 'like'::text ELSE NULL::text END) INTO result;
+  RETURN result - 'dislike_count';
+END;
+$$;
+REVOKE ALL ON FUNCTION public.set_post_reaction(bigint, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.set_post_reaction(bigint, boolean) TO authenticated;
 
 -- Danh sách bài công khai, mới nhất trước, có phân trang.
 CREATE OR REPLACE FUNCTION public.get_public_posts(p_page int, p_limit int)

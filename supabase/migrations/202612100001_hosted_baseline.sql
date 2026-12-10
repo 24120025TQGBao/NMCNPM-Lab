@@ -4,7 +4,7 @@
 
 -- and mark this version applied after PO approval; do not execute this DDL there.
 
--- See docs/sprint3-hosted-schema-manifest.json and docs/sprint3-migration-plan.md.
+-- See the pinned archive manifest linked from docs/sprint3-schema-audit.md.
 
 BEGIN;
 

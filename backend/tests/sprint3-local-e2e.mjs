@@ -78,6 +78,20 @@ const memberClient = createClient(local.API_URL, local.ANON_KEY,
 const hidden = await memberClient.from('ho_so_an_uong').select('ma_nd').eq('ma_nd', second.id);
 assert.ifError(hidden.error);
 assert.deepEqual(hidden.data, []);
+const crossWrite = await memberClient.from('ho_so_an_uong')
+  .update({ ghi_chu_an_uong: 'unauthorized' }).eq('ma_nd', second.id).select('ma_nd');
+assert.ifError(crossWrite.error);
+assert.deepEqual(crossWrite.data, []);
+const crossRestriction = await memberClient.from('han_che_an_uong')
+  .select('ma_nd').eq('ma_nd', second.id);
+assert.ifError(crossRestriction.error);
+assert.deepEqual(crossRestriction.data, []);
+const privateTable = await memberClient.schema('app_private').from('du_lieu_tho').select('id').limit(1);
+assert.ok(privateTable.error, 'private crawler table must not be exposed through PostgREST');
+const guestClient = createClient(local.API_URL, local.ANON_KEY, { auth: { persistSession: false } });
+const guestProfile = await guestClient.from('ho_so_an_uong').select('ma_nd').limit(1);
+assert.ok(guestProfile.error || guestProfile.data.length === 0,
+  'guest must not read eating profiles');
 
 const dish = await insert('mon_an', { ten_mon: `S3 API dish ${stamp}`, trang_thai: 'ACTIVE' });
 const recipe = await insert('cong_thuc', {
@@ -105,6 +119,18 @@ assert.equal(res.status, 200, JSON.stringify(res.body));
 res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
   .set('Authorization', `Bearer ${second.token}`).send({ value: 'dislike' });
 assert.equal(res.status, 200, JSON.stringify(res.body));
+const legacyClient = createClient(local.API_URL, local.ANON_KEY,
+  { global: { headers: { Authorization: `Bearer ${second.token}` } }, auth: { persistSession: false } });
+let legacy = await legacyClient.rpc('set_post_reaction', { p_post_id: post.ma_bai, p_liked: true });
+assert.ifError(legacy.error);
+assert.equal(legacy.data.my_reaction, 'like');
+assert.equal(legacy.data.like_count, 1);
+legacy = await legacyClient.rpc('set_post_reaction', { p_post_id: post.ma_bai, p_liked: false });
+assert.ifError(legacy.error);
+assert.equal(legacy.data.my_reaction, null);
+res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
+  .set('Authorization', `Bearer ${second.token}`).send({ value: 'dislike' });
+assert.equal(res.status, 200, JSON.stringify(res.body));
 res = await request(app).get(`/api/posts/${post.ma_bai}`).set('Authorization', `Bearer ${second.token}`);
 assert.equal(res.status, 200, JSON.stringify(res.body));
 assert.equal(res.body.data.my_reaction, 'dislike');
@@ -129,4 +155,4 @@ const reports = JSON.parse(localSql(`SELECT json_agg(row_to_json(r)) FROM
   WHERE ma_bao_cao IN (${report1.ma_bao_cao},${report2.ma_bao_cao})) r`));
 assert.equal(reports.length, 2);
 assert.ok(reports.every(row => row.trang_thai === 'RESOLVED' && row.ly_do_xu_ly === 'Local test'));
-console.log('PASS local API/JWT: profile, allergies, RLS, D4 matching, Like/Dislike/null, 401/403, D2 fan-out');
+console.log('PASS local API/JWT: profile, allergies, RLS, D4, text+boolean reactions, 401/403, D2 fan-out');

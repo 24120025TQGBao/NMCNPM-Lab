@@ -14,7 +14,7 @@ Bản sửa chỉ tạo tab cho nhóm có món; khi truy vấn mới loại nhó
 
 - 5 test mới: ẩn nhóm rỗng; công thức thiếu dữ liệu dù khớp 100%; thứ tự API/tỷ lệ khác số đếm; thay kết quả khi tab cũ mất; kết quả rỗng không thành lỗi.
 - Toàn bộ frontend: **235 PASS, 0 FAIL**. Lint: 0 lỗi, 4 cảnh báo có sẵn. Build đạt.
-- Bằng chứng: `qa08-ui-regression-evidence-2026-12-06.json`. Dependency dùng lại qua junction, không phải một lần `npm ci` sạch.
+- [Bằng chứng QA08 đã lưu trên branch archive](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/fda2058afbd3b0d1f384ce6dd138c7b37d8896c3/docs/qa08-ui-regression-evidence-2026-12-06.json). Dependency dùng lại qua junction, không phải một lần `npm ci` sạch.
 - Không dùng dữ liệu giả để thay contract, không kiểm thử E2E Playwright, không ghi Supabase. Đây là hồi quy UI, chưa phải nghiệm thu bản tích hợp Sprint 3.
 
 ## Bàn giao

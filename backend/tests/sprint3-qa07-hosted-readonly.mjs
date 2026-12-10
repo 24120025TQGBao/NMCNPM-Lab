@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import request from 'supertest';
-const oracle = JSON.parse(await readFile(new URL('../../docs/sprint3-qa07-oracle.json', import.meta.url), 'utf8'));
+const oraclePath = process.env.SPRINT3_QA07_ORACLE_PATH
+  || new URL('./fixtures/sprint3-qa07-minimal.json', import.meta.url);
+const oracle = JSON.parse(await readFile(oraclePath, 'utf8'));
 assert.equal(oracle.project_ref, 'zccymzcmljwqurdgfvul');
 const { env } = await import('../src/config/env.js');
 assert.equal(new URL(env.SUPABASE_URL).hostname, `${oracle.project_ref}.supabase.co`);
