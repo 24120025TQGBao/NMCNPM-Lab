@@ -25,7 +25,13 @@ def statements(path):
             continue
         if re.match(r'^(SET |SELECT pg_catalog\.set_config\(|\\restrict|\\unrestrict)', line):
             continue
-        lines.append(line.rstrip())
+        normalized = line.rstrip()
+        if 'CONSTRAINT restaurant_coordinates CHECK' in normalized:
+            # PG 17.11/17.12 serialize redundant parentheses differently for
+            # this AND-only coordinate range check. Preserve every token.
+            assert ' OR ' not in normalized
+            normalized = re.sub(r'[()\s]', '', normalized)
+        lines.append(normalized)
     return lines
 
 

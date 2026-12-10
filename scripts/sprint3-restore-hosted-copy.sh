@@ -19,6 +19,7 @@ command -v docker >/dev/null
 command -v openssl >/dev/null
 command -v shasum >/dev/null
 container=supabase_db_nmcnpm-s3-local
+local_superuser=supabase_admin
 docker inspect "$container" >/dev/null
 
 (cd "$backup_dir" && shasum -a 256 -c checksums.sha256)
@@ -28,12 +29,12 @@ export SPRINT3_BACKUP_PASSPHRASE
 trap 'unset SPRINT3_BACKUP_PASSPHRASE' EXIT
 
 copy_db="s3_hosted_copy_$(date -u +%Y%m%d%H%M%S)"
-docker exec "$container" createdb -h /var/run/postgresql -U postgres -T template0 "$copy_db"
+docker exec "$container" createdb -h /var/run/postgresql -U "$local_superuser" -T template0 "$copy_db"
 printf 'Restoring into local database %s only...\n' "$copy_db"
 if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass env:SPRINT3_BACKUP_PASSPHRASE -in "$backup_dir/full.dump.enc" |
-  docker exec -i "$container" pg_restore -h /var/run/postgresql -U postgres \
-    --dbname="$copy_db" --no-owner --single-transaction --exit-on-error \
+  docker exec -i "$container" pg_restore -h /var/run/postgresql -U "$local_superuser" \
+    --dbname="$copy_db" --single-transaction --exit-on-error \
     > "$backup_dir/restore.log" 2>&1; then
   printf 'Restore failed; local copy %s retained for diagnosis. See %s/restore.log.\n' "$copy_db" "$backup_dir" >&2
   exit 1
@@ -42,7 +43,7 @@ fi
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass env:SPRINT3_BACKUP_PASSPHRASE -in "$backup_dir/application-schema.sql.enc" \
   -out "$backup_dir/hosted-schema.sql"
-docker exec "$container" pg_dump -h /var/run/postgresql -U postgres \
+docker exec "$container" pg_dump -h /var/run/postgresql -U "$local_superuser" \
   --dbname="$copy_db" --schema-only --no-owner \
   --schema=public --schema=app_private > "$backup_dir/restored-schema.sql"
 
@@ -54,7 +55,7 @@ else
   printf 'Schema diff needs review; see %s/schema-diff.log.\n' "$backup_dir"
 fi
 
-docker exec "$container" psql -h /var/run/postgresql -U postgres -d "$copy_db" \
+docker exec "$container" psql -h /var/run/postgresql -U "$local_superuser" -d "$copy_db" \
   -X -At -v ON_ERROR_STOP=1 -c \
   "select 'users='||(select count(*) from public.nguoi_dung)||', restrictions='||(select count(*) from public.han_che_an_uong)||', reports='||(select count(*) from public.bao_cao)"
 printf 'RESTORE_COMPLETE copy_db=%s backup_dir=%s\n' "$copy_db" "$backup_dir"
