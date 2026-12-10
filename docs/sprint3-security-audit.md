@@ -1,6 +1,6 @@
 # Sprint 3 hosted Security Advisor audit — 10/12/2026
 
-Project `zccymzcmljwqurdgfvul`, PostgreSQL 17.11, organization plan **Free**. This audit reads hosted catalog and Advisor without changing hosted data. The final migration chain must be rerun on a restored copy after `20261210131208_secure_post_recipe_rpc.sql` before hosted GO.
+Project `zccymzcmljwqurdgfvul`, PostgreSQL 17.11, organization plan **Free**. This audit reads hosted catalog and Advisor without changing hosted data. The final migration chain through `20261210131208_secure_post_recipe_rpc.sql` was rehearsed on a fresh restored copy with 5s/60s timeouts; local Security Advisor reported no issues. Hosted GO still requires the operational/data/QA gates.
 
 | Advisor finding | Access and code evidence | Decision |
 |---|---|---|
