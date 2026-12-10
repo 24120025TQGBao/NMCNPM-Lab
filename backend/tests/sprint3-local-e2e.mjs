@@ -94,6 +94,25 @@ assert.ok(guestProfile.error || guestProfile.data.length === 0,
   'guest must not read eating profiles');
 
 const dish = await insert('mon_an', { ten_mon: `S3 API dish ${stamp}`, trang_thai: 'ACTIVE' });
+const postCountBeforeDirectRpc = Number(localSql('SELECT count(*) FROM public.bai_dang'));
+const directMissingPrimary = await memberClient.rpc('create_post_with_recipe', {
+  p_dish_id: dish.ma_mon, p_title: 'Direct missing primary', p_content: null,
+  p_ingredients: [], p_steps: [{ content: 'Cook' }]
+});
+assert.match(directMissingPrimary.error?.message ?? '', /ERR_PRIMARY_INGREDIENT_REQUIRED/);
+const directInvalidRole = await memberClient.rpc('create_post_with_recipe', {
+  p_dish_id: dish.ma_mon, p_title: 'Direct invalid role', p_content: null,
+  p_ingredients: [{ ingredient_id: ingredient.ma_nl, role: 'INVALID' }],
+  p_steps: [{ content: 'Cook' }]
+});
+assert.match(directInvalidRole.error?.message ?? '', /ERR_INGREDIENT_ROLE_INVALID/);
+const guestDirectPost = await guestClient.rpc('create_post_with_recipe', {
+  p_dish_id: dish.ma_mon, p_title: 'Guest direct post', p_content: null,
+  p_ingredients: [{ ingredient_id: ingredient.ma_nl, role: 'PRIMARY' }],
+  p_steps: [{ content: 'Cook' }]
+});
+assert.ok(guestDirectPost.error, 'guest must not execute recipe creation RPC');
+assert.equal(Number(localSql('SELECT count(*) FROM public.bai_dang')), postCountBeforeDirectRpc);
 const recipe = await insert('cong_thuc', {
   ma_mon: dish.ma_mon, ma_nguoi_tao: member.id, ten_ct: 'S3 API recipe',
   thoi_gian_phut: 10, trang_thai_thanh_phan: 'COMPLETE', trang_thai: 'ACTIVE'
@@ -155,4 +174,4 @@ const reports = JSON.parse(localSql(`SELECT json_agg(row_to_json(r)) FROM
   WHERE ma_bao_cao IN (${report1.ma_bao_cao},${report2.ma_bao_cao})) r`));
 assert.equal(reports.length, 2);
 assert.ok(reports.every(row => row.trang_thai === 'RESOLVED' && row.ly_do_xu_ly === 'Local test'));
-console.log('PASS local API/JWT: profile, allergies, RLS, D4, text+boolean reactions, 401/403, D2 fan-out');
+console.log('PASS local API/JWT: profile, allergies, RLS, D4, direct recipe RPC, reactions, 401/403, D2 fan-out');
