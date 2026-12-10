@@ -1,10 +1,32 @@
 # Báo cáo tích hợp và nghiệm thu Sprint 3 — cập nhật 10/12/2026
 
+## Kiểm tra tiếp nối với kết nối đã khôi phục (head `e63bf70`)
+
+- **Kết nối:** Supabase MCP đọc được đúng project `zccymzcmljwqurdgfvul`, trạng thái `ACTIVE_HEALTHY`; Atlassian MCP đọc được KAN-267 (`Done`) và tìm kiếm issue. Các nhận định `Unknown tool`/không truy cập ở phần nhật ký cũ bên dưới đã được thay thế bằng kiểm tra này.
+- **GitHub:** PR #49 vẫn `open`/draft, base `huong/sprint3`, head `e63bf705399f3a779a6856ea35ec297acfa336d4`, `mergeable=true`. GitHub Actions CI run `48455482503` kết luận `success`; Vercel frontend/backend status `success`. Lệnh `gh` từ máy làm việc hiện không kết nối `api.github.com`, nhưng GitHub connector đọc được PR và trạng thái commit. CI thành công chưa chứng minh E2E trên database thật.
+- **Migration thật:** `supabase.list_migrations` và `SELECT ... FROM supabase_migrations.schema_migrations` đều trả **0 dòng**. Database vẫn có 26 bảng `public`, nhiều policy có tiền tố `db15_`/`db17_` và các RPC tương ứng. Điều này cho thấy schema đã được đưa lên ngoài lịch sử migration do Supabase quản lý; không thể suy ra version/checksum hay áp lại toàn bộ thư mục `supabase/migrations` chỉ dựa trên tên file. Collision version `202611300001` ở hai nhánh vẫn phải giải quyết trong Git trước khi có chuỗi migration chuẩn.
+- **Đối chiếu DB đọc thuần:** `bao_cao`, `binh_luan`, `cam_xuc`, `han_che_an_uong`, `nhom_di_ung` đều bật RLS; đã kiểm tra policy và quyền bảng anon/authenticated. `resolve_report(bigint,text,text)` trên DB chung hiện chỉ khóa/xử lý một báo cáo và gọi `moderate_content`, chưa phải D2 trong `supabase/pending/resolve_reports.sql`. `cam_xuc` chỉ có `ma_nd`, `ma_bai`, `tao_luc`; chưa có `loai_cam_xuc` cho Like/Dislike. `set_post_reaction` vẫn nhận boolean. Không có bảng dữ liệu thô DB20. Chưa có thay đổi database nào trong lượt này.
+- **Dữ liệu thật:** 72 món, 90 công thức, 770 dòng nguyên liệu công thức, 12 nhóm dị ứng, 350 ánh xạ nguyên liệu–nhóm; 7 bài đăng, 0 báo cáo, 0 quán. Đây là kiểm kê, không phải bằng chứng QA07 đạt: cần dataset/oracle 10–15 món và kiểm thử phân quyền bằng JWT vai trò thực. Không thể kiểm thử trường hợp nhiều báo cáo D2 bằng dữ liệu hiện tại mà không tạo fixture trên môi trường riêng.
+- **Jira:** Board KAN (ID 2) là Kanban, API sprint trả `The board does not support sprints`. Truy vấn `project = KAN AND labels = Sprint3` trả đúng 40 issue, gồm 6 `Done`, 14 `In Review`, 1 `In Progress`, 3 `To Do`, 16 `Idea`; đây là tập được gắn nhãn Sprint3, không có Sprint ID thật. `labels = Sprint4` trả KAN-279/DB18 ở trạng thái `Idea`. Chưa thay đổi trạng thái hay đóng/mở sprint nào.
+
+### Đối chiếu Jira theo nhóm việc
+
+| Nhóm | Issue và trạng thái Jira ngày 10/12 | Kết luận tích hợp hiện tại |
+|---|---|---|
+| PO/BE của Hương | KAN-262–267: cả 6 `Done` | Code/contract trên nhánh tích hợp; D2 và Like/Dislike chưa lên DB chung, nên `Done` của Jira không thay thế nghiệm thu tích hợp. |
+| FE của Linh | KAN-268–275: cả 8 `Idea` | FE12–17 có code ở các nhánh/PR đã mô tả; cần QA trên build tích hợp, FE18 và SM03 chưa có bằng chứng hoàn tất. |
+| DB của Bảo | KAN-276–278, KAN-290–295: 9 `In Review`; KAN-280: `To Do` | Schema một phần có trên DB chung nhưng migration history rỗng; DB19 chưa nghiệm thu, DB20 chưa thấy bảng trên DB chung. |
+| DA/BE của Châu | KAN-281–285: 5 `In Review`; KAN-286/BE19, KAN-300/DA08b: `Idea` | BE18 có code trên nhánh tích hợp; dữ liệu crawl, giấy phép và Like/Dislike vẫn thiếu gate thật. |
+| QA của Hiền | KAN-287–288: `To Do`; KAN-289: `In Progress`; KAN-301: `Idea` | Test candidate trước đó không phải execution trên PR #49 và DB thật. |
+| Điều phối/carryover | KAN-261, KAN-296–299: 5 `Idea` | Chưa hoàn tất INT03/các việc chuyển từ Sprint 2. |
+
+**Gate hiện tại:** giữ PR #49 draft và không merge `main`. Cần baseline migration có kiểm toán từ schema hiện tại, giải quyết version trùng trên Git, thử D2/Like-Dislike cùng RLS/grant trên database biệt lập, rồi chạy smoke/E2E bằng API/JWT thật và QA theo AC. Việc tạo Supabase branch có chi phí riêng và cần xác nhận chi phí trước khi tạo. Quyết định PO D1–D5 và Like/Dislike/null giữ nguyên; không tự chuyển Jira hoặc khởi động Sprint 4.
+
 ## Kết luận
 
-**NOT READY FOR SPRINT 4.** Chưa có bản tích hợp trên `main`, chưa kiểm chứng migration trên database của dự án, chưa đối chiếu được toàn bộ issue Sprint 3 từ Jira, và D2–D5 mới được kiểm thử bằng fixture/loopback, chưa nghiệm thu với database thật. Không bấm Complete/Start Sprint. PO quyết định sau khi có bằng chứng nghiệm thu.
+**NOT READY FOR SPRINT 4.** Chưa có bản tích hợp trên `main`; đã đọc được database và 40 issue gắn nhãn Sprint3 trên Jira, nhưng migration history rỗng và D2/Like-Dislike chưa có trên DB chung. D2–D5 mới được kiểm thử bằng fixture/loopback, chưa nghiệm thu với API, JWT và database thật. Board KAN không hỗ trợ sprint API. Không bấm Complete/Start Sprint; PO quyết định sau khi có bằng chứng nghiệm thu.
 
-## Kiểm tra tiếp nối ngày 10/12/2026 (head `1338cdb`)
+## Nhật ký kiểm tra trước khi khôi phục kết nối (head `1338cdb`, đã lỗi thời)
 
 - Working tree sạch trên `huong/integration-sprint3-20261209`; PR #49 vẫn OPEN/draft, base `huong/sprint3`, merge status CLEAN. Tại head `1338cdb`, hai GitHub Actions `checks`, GitGuardian và hai Vercel deployment PASS; Supabase Preview SKIPPING. `main` trên GitHub vẫn là `b253f63522732e272ed6f059c64077a156dc0fe1`.
 - Kiểm kê GitHub hiện tại: #37–#49 đều OPEN; #38–#41 và #49 là draft. #42 có merge status UNSTABLE; các PR còn lại CLEAN theo API GitHub. CLEAN chỉ là khả năng merge kỹ thuật, không thay cho nghiệm thu. Không merge PR nào trong lượt kiểm tra này.
