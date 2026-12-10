@@ -21,7 +21,7 @@
 | QA của Hiền | KAN-287–288: `To Do`; KAN-289: `In Progress`; KAN-301: `Idea` | Test candidate trước đó không phải execution trên PR #49 và DB thật. |
 | Điều phối/carryover | KAN-261, KAN-296–299: 5 `Idea` | Chưa hoàn tất INT03/các việc chuyển từ Sprint 2. |
 
-**Gate hiện tại:** giữ PR #49 draft và không merge `main`. Cần baseline migration có kiểm toán từ schema hiện tại, giải quyết version trùng trên Git, hoàn thiện phần schema/RPC BE13 còn thiếu, thử D2/Like-Dislike cùng RLS/grant trên database biệt lập, rồi chạy smoke/E2E bằng API/JWT thật và QA theo AC. Việc tạo Supabase branch có chi phí riêng và cần xác nhận chi phí trước khi tạo. Quyết định PO D1–D5 và Like/Dislike/null giữ nguyên; không tự chuyển Jira hoặc khởi động Sprint 4. Đã ghi phát hiện/gate lên comment KAN-296, chưa chuyển trạng thái issue.
+**Gate hiện tại:** giữ PR #49 draft và không merge `main`. Cần baseline migration có kiểm toán từ schema hiện tại, giải quyết version trùng trên Git, hoàn thiện phần schema/RPC BE13 còn thiếu, thử D2/Like-Dislike cùng RLS/grant trên database biệt lập, rồi chạy smoke/E2E bằng API/JWT thật và QA theo AC. Việc tạo Supabase branch có chi phí riêng và cần xác nhận chi phí trước khi tạo. Quyết định PO D1–D5 và Like/Dislike/null giữ nguyên; không tự chuyển Jira hoặc khởi động Sprint 4. Đã ghi phát hiện/gate lên comment KAN-264, KAN-266, KAN-285, KAN-286 và KAN-296; chưa chuyển trạng thái issue.
 
 ## Kết luận
 
