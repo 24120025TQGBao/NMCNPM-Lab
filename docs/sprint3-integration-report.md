@@ -1,8 +1,18 @@
-# Báo cáo tích hợp và nghiệm thu Sprint 3 — 09/12/2026
+# Báo cáo tích hợp và nghiệm thu Sprint 3 — cập nhật 10/12/2026
 
 ## Kết luận
 
 **NOT READY FOR SPRINT 4.** Chưa có bản tích hợp trên `main`, chưa kiểm chứng migration trên database của dự án, chưa đối chiếu được toàn bộ issue Sprint 3 từ Jira, và D2–D5 mới được kiểm thử bằng fixture/loopback, chưa nghiệm thu với database thật. Không bấm Complete/Start Sprint. PO quyết định sau khi có bằng chứng nghiệm thu.
+
+## Kiểm tra tiếp nối ngày 10/12/2026 (head `1338cdb`)
+
+- Working tree sạch trên `huong/integration-sprint3-20261209`; PR #49 vẫn OPEN/draft, base `huong/sprint3`, merge status CLEAN. Tại head `1338cdb`, hai GitHub Actions `checks`, GitGuardian và hai Vercel deployment PASS; Supabase Preview SKIPPING. `main` trên GitHub vẫn là `b253f63522732e272ed6f059c64077a156dc0fe1`.
+- Kiểm kê GitHub hiện tại: #37–#49 đều OPEN; #38–#41 và #49 là draft. #42 có merge status UNSTABLE; các PR còn lại CLEAN theo API GitHub. CLEAN chỉ là khả năng merge kỹ thuật, không thay cho nghiệm thu. Không merge PR nào trong lượt kiểm tra này.
+- Atlassian plugin báo ENABLED/installed và kết nối Primary có `read:jira:agent-interface`, `search:jira:agent-interface`; tuy nhiên phiên này vẫn không cung cấp lệnh Atlassian trong `ALL_TOOLS`. Vì vậy chưa đọc được KAN-267, danh sách issue/subtask Sprint 3 hoặc backlog Sprint 4. Việc mở chat mới đã được thử và không giải quyết lỗi nạp công cụ; không yêu cầu người dùng cài lại plugin chỉ dựa trên triệu chứng này.
+- Supabase plugin báo ENABLED/installed; kết nối Primary có `projects:read`, `database:read`. Nhưng lời gọi `supabase.list_projects` trả MCP `-32001 Unknown tool`, trước cả bước kiểm tra project. Do đó chưa thể xác nhận quyền Administrator mới trên ref `zccymzcmljwqurdgfvul`, chưa thể đọc schema hay migration history qua MCP. Đây là lỗi công cụ khác với lỗi permission denied trước đó; tuyệt đối không dùng project khác. Các kết quả REST chỉ đọc ngày 09/12 phía dưới vẫn là bằng chứng cuối cùng về ref đúng, không suy diễn từ đó rằng migration đã được áp dụng.
+- So sánh nhánh `origin/db` với tích hợp: có bảy migration riêng trong `supabase/migrations`, bao gồm DB15/16/17; `202611300001_db17_community_security.sql` trên `origin/db` trùng version với `202611300001_profile_allergy_api.sql` trên nhánh tích hợp. Không đổi tên hay áp dụng migration khi chưa biết version nào đã được ghi vào `supabase_migrations.schema_migrations` của project thật. Hai SQL D2 và Like/Dislike tiếp tục ở `supabase/pending`; kiểm thử fixture đã có, chưa có kiểm thử trên PostgreSQL kết nối thật/preview. Cần lấy lịch sử remote, đối chiếu checksum/nội dung và thứ tự dependency, rồi mới tạo migration kế tiếp trên môi trường riêng.
+
+**Gate còn thiếu để merge `main`:** truy cập Supabase MCP hoặc kênh PostgreSQL chỉ đọc đến đúng ref, kiểm tra schema/migration/RLS/grants; chạy migration trên môi trường riêng và smoke/E2E với API thật; đọc toàn bộ Jira Sprint 3 để đối chiếu AC từng issue/subtask. PR #49 giữ draft cho đến khi có bằng chứng đó. Không tự đóng Sprint 3 hay bắt đầu Sprint 4.
 
 ## Tiếp tục tích hợp ngày 09/12/2026
 
@@ -20,7 +30,7 @@
 - Review #42: `sources.json` ghi `giay_phep: null`, báo cáo trong branch ghi 5 URL đã lưu nhưng không kiểm chứng được trên DB20 hiện tại; không merge crawler hoặc chạy crawl vào dữ liệu chung trước khi xác nhận nguồn/giấy phép và DB20.
 - Review QA draft: #38 có risk suite và ba TODO dị ứng từ nền cũ, cần cập nhật lên nhánh tích hợp; #39 là test plan/tài liệu, chưa có execution trên build mới; #40 có oracle `node --test` 6 PASS trên bản trích đọc từ branch nhưng chưa có dataset 10–15 món và DB19 để chạy live; #41 là chứng cứ một phần trên các candidate cũ, không phải nghiệm thu PR #49.
 - BE19: PGlite và route test xác nhận `parent_id` bình luận gốc/trả lời hợp lệ, trả danh sách phẳng và link chia sẻ từ `FRONTEND_URL`. FE dựng cây đến ba cấp, nhưng nút trả lời đang tắt mặc định ở production do migration chưa được xác minh; độ sâu tối đa vẫn là quyết định PO mở. Chưa có smoke test chia sẻ trên URL triển khai thật.
-- Atlassian plugin đã cài và tài khoản Primary đã cấp scope đọc Jira; bộ công cụ của cuộc chat này chưa nạp lệnh Atlassian (kiểm tra `ALL_TOOLS`), nên chưa đọc KAN-267, Sprint 3 hay backlog Sprint 4. Cần mở chat mới cùng workspace để nạp công cụ; không cập nhật Jira khi chưa có dữ liệu.
+- Atlassian plugin đã cài và tài khoản Primary đã cấp scope đọc Jira; bộ công cụ của cuộc chat ngày 09/12 chưa nạp lệnh Atlassian (kiểm tra `ALL_TOOLS`), nên chưa đọc KAN-267, Sprint 3 hay backlog Sprint 4. Kết quả kiểm tra lại ngày 10/12 ở phần đầu báo cáo; không cập nhật Jira khi chưa có dữ liệu.
 
 ## Phạm vi đã làm và bằng chứng
 
@@ -49,7 +59,7 @@ Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, 
 
 ## Database
 
-`origin/db` có DB15/16/17 và các migration `202611280003_profiles_allergies.sql`, `202611280004_community_foundation.sql`, `202611280005_allergy_queries.sql`, `202611300001_db17_community_security.sql`. Nền `huong/sprint3` có `202611300001_profile_allergy_api.sql`. Hai file cuối trùng version `202611300001`; chưa được giải quyết và không đổi tên file đã áp dụng khi chưa có lịch sử migration thật. Supabase plugin đã cài và tài khoản Primary có scope `projects:read`/`database:read`, nhưng kết nối MCP hiện chỉ liệt kê tổ chức/project `momo-scamdesk` và trả permission denied với ref dự án. Developer role trên dashboard người dùng chưa hiện qua OAuth này; cần kiểm tra/reconnect đúng tài khoản Supabase hoặc quyền tổ chức. Chưa xác nhận schema v2, RPC, RLS, grant, DB19/20 hoặc migration đã áp dụng trên môi trường triển khai. Không reset hay ghi database chung.
+`origin/db` có DB15/16/17 và các migration `202611280003_profiles_allergies.sql`, `202611280004_community_foundation.sql`, `202611280005_allergy_queries.sql`, `202611300001_db17_community_security.sql`. Nền `huong/sprint3` có `202611300001_profile_allergy_api.sql`. Hai file cuối trùng version `202611300001`; chưa được giải quyết và không đổi tên file đã áp dụng khi chưa có lịch sử migration thật. Ngày 09/12, Supabase MCP chỉ liệt kê project không thuộc dự án và trả permission denied với ref đúng; ngày 10/12, sau khi người dùng nâng quyền Administrator và mở chat mới, lời gọi MCP trả `Unknown tool` trước khi có thể kiểm tra quyền project. Chưa xác nhận schema v2, RPC, RLS, grant, DB19/20 hoặc migration đã áp dụng trên môi trường triển khai. Không reset hay ghi database chung.
 
 ## Khoảng cách contract và blocker
 
@@ -61,7 +71,7 @@ Branch FE `linh/sprint3-base`, `linh/fe13-profile`, `linh/fe14-allergy-filter`, 
 | D4 | #45 và frontend tìm kiếm đã ở nền tích hợp; test mock/loopback PASS cho bốn route, phân trang và request khách/thành viên. Cần kiểm chứng RLS, token và dữ liệu thật, đối chiếu QA. | #45, FE14, DB15/16 |
 | D5 | `GET /api/allergy-groups` và tên trong restrictions đã có trên nhánh PO03, chưa thử với database dự án. Đã thêm `unknown_allergy_ingredients` và cảnh báo FE trên nền tích hợp, chưa kiểm thử DB thật; UI không được tạo trang danh mục mới. | BE13/BE18, FE14 |
 | BE19 | PO đã chốt Like/Dislike/null; nhánh tích hợp đã sửa API/FE, SQL ở dạng nháp chờ migration history. | PO, #46 |
-| Jira | Plugin đã cài/kết nối với scope đọc Jira nhưng tool chưa có trong cuộc chat đang mở; web không đọc được KAN-267. Chưa xác định Sprint ID, issue, assignee, AC hay workflow. | Mở chat mới cùng workspace để nạp tool |
+| Jira | Plugin đã cài/kết nối với scope đọc Jira nhưng tool vẫn không có sau khi mở chat mới; web không đọc được KAN-267. Chưa xác định Sprint ID, issue, assignee, AC hay workflow. | Cần khôi phục khả năng gọi Atlassian MCP hoặc cung cấp bản xuất Jira chính thức. |
 | GitHub PR metadata | Đã cập nhật PR #37 bằng `gh`; connector 403 không còn chặn công việc GitHub. | PO03 |
 
 ## Ma trận Jira Sprint 3 (chưa đủ dữ liệu)
