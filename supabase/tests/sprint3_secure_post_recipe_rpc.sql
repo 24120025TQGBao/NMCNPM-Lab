@@ -14,9 +14,11 @@ SELECT ma_nl AS test_ingredient FROM public.nguyen_lieu ORDER BY ma_nl LIMIT 1 \
 SELECT set_config('test.uid', :'test_uid', true);
 SELECT set_config('test.dish', :'test_dish', true);
 SELECT set_config('test.ingredient', :'test_ingredient', true);
+SET LOCAL ROLE supabase_auth_admin;
 INSERT INTO auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at)
 VALUES (:'test_uid','00000000-0000-0000-0000-000000000000',
   'authenticated','authenticated','s3-secure-post@example.invalid','x',now(),now(),now());
+RESET ROLE;
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.nguoi_dung WHERE ma_nd=current_setting('test.uid')::uuid) THEN
     RAISE EXCEPTION 'Signup trigger did not create profile';
