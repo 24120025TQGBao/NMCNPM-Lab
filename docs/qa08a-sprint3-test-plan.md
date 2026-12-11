@@ -1,5 +1,7 @@
 # QA08a / KAN-301 — test plan nháp29/11/2026
 
+> Revision 11/12: [qa08a-pr49-revision-2026-12-11.md](qa08a-pr49-revision-2026-12-11.md) thay expected lịch sử bằng PO03 D1–D5 và fixed PR49 09928d5. Plan60 case đã có báo cáo QA08 từng case; không tự phê duyệt official AC.
+
 > Revision 09/12: [qa08a-contract-delta-2026-12-09.md](qa08a-contract-delta-2026-12-09.md) cập nhật FE14/BE19 đã có code, thêm C54–C60; tổng 60 case, còn chờ PO/AC review.
 
 > Revision 07/12: [qa08a-contract-delta-2026-12-07.md](qa08a-contract-delta-2026-12-07.md) bổ sung C48–C53 theo PR43/PR45 và thay các blocker cũ đã được gỡ. Tổng 53 case, vẫn cần PO/contract review.
