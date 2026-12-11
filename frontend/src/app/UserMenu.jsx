@@ -98,6 +98,7 @@ export default function UserMenu() {
                 )}
               </div>
               <hr className="my-1 border-border" />
+              <Link role="menuitem" to="/me/profile" className={itemClass}><User aria-hidden="true" size={18} strokeWidth={1.5} />{vi.account.profile}</Link>
               <Link role="menuitem" to="/saved" className={itemClass}><Bookmark aria-hidden="true" size={18} strokeWidth={1.5} />{vi.account.saved}</Link>
               <Link role="menuitem" to="/me/drafts" className={itemClass}><FilePen aria-hidden="true" size={18} strokeWidth={1.5} />{vi.account.drafts}</Link>
               {isAdmin && (
