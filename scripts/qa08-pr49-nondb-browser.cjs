@@ -67,6 +67,7 @@ async function contextFor(browser, width, session) {
     try {
       for (const width of [1440, 390]) {
         async function check(id, session, run) {
+          if (process.env.QA_ONLY_CASE && process.env.QA_ONLY_CASE !== id) return
           const context = await contextFor(browser, width, session)
           const page = await context.newPage(); page.setDefaultTimeout(15000)
           const observations = {}
@@ -76,7 +77,7 @@ async function contextFor(browser, width, session) {
           try {
             await run(page, observations)
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow')
-            if (id.startsWith('D5-') || id === 'post-signout-clears-reaction-without-reload') await page.screenshot({ path: path.join(output, `${engine}-${width}-${id}.png`), fullPage: true })
+            if (id.startsWith('D5-') || id.startsWith('logout-network-') || id === 'post-signout-clears-reaction-without-reload') await page.screenshot({ path: path.join(output, `${engine}-${width}-${id}.png`), fullPage: true })
             results.push({ id, engine, width, status: 'PASS', observations })
           }
           catch (error) { await page.screenshot({ path: path.join(output, `${engine}-${width}-${id}.png`), fullPage: true }).catch(() => {}); results.push({ id, engine, width, status: 'FAIL', reason: String(error.message).slice(0, 600), observations }) }
@@ -158,6 +159,19 @@ async function contextFor(browser, width, session) {
           }
           observations.verifiedSequence = ['dislike', 'like', null]
         })
+        await check('logout-network-error-feedback', fixture.session, async (page, observations) => {
+          await page.goto(uiBase + '/posts/' + fixture.postId, { waitUntil: 'networkidle' })
+          // Explicit transport fault injection on the owned local Auth endpoint.
+          // Business API responses and the database are not mocked.
+          await page.route('**/auth/v1/logout*', route => route.abort('failed'))
+          await page.locator('button[aria-haspopup="menu"]').click()
+          await page.getByRole('menuitem', { name: 'Đăng xuất', exact: true }).click()
+          const alert = page.getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' })
+          await alert.waitFor({ timeout: 4000 })
+          observations.faultInjection = 'Aborted only the local Auth logout transport'
+          observations.feedbackVisible = true
+          observations.stayedOnPost = new URL(page.url()).pathname === '/posts/' + fixture.postId
+        })
         if (engine === 'firefox' && width === 390) await check('post-signout-clears-reaction-without-reload', adminSession, async (page, observations) => {
           assert.equal((await call(`/api/posts/${fixture.postId}/reaction`, { session: adminSession, method: 'PUT', body: { value: 'like' } })).status, 200)
           await page.goto(uiBase + '/posts/' + fixture.postId, { waitUntil: 'networkidle' })
@@ -177,7 +191,7 @@ async function contextFor(browser, width, session) {
     } finally { await browser.close() }
   }
 })().catch(error => results.push({ id: 'local-diagnostic-setup', status: 'BLOCKED_ENVIRONMENT', reason: String(error.message).slice(0, 500) })).finally(() => {
-  const report = { checkedAt: new Date().toISOString(), sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), scope: 'Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; no hosted access', apiResults, results, runtimeErrors, networkDiagnostics }
+  const report = { checkedAt: new Date().toISOString(), sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), scope: 'Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; explicit local logout transport fault injection; no hosted access', selectedCase: process.env.QA_ONLY_CASE || null, apiResults, results, runtimeErrors, networkDiagnostics }
   report.summary = Object.fromEntries([...new Set(results.map(r => r.status))].map(s => [s, results.filter(r => r.status === s).length]))
   writeFileSync(path.join(output, 'results.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(JSON.stringify({ summary: report.summary, apiChecks: apiResults.length, runtimeErrors: runtimeErrors.length }))
