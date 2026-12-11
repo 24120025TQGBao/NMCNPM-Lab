@@ -45,7 +45,7 @@ Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của n
 
 ## 5. Mở rộng chip hoàn cảnh, vùng miền, tủ bếp — 21/11/2026
 
-Migration: [`202611210001_discovery_metadata.sql`](../supabase/migrations/202611210001_discovery_metadata.sql). Phụ thuộc nền BE07: migrations `202611110001`–`004`, gồm `app_private.active_user()` và `app_private.is_admin()`. Chỉ migration mới chạy lại được; không chạy lại toàn bộ `apply.sql` trên DB đã áp dụng nền.
+Migration: [`202611210001_discovery_metadata.sql`](../supabase/legacy-migrations/202611210001_discovery_metadata.sql). Phụ thuộc nền BE07: migrations `202611110001`–`004`, gồm `app_private.active_user()` và `app_private.is_admin()`. Chỉ migration mới chạy lại được; không chạy lại toàn bộ `apply.sql` trên DB đã áp dụng nền.
 
 | Bảng.cột | Kiểu / ràng buộc | Ý nghĩa / cách sử dụng |
 |---|---|---|
@@ -78,7 +78,7 @@ Chi tiết chạy và bằng chứng: [bàn giao TV1/TV4](discovery-metadata-han
 
 ## 6. Từ điển nguyên liệu chuẩn cho BE11 và DA04 — 21/11/2026
 
-Migration [`202611210002_ingredient_dictionary.sql`](../supabase/migrations/202611210002_ingredient_dictionary.sql) bổ sung chuẩn hóa NFC, khoảng trắng, chữ thường và bỏ dấu tiếng Việt bằng hàm immutable `normalize_ingredient_name(text)`. Cột sinh `nguyen_lieu.ten_khong_dau` có unique index; `ten_nl` là tên có dấu để hiển thị. Migration áp dụng sau nền DB10/BE07 và metadata `202611210001`.
+Migration [`202611210002_ingredient_dictionary.sql`](../supabase/legacy-migrations/202611210002_ingredient_dictionary.sql) bổ sung chuẩn hóa NFC, khoảng trắng, chữ thường và bỏ dấu tiếng Việt bằng hàm immutable `normalize_ingredient_name(text)`. Cột sinh `nguyen_lieu.ten_khong_dau` có unique index; `ten_nl` là tên có dấu để hiển thị. Migration áp dụng sau nền DB10/BE07 và metadata `202611210001`.
 
 `nguyen_lieu_dong_nghia(ten_goi, ten_khong_dau, ma_nl)` giữ cả tên chuẩn và tên gọi khác. Khóa chính `ten_khong_dau` bảo đảm mỗi tên gọi chỉ trỏ một ID. FK tới `nguyen_lieu` có ON DELETE CASCADE. Trigger tự đăng ký tên chuẩn khi tạo/đổi tên, giữ tên cũ như alias và chặn một alias trở thành nguyên liệu mới. Unique registry xử lý cả ghi đồng thời. Khách/thành viên đọc; admin ACTIVE biên tập; service role là backend tin cậy. Audit dữ liệu gốc nằm trong `app_private`, không công khai qua REST.
 

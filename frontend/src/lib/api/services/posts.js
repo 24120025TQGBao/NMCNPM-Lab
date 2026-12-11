@@ -12,7 +12,7 @@ export const posts = {
   async get(postId, { signal } = {}) {
     return mapPostDetail(unwrap(await get(`/posts/${id(postId)}`, { signal, mockable: true })))
   },
-  // POST /api/posts (cần đăng nhập). input: { dishId, title, content?, ingredients[{ingredientId|name, quantity, unit, toTaste}], steps[{content}], status? }
+  // POST /api/posts (cần đăng nhập). input: { dishId, title, content?, ingredients[{ingredientId|name, quantity, unit, toTaste, role}], steps[{content}], status? }
   async create(input, { signal } = {}) {
     return mapPostDetail(unwrap(await post('/posts', toCreatePostBody(input), { auth: true, signal, mockable: true })))
   },

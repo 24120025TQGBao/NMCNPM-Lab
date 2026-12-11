@@ -1,0 +1,927 @@
+{
+  "checkedAt": "2026-12-11T01:19:16.840Z",
+  "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+  "scope": "15 real reviewed dishes; public recipe inputs and local fixed backend + hosted GET match; no mutations",
+  "policy": "PO 10/12: unknown license may be NULL; not a QA failure or DA07/import acceptance",
+  "projectRef": "zccymzcmljwqurdgfvul",
+  "selectedIds": [
+    3,
+    5,
+    6,
+    24,
+    13,
+    1
+  ],
+  "pantry": false,
+  "inputRowCount": 122,
+  "httpStatus": 200,
+  "cases": [
+    {
+      "dishId": 21,
+      "recipeId": 13,
+      "ingredients": [
+        {
+          "id": 3,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 4,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 7,
+      "haveWeight": 5,
+      "expectedPercent": 71.43,
+      "expectedMissingIds": [
+        4
+      ],
+      "actualPercent": 71.43,
+      "actualMissingIds": [
+        4
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 22,
+      "recipeId": 14,
+      "ingredients": [
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 7,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 8,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 10,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 11,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 12,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 76,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 17,
+      "haveWeight": 4,
+      "expectedPercent": 23.53,
+      "expectedMissingIds": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        76
+      ],
+      "actualPercent": 23.53,
+      "actualMissingIds": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        76
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 23,
+      "recipeId": 15,
+      "ingredients": [
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 8,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 12,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 15,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 16,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 15,
+      "haveWeight": 4,
+      "expectedPercent": 26.67,
+      "expectedMissingIds": [
+        8,
+        9,
+        12,
+        15,
+        16,
+        17
+      ],
+      "actualPercent": 26.67,
+      "actualMissingIds": [
+        8,
+        9,
+        12,
+        15,
+        16,
+        17
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 24,
+      "recipeId": 16,
+      "ingredients": [
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 18,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 19,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 20,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 13,
+      "haveWeight": 3,
+      "expectedPercent": 23.08,
+      "expectedMissingIds": [
+        9,
+        17,
+        18,
+        19,
+        20
+      ],
+      "actualPercent": 23.08,
+      "actualMissingIds": [
+        9,
+        17,
+        18,
+        19,
+        20
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 25,
+      "recipeId": 17,
+      "ingredients": [
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 16,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 18,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 23,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 13,
+      "haveWeight": 3,
+      "expectedPercent": 23.08,
+      "expectedMissingIds": [
+        9,
+        16,
+        17,
+        18,
+        23
+      ],
+      "actualPercent": 23.08,
+      "actualMissingIds": [
+        9,
+        16,
+        17,
+        18,
+        23
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 26,
+      "recipeId": 18,
+      "ingredients": [
+        {
+          "id": 24,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 25,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 26,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 6,
+      "haveWeight": 2,
+      "expectedPercent": 33.33,
+      "expectedMissingIds": [
+        25,
+        26
+      ],
+      "actualPercent": 33.33,
+      "actualMissingIds": [
+        25,
+        26
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 27,
+      "recipeId": 19,
+      "ingredients": [
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 16,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 27,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 28,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 29,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 30,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 17,
+      "haveWeight": 3,
+      "expectedPercent": 17.65,
+      "expectedMissingIds": [
+        9,
+        16,
+        17,
+        27,
+        28,
+        29,
+        30
+      ],
+      "actualPercent": 17.65,
+      "actualMissingIds": [
+        9,
+        16,
+        17,
+        27,
+        28,
+        29,
+        30
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 28,
+      "recipeId": 20,
+      "ingredients": [
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 8,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 11,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 16,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 28,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 31,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 33,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 18,
+      "haveWeight": 2,
+      "expectedPercent": 11.11,
+      "expectedMissingIds": [
+        8,
+        9,
+        11,
+        16,
+        17,
+        28,
+        31,
+        33
+      ],
+      "actualPercent": 11.11,
+      "actualMissingIds": [
+        8,
+        9,
+        11,
+        16,
+        17,
+        28,
+        31,
+        33
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 29,
+      "recipeId": 21,
+      "ingredients": [
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 8,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 19,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 24,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 28,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 35,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 37,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 39,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 40,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 41,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 23,
+      "haveWeight": 4,
+      "expectedPercent": 17.39,
+      "expectedMissingIds": [
+        8,
+        9,
+        17,
+        19,
+        28,
+        35,
+        37,
+        39,
+        40,
+        41
+      ],
+      "actualPercent": 17.39,
+      "actualMissingIds": [
+        8,
+        9,
+        17,
+        19,
+        28,
+        35,
+        37,
+        39,
+        40,
+        41
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 30,
+      "recipeId": 22,
+      "ingredients": [
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 40,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 42,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 43,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 44,
+          "role": "SECONDARY"
+        }
+      ],
+      "totalWeight": 7,
+      "haveWeight": 1,
+      "expectedPercent": 14.29,
+      "expectedMissingIds": [
+        40,
+        42,
+        43,
+        44
+      ],
+      "actualPercent": 14.29,
+      "actualMissingIds": [
+        40,
+        42,
+        43,
+        44
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 31,
+      "recipeId": 23,
+      "ingredients": [
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 24,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 45,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 46,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 47,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 48,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 49,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 50,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 51,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 52,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 21,
+      "haveWeight": 5,
+      "expectedPercent": 23.81,
+      "expectedMissingIds": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "actualPercent": 23.81,
+      "actualMissingIds": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 32,
+      "recipeId": 24,
+      "ingredients": [
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 9,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 13,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 16,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 24,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 45,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 46,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 47,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 50,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 53,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 54,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 24,
+      "haveWeight": 6,
+      "expectedPercent": 25,
+      "expectedMissingIds": [
+        9,
+        16,
+        17,
+        45,
+        46,
+        47,
+        50,
+        53,
+        54
+      ],
+      "actualPercent": 25,
+      "actualMissingIds": [
+        9,
+        16,
+        17,
+        45,
+        46,
+        47,
+        50,
+        53,
+        54
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 33,
+      "recipeId": 25,
+      "ingredients": [
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 8,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 11,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 28,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 55,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 56,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 57,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 15,
+      "haveWeight": 3,
+      "expectedPercent": 20,
+      "expectedMissingIds": [
+        8,
+        11,
+        28,
+        55,
+        56,
+        57
+      ],
+      "actualPercent": 20,
+      "actualMissingIds": [
+        8,
+        11,
+        28,
+        55,
+        56,
+        57
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 34,
+      "recipeId": 26,
+      "ingredients": [
+        {
+          "id": 1,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 16,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 17,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 55,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 59,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 60,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 307,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 16,
+      "haveWeight": 4,
+      "expectedPercent": 25,
+      "expectedMissingIds": [
+        16,
+        17,
+        55,
+        59,
+        60,
+        307
+      ],
+      "actualPercent": 25,
+      "actualMissingIds": [
+        16,
+        17,
+        55,
+        59,
+        60,
+        307
+      ],
+      "errors": [],
+      "status": "PASS"
+    },
+    {
+      "dishId": 35,
+      "recipeId": 27,
+      "ingredients": [
+        {
+          "id": 5,
+          "role": "SECONDARY"
+        },
+        {
+          "id": 6,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 55,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 59,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 61,
+          "role": "PRIMARY"
+        },
+        {
+          "id": 62,
+          "role": "PRIMARY"
+        }
+      ],
+      "totalWeight": 11,
+      "haveWeight": 3,
+      "expectedPercent": 27.27,
+      "expectedMissingIds": [
+        55,
+        59,
+        61,
+        62
+      ],
+      "actualPercent": 27.27,
+      "actualMissingIds": [
+        55,
+        59,
+        61,
+        62
+      ],
+      "errors": [],
+      "status": "PASS"
+    }
+  ],
+  "summary": {
+    "PASS": 15
+  }
+}

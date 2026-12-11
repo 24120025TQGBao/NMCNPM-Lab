@@ -1,0 +1,55 @@
+{
+  "checkedAt": "2026-12-07T10:33:44.163Z",
+  "scope": "GET OpenAPI exposed metadata only; no private rows, writes or proof of physical DROP/RLS",
+  "httpStatus": 200,
+  "status": "READ",
+  "tables": {
+    "han_che_an_uong": {
+      "exposed": true,
+      "columns": [
+        "ma_han_che",
+        "ma_nd",
+        "loai_han_che",
+        "ma_nl",
+        "ma_nhom"
+      ]
+    },
+    "han_che_nguyen_lieu": {
+      "exposed": false,
+      "columns": []
+    },
+    "di_ung_ho_so": {
+      "exposed": false,
+      "columns": []
+    },
+    "ho_so_an_uong": {
+      "exposed": false,
+      "columns": []
+    },
+    "cam_xuc": {
+      "exposed": true,
+      "columns": [
+        "ma_nd",
+        "ma_bai",
+        "tao_luc"
+      ]
+    }
+  },
+  "rpcs": {
+    "match_dishes_v2": {
+      "exposed": true
+    },
+    "recipe_allergy_assessment": {
+      "exposed": true
+    },
+    "get_own_allergies": {
+      "exposed": false
+    },
+    "replace_own_allergies": {
+      "exposed": false
+    },
+    "update_own_profile": {
+      "exposed": false
+    }
+  }
+}

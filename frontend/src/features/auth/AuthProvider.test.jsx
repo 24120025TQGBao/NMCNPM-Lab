@@ -185,3 +185,37 @@ describe('Sprint 1 AuthProvider business rules', () => {
     expect(signal.aborted).toBe(true)
   })
 })
+
+describe('refreshProfile', () => {
+  it('reloads /api/me and updates the profile without changing status', async () => {
+    mocks.me.mockResolvedValueOnce(profile('A'))
+    mount()
+    await event('SIGNED_IN', session('A'))
+    await waitFor(() => expect(auth.status).toBe('member'))
+    mocks.me.mockResolvedValueOnce({ ...profile('A'), ten_hien_thi: 'Tên mới' })
+    await act(async () => { await auth.refreshProfile() })
+    expect(auth.status).toBe('member')
+    expect(auth.profile.ten_hien_thi).toBe('Tên mới')
+    expect(mocks.me).toHaveBeenCalledTimes(2)
+    expect(mocks.auth.signInWithPassword).not.toHaveBeenCalled()
+  })
+
+  it('keeps the old profile and rejects when the reload fails', async () => {
+    mocks.me.mockResolvedValueOnce(profile('A'))
+    mount()
+    await event('SIGNED_IN', session('A'))
+    await waitFor(() => expect(auth.status).toBe('member'))
+    mocks.me.mockRejectedValueOnce({ status: 500 })
+    await act(async () => { await expect(auth.refreshProfile()).rejects.toEqual({ status: 500 }) })
+    expect(auth.status).toBe('member')
+    expect(auth.profile).toEqual(profile('A'))
+  })
+
+  it('does nothing for a guest', async () => {
+    mount()
+    await event('INITIAL_SESSION', null)
+    await act(async () => { await auth.refreshProfile() })
+    expect(mocks.me).not.toHaveBeenCalled()
+  })
+})
+
