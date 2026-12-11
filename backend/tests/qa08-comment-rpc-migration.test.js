@@ -80,6 +80,7 @@ it.each(['different-post', 'hidden', 'missing'])('rejects a %s parent without in
   await db.exec('savepoint invalid_parent');
   await expect(comment(1, parent)).rejects.toThrow('ERR_INVALID_PARENT');
   await db.exec('rollback to savepoint invalid_parent');
+  await db.exec('reset role');
   expect((await db.query('select count(*)::int as n from binh_luan')).rows[0].n).toBe(1);
 });
 
