@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import MatchResultGroup from './MatchResultGroup'
@@ -29,6 +29,25 @@ function renderGroup(items) {
 }
 
 describe('MatchResultGroup', () => {
+  it.each([true, false])('shows only the data warning for ingredient status when totalCount is 0 (isIncomplete=%s)', (isIncomplete) => {
+    renderGroup([{ ...makeDish(18), haveCount: 0, totalCount: 0, matchRatio: 0, isIncomplete }])
+
+    const card = within(screen.getByRole('link', { name: /Món 18/ }))
+    expect(card.getByText('Chưa đủ dữ liệu thành phần để kết luận')).toBeInTheDocument()
+    expect(card.queryByText('Có 0/0 nguyên liệu')).not.toBeInTheDocument()
+    expect(card.queryByText('0% khớp')).not.toBeInTheDocument()
+    expect(card.queryByRole('progressbar')).not.toBeInTheDocument()
+  })
+
+  it('keeps the count and match progress for a dish with ingredients', () => {
+    renderGroup([makeDish(1, 1)])
+
+    const card = within(screen.getByRole('link', { name: /Món 1/ }))
+    expect(card.getByText('Có 1/2 nguyên liệu')).toBeInTheDocument()
+    expect(card.getByText('50% khớp')).toBeInTheDocument()
+    expect(card.getByRole('progressbar', { name: 'Mức khớp 50%' })).toHaveAttribute('aria-valuenow', '50')
+  })
+
   it('nhóm có 8 món: hiện 6 món và "Xem thêm (2)", bấm thì hiện đủ 8 (9.3 #11)', async () => {
     const user = userEvent.setup()
     renderGroup([1, 2, 3, 4, 5, 6, 7, 8].map((id) => makeDish(id)))

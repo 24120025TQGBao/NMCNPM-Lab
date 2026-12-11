@@ -180,7 +180,7 @@ Giao diện của FE10 (Bảo) đã có trong bản tích hợp: `/search`, `/di
 | `la_gia_vi_co_ban` cho muối, đường, dầu ăn, nước mắm, tiêu | 0/299 nguyên liệu: công tắc Tủ bếp vô tác dụng; số liệu mục 3 sẽ đổi khi nạp | DA04 / TV3 |
 | `vung_mien`, nguồn khẩu vị (`flavor`) | 0/72 món có vùng miền; `flavor` luôn `null` | DA04 / TV3 (Sprint 3) |
 | Công thức thiếu dữ liệu (ví dụ món 17, 81) | Nhãn "chưa đầy đủ" | DA04 (Châu) |
-| Hai file GRANT trùng: `supabase/migrations/202611220002_service_role_recipe_read.sql` (nhánh `db`) và `202611230001_service_role_grants.sql` (main) | Giữ cả hai trong bản tích hợp, cả hai đều có trong `apply.sql`, chạy lại vô hại | Bảo quyết định xóa một |
+| Hai file GRANT trùng: `supabase/legacy-migrations/202611220002_service_role_recipe_read.sql` (nhánh `db`) và `202611230001_service_role_grants.sql` (main) | Giữ cả hai trong bản tích hợp, cả hai đều có trong `apply.sql`, chạy lại vô hại | Bảo quyết định xóa một |
 | SQL BE09 (`supabase/202611220002_be09_catalog_read.sql`) nằm ngoài `supabase/migrations/` và `apply.sql`; nhánh `be09` còn xóa 4 dòng ghi chú đầu file | Chưa xử lý | Châu / Bảo |
 | PR cho BE11, BE08, BE12, KAN-257 (`linh/be10-q4-filter`) và `linh/db-grants` | Nội dung đã nằm trong `main` qua PR #32; PR #33 (`revert-32-linh/int02`) đang đề xuất revert PR #32 | Nhóm quyết định PR #33 |
 | Câu hỏi mở Q5 và chữ ký xác nhận contract (mục 7.12 của `api.md`) | Chưa có chữ ký TV2, TV3, TV4 | TV2, TV3, TV4 |
