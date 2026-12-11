@@ -1,0 +1,1038 @@
+{
+  "date": "2026-12-11",
+  "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+  "sourcePolicy": "Production code unchanged; QA08 adds tests and harness only. Proposed migration fix is a separate branch and not counted as repaired on this fixed head.",
+  "productSourceDiff": "",
+  "backend": {
+    "numTotalTests": 457,
+    "numPassedTests": 457,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "nodeTests": {
+    "total": 10,
+    "passed": 10,
+    "command": "node --test backend/src/dishes.test.js"
+  },
+  "frontendInitial": {
+    "numTotalTests": 516,
+    "numPassedTests": 512,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "success": false
+  },
+  "frontendFormRecheck": {
+    "numTotalTests": 13,
+    "numPassedTests": 13,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "frontendUniqueWithPassingEvidence": 516,
+  "frontendNote": "Initial full run512 PASS/4FAIL in one file; entire affected file13/13PASS rechecked without edits/timeout changes. Do not add13 to516 or claim the first full run green.",
+  "supplemental": {
+    "numTotalTests": 11,
+    "numPassedTests": 11,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true,
+    "newTests": 4,
+    "repeatedExistingTests": 7
+  },
+  "qa07": {
+    "checkedAt": "2026-12-11T01:19:16.840Z",
+    "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+    "scope": "15 real reviewed dishes; public recipe inputs and local fixed backend + hosted GET match; no mutations",
+    "policy": "PO 10/12: unknown license may be NULL; not a QA failure or DA07/import acceptance",
+    "projectRef": "zccymzcmljwqurdgfvul",
+    "selectedIds": [
+      3,
+      5,
+      6,
+      24,
+      13,
+      1
+    ],
+    "pantry": false,
+    "inputRowCount": 122,
+    "httpStatus": 200,
+    "summary": {
+      "PASS": 15
+    }
+  },
+  "qa09": {
+    "numTotalTests": 69,
+    "numPassedTests": 69,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "readonlyAllergy": {
+    "checkedAt": "2026-12-11T01:26:48.597Z",
+    "sourceSha": "c638c9cd06f42261b4243e34c88dc0e9b5829115",
+    "scope": "Local merged source + real Supabase, public GET requests only; not full authenticated integration acceptance",
+    "results": [
+      {
+        "id": "guest-admin-list",
+        "url": "/api/admin/reports",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "suggestions-invalid-group",
+        "url": "/api/suggestions?limit=2&allergy_group_ids=0",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "suggestions-invalid-token",
+        "url": "/api/suggestions?limit=2",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "suggestions-guest-data",
+        "url": "/api/suggestions?limit=2",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "count": 2,
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "suggestions-guest-allergy-data",
+        "url": "/api/suggestions?limit=2&allergy_group_ids=1",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "count": 2,
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "suggestions-unknown-group",
+        "url": "/api/suggestions?limit=2&allergy_group_ids=9007199254740991",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "match-invalid-group",
+        "url": "/api/dishes/match?ingredients=122&pantry=false&allergy_group_ids=0",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "match-invalid-token",
+        "url": "/api/dishes/match?ingredients=122&pantry=false",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "match-guest-data",
+        "url": "/api/dishes/match?ingredients=122&pantry=false",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "count": 3,
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "match-guest-allergy-data",
+        "url": "/api/dishes/match?ingredients=122&pantry=false&allergy_group_ids=1",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "count": 1,
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "match-unknown-group",
+        "url": "/api/dishes/match?ingredients=122&pantry=false&allergy_group_ids=9007199254740991",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      }
+    ],
+    "summary": {
+      "PASS": 11
+    }
+  },
+  "readonlyPublic": {
+    "checkedAt": "2026-12-11T01:26:40.612Z",
+    "sourceSha": "c638c9cd06f42261b4243e34c88dc0e9b5829115",
+    "scope": "Public GET only on local source + real Supabase; no mutations or authenticated acceptance",
+    "results": [
+      {
+        "id": "allergy-group-options",
+        "url": "/api/allergy-groups",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-profile",
+        "url": "/api/me/profile",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-allergies",
+        "url": "/api/me/allergies",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-feed-counts",
+        "url": "/api/posts?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-detail-counts",
+        "url": "/api/posts/7",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "detail-invalid-token",
+        "url": "/api/posts/7",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-comments-parent",
+        "url": "/api/posts/7/comments?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 500,
+        "status": "BLOCKED_SCHEMA",
+        "errorCode": "INTERNAL_ERROR",
+        "databaseDiagnosticCodes": [
+          "PGRST202"
+        ]
+      },
+      {
+        "id": "catalog-invalid-group",
+        "url": "/api/dishes?limit=1&allergy_group_ids=0",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "catalog-invalid-token",
+        "url": "/api/dishes?limit=1",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      }
+    ],
+    "summary": {
+      "PASS": 6,
+      "FAIL": 2,
+      "BLOCKED_SCHEMA": 1
+    }
+  },
+  "categories": {
+    "checkedAt": "2026-12-11T01:37:32.231Z",
+    "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+    "method": "GET",
+    "path": "/api/dishes/categories",
+    "expected": 200,
+    "httpStatus": 500,
+    "errorCode": "INTERNAL_ERROR",
+    "diagnosticCodes": [
+      "42501"
+    ],
+    "scope": "Read-only hosted category lookup; no DDL/grants applied"
+  },
+  "browser": {
+    "checkedAt": "2026-12-11T01:27:00.600Z",
+    "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+    "scope": "Actual production bundle, mock flags false, real public GET Supabase; guest browsers only, not authenticated E2E",
+    "results": [
+      {
+        "id": "home-public-layout",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "search-public-real-api",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "allergy-real-api-and-session",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "community-public-real-api",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/posts/new",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/me/profile",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/admin/reports",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "home-public-layout",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "search-public-real-api",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "allergy-real-api-and-session",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "community-public-real-api",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/posts/new",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/me/profile",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/admin/reports",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "home-public-layout",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "search-public-real-api",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "allergy-real-api-and-session",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "community-public-real-api",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/posts/new",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/me/profile",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/admin/reports",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS"
+      },
+      {
+        "id": "home-public-layout",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "search-public-real-api",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "allergy-real-api-and-session",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "community-public-real-api",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/posts/new",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/me/profile",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS"
+      },
+      {
+        "id": "guest-guard-/admin/reports",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS"
+      }
+    ],
+    "attemptedWrites": [],
+    "runtimeErrors": [],
+    "summary": {
+      "PASS": 28
+    }
+  },
+  "activeCommentDefinitions": [
+    {
+      "migration": "202612100001_hosted_baseline.sql",
+      "function": "create_post_comment",
+      "arguments": "p_post_id bigint, p_content text"
+    }
+  ],
+  "newCommentFix": {
+    "branch": "hien/QA08-PR49-comments-rpc-fix",
+    "sha": "b8711a8",
+    "tests": {
+      "numTotalTests": 8,
+      "numPassedTests": 8,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "success": true
+    },
+    "sharedDBApplied": false,
+    "notPartOfFixedSource": true
+  },
+  "lint": {
+    "backendErrors": 0,
+    "frontendErrors": 0,
+    "frontendInheritedWarnings": 4
+  },
+  "syntaxFixedFiles": 75,
+  "build": {
+    "status": "PASS",
+    "VITE_USE_MOCK": "false",
+    "VITE_USE_MOCK_API": "false",
+    "VITE_API_URL": "same origin",
+    "mainChunkKB": 716.84
+  },
+  "fixedHeadRemote": {
+    "checkedDate": "2026-12-11",
+    "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+    "pull": {
+      "number": 49,
+      "title": "[Integration] Sprint 3 D2–D5, FE/BE và Like/Dislike",
+      "state": "open",
+      "draft": true,
+      "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/pull/49"
+    },
+    "head": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+    "base": "huong/sprint3",
+    "runs": [
+      {
+        "id": 48579913849,
+        "head_sha": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48579913849"
+      },
+      {
+        "id": 48578546456,
+        "head_sha": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48578546456"
+      },
+      {
+        "id": 48578528093,
+        "head_sha": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48578528093"
+      }
+    ]
+  },
+  "testInventory": [
+    {
+      "group": "backend-fixed",
+      "file": "tests/allergy-groups.test.js",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/allergy.test.js",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/be09.test.js",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/dishes-allergy.test.js",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/dishes-match.test.js",
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/ingredients.test.js",
+      "passed": 28,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/me.test.js",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/moderation-database.test.js",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/moderation.test.js",
+      "passed": 32,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/post-interactions-database.test.js",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/post-interactions-read-reply.test.js",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/post-interactions.test.js",
+      "passed": 42,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/posts.test.js",
+      "passed": 53,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/profile-database.test.js",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/profile.test.js",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/requireAdmin.test.js",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/scaffold.test.js",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/sprint1-database.test.js",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/sprint1-flow.test.js",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/suggestions.test.js",
+      "passed": 62,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/suggestNext.test.js",
+      "passed": 34,
+      "failed": 0
+    },
+    {
+      "group": "backend-fixed",
+      "file": "tests/tagCodes.test.js",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/api/adapters.test.js",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/api/allergyParams.test.js",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/api/ingredientEnhancementsApi.test.js",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/api/suggestAdaptersMockGate.test.js",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/app/UserMenu.profileLink.test.jsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/app/UserMenu.test.jsx",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/clipboard.test.js",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/config.test.js",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/redirect.test.js",
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/mocks/dishMatch.mock.test.js",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/pages/CatalogFlow.test.jsx",
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/pages/SearchAllergy.test.jsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/pages/SuggestPage.test.jsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/admin/AdminReportsPage.test.jsx",
+      "passed": 28,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/allergy/AllergyFilter.test.jsx",
+      "passed": 27,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/allergy/guestAllergyStorage.test.js",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/allergy/Unauthorized401.test.jsx",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/auth/authErrors.test.js",
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/auth/AuthForm.test.jsx",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/auth/AuthProvider.test.jsx",
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/auth/guards.test.jsx",
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/auth/useRequireMember.test.jsx",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/auth/validation.test.js",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/community/CommunityPage.test.jsx",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/ingredient-match/groupMatchResults.test.js",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/ingredient-match/IngredientMatchTab.test.jsx",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/ingredient-match/useIngredientSearch.test.jsx",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/posts/CommentsSection.test.jsx",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/posts/commentTree.test.js",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/posts/CreatePostPage.test.jsx",
+      "passed": 9,
+      "failed": 4
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/posts/PostCard.counts.test.jsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/posts/PostDetailPage.test.jsx",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/posts/postFormValidation.test.js",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/posts/PostInteractions.test.jsx",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/profile/noIngredientsApi.test.jsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/profile/profileChangedClearsSuggestions.test.jsx",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/profile/ProfilePage.test.jsx",
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/profile/profileValidation.test.js",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/client.test.js",
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/errors.test.js",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/mappers.test.js",
+      "passed": 29,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/mockGate.test.js",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/suggest/sessionReducer.test.js",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/suggest/SuggestSessionContext.test.jsx",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/suggest/useDishSuggestions.test.jsx",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/ingredient-match/components/MatchResultGroup.test.jsx",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/ingredient-match/components/MatchResults.test.jsx",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/ingredient-match/enhancements/enhancements.test.jsx",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/ingredient-match/enhancements/IngredientEnhancements.integration.test.jsx",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/mock/mock.test.js",
+      "passed": 41,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/services/dishes-allergy.test.js",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/services/ingredients.test.js",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/services/interactions.test.js",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/lib/api/services/me.test.js",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "group": "frontend-initial",
+      "file": "src/features/suggest/components/ContextChips.test.jsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "group": "frontend-form-recheck",
+      "file": "src/features/posts/CreatePostPage.test.jsx",
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "group": "QA08-supplemental",
+      "file": "tests/moderation-database.test.js",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "group": "QA08-supplemental",
+      "file": "tests/qa08-pr49-canonical-profile.test.js",
+      "passed": 3,
+      "failed": 0
+    }
+  ],
+  "caseSummary": {
+    "PASS_AUTO": 46,
+    "PARTIAL": 4,
+    "REUSED_PASS": 4,
+    "FAIL_RELEASE": 6
+  },
+  "noActions": [
+    "No shared DB mutation/migration",
+    "No repeated backup/restore rehearsal",
+    "No Jira status/assignee changes",
+    "No push/merge"
+  ]
+}

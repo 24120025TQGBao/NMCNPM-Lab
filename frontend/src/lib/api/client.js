@@ -33,15 +33,16 @@ async function parseJson(response) {
   return response.json().catch(() => null)
 }
 
-// request(method, path, { query, body, auth, signal, mockable })
+// request(method, path, { query, body, auth, optionalAuth, signal, mockable })
 //  - auth: true thì gắn Authorization: Bearer <token>; chưa đăng nhập thì ném ApiError 401 mà không gọi mạng.
+//  - optionalAuth: khách vẫn gọi được; nếu có session thì gửi token, giữ nguyên lỗi 401 từ API.
 //  - mockable: true thì khi (DEV và VITE_USE_MOCK === 'true') request đi qua bộ giả lập thay vì mạng.
 //    Dùng cho endpoint cần mock trong dev. `dishes.list` và `me` luôn gọi API thật;
 //    luồng tra cứu dùng `dishes.search` để có thể chạy độc lập khi BE09 chưa sẵn sàng.
 // Trả về phần thân JSON của phản hồi thành công ({ data, meta } theo contract, hoặc dạng cũ của main).
 // Ném ApiError cho mọi lỗi; AbortError được ném nguyên vẹn để nơi gọi kiểm tra signal.aborted.
-export async function request(method, path, { query, body, auth = false, signal, mockable = false } = {}) {
-  const session = auth || mockable ? await currentSession() : null
+export async function request(method, path, { query, body, auth = false, optionalAuth = false, signal, mockable = false } = {}) {
+  const session = auth || optionalAuth || mockable ? await currentSession() : null
   if (auth && !session?.access_token) {
     throw parseApiError(401, { error: { code: 'UNAUTHORIZED', message: '' } })
   }
@@ -60,7 +61,7 @@ export async function request(method, path, { query, body, auth = false, signal,
   } else {
     const headers = {}
     if (body !== undefined) headers['Content-Type'] = 'application/json'
-    if (auth) headers.Authorization = `Bearer ${session.access_token}`
+    if ((auth || optionalAuth) && session?.access_token) headers.Authorization = `Bearer ${session.access_token}`
     let response
     try {
       response = await fetch(buildUrl(path, query), {

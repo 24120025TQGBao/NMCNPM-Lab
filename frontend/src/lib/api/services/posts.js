@@ -10,7 +10,7 @@ export const posts = {
   },
   // GET /api/posts/:id. Bài không tồn tại/bị ẩn/bị xóa: ApiError 404.
   async get(postId, { signal } = {}) {
-    return mapPostDetail(unwrap(await get(`/posts/${id(postId)}`, { signal, mockable: true })))
+    return mapPostDetail(unwrap(await get(`/posts/${id(postId)}`, { optionalAuth: true, signal, mockable: true })))
   },
   // POST /api/posts (cần đăng nhập). input: { dishId, title, content?, ingredients[{ingredientId|name, quantity, unit, toTaste, role}], steps[{content}], status? }
   async create(input, { signal } = {}) {

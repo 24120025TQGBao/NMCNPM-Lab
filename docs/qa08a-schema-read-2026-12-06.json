@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-06",
+  "scope": "GET /rest/v1/ OpenAPI metadata only; no record data or writes; metadata absence does not prove a table was physically dropped",
+  "httpStatus": 200,
+  "status": "READ",
+  "tables": {
+    "han_che_an_uong": {
+      "exposed": true,
+      "columns": [
+        "ma_han_che",
+        "ma_nd",
+        "loai_han_che",
+        "ma_nl",
+        "ma_nhom"
+      ]
+    },
+    "han_che_nguyen_lieu": {
+      "exposed": false,
+      "columns": []
+    },
+    "di_ung_ho_so": {
+      "exposed": false,
+      "columns": []
+    },
+    "ho_so_an_uong": {
+      "exposed": false,
+      "columns": []
+    },
+    "cam_xuc": {
+      "exposed": true,
+      "columns": [
+        "ma_nd",
+        "ma_bai",
+        "tao_luc"
+      ]
+    },
+    "nguoi_dung": {
+      "exposed": true,
+      "columns": [
+        "ma_nd",
+        "ten_hien_thi",
+        "anh_dai_dien",
+        "vai_tro",
+        "trang_thai",
+        "tao_luc"
+      ]
+    },
+    "mon_an": {
+      "exposed": true,
+      "columns": [
+        "ma_mon",
+        "ten_mon",
+        "mo_ta_ngan",
+        "hinh_anh",
+        "trang_thai",
+        "vung_mien",
+        "nguon",
+        "url_nguon",
+        "giay_phep",
+        "ngay_thu_thap",
+        "trang_thai_du_lieu"
+      ]
+    },
+    "nguyen_lieu": {
+      "exposed": true,
+      "columns": [
+        "ma_nl",
+        "ten_nl",
+        "la_gia_vi_co_ban",
+        "ten_khong_dau"
+      ]
+    }
+  }
+}

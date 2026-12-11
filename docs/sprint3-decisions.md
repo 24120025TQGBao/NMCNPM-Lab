@@ -1,6 +1,6 @@
 # Quyết định về sản phẩm và hệ thống (Sprint 3)
 
-**Người ghi:** Nguyễn Lưu Hương (TV1) | **Cập nhật:** 27/11/2026
+**Người ghi:** Nguyễn Lưu Hương (TV1) | **Cập nhật:** 09/12/2026
 **Mục đích:** ghi lại các quyết định về chức năng, dữ liệu và phân quyền của web "Hôm nay ăn gì?" để mọi người làm theo cùng một cách hiểu. Ai thấy việc mình đang làm khác file này thì báo lại trước khi code.
 
 | Ký hiệu | Ý nghĩa |
@@ -136,3 +136,19 @@ Chưa có bảng hoặc tên nào được chốt trong repo.
 | 1 | Cột chi tiết của các nhóm ở mục 6 | Người phụ trách database | ⛔ |
 | 2 | Tên bảng dữ liệu thô và cách đang lưu dữ liệu thô (mục 7) | Người thu thập dữ liệu, người phụ trách database | ⛔ |
 | 3 | Giới hạn độ sâu bình luận (mục 4) | Cả nhóm | 🟡 |
+
+---
+
+## 9. Quyết định PO03 D1–D5 ngày 09/12/2026 ✅
+
+Các quyết định dưới đây là contract đích. Trạng thái code thực tế được theo dõi ở [API contract mục 8](api.md#8-sprint-3--hồ-sơ-phân-quyền-kiểm-duyệt-đăng-bài-bình-luận-và-lọc-dị-ứng) và báo cáo tích hợp; dấu ✅ chỉ có nghĩa nghiệp vụ đã chốt.
+
+| Quyết định | Nội dung đã chốt |
+|---|---|
+| D1 | Production gọi API thật. Mock chỉ bật tường minh trong development; API lỗi không fallback mock. Đồng bộ mọi adapter gợi ý, đối sánh, nguyên liệu và lớp API chung. |
+| D2 | Admin xác nhận vi phạm thì ẩn nội dung và xử lý mọi báo cáo `PENDING` cùng loại đích và ID trong một giao dịch, lưu người/thời điểm/lý do từng báo cáo. Giữ nguyên quyết định cũ, xử lý được đích đã ẩn; `DISMISSED` chỉ đổi một báo cáo. Hai admin không được ghi đè nhau. Báo cáo đã xử lý trả `409 REPORT_ALREADY_PROCESSED`. Frontend tải lại danh sách, tổng số và phân trang. |
+| D3 | Report admin có `target_author_id` là tác giả POST/COMMENT, kể cả nội dung đã ẩn hoặc báo cáo đã xử lý; không xác định được thì `null` và vô hiệu hóa thao tác khóa. Khóa/mở khóa độc lập với xử lý báo cáo, không tự khóa; giữ quyền admin, chống tự khóa và đồng bộ Supabase Auth. |
+| D4 | Lọc dị ứng trên suggestions, dishes/match, dishes và dishes/search nếu được dùng. Khách chọn tạm trong `sessionStorage`; thành viên dùng hồ sơ của mình qua token xác minh, không gửi `user_id`. Token sai trả lỗi xác thực. Giữ `allergy_group_ids` và validation contract. Loại công thức xung đột trước xếp hạng/phân trang, đánh giá từng công thức riêng, cảnh báo nguyên liệu chưa rõ, không khẳng định an toàn; giữ PRIMARY, trọng số, quy tắc thiếu dữ liệu và ưu tiên dataset khi bằng điểm. |
+| D5 | Không tạo trang danh mục dị ứng riêng. Bộ lọc nằm trên thanh tìm kiếm/bộ lọc hiện có. `GET /api/allergy-groups` đọc danh mục chung từ database. GET/PUT `/api/me/allergies` trả thêm tên nguyên liệu nhưng PUT không nhận tên. Kết quả lọc giữ `unknown_allergy_ingredient_ids` và thêm `unknown_allergy_ingredients` gồm ID và tên từ database. |
+
+Những dòng ở mục 8 về schema, bảng dữ liệu thô và độ sâu bình luận vẫn là việc mở riêng; D1–D5 không tự chốt chúng.

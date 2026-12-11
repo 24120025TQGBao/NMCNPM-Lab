@@ -38,8 +38,9 @@ beforeAll(async () => {
     '202611110002_access.sql',
     '202611110003_moderation.sql'
   ]) {
-    await runSqlFile(`migrations/${file}`);
+    await runSqlFile(`legacy-migrations/${file}`);
   }
+  await runSqlFile('migrations/202612100003_resolve_reports.sql');
   await db.query('insert into auth.users(id) values ($1), ($2)', [MEMBER, ADMIN]);
   await db.query(`insert into nguoi_dung (ma_nd, ten_hien_thi, vai_tro)
     values ($1, 'Member', 'USER'), ($2, 'Admin', 'ADMIN')`, [MEMBER, ADMIN]);
@@ -101,4 +102,51 @@ it('rejects locking the caller’s own admin account under the existing SQL rule
   await authenticateAs(ADMIN);
   await expect(db.query("select public.set_account_state(auth.uid(), 'LOCKED', 'Reason')"))
     .rejects.toMatchObject({ code: '22023' });
+});
+
+it('resolves all pending reports for one target, preserves older decisions and accepts a hidden target', async () => {
+  await authenticateAs(MEMBER);
+  const { rows: [first] } = await db.query("insert into bao_cao(ma_nguoi_bao_cao,ma_bai,ly_do) values (auth.uid(),51,'First') returning ma_bao_cao");
+  await authenticateAs(ADMIN);
+  const { rows: [second] } = await db.query("insert into bao_cao(ma_nguoi_bao_cao,ma_bai,ly_do) values (auth.uid(),51,'Second') returning ma_bao_cao");
+  await authenticateAs(ADMIN);
+  await db.query('select public.resolve_report($1,$2,$3)', [first.ma_bao_cao, 'RESOLVED', 'Violation']);
+  const { rows } = await db.query('select trang_thai,ma_nguoi_xu_ly,ly_do_xu_ly from bao_cao where ma_bao_cao in ($1,$2) order by ma_bao_cao', [first.ma_bao_cao, second.ma_bao_cao]);
+  expect(rows).toEqual(Array.from({ length: 2 }, () => ({ trang_thai: 'RESOLVED', ma_nguoi_xu_ly: ADMIN, ly_do_xu_ly: 'Violation' })));
+  const { rows: [target] } = await db.query('select trang_thai from bai_dang where ma_bai=51');
+  expect(target.trang_thai).toBe('HIDDEN');
+  await db.exec('savepoint conflict_check');
+  await expect(db.query('select public.resolve_report($1,$2,$3)', [second.ma_bao_cao, 'DISMISSED', 'Overwrite']))
+    .rejects.toMatchObject({ code: 'P0001' });
+  await db.exec('rollback to savepoint conflict_check');
+});
+
+it('dismisses only the selected report', async () => {
+  await authenticateAs(MEMBER);
+  const { rows: [first] } = await db.query("insert into bao_cao(ma_nguoi_bao_cao,ma_bai,ly_do) values (auth.uid(),51,'First') returning ma_bao_cao");
+  await authenticateAs(ADMIN);
+  const { rows: [second] } = await db.query("insert into bao_cao(ma_nguoi_bao_cao,ma_bai,ly_do) values (auth.uid(),51,'Second') returning ma_bao_cao");
+  await authenticateAs(ADMIN);
+  await db.query('select public.resolve_report($1,$2,$3)', [first.ma_bao_cao, 'DISMISSED', 'Not violation']);
+  const { rows } = await db.query('select ma_bao_cao,trang_thai from bao_cao where ma_bao_cao in ($1,$2) order by ma_bao_cao', [first.ma_bao_cao, second.ma_bao_cao]);
+  expect(rows).toEqual([{ ma_bao_cao: first.ma_bao_cao, trang_thai: 'DISMISSED' }, { ma_bao_cao: second.ma_bao_cao, trang_thai: 'PENDING' }]);
+});
+
+it('C21 rolls back hiding and every report update when audit insertion fails', async () => {
+  await authenticateAs(MEMBER);
+  const { rows: [report] } = await db.query("insert into bao_cao(ma_nguoi_bao_cao,ma_bai,ly_do) values (auth.uid(),51,'Atomicity') returning ma_bao_cao");
+  await db.exec('reset role');
+  await db.exec(`create function public.qa08_reject_audit() returns trigger language plpgsql as $$
+    begin raise exception 'QA08 synthetic audit failure'; end $$;
+    create trigger qa08_reject_audit before insert on public.nhat_ky_kiem_duyet
+    for each row execute function public.qa08_reject_audit();`);
+  await authenticateAs(ADMIN);
+  await db.exec('savepoint audit_failure');
+  await expect(db.query('select public.resolve_report($1,$2,$3)', [report.ma_bao_cao, 'RESOLVED', 'Violation']))
+    .rejects.toThrow('QA08 synthetic audit failure');
+  await db.exec('rollback to savepoint audit_failure');
+  expect((await db.query('select trang_thai from bai_dang where ma_bai=51')).rows).toEqual([{ trang_thai: 'PUBLIC' }]);
+  expect((await db.query('select trang_thai,ma_nguoi_xu_ly from bao_cao where ma_bao_cao=$1', [report.ma_bao_cao])).rows)
+    .toEqual([{ trang_thai: 'PENDING', ma_nguoi_xu_ly: null }]);
+  expect(await auditFor('bao_cao', report.ma_bao_cao)).toEqual([]);
 });

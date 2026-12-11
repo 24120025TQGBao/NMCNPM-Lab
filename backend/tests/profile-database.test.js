@@ -35,10 +35,10 @@ beforeAll(async () => {
   db = await PGlite.create();
   for (const path of [
     '../../supabase/tests/fixture.sql',
-    '../../supabase/migrations/202611110001_integrity.sql',
-    '../../supabase/migrations/202611110002_access.sql',
+    '../../supabase/legacy-migrations/202611110001_integrity.sql',
+    '../../supabase/legacy-migrations/202611110002_access.sql',
     './fixtures/profile-allergy-schema.sql',
-    '../../supabase/migrations/202611300001_profile_allergy_api.sql'
+    '../../supabase/legacy-migrations/202611300001_profile_allergy_api.sql'
   ]) await runSqlFile(path);
 
   await db.query('insert into auth.users(id) values ($1), ($2), ($3)', [OWNER, OTHER, LOCKED]);

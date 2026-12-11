@@ -1,0 +1,1770 @@
+{
+  "date": "2026-12-11",
+  "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+  "caseCount": 60,
+  "summary": {
+    "PASS_AUTO": 46,
+    "PASS_LOCAL": 10,
+    "REUSED_PASS": 4
+  },
+  "method": "46 cases automatic coverage,10 cases additionally confirmed local real API/UI,4 owner evidence reused; no FAIL/PARTIAL in this local integration scope. Hosted/rollout gates remain separate.",
+  "cases": [
+    {
+      "id": "C01",
+      "scenario": "GET /api/me",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401 UNAUTHORIZED;200 profile with vai_tro;403 FORBIDDEN locked;409 missing",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "scenario": "GET /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 data has display_name/avatar_url/dietary_notes; no other user's data",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "scenario": "PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 persisted trimmed values",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "scenario": "PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 clears both values",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "scenario": "PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Thiếu field, sai URL/notes, role/status lạ →400; user_id ngoài cùng bị bỏ qua, owner lấy từ JWT.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "scenario": "GET/PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403/409 respectively;500 mapped internal failure",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "scenario": "GET /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 data contains allergy_group_ids and ingredient_restrictions",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "scenario": "PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 replaces both lists atomically for caller",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "scenario": "PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 clears caller lists; other owner unchanged",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "scenario": "PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400; prior lists preserved",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "scenario": "GET/PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403/409; DB internal500 sanitized",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "scenario": "Profile routes + direct RLS",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "No cross-user access; JWT identity governs. HTTP paths have no client user ID",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "201 data{id,target_type,target_id,status:PENDING}; actor from JWT",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "409 REPORT_ALREADY_EXISTS; one effective report",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400 VALIDATION_ERROR (strict-body behavior checked against schema)",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "404 NOT_FOUND, no inserted report",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403; no write",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "scenario": "PUT /api/admin/reports/:id/resolution",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "D2: RESOLVED ẩn đích và xử lý mọi PENDING cùng target trong một giao dịch; giữ quyết định cũ và audit.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 statusDISMISSED; content remains visible; audit",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C20",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Guest401, USER/locked ADMIN403, ID không tồn tại404, body/params400; report đã xử lý409 REPORT_ALREADY_PROCESSED.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C21",
+      "scenario": "same + SQL fixture",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "No partial update;500 sanitized, rollback",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C22",
+      "scenario": "PUT /api/admin/users/:id/status",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200{id,status:LOCKED/ACTIVE}; audit on actual state change",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C23",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400, current account unchanged",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C24",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403/403;404 respectively",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C25",
+      "scenario": "Protected APIs after lock",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Locked account denied every protected request; unlock allows; Auth login revocation separately confirmed",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C26",
+      "scenario": "POST /api/posts",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400 VALIDATION_ERROR with ingredients detail, no insert",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/posts.test.js",
+          "passedAssertions": 53,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/sprint1-database.test.js",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CreatePostPage.test.jsx",
+          "passedAssertions": 13,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C27",
+      "scenario": "POST /api/posts",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "201; returned/stored role preserved; owner from JWT",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/posts.test.js",
+          "passedAssertions": 53,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/sprint1-database.test.js",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CreatePostPage.test.jsx",
+          "passedAssertions": 13,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C28",
+      "scenario": "Create-post frontend",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Role payload correct; noPRIMARY stops submit; server field error visible",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/posts.test.js",
+          "passedAssertions": 53,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/sprint1-database.test.js",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CreatePostPage.test.jsx",
+          "passedAssertions": 13,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C29",
+      "scenario": "Match legacy recipe",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Incomplete warning, never ready group; Q4 and best-recipe selection enforced",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C30",
+      "scenario": "Match two recipes",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Best match, dataset tie preference. Current migration divergence tracked for owner",
+      "status": "REUSED_PASS",
+      "actual": "Reused fixed-head D4 local Postgres/API/JWT test recorded by integration owner; multi-recipe/tie fixtures are not claimed hosted.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C31",
+      "scenario": "GET /api/posts/:id/comments",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 flat data/meta sorted created_at,id;parent_id always present (null allowed)",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions-read-reply.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CommentsSection.test.jsx",
+          "passedAssertions": 25,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C32",
+      "scenario": "POST /api/posts/:id/comments",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "201 Comment, caller author; nested reply relationship preserved",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions-read-reply.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CommentsSection.test.jsx",
+          "passedAssertions": 25,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C33",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400; missing/nonpublic post404;guest401;locked403",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions-read-reply.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CommentsSection.test.jsx",
+          "passedAssertions": 25,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C34",
+      "scenario": "GET comments after parent hide",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Child retains parent_id, hidden parent content absent",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions-read-reply.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CommentsSection.test.jsx",
+          "passedAssertions": 25,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C35",
+      "scenario": "GET /api/dishes",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 filtered before pagination, meta.total matches retained set",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C36",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400 VALIDATION_ERROR",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C37",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "JWT dùng hồ sơ chính chủ và các nhóm theo §8.6; query sai400, token sai/hết hạn401, không fallback guest hoặc dùng user_id.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C38",
+      "scenario": "same + both suggestion tabs",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Exclude conflicting recipe; keep if alternate eligible recipe; unknown retained with unknown_allergy_ingredient_ids warning",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C39",
+      "scenario": "Frontend both tabs",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Unknown warning, no “an toàn” claim; sessionStorage for guest; login uses profile and removes temporary query",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C40",
+      "scenario": "Public/secured routes",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Public usable; login returns exact local route; admin content withheld until authorized",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/me.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/requireAdmin.test.js",
+          "passedAssertions": 7,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/auth/guards.test.jsx",
+          "passedAssertions": 16,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/me.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C41",
+      "scenario": "Reactions + share",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Reaction like/dislike/null, gửi lặp không tăng trùng; kiểm tra cạnh tranh; share theo actor JWT, guest không ghi sự kiện.",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions.test.js",
+          "passedAssertions": 42,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/PostInteractions.test.jsx",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C42",
+      "scenario": "Tái dựng schema từ migration đã commit, đối chiếu catalog môi trường QA",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Baseline đã audit và chuỗi migration hiện hành; không đòi ba migration cũ 02–03/12; metadata/rollout hosted là việc DB owner.",
+      "status": "REUSED_PASS",
+      "actual": "Reused 11-group baseline catalog/ACL audit and hosted-copy chain record in docs/sprint3-schema-audit.md / sprint3-go-nogo-checklist.md.",
+      "evidence": [
+        {
+          "file": "tests/me.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/requireAdmin.test.js",
+          "passedAssertions": 7,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/auth/guards.test.jsx",
+          "passedAssertions": 16,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/me.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C43",
+      "scenario": "GET/PUT hồ sơ với contract sửa đổi sau khi bỏ ghi chú",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "BE13 migration002 bổ sung ho_so_an_uong/ghi chú theo contract hiện tại; han_che_an_uong canonical; không dùng quyết định bỏ ghi chú cũ làm expected.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C44",
+      "scenario": "Lưu/xóa hạn chế qua bảng hợp nhất; USER A/B, nhóm/ingredient, ALLERGY/AVOID",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Thay/xóa canonical han_che_an_uong nguyên tử, giữ chủ khác, RLS; lỗi FK không mất danh sách cũ.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C45",
+      "scenario": "Thích/bỏ thích lặp hoặc đồng thời; đầu vào DISLIKE cũ",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Theo migration004/§8.7: like/dislike/null, đổi và gửi lặp đúng; giữ wrapper boolean cũ tương thích.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions.test.js",
+          "passedAssertions": 42,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/PostInteractions.test.jsx",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C46",
+      "scenario": "Tạo tài khoản QA mới sau khi bỏ initializer; đăng nhập, hồ sơ và hạn chế",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Signup/Auth trigger và profile initializer tương thích migration002/007; kiểm chứng Auth role và guard trực tiếp.",
+      "status": "REUSED_PASS",
+      "actual": "Reused signup/Auth-role and direct recipe RPC test evidence at 66b00fb/22da322, ancestors of fixed head.",
+      "evidence": [
+        {
+          "file": "tests/profile-database.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/profile.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/qa08-pr49-canonical-profile.test.js",
+          "passedAssertions": 3,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C47",
+      "scenario": "Chuyển đổi/rollback và archive; anon/authenticated/service_role",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Reuse rehearsal copy/rollback đã PASS theo PO; không ghi hosted hoặc lặp backup/restore chỉ vì QA report.",
+      "status": "REUSED_PASS",
+      "actual": "Reused final restored-copy rollback/recovery/security evidence at fixed head; no new backup/restore.",
+      "evidence": [
+        {
+          "file": "tests/me.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/requireAdmin.test.js",
+          "passedAssertions": 7,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/auth/guards.test.jsx",
+          "passedAssertions": 16,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/me.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C48",
+      "scenario": "GET `/api/admin/reports`; guest/USER/ADMIN/locked; status và pagination hợp lệ/sai",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Role401/403/200; status PENDING/RESOLVED/DISMISSED; lỗi query400; thiếu hồ sơ409. Contract PR43 §8.3",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C49",
+      "scenario": "Danh sách có POST/COMMENT, page2/limit2, hai timestamp bằng nhau",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Danh sách/pagination/status/sort đúng; D3 target_author_id từ POST/COMMENT kể cả ẩn/đã xử lý; UI khóa độc lập, tải lại sau D2.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C50",
+      "scenario": "DB đổi trạng thái thành công, Auth Admin lỗi; retry; trường hợp DB từ chối",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Lỗi500 không báo thành công; retry đồng bộ được; DB lỗi không gọi Auth Admin. Contract PR43 §8.3",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/moderation-database.test.js",
+          "passedAssertions": 8,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/moderation.test.js",
+          "passedAssertions": 32,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/admin/AdminReportsPage.test.jsx",
+          "passedAssertions": 28,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C51",
+      "scenario": "PUT reaction body `{value:'like'}`, dislike, null; gửi lặp/đổi; guest/locked/nonpublic",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Like/dislike/null theo §8.7 đã chốt, identity/JWT và nonpublic/locked bị chặn; không giữ blocker implementation cũ.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions.test.js",
+          "passedAssertions": 42,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/PostInteractions.test.jsx",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C52",
+      "scenario": "Hai tab với group hợp lệ, dish bị loại, recipe thay thế, unknown IDs; query sai/unknown group",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "D4/D5 trên hai tab: lọc từng recipe trước xếp hạng, giữ PRIMARY/trọng số/dataset tie; unknown có ID+tên và cảnh báo, không khẳng định an toàn.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C53",
+      "scenario": "Token hợp lệ/khóa/sai so với guest trên hai tab",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Member dùng JWT/RLS client; locked403; sai401 không fallback guest; CSV sai400 trước query. Nguồn PR45 implementation + PO03",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C54",
+      "scenario": "Catalog/search có nhóm hợp lệ/sai/không tồn tại, token sai, nhiều công thức và phân trang; lọc trước phân trang, chọn recipe phù hợp thời gian/nguyên liệu, giữ warning",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "BE18 `8d3f73c`; 22 test của thành viên và boundary GET có thể chạy. Cần fixture live để nghiệm thu kết quả lọc",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C55",
+      "scenario": "Post mapper giữ số đếm thiếu là null và reaction chưa biết là undefined; số 0 thật vẫn hiển thị; chi tiết có token trả reaction đúng người và không cache chung",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Counts thiếu giữ null, 0 thật hiện 0; GET mới trả like/dislike/comment/share counts và my_reaction đúng người; không cache chung detail.",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions.test.js",
+          "passedAssertions": 42,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/PostInteractions.test.jsx",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C56",
+      "scenario": "GET comments có page/limit/total và `parent_id`; chỉ PUBLIC, sort thời điểm rồi ID; cha bị ẩn không lộ nội dung; reply không sang bài khác",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "GET comments có page/limit/total/parent_id, PUBLIC, sort ổn định; cha ẩn không lộ nội dung; RPC phải có trong active migration chain.",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions-read-reply.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CommentsSection.test.jsx",
+          "passedAssertions": 25,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C57",
+      "scenario": "Reply flag mặc định tắt; chỉ bật `VITE_COMMENT_REPLIES=true` trên bản build có backend/migration đã xác nhận; thử root/reply nhiều cấp, reload giữ quan hệ",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Flag reply mặc định tắt; chỉ bật trên build đã có backend/DB tương thích. Không đánh dấu reply production đạt chỉ vì test mock bật.",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions-read-reply.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/CommentsSection.test.jsx",
+          "passedAssertions": 25,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    },
+    {
+      "id": "C58",
+      "scenario": "Khách sao chép URL công khai không gọi share mutation; member gọi endpoint theo contract đã chốt; mở URL không tự tăng share; hidden/deleted không đọc được",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "FE17/BE19 + PO03; share route/body/response cần cập nhật docs chính thức",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/post-interactions-database.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/post-interactions.test.js",
+          "passedAssertions": 42,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/posts/PostInteractions.test.jsx",
+          "passedAssertions": 21,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C59",
+      "scenario": "API danh sách nhóm lỗi/404: báo lỗi/thử lại, không dùng nhóm giả khi mock tắt; chọn nhóm lưu trong tab, đổi auth không dùng state cũ",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "D1/D5: GET nhóm DB thật, lỗi/retry giữ state; không fallback mock. Chọn/lưu session guest, đổi auth không lẫn state.",
+      "status": "PASS_AUTO",
+      "actual": "Fresh full integration suites PASS; backend469+10Node, frontend516 in one full run; matched automatic coverage retained.",
+      "evidence": [
+        {
+          "file": "tests/allergy.test.js",
+          "passedAssertions": 18,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-allergy.test.js",
+          "passedAssertions": 22,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/dishes-match.test.js",
+          "passedAssertions": 19,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/pages/SearchAllergy.test.jsx",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/allergy/AllergyFilter.test.jsx",
+          "passedAssertions": 27,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/dishes-allergy.test.js",
+          "passedAssertions": 2,
+          "failedAssertions": 0
+        }
+      ]
+    },
+    {
+      "id": "C60",
+      "scenario": "Dựng DB mới bằng manifest rồi áp dụng SQL BE19; phải đáp ứng PK LIKE-only, RPC và grants; không bỏ migration lỗi để tuyên bố deploy đạt",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Chuỗi hiện hành baseline001 +002–007, canonical/Like-Dislike/D4/security đúng; không áp legacy LIKE-only; release RPC phải đủ. Reuse rehearsal, gap comments QA08-B01 ghi riêng.",
+      "status": "PASS_LOCAL",
+      "actual": "Real local Auth/PostgREST/PostgreSQL/API evidence; C57 also actual authenticated browser reply/reload. This is not a hosted deployment result.",
+      "evidence": [
+        {
+          "file": "tests/me.test.js",
+          "passedAssertions": 9,
+          "failedAssertions": 0
+        },
+        {
+          "file": "tests/requireAdmin.test.js",
+          "passedAssertions": 7,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/features/auth/guards.test.jsx",
+          "passedAssertions": 16,
+          "failedAssertions": 0
+        },
+        {
+          "file": "src/lib/api/services/me.test.js",
+          "passedAssertions": 4,
+          "failedAssertions": 0
+        }
+      ],
+      "integrationEvidence": "qa08-integrated-evidence-2026-12-11.json"
+    }
+  ],
+  "integrationBranch": "hien/QA08-PR49-integrated",
+  "fixedSourceMeaning": "PR49 before the added patch; integration results are separate from the frozen report"
+}
