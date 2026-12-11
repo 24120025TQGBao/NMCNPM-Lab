@@ -22,7 +22,7 @@ mkdirSync(output, { recursive: true })
 const { createClient } = createRequire(path.join(source, 'backend/package.json'))('@supabase/supabase-js')
 const storageKey = createClient('http://127.0.0.1:55991', 'local-test-storage-key', { auth: { persistSession: false } }).auth.storageKey
 const apiBase = 'http://127.0.0.1:55994', uiBase = 'http://127.0.0.1:55995'
-const results = [], apiResults = [], runtimeErrors = []
+const results = [], apiResults = [], runtimeErrors = [], networkDiagnostics = []
 const quote = value => "'" + String(value).replaceAll("'", "''") + "'"
 function sql(text) {
   try { return execFileSync('docker', [...compose, 'exec', '-T', 'db', 'psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'qa08'], { input: text, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim() }
@@ -70,7 +70,9 @@ async function contextFor(browser, width, session) {
           const context = await contextFor(browser, width, session)
           const page = await context.newPage(); page.setDefaultTimeout(15000)
           const observations = {}
-          page.on('pageerror', error => runtimeErrors.push({ engine, width, message: error.message.slice(0, 300) }))
+          page.on('pageerror', error => runtimeErrors.push({ id, engine, width, message: error.message.slice(0, 300), stack: String(error.stack || '').slice(0, 1000) }))
+          page.on('requestfailed', request => networkDiagnostics.push({ id, engine, width, method: request.method(), pathname: new URL(request.url()).pathname, failure: request.failure()?.errorText }))
+          page.on('response', response => { if (response.url().includes('/auth/v1/logout')) networkDiagnostics.push({ id, engine, width, method: response.request().method(), pathname: new URL(response.url()).pathname, httpStatus: response.status() }) })
           try {
             await run(page, observations)
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow')
@@ -175,7 +177,7 @@ async function contextFor(browser, width, session) {
     } finally { await browser.close() }
   }
 })().catch(error => results.push({ id: 'local-diagnostic-setup', status: 'BLOCKED_ENVIRONMENT', reason: String(error.message).slice(0, 500) })).finally(() => {
-  const report = { checkedAt: new Date().toISOString(), sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), scope: 'Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; no hosted access', apiResults, results, runtimeErrors }
+  const report = { checkedAt: new Date().toISOString(), sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), scope: 'Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; no hosted access', apiResults, results, runtimeErrors, networkDiagnostics }
   report.summary = Object.fromEntries([...new Set(results.map(r => r.status))].map(s => [s, results.filter(r => r.status === s).length]))
   writeFileSync(path.join(output, 'results.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(JSON.stringify({ summary: report.summary, apiChecks: apiResults.length, runtimeErrors: runtimeErrors.length }))
