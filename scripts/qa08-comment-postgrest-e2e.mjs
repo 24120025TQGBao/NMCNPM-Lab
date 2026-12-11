@@ -1,0 +1,223 @@
+// Real local PostgreSQL + GoTrue + PostgREST + unchanged Express backend.
+// No hosted URL, credential, data dump or mocked response is used.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { createHmac, randomBytes } from 'node:crypto'
+import http from 'node:http'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+const source = fileURLToPath(new URL('..', import.meta.url))
+const runtime = path.resolve(source, '../_qa08-b01-runtime')
+const owner = JSON.parse(readFileSync(path.join(runtime, 'owner.json'), 'utf8'))
+assert.equal(owner.owner, 'QA08-B01')
+assert.equal(owner.project, 'nmcnpm-qa08-b01-20261211')
+assert.equal(owner.hostedAccess, false)
+const config = Object.fromEntries(readFileSync(path.join(runtime, '.env'), 'utf8').trim().split('\n').map(line => { const i = line.indexOf('='); return [line.slice(0, i), line.slice(i + 1)] }))
+const compose = ['compose', '--env-file', path.join(runtime, '.env'), '-f', path.join(runtime, 'compose.yaml')]
+const out = process.argv[2]
+if (!out) throw Error('Pass a sanitized output.json path')
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+function sql(text) {
+  try {
+    return execFileSync('docker', [...compose, 'exec', '-T', 'db', 'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'qa08'], { input: text, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60000 }).trim()
+  } catch (e) { throw Error('Local SQL failed: ' + String(e.stderr || '').slice(0, 700)) }
+}
+function jwt(role) {
+  const b64 = value => Buffer.from(JSON.stringify(value)).toString('base64url')
+  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ role, iss: 'qa08-local', iat: Math.floor(Date.now()/1000), exp: Math.floor(Date.now()/1000)+7200 })}`
+  return body + '.' + createHmac('sha256', config.QA_JWT_SECRET).update(body).digest('base64url')
+}
+const anonKey = jwt('anon'), serviceKey = jwt('service_role')
+const gatewayBase = 'http://127.0.0.1:55991', apiBase = 'http://127.0.0.1:55994'
+const realFetch = globalThis.fetch
+globalThis.fetch = (input, options) => {
+  const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url)
+  assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname), 'Refusing a non-loopback request')
+  return realFetch(input, options)
+}
+async function call(base, route, { method = 'GET', token, body } = {}) {
+  const response = await fetch(base + route, { method, headers: { apikey: anonKey, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000) })
+  const text = await response.text()
+  let data
+  try { data = JSON.parse(text) } catch { data = null }
+  return { status: response.status, data }
+}
+async function ready(url) {
+  for (let i = 0; i < 30; i++) {
+    try { if ((await fetch(url, { signal: AbortSignal.timeout(2000) })).ok) return } catch { /* local startup */ }
+    await sleep(1000)
+  }
+  throw Error('Local service did not become ready: ' + new URL(url).port)
+}
+const results = [], migrationFiles = [], before = []
+let gateway, backend
+const diagnostics = new Set(), originalError = console.error
+console.error = (...args) => { for (const x of args) if (x && typeof x === 'object' && /^[A-Z0-9]{5,12}$/.test(x.code || '')) diagnostics.add(x.code) }
+async function check(id, caseIds, fn) {
+  diagnostics.clear()
+  try { await fn(); results.push({ id, cases: caseIds, status: 'PASS' }) }
+  catch (e) { results.push({ id, cases: caseIds, status: 'FAIL', reason: String(e.message).slice(0, 700), databaseCodes: [...diagnostics] }) }
+}
+const q = value => "'" + String(value).replaceAll("'", "''") + "'"
+try {
+  console.log('QA08: bootstrap local roles and real Auth service')
+  sql(readFileSync(path.join(runtime, 'bootstrap.sql'), 'utf8'))
+  execFileSync('docker', [...compose, 'up', '-d', 'auth'], { stdio: 'pipe', timeout: 30000 })
+  await ready('http://127.0.0.1:55992/health')
+  // Only the current active chain; the legacy read/reply SQL is never loaded.
+  for (const name of ['202612100001_hosted_baseline.sql', '202612100002_be13_profile_allergy.sql', '202612100003_resolve_reports.sql', '202612100004_like_dislike.sql', '202612100005_match_recipe_priority.sql', '20261210044605_secure_recipe_view.sql', '20261210131208_secure_post_recipe_rpc.sql']) {
+    sql(readFileSync(path.join(source, 'supabase/migrations', name), 'utf8'))
+    migrationFiles.push(name)
+  }
+  gateway = http.createServer((req, res) => {
+    const auth = req.url.startsWith('/auth/v1/')
+    const rest = req.url.startsWith('/rest/v1/')
+    if (!auth && !rest) { res.writeHead(404).end(); return }
+    const pathname = req.url.slice(auth ? '/auth/v1'.length : '/rest/v1'.length)
+    const upstream = http.request({ hostname: '127.0.0.1', port: auth ? 55992 : 55993, path: pathname, method: req.method, headers: req.headers }, incoming => { res.writeHead(incoming.statusCode, incoming.headers); incoming.pipe(res) })
+    upstream.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end() })
+    req.pipe(upstream)
+  })
+  await new Promise(resolve => gateway.listen(55991, '127.0.0.1', resolve))
+  execFileSync('docker', [...compose, 'up', '-d', 'rest'], { stdio: 'pipe', timeout: 30000 })
+  await ready('http://127.0.0.1:55993/')
+  const users = {}
+  for (const label of ['A', 'B', 'ADMIN', 'LOCKED']) {
+    const signed = await call(gatewayBase, '/auth/v1/signup', { method: 'POST', body: { email: `qa08-${label.toLowerCase()}-${Date.now()}@example.test`, password: randomBytes(20).toString('base64url'), data: { display_name: `QA08 ${label}` } } })
+    assert.equal(signed.status, 200, 'Local Auth signup failed: ' + signed.status)
+    assert.ok(signed.data.access_token && signed.data.user?.id, 'Auth did not issue a real session')
+    users[label] = { id: signed.data.user.id, token: signed.data.access_token }
+    sql(`INSERT INTO public.nguoi_dung(ma_nd,ten_hien_thi,vai_tro,trang_thai) VALUES (${q(users[label].id)},${q('QA08 '+label)},${q(label==='ADMIN'?'ADMIN':'USER')},${q(label==='LOCKED'?'LOCKED':'ACTIVE')}) ON CONFLICT(ma_nd) DO UPDATE SET vai_tro=excluded.vai_tro,trang_thai=excluded.trang_thai;`)
+  }
+  const dish = JSON.parse(sql("INSERT INTO public.mon_an(ten_mon) VALUES ('QA08 isolated dish') RETURNING row_to_json(mon_an);"))
+  const recipe = JSON.parse(sql(`INSERT INTO public.cong_thuc(ma_mon,ma_nguoi_tao,ten_ct) VALUES (${dish.ma_mon},${q(users.A.id)},'QA08 recipe') RETURNING row_to_json(cong_thuc);`))
+  const posts = []
+  for (const label of ['A', 'B', 'HIDE']) posts.push(JSON.parse(sql(`INSERT INTO public.bai_dang(ma_tac_gia,loai_bai,ma_ct,tieu_de,noi_dung,trang_thai) VALUES (${q(users.A.id)},'RECIPE',${recipe.ma_ct},${q('QA08 post '+label)},'Synthetic QA content','PUBLIC') RETURNING row_to_json(bai_dang);`)))
+  process.env.SUPABASE_URL = gatewayBase
+  process.env.SUPABASE_ANON_KEY = anonKey
+  process.env.SUPABASE_SERVICE_ROLE_KEY = serviceKey
+  process.env.NODE_ENV = 'test'
+  process.env.CORS_ORIGINS = 'http://localhost:5173'
+  const { createApp } = await import('../backend/src/app.js')
+  backend = createApp().listen(55994, '127.0.0.1')
+  await ready(apiBase + '/api/health')
+  const commentsPath = `/api/posts/${posts[0].ma_bai}/comments`
+  console.log('QA08: verify the fixed-head failure through real HTTP before applying the patch')
+  const oldGet = await call(apiBase, commentsPath)
+  const oldCreate = await call(apiBase, commentsPath, { method: 'POST', token: users.A.token, body: { content: 'Before patch root' } })
+  before.push({ id: 'read-before-patch', expected: 500, actual: oldGet.status, code: oldGet.data?.error?.code }, { id: 'create-before-patch', expected: 500, actual: oldCreate.status, code: oldCreate.data?.error?.code })
+  assert.equal(oldGet.status, 500)
+  assert.equal(oldCreate.status, 500)
+  assert.equal(sql("SELECT count(*) FROM public.binh_luan;"), '0', 'Failed prepatch request inserted a comment')
+  const patch = '202612110001_post_comments_read_reply.sql'
+  sql(readFileSync(path.join(source, 'supabase/migrations', patch), 'utf8'))
+  migrationFiles.push(patch)
+  for (let i = 0; i < 20; i++) {
+    const probe = await call(apiBase, commentsPath)
+    if (probe.status === 200) break
+    await sleep(250)
+    if (i === 19) throw Error('PostgREST schema reload did not expose comment RPC')
+  }
+  console.log('QA08: run the post-patch API/PostgREST/JWT/RLS cases')
+  let root, reply, otherRoot
+  await check('public-empty-list', ['C31','C56'], async () => {
+    const r = await call(apiBase, commentsPath)
+    assert.equal(r.status, 200); assert.deepEqual(r.data.data, []); assert.equal(r.data.meta.total, 0)
+  })
+  await check('create-root-by-real-user-A', ['C32'], async () => {
+    const r = await call(apiBase, commentsPath, { method: 'POST', token: users.A.token, body: { content: ' QA08 root ' } })
+    assert.equal(r.status, 201); root=r.data.data
+    assert.equal(root.parent_id, null); assert.equal(root.content,'QA08 root'); assert.equal(root.author.id,users.A.id)
+  })
+  await check('create-reply-by-real-user-B', ['C32'], async () => {
+    assert.ok(root)
+    const r = await call(apiBase, commentsPath, { method: 'POST', token: users.B.token, body: { content: 'QA08 reply', parent_id: root.id } })
+    assert.equal(r.status,201); reply=r.data.data; assert.equal(reply.parent_id,root.id); assert.equal(reply.author.id,users.B.id)
+  })
+  await check('public-page-and-parent-ids', ['C31','C32','C56'], async () => {
+    const first=await call(apiBase,commentsPath+'?page=1&limit=1'), second=await call(apiBase,commentsPath+'?page=2&limit=1')
+    assert.equal(first.status,200); assert.equal(second.status,200); assert.equal(first.data.meta.total,2)
+    assert.equal(first.data.data[0].id,root.id); assert.equal(second.data.data[0].id,reply.id); assert.equal(second.data.data[0].parent_id,root.id)
+  })
+  await check('legacy-two-argument-postgrest-call', ['C60'], async () => {
+    const r=await call(gatewayBase,'/rest/v1/rpc/create_post_comment',{method:'POST',token:users.A.token,body:{p_post_id:posts[0].ma_bai,p_content:'Legacy client'}})
+    assert.equal(r.status,200); assert.ok(r.data.id)
+  })
+  await check('guest-and-invalid-jwt-denied', ['C33'], async () => {
+    for(const token of [undefined,'invalid.qa08.jwt']) {
+      const r=await call(apiBase,commentsPath,{method:'POST',token,body:{content:'Forbidden'}}); assert.equal(r.status,401)
+    }
+    const direct=await call(gatewayBase,'/rest/v1/rpc/get_public_post_comments',{method:'POST',token:'invalid.qa08.jwt',body:{p_post_id:posts[0].ma_bai,p_page:1,p_limit:20}})
+    assert.equal(direct.status,401,'PostgREST must verify JWT signature')
+  })
+  await check('locked-real-jwt-denied', ['C33'], async () => {
+    const r=await call(apiBase,commentsPath,{method:'POST',token:users.LOCKED.token,body:{content:'Locked'}}); assert.equal(r.status,403)
+  })
+  await check('blank-and-missing-parent-denied', ['C33'], async () => {
+    for(const body of [{content:'   '},{content:'Bad parent',parent_id:99999999}]) {
+      const r=await call(apiBase,commentsPath,{method:'POST',token:users.A.token,body}); assert.equal(r.status,400)
+    }
+  })
+  await check('different-post-parent-denied', ['C33'], async () => {
+    const made=await call(apiBase,`/api/posts/${posts[1].ma_bai}/comments`,{method:'POST',token:users.A.token,body:{content:'Other post root'}})
+    assert.equal(made.status,201);otherRoot=made.data.data
+    const r=await call(apiBase,commentsPath,{method:'POST',token:users.A.token,body:{content:'Cross post',parent_id:otherRoot.id}});assert.equal(r.status,400)
+  })
+  await check('parent-hidden-through-real-admin-api', ['C34'], async () => {
+    const report=await call(apiBase,'/api/reports',{method:'POST',token:users.B.token,body:{target_type:'COMMENT',target_id:root.id,reason:'QA hide parent'}})
+    assert.equal(report.status,201)
+    const resolved=await call(apiBase,`/api/admin/reports/${report.data.data.id}/resolution`,{method:'PUT',token:users.ADMIN.token,body:{decision:'RESOLVED',reason:'QA confirmed'}})
+    assert.equal(resolved.status,200)
+    const r=await call(apiBase,commentsPath);assert.equal(r.status,200)
+    assert.ok(!r.data.data.some(c=>c.id===root.id));assert.equal(r.data.data.find(c=>c.id===reply.id)?.parent_id,root.id)
+    assert.ok(!JSON.stringify(r.data).includes('QA08 root'))
+  })
+  await check('hidden-parent-reply-denied', ['C33','C34'], async () => {
+    const r=await call(apiBase,commentsPath,{method:'POST',token:users.A.token,body:{content:'Hidden parent',parent_id:root.id}});assert.equal(r.status,400)
+  })
+  await check('direct-public-table-rls-does-not-leak-hidden-parent', ['C34','C56'], async () => {
+    const r=await call(gatewayBase,`/rest/v1/binh_luan?select=ma_bl,parent_id,noi_dung&ma_bai=eq.${posts[0].ma_bai}`,{token:anonKey})
+    assert.equal(r.status,200);assert.ok(!r.data.some(c=>c.ma_bl===root.id));assert.ok(r.data.some(c=>c.ma_bl===reply.id))
+  })
+  await check('cross-user-private-profile-rls', ['C60'], async () => {
+    const r=await call(gatewayBase,`/rest/v1/ho_so_an_uong?select=ma_nd&ma_nd=eq.${users.B.id}`,{token:users.A.token})
+    assert.equal(r.status,200);assert.deepEqual(r.data,[])
+  })
+  await check('like-dislike-counts-not-overwritten', ['C60'], async () => {
+    const reaction=await call(apiBase,`/api/posts/${posts[0].ma_bai}/reaction`,{method:'PUT',token:users.A.token,body:{value:'dislike'}})
+    assert.equal(reaction.status,200);assert.equal(reaction.data.data.dislike_count,1)
+    const post=await call(apiBase,`/api/posts/${posts[0].ma_bai}`,{token:users.A.token}), list=await call(apiBase,commentsPath)
+    assert.equal(post.status,200);assert.equal(post.data.data.my_reaction,'dislike');assert.equal(post.data.data.dislike_count,1);assert.equal(post.data.data.comment_count,list.data.meta.total)
+  })
+  await check('nonpublic-post-and-unknown-post-hidden', ['C33','C56'], async () => {
+    const report=await call(apiBase,'/api/reports',{method:'POST',token:users.B.token,body:{target_type:'POST',target_id:posts[2].ma_bai,reason:'QA hide post'}})
+    assert.equal(report.status,201)
+    const hidden=await call(apiBase,`/api/admin/reports/${report.data.data.id}/resolution`,{method:'PUT',token:users.ADMIN.token,body:{decision:'RESOLVED',reason:'QA confirmed'}});assert.equal(hidden.status,200)
+    for(const postId of [posts[2].ma_bai,99999999]) {
+      const get=await call(apiBase,`/api/posts/${postId}/comments`), made=await call(apiBase,`/api/posts/${postId}/comments`,{method:'POST',token:users.A.token,body:{content:'Not public'}})
+      assert.equal(get.status,404);assert.equal(made.status,404)
+    }
+  })
+  await check('anonymous-direct-write-denied-and-overloads-precise', ['C60'], async () => {
+    const r=await call(gatewayBase,'/rest/v1/rpc/create_post_comment',{method:'POST',token:anonKey,body:{p_post_id:posts[0].ma_bai,p_content:'Anon',p_parent_id:null}})
+    assert.ok([401,403].includes(r.status))
+    const functions=JSON.parse(sql("SELECT json_agg(x) FROM (SELECT pronargs,pronargdefaults FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='create_post_comment' ORDER BY pronargs) x;"))
+    assert.deepEqual(functions,[{pronargs:2,pronargdefaults:0},{pronargs:3,pronargdefaults:0}])
+  })
+} catch(e) {
+  results.push({id:'environment-or-bootstrap',cases:['C60'],status:'FAIL',reason:String(e.message).slice(0,1000)})
+} finally {
+  console.error=originalError
+  if(backend) await new Promise(resolve=>backend.close(resolve))
+  if(gateway) await new Promise(resolve=>gateway.close(resolve))
+  globalThis.fetch=realFetch
+  const caseResults=['C31','C32','C33','C34','C56','C60'].map(id=>{
+    const checks=results.filter(r=>r.cases.includes(id));return {id,status:checks.length&&checks.every(r=>r.status==='PASS')?'PASS_LOCAL':'FAIL',checks:checks.map(r=>r.id)}
+  })
+  const report={checkedAt:new Date().toISOString(),fixedBase:'09928d5743652f72e5b5cc3cf164ba9e07357d0c',patchSource:'b8711a8',scope:'Actual local PostgreSQL17 + GoTrue issued sessions + PostgREST14 + unchanged Express API; synthetic data only; no hosted access or backup restore',migrationFiles,beforePatch:before,results,caseResults}
+  report.summary=Object.fromEntries([...new Set(results.map(r=>r.status))].map(s=>[s,results.filter(r=>r.status===s).length]))
+  writeFileSync(out,JSON.stringify(report,null,2)+'\n')
+  console.log(JSON.stringify({summary:report.summary,cases:caseResults.map(x=>({id:x.id,status:x.status}))}))
+  if(results.some(r=>r.status!=='PASS')||caseResults.some(c=>c.status!=='PASS_LOCAL'))process.exitCode=1
+}
