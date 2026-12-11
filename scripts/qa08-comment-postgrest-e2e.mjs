@@ -78,10 +78,10 @@ try {
     // logout preflight. These headers are limited to the owned local preview.
     const uiOrigin = 'http://127.0.0.1:55995'
     const corsHeaders = req.headers.origin === uiOrigin ? {
-      'Access-Control-Allow-Origin': uiOrigin,
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'apikey, authorization, content-type, x-client-info, x-supabase-api-version',
-      Vary: 'Origin',
+      'access-control-allow-origin': uiOrigin,
+      'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+      'access-control-allow-headers': 'apikey, authorization, content-type, x-client-info, x-supabase-api-version',
+      vary: 'Origin',
     } : {}
     if (req.method === 'OPTIONS') {
       res.writeHead(req.headers.origin === uiOrigin ? 204 : 403, corsHeaders).end()
@@ -103,6 +103,9 @@ try {
     assert.equal(probe.status, 204)
     assert.equal(probe.headers.get('access-control-allow-origin'), 'http://127.0.0.1:55995')
     assert.match(probe.headers.get('access-control-allow-headers'), /x-supabase-api-version/)
+    const actual = await fetch(gatewayBase + '/auth/v1/health', { headers: { Origin: 'http://127.0.0.1:55995' } })
+    assert.equal(actual.status, 200)
+    assert.equal(actual.headers.get('access-control-allow-origin'), 'http://127.0.0.1:55995', 'Do not duplicate upstream CORS headers')
     const denied = await fetch(gatewayBase + '/auth/v1/logout', { method: 'OPTIONS', headers: { Origin: 'https://untrusted.example' } })
     assert.equal(denied.status, 403)
   })
