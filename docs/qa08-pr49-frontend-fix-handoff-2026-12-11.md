@@ -1,5 +1,45 @@
 # QA08 — bản sửa frontend và bàn giao Supabase, 11/12/2026
 
+## Cập nhật sau merge PR53 — source mới nhất
+
+Đã fetch và đưa **cùng nhánh `hien/QA08-PR49-4eb179f-review`** tới head tích hợp **`6cd07ae60bf772cf18f8f5c391be79e7ccf4435e`**. Cây mã sau merge trùng `08b5eab`; hai lỗi tên nguyên liệu và phản ứng đã sửa trước đó vẫn nằm trong bản tích hợp.
+
+Lượt kiểm tra mở rộng tìm và sửa thêm **hai lỗi code**, không đưa chúng vào danh sách chờ DB:
+
+- **QA08-ND03 — lỗi mạng khi đăng xuất:** `UserMenu` không xử lý Promise reject từ Auth, gây unhandled JavaScript error và không báo cho người dùng. Đã tái hiện trên product bằng cách chủ động ngắt **chỉ request logout local**, không giả response nghiệp vụ. Commit **`6ca3f65`** bắt lỗi ở giao diện, báo “Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.”, phục hồi trạng thái nút/menu; không khẳng định server đã thu hồi phiên khi chưa có xác nhận.
+- **QA08-ND04 — danh mục có lọc dị ứng bị chậm:** GET `/api/dishes?limit=3&allergy_group_ids=1` hai lần vượt deadline smoke **25 giây**, không có diagnostic SQL. Commit **`37fed99`** bỏ chờ theo lô, vẫn giới hạn tối đa **5** món đang đánh giá, giữ thứ tự; chỉ lấy tên cảnh báo một lần cho trang trả về. Vẫn lọc toàn bộ trước phân trang, giữ tổng số, kiểm tra từng công thức và fail khi tên cần hiển thị bị thiếu. Không tăng timeout kiểm thử, không thêm cache chung giữa user, không đổi SQL/API. Lượt GET sau sửa đạt16/16; riêng request này khoảng **13,7 giây**, là số đo của lượt thử, không phải cam kết độ trễ mọi lần gọi.
+
+**Kết quả mới nhất:** xem [báo cáo sau merge](qa08-postmerge-verification-2026-12-11.md) và [evidence gắn SHA](qa08-postmerge-evidence-2026-12-11.json). Các số liệu ở phần lịch sử bên dưới không thay cho lượt xác minh mới.
+
+### Supabase vẫn cần Bảo xử lý
+
+Các probe dưới đây chỉ đọc, đã chạy lại trên source bổ sung. Chưa áp DDL, grant, migration hoặc tạo dữ liệu/user trên project chung `zccymzcmljwqurdgfvul`.
+
+| Endpoint | Kết quả còn lại | Bàn giao |
+|---|---|---|
+| GET `/api/posts` |200, thiếu số đếm hợp lệ|Đối chiếu RPC `get_public_posts`, migration004|
+| GET `/api/posts/:id` |200, thiếu số đếm hợp lệ|Đối chiếu RPC `get_public_post`, migration004; sau áp kiểm tra JWT đúng actor|
+| GET `/api/posts/:id/comments` |500, `PGRST202`|Đối chiếu migration008, chữ ký/grant/schema cache|
+| GET `/api/dishes/categories` |500, `42501`|KAN-297; kiểm tra service_role SELECT/schema usage với `public.thuoc_tinh_mon`, sửa quyền tối thiểu theo DB owner|
+
+Public smoke vẫn **6 PASS/9**, categories được probe riêng. Bộ GET mở rộng gồm danh mục/tìm kiếm/chi tiết/công thức/nguyên liệu/suggest-next và bốn route lọc dị ứng đã **16/16 PASS** sau sửa code; không gán timeout đã sửa thành lỗi DB. Không ghi các lỗi còn lại thành PASS để cho phép push.
+
+**Bước tiếp theo cho Bảo/PO:** đối chiếu project/history/drift, dùng chuỗi002→008 và baseline metadata-only như hướng dẫn vận hành bên dưới; không chạy baseline DDL lên hosted hiện hữu. Reuse bằng chứng backup/restore còn hợp lệ. Xử lý KAN-297 riêng, sau đó chạy lại public smoke kỳ vọng9/9, categories200, bộ GET mở rộng16/16 và smoke JWT/RLS có ghi bằng tài khoản/fixture QA được nhóm cho phép. Reply production chỉ bật sau DB/backend tương thích.
+
+QA07 cho head mới có thể được chạy với pin tường minh, vẫn giữ kiểm tra backend/fixture không sửa so với pin:
+
+```powershell
+$env:QA_SOURCE_ROOT = (Get-Location).Path
+$env:QA_EXPECTED_SOURCE_SHA = '<SHA-source-da-duoc-nhom-nhan>'
+$env:QA_ENV_FILE = '<duong-dan-env-ngoai-Git>'
+node scripts/qa07-review-pr49.mjs '<thu-muc-evidence-ngoai-repo>/qa07.json'
+node scripts/qa08-hosted-catalog-readonly.mjs '<thu-muc-evidence-ngoai-repo>/catalog.json'
+```
+
+Không lấy local PASS làm phê duyệt hosted QA; deploy phải ghi SHA thực tế. Không đổi Jira/status/assignee trong lượt này. Chỉ push sau khi lượt kiểm tra cuối không còn FAIL code hoặc runtime error; các lỗi Supabase ở bảng trên giữ riêng để bàn giao.
+
+## Lịch sử vòng sửa trước PR53 và hướng dẫn vận hành chi tiết
+
 Nhánh **`hien/QA08-PR49-4eb179f-review`**, base PR49 **`4eb179f28af895cbd0ffc115f2e5536b4093f202`**, commit sửa code **`268d9ab37166851adce24a19d69f51ad74b94d8c`**. Bản sửa không đổi endpoint, body API, SQL migration hoặc backend. Danh tính commit là Git hiện tại của Hiền, không co-author.
 
 Harness API/browser cuối chạy ở **`517530f`**; khác biệt sau commit product chỉ nằm ở test gateway/diagnostic. Full suite đã chạy trên đúng nội dung product `268d9ab`, đối chiếu Git không có thay đổi product sau đó. Probe categories đã đổi sang ghi SHA thực tế thay cho nhãn SHA cũ cố định.
@@ -82,4 +122,4 @@ node scripts/qa08-pr49-categories-probe.mjs '<thu-muc-evidence-ngoai-repo>/categ
 
 Không tự đổi Jira/status/assignee hoặc phê duyệt hosted QA từ kết quả local. License chưa biết có thể NULL theo PO10/12; vẫn giữ cảnh báo dị ứng/chưa rõ. Sau bàn giao cần report hosted có SHA deploy, migration versions và pass/total; phần DB còn lỗi không nằm trong tuyên bố “code/local đã đạt”.
 
-?? d?ng v? x?a ri?ng runtime QA synthetic, x?a file kh?a/session local, kh?i ph?c build m?c ??nh; ch? gi? b?ng ch?ng ?? l?c ?? review.
+Đã dừng và xóa riêng runtime QA synthetic, xóa file khóa/session local, khôi phục build mặc định; chỉ giữ bằng chứng đã lọc để review.

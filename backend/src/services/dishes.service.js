@@ -1,4 +1,5 @@
 import { assessCatalogRecipe } from './allergy.service.js';
+import { getUnknownAllergyIngredients, describeUnknownAllergyIngredients } from './allergy-ingredients.service.js';
 
 function listResult(value) {
   if (!value || typeof value !== 'object' || !Array.isArray(value.data) ||
@@ -144,7 +145,8 @@ export function createDishesService(client) {
       const assessment = await assessCatalogRecipe(
         allergyClient,
         recipeId,
-        allergyGroupIds
+        allergyGroupIds,
+        { includeIngredientNames: false }
       );
       if (assessment.excluded) continue;
 
@@ -183,22 +185,40 @@ export function createDishesService(client) {
 
       // Lọc toàn bộ kết quả trước khi phân trang.
       const candidates = await getAllSearchCandidates(params);
-      const eligible = [];
-      const batchSize = 5;
-
-      for (let offset = 0; offset < candidates.length; offset += batchSize) {
-        const batch = candidates.slice(offset, offset + batchSize);
-        const results = await Promise.all(batch.map(dish => assessCatalogDish(dish, {
-          allergyClient,
-          allergyGroupIds,
-          maxCookTime,
-          ingredients
-        })));
-        eligible.push(...results.filter(dish => dish !== null));
+      const results = new Array(candidates.length);
+      let nextIndex = 0;
+      let stopped = false;
+      // Keep the existing ceiling of five active dish assessments, but avoid
+      // holding every free slot until the slowest dish in a batch finishes.
+      async function worker() {
+        try {
+          while (!stopped && nextIndex < candidates.length) {
+            const index = nextIndex++;
+            results[index] = await assessCatalogDish(candidates[index], {
+              allergyClient, allergyGroupIds, maxCookTime, ingredients
+            });
+          }
+        } catch (error) {
+          stopped = true;
+          throw error;
+        }
       }
+      await Promise.all(Array.from({ length: Math.min(5, candidates.length) }, worker));
+      const eligible = results.filter(dish => dish !== null);
 
       const start = (page - 1) * limit;
-      return { data: eligible.slice(start, start + limit), total: eligible.length };
+      const pageItems = eligible.slice(start, start + limit);
+      // Names are display data: fetch once for the returned page, after all
+      // allergy exclusions and pagination. Missing names still fail closed.
+      const names = await getUnknownAllergyIngredients(allergyClient,
+        pageItems.flatMap(dish => dish.unknown_allergy_ingredient_ids));
+      return {
+        data: pageItems.map(dish => ({
+          ...dish,
+          unknown_allergy_ingredients: describeUnknownAllergyIngredients(dish.unknown_allergy_ingredient_ids, names)
+        })),
+        total: eligible.length
+      };
     },
 
     async getCategories() {

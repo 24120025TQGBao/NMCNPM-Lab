@@ -199,6 +199,43 @@ describe('Catalog allergy filtering', () => {
     vi.restoreAllMocks();
   });
 
+  it('loads canonical warning names once for the returned page instead of every candidate', async () => {
+    const { app, allergyClient } = setup();
+    allergyClient.rpc.mockResolvedValue({ data: [{ excluded: false, unknown_ingredient_ids: ['5', '6'] }], error: null });
+    const response = await request(app).get('/api/dishes?allergy_group_ids=2&limit=2');
+    expect(response.status).toBe(200);
+    expect(response.body.meta.total).toBe(4);
+    expect(response.body.data.map(dish => dish.id)).toEqual([1, 2]);
+    for (const dish of response.body.data) {
+      expect(dish.unknown_allergy_ingredients).toEqual([{ id: 5, name: 'Nguyên liệu 5' }, { id: 6, name: 'Nguyên liệu 6' }]);
+    }
+    expect(allergyClient.from).toHaveBeenCalledTimes(1);
+  });
+
+  it('continues eligible work while one dish is slow and keeps result ordering', async () => {
+    const dishRows = Array.from({ length: 8 }, (_, index) => ({ ...dishes[0], id: index + 1 }));
+    const recipeRows = Object.fromEntries(dishRows.map(dish => [dish.id, [{ id: 100 + dish.id, prep_time_minutes: 15, incomplete: false }]]));
+    const { app, catalogClient, allergyClient } = setup({ dishRows, recipeRows });
+    const implementation = catalogClient.rpc.getMockImplementation();
+    let releaseFirst;
+    const slowFirst = new Promise(resolve => { releaseFirst = resolve; });
+    catalogClient.rpc.mockImplementation(async (name, args) => {
+      if (name === 'get_catalog_dish' && args.p_id === 1) await slowFirst;
+      return implementation(name, args);
+    });
+    allergyClient.rpc.mockResolvedValue({ data: [{ excluded: false, unknown_ingredient_ids: [] }], error: null });
+    const responsePromise = request(app).get('/api/dishes?allergy_group_ids=2').then(response => response);
+    try {
+      await vi.waitFor(() => {
+        const started = catalogClient.rpc.mock.calls.filter(([name]) => name === 'get_catalog_dish').map(([, args]) => args.p_id);
+        expect(started).toContain(8);
+      });
+    } finally { releaseFirst(); }
+    const response = await responsePromise;
+    expect(response.status).toBe(200);
+    expect(response.body.data.map(dish => dish.id)).toEqual(dishRows.map(dish => dish.id));
+  });
+
   it('keeps old behavior without allergy filters', async () => {
 
     const { app, allergyClient } = setup();
