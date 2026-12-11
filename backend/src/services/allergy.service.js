@@ -75,7 +75,7 @@ export async function getEligibleDishes(client, allergyGroupIds) {
   return eligible;
 }
 
-export async function assessCatalogRecipe(client, recipeId, allergyGroupIds) {
+export async function assessCatalogRecipe(client, recipeId, allergyGroupIds, { includeIngredientNames = true } = {}) {
   const { data, error } = await client.rpc('recipe_allergy_assessment', {
     p_recipe_id: recipeId,
     p_group_ids: allergyGroupIds
@@ -103,10 +103,10 @@ export async function assessCatalogRecipe(client, recipeId, allergyGroupIds) {
   }
 
   const ids = [...new Set(unknownIds)];
-  const names = await getUnknownAllergyIngredients(client, ids);
+  const names = includeIngredientNames ? await getUnknownAllergyIngredients(client, ids) : null;
   return {
     excluded: assessment.excluded,
     unknown_allergy_ingredient_ids: ids,
-    unknown_allergy_ingredients: describeUnknownAllergyIngredients(ids, names)
+    unknown_allergy_ingredients: names ? describeUnknownAllergyIngredients(ids, names) : []
   };
 }
