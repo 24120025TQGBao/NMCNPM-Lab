@@ -5,7 +5,7 @@ Ngày chuẩn bị: 21/11/2026 (Asia/Ho_Chi_Minh). Ưu tiên P0; hạn trong yê
 ## Tài liệu và thay đổi
 
 - [Data dictionary và contract tích hợp](schema-notes.md#5-mở-rộng-chip-hoàn-cảnh-vùng-miền-tủ-bếp--21112026).
-- [Migration chạy lại được](../supabase/migrations/202611210001_discovery_metadata.sql).
+- [Migration chạy lại được](../supabase/legacy-migrations/202611210001_discovery_metadata.sql).
 - [Kiểm thử metadata/RLS/dữ liệu có sẵn](../supabase/tests/discovery_metadata.sql).
 - [Hồi quy nền BE07](../supabase/tests/requirements.sql).
 
@@ -14,7 +14,7 @@ Thêm `tag`, `mon_an_tag`, `mon_an.vung_mien` và `nguyen_lieu.la_gia_vi_co_ban`
 ## Áp dụng Supabase
 
 1. Sao lưu schema/dữ liệu và xác minh BE07 (`202611110001`–`004`) đã áp dụng. Rà policy đích bằng `supabase/audit.sql`, đặc biệt policy restrictive hiện có.
-2. Chạy **toàn bộ** `supabase/migrations/202611210001_discovery_metadata.sql` trong Supabase SQL Editor với quyền postgres. File có BEGIN/COMMIT; nếu lỗi, `ROLLBACK;`, rà nguyên nhân và chạy lại file. Không chạy fixture hoặc test tạo dữ liệu mẫu lên Supabase thật.
+2. Chạy **toàn bộ** `supabase/legacy-migrations/202611210001_discovery_metadata.sql` trong Supabase SQL Editor với quyền postgres. File có BEGIN/COMMIT; nếu lỗi, `ROLLBACK;`, rà nguyên nhân và chạy lại file. Không chạy fixture hoặc test tạo dữ liệu mẫu lên Supabase thật.
 3. Chạy lại đúng migration mới để xác nhận tính lặp lại trên đích. Không chạy lại `apply.sql`: bốn migration nền vẫn chỉ chạy một lần.
 4. Dùng anon key kiểm tra REST `tag?select=ma_tag,slug,ten_tag`, `mon_an?select=ma_mon,vung_mien`, `mon_an_tag?select=ma_mon,ma_tag` và `nguyen_lieu?select=ma_nl,la_gia_vi_co_ban`. Nếu chưa có tag, mảng rỗng là hợp lệ; cần DA04 nạp danh mục trước khi nghiệm thu hiển thị chip. Xác minh dữ liệu món ẩn không xuất hiện, ghi bằng khách/thành viên bị từ chối, admin ACTIVE ghi được.
 5. Ghi thời điểm, môi trường, kết quả và xác nhận của TV4 vào mục nghiệm thu bên dưới. Migration đã yêu cầu PostgREST reload schema khi commit.
@@ -41,7 +41,7 @@ Fixture mô phỏng schema; kết quả này không chứng minh cấu hình Sup
 
 ## Nội dung thông báo TV1, TV4
 
-> TV1, TV4: phần schema phục vụ DA04/BE08/BE10 đã sẵn sàng trong repo: tag + liên kết nhiều–nhiều với món, vùng miền BAC/TRUNG/NAM/KHAC (NULL = chưa phân loại), cờ gia vị cơ bản, role PRIMARY/SECONDARY giữ nguyên và được kiểm tra. Migration mới đã chạy hai lần, test bảo toàn dữ liệu/RLS/đối sánh và hồi quy BE07 đều PASS trên PostgreSQL 18.6 cục bộ. Data dictionary: docs/schema-notes.md; migration: supabase/migrations/202611210001_discovery_metadata.sql. Chờ chạy trên Supabase đích và TV4 xác nhận contract dùng được. BE08 cần bổ sung lọc tag/vùng; BE10 dùng role theo công thức, cờ gia vị không tự bỏ qua dị ứng. DA04 cần nạp taxonomy và phân loại dữ liệu.
+> TV1, TV4: phần schema phục vụ DA04/BE08/BE10 đã sẵn sàng trong repo: tag + liên kết nhiều–nhiều với món, vùng miền BAC/TRUNG/NAM/KHAC (NULL = chưa phân loại), cờ gia vị cơ bản, role PRIMARY/SECONDARY giữ nguyên và được kiểm tra. Migration mới đã chạy hai lần, test bảo toàn dữ liệu/RLS/đối sánh và hồi quy BE07 đều PASS trên PostgreSQL 18.6 cục bộ. Data dictionary: docs/schema-notes.md; migration: supabase/legacy-migrations/202611210001_discovery_metadata.sql. Chờ chạy trên Supabase đích và TV4 xác nhận contract dùng được. BE08 cần bổ sung lọc tag/vùng; BE10 dùng role theo công thức, cờ gia vị không tự bỏ qua dị ứng. DA04 cần nạp taxonomy và phân loại dữ liệu.
 
 ## Nghiệm thu còn chờ
 

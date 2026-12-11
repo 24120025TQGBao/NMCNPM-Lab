@@ -4,6 +4,8 @@
 
 const str = (v) => (typeof v === 'string' ? v : null)
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+// Số đếm có thể không có trong response (BE19 chưa trả trên GET /posts): null nghĩa là chưa biết, giao diện ẩn thay vì hiện 0.
+const optCount = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
 const count = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0)
 
 // { page, limit, total } theo contract; thiếu meta thì suy ra từ số phần tử (dạng mảng thuần trên main).
@@ -24,6 +26,10 @@ export function mapDish(raw) {
     description: str(raw.description) ?? str(raw.mo_ta_ngan) ?? '',
     imageUrl: str(raw.image_url) ?? str(raw.hinh_anh),
     cookTimeMinutes: num(raw.cook_time_minutes),
+    isIncomplete: raw.is_incomplete === true,
+    allergyAssessed: Array.isArray(raw.unknown_allergy_ingredient_ids) && typeof raw.is_incomplete === 'boolean',
+    unknownAllergyIngredientIds: Array.isArray(raw.unknown_allergy_ingredient_ids) ? raw.unknown_allergy_ingredient_ids : [],
+    unknownAllergyIngredients: Array.isArray(raw.unknown_allergy_ingredients) ? raw.unknown_allergy_ingredients : [],
   }
 }
 
@@ -67,10 +73,12 @@ function mapPostBase(raw) {
     dish: raw?.dish ? { id: raw.dish.id ?? null, name: str(raw.dish.name) ?? '' } : null,
     author: mapAuthor(raw?.author),
     status: str(raw?.status) ?? 'PUBLISHED',
-    likeCount: count(raw?.like_count),
-    dislikeCount: count(raw?.dislike_count),
-    commentCount: count(raw?.comment_count),
-    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : null,
+    likeCount: optCount(raw?.like_count),
+    dislikeCount: optCount(raw?.dislike_count), // chỉ có ở contract 8.7; BE19 và giao diện chưa dùng
+    commentCount: optCount(raw?.comment_count),
+    shareCount: optCount(raw?.share_count),
+    // 'like' | 'dislike' | null (chưa thả) | undefined (response không có my_reaction nên chưa biết).
+    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : raw?.my_reaction === null ? null : undefined,
     // Chỉ bài đánh giá quán (giả định):
     restaurant: raw?.restaurant
       ? {
@@ -103,11 +111,14 @@ export function mapPostPage(body) {
   return { data: items.map(mapPostSummary), meta: mapMeta(body?.meta, items.length) }
 }
 
+// Contract 8.5: danh sách phẳng, luôn có parent_id (null là bình luận gốc). BE19 (POST) chưa trả parent_id.
 export function mapComment(raw) {
   const editedAt = str(raw?.edited_at)
+  const parent = raw?.parent_id
   return {
     id: raw?.id ?? null,
     postId: raw?.post_id ?? null,
+    parentId: Number.isSafeInteger(parent) && parent > 0 ? parent : null,
     content: str(raw?.content) ?? '',
     author: mapAuthor(raw?.author),
     createdAt: str(raw?.created_at),
@@ -116,24 +127,94 @@ export function mapComment(raw) {
   }
 }
 
+// Contract 8.3. Không có excerpt/số lần báo cáo: giao diện chỉ hiện liên kết tới đích.
+// status: 'PENDING' | 'RESOLVED' | 'DISMISSED'. Trường chưa xử lý là null.
+// PUT /api/posts/:id/reaction: BE19 trả { my_reaction, like_count }; contract 8.7 còn có dislike_count.
+export function mapReactionResult(raw) {
+  return {
+    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : null,
+    likeCount: optCount(raw?.like_count),
+    dislikeCount: optCount(raw?.dislike_count),
+  }
+}
+
+// POST /api/posts/:id/share (BE19, chưa có trong contract): { share_count, share_url }.
+export function mapShareResult(raw) {
+  return { shareCount: optCount(raw?.share_count), shareUrl: str(raw?.share_url) }
+}
+
 export function mapReport(raw) {
   return {
     id: raw?.id ?? null,
     targetType: str(raw?.target_type), // 'POST' | 'COMMENT'
     targetId: raw?.target_id ?? null,
-    excerpt: str(raw?.excerpt) ?? '',
+    targetAuthorId: str(raw?.target_author_id),
     reason: str(raw?.reason) ?? '',
-    reportCount: count(raw?.report_count) || 1,
+    status: str(raw?.status) ?? 'PENDING',
+    reporterId: str(raw?.reporter_id),
+    resolvedBy: str(raw?.resolved_by),
+    resolvedAt: str(raw?.resolved_at),
+    resolutionReason: str(raw?.resolution_reason),
     createdAt: str(raw?.created_at),
-    status: str(raw?.status) ?? 'PENDING', // 'PENDING' | 'RESOLVED'
-    resolution: raw?.resolution
-      ? {
-        handledBy: str(raw.resolution.handled_by) ?? '',
-        handledAt: str(raw.resolution.handled_at),
-        reason: str(raw.resolution.reason) ?? '',
-      }
-      : null,
   }
+}
+
+// GET /api/ingredients (contract 7.2): { id, name, is_basic_pantry }.
+export function mapIngredientOption(raw) {
+  return {
+    id: Number.isSafeInteger(raw?.id) && raw.id > 0 ? raw.id : null,
+    name: str(raw?.name) ?? '',
+    isBasicPantry: raw?.is_basic_pantry === true,
+  }
+}
+
+// Hồ sơ (contract 8.1): { display_name, avatar_url, dietary_notes }.
+export function mapProfile(raw) {
+  return {
+    displayName: str(raw?.display_name) ?? '',
+    avatarUrl: str(raw?.avatar_url),
+    dietaryNotes: str(raw?.dietary_notes),
+  }
+}
+
+// Luôn gửi đủ ba trường; chuỗi rỗng (sau trim) thành null cho ảnh và ghi chú. Không có user_id.
+export function toProfileBody({ displayName, avatarUrl, dietaryNotes }) {
+  const nullable = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+  return {
+    display_name: typeof displayName === 'string' ? displayName.trim() : '',
+    avatar_url: nullable(avatarUrl),
+    dietary_notes: nullable(dietaryNotes),
+  }
+}
+
+const positiveInt = (v) => (Number.isSafeInteger(v) && v > 0 ? v : null)
+
+// Dị ứng (contract 8.1): { allergy_group_ids: [id], ingredient_restrictions: [{ ingredient_id, type }] }.
+// Response chỉ có ID nguyên liệu, không có tên.
+export function mapAllergies(raw) {
+  const groups = Array.isArray(raw?.allergy_group_ids) ? raw.allergy_group_ids.map(positiveInt).filter((id) => id !== null) : []
+  const restrictions = (Array.isArray(raw?.ingredient_restrictions) ? raw.ingredient_restrictions : [])
+    .map((row) => ({ ingredientId: positiveInt(row?.ingredient_id), type: row?.type === 'AVOID' ? 'AVOID' : row?.type === 'ALLERGY' ? 'ALLERGY' : null }))
+    .filter((row) => row.ingredientId !== null && row.type !== null)
+  return { allergyGroupIds: groups, ingredientRestrictions: restrictions }
+}
+
+// PUT thay thế toàn bộ: luôn gửi cả hai mảng.
+export function toAllergiesBody({ allergyGroupIds = [], ingredientRestrictions = [] }) {
+  return {
+    allergy_group_ids: allergyGroupIds,
+    ingredient_restrictions: ingredientRestrictions.map((row) => ({ ingredient_id: row.ingredientId, type: row.type })),
+  }
+}
+
+// GET /api/allergy-groups: { id, slug, name }.
+export function mapAllergyGroup(raw) {
+  return { id: positiveInt(raw?.id), slug: str(raw?.slug) ?? '', name: str(raw?.name) ?? '' }
+}
+
+// Kết quả PUT /admin/reports/:id/resolution và PUT /admin/users/:id/status: { id, status }.
+export function mapModerationResult(raw) {
+  return { id: raw?.id ?? null, status: str(raw?.status) }
 }
 
 export function mapRecipeSummary(raw) {
@@ -173,6 +254,7 @@ export function toCreatePostBody(input) {
     title: input.title,
     ingredients: (input.ingredients ?? []).map((i) => {
       const row = { quantity: i.toTaste ? null : i.quantity ?? null, unit: i.unit || null }
+      if (i.role !== undefined) row.role = i.role
       if (i.ingredientId) row.ingredient_id = toIntegerId(i.ingredientId)
       else row.name = i.name
       return row

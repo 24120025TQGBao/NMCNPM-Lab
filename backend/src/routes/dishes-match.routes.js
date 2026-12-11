@@ -1,15 +1,24 @@
 import { Router } from 'express';
-import { getAnonClient } from '../lib/supabase.js';
-import { createDishesMatchController } from '../controllers/dishes-match.controller.js';
 
-const anonymousMatchClient = {
-  rpc(name, args) { return getAnonClient().rpc(name, args); },
-  from(table) { return getAnonClient().from(table); }
-};
+import {
+  createDishesMatchController
+} from '../controllers/dishes-match.controller.js';
 
-export function createDishesMatchRouter(client = anonymousMatchClient) {
+import {
+  optionalAuth
+} from '../middleware/auth.js';
+
+export function createDishesMatchRouter(client) {
   const router = Router();
-  const controller = createDishesMatchController(client);
-  router.get('/', controller.matchDishes);
+
+  const controller =
+    createDishesMatchController(client);
+
+  router.get(
+    '/',
+    optionalAuth,
+    controller.matchDishes
+  );
+
   return router;
 }
