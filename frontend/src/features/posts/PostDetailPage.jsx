@@ -7,6 +7,8 @@ import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Spinner } from '../../components/ui/Spinner'
 import { vi } from '../../i18n/vi'
+import { CommentsSection } from './CommentsSection'
+import { PostInteractions } from './PostInteractions'
 
 // 404 (không tồn tại, bị ẩn, bị xóa) và 400 (id không phải số nguyên dương) đều hiện như không còn khả dụng.
 const isUnavailable = (err) => err?.status === 404 || err?.status === 400
@@ -45,7 +47,7 @@ export default function PostDetailPage() {
   if (state.status === 'loading') return <Spinner label={vi.post.loading} />
   if (state.status === 'unavailable') {
     return (
-      <EmptyState title={vi.post.unavailableTitle} action={<Button to="/">{vi.post.backToFeed}</Button>}>
+      <EmptyState title={vi.post.unavailableTitle} action={<Button to="/community">{vi.post.backToFeed}</Button>}>
         {vi.post.unavailableBody}
       </EmptyState>
     )
@@ -56,7 +58,7 @@ export default function PostDetailPage() {
         <Alert tone="error">{state.error}</Alert>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={retry}>{vi.post.retry}</Button>
-          <Button to="/" variant="secondary">{vi.post.backToFeed}</Button>
+          <Button to="/community" variant="secondary">{vi.post.backToFeed}</Button>
         </div>
       </div>
     )
@@ -68,7 +70,7 @@ export default function PostDetailPage() {
   return (
     <article className="max-w-3xl">
       {posted && <Alert tone="success" className="mb-4">{vi.createPost.posted}</Alert>}
-      <Button to="/" variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
+      <Button to="/community" variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
       <h1 className="font-serif text-[32px] leading-[38px] font-semibold break-words md:text-5xl md:leading-[56px]">{post.title}</h1>
       <div aria-hidden="true" className="mt-3 h-[5px] w-16 bg-lemon-gold" />
       {post.dish?.name && <p className="mt-4 font-semibold text-jungle-green">{vi.post.dish(post.dish.name)}</p>}
@@ -77,6 +79,7 @@ export default function PostDetailPage() {
         {when && <> · <time dateTime={post.createdAt}>{when}</time></>}
       </p>
       {body && <p className="mt-6 break-words whitespace-pre-line">{body}</p>}
+      <PostInteractions key={`like-${post.id}`} post={post} />
 
       <section aria-labelledby="post-ingredients" className="mt-8">
         <h2 id="post-ingredients" className="font-serif text-2xl font-semibold">{vi.post.ingredients}</h2>
@@ -118,6 +121,8 @@ export default function PostDetailPage() {
           </ol>
         )}
       </section>
+
+      <CommentsSection key={`comments-${post.id}`} postId={post.id} />
     </article>
   )
 }

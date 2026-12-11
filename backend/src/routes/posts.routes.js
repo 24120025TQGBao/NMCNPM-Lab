@@ -1,15 +1,66 @@
 import { Router } from 'express';
-import { getPostsHandler, getPostByIdHandler, createPostHandler } from '../controllers/posts.controller.js';
-import { requireAuth } from '../middleware/auth.js';
 
-// Owner: TV1 (BE03, BE04 - /api/posts)
+import {
+  getPostsHandler,
+  getPostByIdHandler,
+  createPostHandler,
+  setReactionHandler,
+  getCommentsHandler,
+  createCommentHandler,
+  sharePostHandler
+} from '../controllers/posts.controller.js';
+
+import {
+  requireAuth,
+  optionalAuth
+} from '../middleware/auth.js';
+
 export const postsRouter = Router();
 
-// BE04: Xem danh sách bài viết (bảng tin công khai)
-postsRouter.get('/', getPostsHandler);
+// Xem danh sách bài công khai.
+postsRouter.get(
+  '/',
+  getPostsHandler
+);
 
-// BE04: Xem chi tiết một bài viết công khai
-postsRouter.get('/:id', getPostByIdHandler);
+// Xem chi tiết bài công khai.
+// Token không bắt buộc.
+postsRouter.get(
+  '/:id',
+  optionalAuth,
+  getPostByIdHandler
+);
 
-// BE03: Tạo bài viết công thức mới (yêu cầu đăng nhập)
-postsRouter.post('/', requireAuth, createPostHandler);
+// Xem danh sách bình luận công khai.
+postsRouter.get(
+  '/:id/comments',
+  getCommentsHandler
+);
+
+// Tạo bài viết.
+postsRouter.post(
+  '/',
+  requireAuth,
+  createPostHandler
+);
+
+// Thêm hoặc bỏ Like.
+postsRouter.put(
+  '/:id/reaction',
+  requireAuth,
+  setReactionHandler
+);
+
+// Tạo bình luận hoặc trả lời bình luận.
+postsRouter.post(
+  '/:id/comments',
+  requireAuth,
+  createCommentHandler
+);
+
+// Chia sẻ bài viết.
+postsRouter.post(
+  '/:id/share',
+  requireAuth,
+  sharePostHandler
+);
