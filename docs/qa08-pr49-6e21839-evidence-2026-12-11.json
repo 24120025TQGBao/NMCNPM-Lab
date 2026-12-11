@@ -1,0 +1,1395 @@
+{
+  "recordedAtUtc": "2026-12-11T07:39:09.798841+00:00",
+  "testedPR49Head": "6e218390ad22532eadad5d3dec014eddd5a07455",
+  "branch": "hien/QA08-PR49-4eb179f-review",
+  "sameProductTreeAsPR54": "cdd31acdcdd1905ed3c7446b3d458418170ceb49",
+  "newCodeDefectsFound": 0,
+  "productChangedDuringThisRecheck": false,
+  "codeGate": "PASS",
+  "hostedGate": "DB_PENDING",
+  "productFileSha256": {
+    ".github/workflows/ci.yml": "ee5de4a183ffee89f6bc349a1663c2d6bcad3be736b0ec51b708d382637e42dd",
+    "backend/package.json": "b9d3ae13b27a220ad591037dd5163f0e984071f5fac56e7d1e6e4c72707775d7",
+    "backend/src/app.js": "133b72aeaeb9f2c4b000cc4fbbaa8c890ac2fd36a5fdf80f9b9cd5556413f4cc",
+    "backend/src/config/env.js": "21f6b51f2323f4453a969086e12b978da9b96d86b182cfec35b9582ec2bf27dd",
+    "backend/src/controllers/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/src/controllers/dishes-match.controller.js": "289ead273a12c08796b073cb0e9f1a8202046bd6e6d69f29b56d7ac1e9ca53e7",
+    "backend/src/controllers/dishes.controller.js": "c4bb429d1e47b0edde58a4278387b6d53c0aaf301dd6891d96a43d5c8f023f7e",
+    "backend/src/controllers/ingredients.controller.js": "5eddee18f0af283864fb5185d8bcd7f05aa91720db5b32b106078d1b19ea560c",
+    "backend/src/controllers/me.controller.js": "ba0c43de09cf36676c789071b47c9d275adcd6642959b457d7efb3cab7ed4c5e",
+    "backend/src/controllers/posts.controller.js": "a5e3862403e0a2dee214a64c871f61b88e11ba2f7e2de40ce258f1f01b1dba19",
+    "backend/src/controllers/suggestions.controller.js": "b918777880a3379c3c3a9063990767f4e834b6119fb1425e739e8573d117fa55",
+    "backend/src/dishes.test.js": "4c10aff680530674ef217e34710474cadeab23b7c036fcb3a34bef2934d3c26c",
+    "backend/src/lib/supabase.js": "9e779f8e5f121c4040e74493d2299a2edc325d57869c8458640002b205a8ba69",
+    "backend/src/middleware/auth.js": "5f6b6af3d46c7fdc6233306a006edfd6ba34e4721709d1e44257e522a59b5355",
+    "backend/src/middleware/errorHandler.js": "36793bc22120134d9c559267db79c5b6e025f56590a25b413c31cb9fabf12171",
+    "backend/src/middleware/notFound.js": "b022c290c5d3c87897b17beb25c0e5e839f3be486fe1d88251c51189b658c5af",
+    "backend/src/middleware/requestLogger.js": "281e7301441cd4cb65ee66a62b8f4a7d8504aaca7c41c896dd243bf94df04d8f",
+    "backend/src/middleware/requireAdmin.js": "6c5a1c8f232eb178f29dcd6bd9963e39f2b2f9d1f72c176a173d049475a6a3c1",
+    "backend/src/routes/allergy-groups.routes.js": "f57c1025016c24ff77484b23bf05bf3461f943b6bf2d668a18600d2e322ac947",
+    "backend/src/routes/dishes-match.routes.js": "011ccb7e61f126faa2df6e61b689fafb41bd9e83b8c600cca4daeda1974d55ab",
+    "backend/src/routes/dishes.routes.js": "eccd576923f088a0af9491b6459744e43e33f8f0f4c098d0a86afabbbb79f139",
+    "backend/src/routes/index.js": "2715c4d3b06e6a44d03bf37d502e64044ec3b8da76eede13653e1f516b953415",
+    "backend/src/routes/ingredients.routes.js": "2bae24c238d62a15a560e5a9d2105f1400db087a4c0e5671c2af72cda967de99",
+    "backend/src/routes/me.routes.js": "0b796cabae2781d7cd0d795681ce78bf8ef1d2fe8634e4497facf22aa482b9d1",
+    "backend/src/routes/moderation.routes.js": "f9f3d90bba2954658e19d3d30ed0842fd21f46c22dd028d1cd457aa956895700",
+    "backend/src/routes/posts.routes.js": "fc49b41184eb0b6cf654c0534a4c021aa0d46c12ac8e9cd96df66663fcbb3d6c",
+    "backend/src/routes/recipes.routes.js": "dc12b55ba54322999cfb4710330e4801900dcc87499d02aae20cfe328001bc82",
+    "backend/src/routes/suggestions.routes.js": "2510082837b16e36bf5ac65e8c86ce10c7ae9d0f7125fe73fec1492e842be2ba",
+    "backend/src/schemas/ingredients.schema.js": "dfa72911ab30792938f42530cbb572fb27f22b385c154fd6f269d0d3c5622926",
+    "backend/src/schemas/moderation.schema.js": "19009ab989fde9f29f4116c73318adf4f3d14126ebcfd4416039fe63981ebbe1",
+    "backend/src/schemas/posts.schema.js": "7faec84699f738bf979c4426ca181c3214c8d25d8d1fa9965f6d37c70e416bbc",
+    "backend/src/schemas/profile.schema.js": "a9ce415470e1e0515f8b6e2c776b19422af1dfe3218e14aac330ffb132eb58f5",
+    "backend/src/schemas/suggestions.schema.js": "2b12814f6500f2df3b74fcc06ad1c7ed52c9833d2d0e7f9b8afcfb54fb31ca6e",
+    "backend/src/server.js": "b68f28050d7fc8cf263d3be8bd0daf130a74ad0a5ea006d7cd2f78f0abdeedb3",
+    "backend/src/services/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/src/services/allergy-ingredients.service.js": "9894bc7602558729608aa33df756b62c1053b7b849cb9ca0caee3961992abd52",
+    "backend/src/services/allergy.service.js": "9f40dfd43e7a5e581d381c9a8bb279dfb1d1ad531b6d738dc70023dcbe00726f",
+    "backend/src/services/dishes-match.service.js": "b55a8fe5ff74c95700aa2104a2085909ad42c7656fd19e8fcfe08ba8189ffb88",
+    "backend/src/services/dishes.service.js": "2a1a6089ddb03121178cf7e27082c1c7ac3713924f658ebddc88bff062628c2a",
+    "backend/src/services/ingredients.service.js": "2dc918151d922fb58ad60fa5cdefd379475dbc6271b00c30c0a361256058f584",
+    "backend/src/services/me.service.js": "66460239eaa3966a8c095a074aadac6eb89cabf8a24962dc841ce5400c9bd9cf",
+    "backend/src/services/moderation.service.js": "c56494c7c4561a3c8aaba3a6d32a717b813e3b8e33d0425e399599f4003ef6aa",
+    "backend/src/services/posts.service.js": "96b586e1398505e01fc214682092e1e3597d2e5e2133d79ac1454baf1abcb1d6",
+    "backend/src/services/profile.service.js": "f5615225d0cc9dc416d933db5144c21bf76f86313e39249b7f1e06892a784168",
+    "backend/src/services/suggestNext.service.js": "4ce5845f4a0c0a3b7ffc79494e1735abda5bd7b6b77cec8b6b4fd2135220a86a",
+    "backend/src/services/suggestions.service.js": "68e39e8e2777df9d2c293605d853da7333987beb2c388204595896a3bf1a322b",
+    "backend/src/utils/AppError.js": "365775aa51b7ec23027391e5c511625d6d8a2ba59966ce53c8a51ed846be214a",
+    "backend/src/utils/allergy.js": "9ee1b1d24f173f0ccbaad945009bfd4295260d5b2cc10f580181670934293d32",
+    "backend/src/utils/csv.js": "619827fadcb1285c1d902d4640eb392e9335a0ef2874c0151f7b6f957c26e8b5",
+    "backend/src/utils/pagination.js": "ed9447da3b1d98abfb1d12b324462dd7179c2dc73a5fcd7232b4cc664c08a569",
+    "backend/src/utils/primaryIngredient.js": "bfda708f31effbf4c98c9a52b9bde129c3e8b8fbd39a7bac2ec03dd5c1e82bc3",
+    "backend/src/utils/tagCodes.js": "d45ea9c35680b1ccd4bdf250e0592f06d69d682466fc754e09b050f917d3244f",
+    "backend/tests/allergy-groups.test.js": "90144bc74e57308c269be8e677fcb0d464726672643aae924830102b1a5be63f",
+    "backend/tests/allergy.test.js": "efcab508cdad66aaa0e8b9f7a552f0772667fc33ed7e27c7962a8f1d564feaec",
+    "backend/tests/be09.test.js": "ad0816105d7238bf9fdcc93ccaedf069a1bd9ae3ebf8f2e4a421288d9fa7e188",
+    "backend/tests/dishes-allergy.test.js": "6e70ac577cde67baba2ded810f345c2a442bf7f28e06a0b69e379d4355453e97",
+    "backend/tests/dishes-match.test.js": "80a348483aefd4e047f4a61afba5f568ef26df510e06e4bd63d41a5b80bdf0ee",
+    "backend/tests/fixtures/profile-allergy-schema.sql": "af38b0e53a7f64924a16090e41bcb1039cce289b30e9a527b8f9a4c20b0494a0",
+    "backend/tests/fixtures/sprint1-schema.sql": "d4660ef6eada633e17c50203359407e8399ca6b5155a8d8e1bd8992a1585387d",
+    "backend/tests/fixtures/sprint3-qa07-minimal.json": "8372a9c38559de95b17e03cee0232e15e36204d3e1804a80705d5032fc9292c6",
+    "backend/tests/ingredients.test.js": "9bf73c37bea6057bf27b75b1229dd3e1d8b6d78ac81f3fd5ee7190d46e4dd415",
+    "backend/tests/me.test.js": "2b205dc40097dc3f78544633522ebfa053ff837a8a56976dd049d9fe8eab8bc6",
+    "backend/tests/moderation-database.test.js": "41ce4dadef8a12745520d18b20b43684a21dc2f7dbfdb8f0a374875bf59452b5",
+    "backend/tests/moderation.test.js": "5c1a2bd075fdb9f7b549203d4ead7d0b186affb38a2d70481732d8e736ead206",
+    "backend/tests/post-interactions-database.test.js": "1fea09207bebff0ffcd2b179a73137af18de4b238c5df540ccfca944be8fd0b7",
+    "backend/tests/post-interactions-read-reply.test.js": "ecc7d4d375c992ca8891625eb93a9650edd465617de1d6a86ee3d46ff9928bd5",
+    "backend/tests/post-interactions.test.js": "b2c478e39b17fec173bc09950d35cbc51ac84de0e59a4b4790b82995a5dc5b56",
+    "backend/tests/posts.test.js": "48765419635bf35ab39a92e51fa37d1bc80ec7ae54ed3107542f86a51b371924",
+    "backend/tests/profile-database.test.js": "f7cacf468139c427d1969e3e5afe1606d115a6345f67a196e768d50c13ab6922",
+    "backend/tests/profile.test.js": "3ef2c4acd8be0ed568748716cba8f85260e958ecbe7f447d7b02b572b5165866",
+    "backend/tests/qa08-comment-rpc-migration.test.js": "9c2e3e19a07c023a7c0810f8d02dbbacfd6a8da1b2a58c863fb936cc65c7727c",
+    "backend/tests/qa08-pr49-canonical-profile.test.js": "7a66f1155848f51bb5723976afdc129eb2d5de17acbba5fad2b04e0e2b4edee8",
+    "backend/tests/requireAdmin.test.js": "8b9cdac16e1753daecd86c78a63115b68a495bd36f1921b0e509d97c5262339d",
+    "backend/tests/scaffold.test.js": "14b0996b80fd4948e414880e0db1776a2186ddf7d12ce2b0684633ab4dc95aa3",
+    "backend/tests/sprint1-database.test.js": "2aaa62ba64465b728db3414851dce8f0fd3e0aa843680138eaaed444ff64c871",
+    "backend/tests/sprint1-flow.test.js": "cf98aa5dfb94540fc7f6fa54fba93df69a58c0a4b61e4fe4e718994f0c7c23d2",
+    "backend/tests/sprint3-copy-postgrest-e2e.mjs": "65d52181e3889cb96f80961ebe19dfaa290870e5bf9ed557a2c4805106d7d857",
+    "backend/tests/sprint3-local-e2e.mjs": "811206b27890f58a3abfd53c210eac8912fa6eefc1d4e683cbee28a4db705a98",
+    "backend/tests/sprint3-qa07-hosted-readonly.mjs": "c1d3da30e9d4e6d66afafd091306471b627de71f24343b275dac58ad0a9a89fc",
+    "backend/tests/suggestNext.test.js": "5ee46bce0dd8a455a5bc76d4950ee878b207e46917a5e92729e1d3915a2f8cc8",
+    "backend/tests/suggestions.test.js": "8f378d94b471b6ce83719bb7c53c7f416eb44b6a24e9ceacf6c34ab485396594",
+    "backend/tests/tagCodes.test.js": "169d2e81bd9e7ad5cec56e47fb4cf52765c31d742068bca98d11be856a9cb9bf",
+    "frontend/package.json": "b83aa853fcb5dd5092b33a6c96a47c471aa856d1437d92aade70843cd1f08946",
+    "frontend/src/api/adapters.js": "89dbebd4fbbf4693262d08200e4cb7411ef544dc30ce2992082c7e19b2d02d76",
+    "frontend/src/api/adapters.test.js": "0a66a3d296e2526e82107aa15e091b9f299cf4d454d198d7eef94e7270abb632",
+    "frontend/src/api/allergyParams.test.js": "c7cd7968698ab92325ac8d361c2b911f31da5506b5299acea88ecd88945016ab",
+    "frontend/src/api/dishMatchApi.js": "68e75a98a3e8f0296fa1bc72ce3d90d3c105d00a3894484cfcee29128fe5fb6e",
+    "frontend/src/api/ingredientEnhancementsApi.js": "3af36ebbd2b3f4c310c09a795c5ab7c613d7a961d38947b93c50207e3b1ae5e0",
+    "frontend/src/api/ingredientEnhancementsApi.test.js": "21c89312ff579f464e2f72b8b3750ad3f65536d1ed560ed8fecd5093c8ebeebe",
+    "frontend/src/api/ingredientsApi.js": "577bec70ef37d2781795fd93f8bb6fb4e4c68667b986ebe305d31c3da2d91f07",
+    "frontend/src/api/suggestAdaptersMockGate.test.js": "bcabf20c379af5f7dcbc4e92fafbcfc21b74029cbbe91e57f1c152b95829b32e",
+    "frontend/src/api/suggestionsApi.js": "0404c33b3d9b98e9ae8a9ea80d3d6ad0e438a3b6a414610bffd00b71b3751f45",
+    "frontend/src/app/AppLayout.jsx": "e44ff31b55ef70d5eabcc7ea5b1376adf0101c11e66f5c8bbfe9fc987d32fff3",
+    "frontend/src/app/NotFoundPage.jsx": "10c8a626188ac3a869d9b6b7a506e486c572474dfb9a8f50e2149c48fbede183",
+    "frontend/src/app/UnderConstructionPage.jsx": "ad780eac76cab8af43ce4de5ee6899a7e86142e38acebadc23b1b9ea76c75726",
+    "frontend/src/app/UserMenu.jsx": "a203232d6ec7b39b0b0f761629803cc3ed8d60418bb34ba2d077f0200d09dbb6",
+    "frontend/src/app/UserMenu.profileLink.test.jsx": "d4d82eab35d056bd1deef3f9ab8d728b7946eea047a19f529da4620019dc2842",
+    "frontend/src/app/UserMenu.test.jsx": "22dc79c2a6fcf8ae9a9babd8404363a348a6b05a77bd9e2383f7e29ba3660ed4",
+    "frontend/src/app/router.jsx": "2ddd6013ff287d747e3c82c04b1d9ee9975b8e30befa21342ae49c4a4caef195",
+    "frontend/src/assets/hero.png": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c",
+    "frontend/src/assets/react.svg": "35ef61ed53b323ae94a16a8ec659b3d0af3880698791133f23b084085ab1c2e5",
+    "frontend/src/assets/v7/FONT-LICENSE.txt": "4da7ad252d32863212aa737a02ef589dea07ec4cd154a49a9a527dbef5951644",
+    "frontend/src/assets/v7/buncha.jpg": "b30e01c7dea50bd1a2d503ba17f9ac489a4a71ddba199d7c67a6d672517c2d43",
+    "frontend/src/assets/v7/goicuon.jpg": "14c250d6c06417e41dc6632b8888ff4b8a7e14fd706259c6210eaa78669d7664",
+    "frontend/src/assets/v7/hero.jpg": "5058257adfa043d009ed68e5e38990fea5ee9dc0969cd01196130455ff417004",
+    "frontend/src/assets/v7/noto-sans-400-italic.woff2": "bc6687ecab3efa80abe6a63c8914ef49d9f4a64c05fbbfdd856147f3879fe7c3",
+    "frontend/src/assets/v7/noto-sans-400.woff2": "bd8ed48790e1d0cfebdc15198a7968fa14a799bc1e4803d365fd28cfd964d731",
+    "frontend/src/assets/v7/noto-sans-500.woff2": "16439bc491e206ce1593c5c05efd5d380b842b2df0e60ddf3e82b0adbe9a3d12",
+    "frontend/src/assets/v7/noto-sans-600.woff2": "bf55a899d5adf9c56e27c9baeb962cafdf3bc7e4706384478c297893eddc7688",
+    "frontend/src/assets/v7/noto-sans-700.woff2": "7aa9f225298e8a1a4721c37ee347c33dbcf9d19620ec9b17091626713adbfdcd",
+    "frontend/src/assets/v7/noto-sans-800.woff2": "ef8bc8413451a0e5d5dc45cc274d20bed1c1617a7834cacfb275dd151f87da2d",
+    "frontend/src/assets/v7/noto-serif-400-italic.woff2": "5a866a4994ef31f5c01c1fab4217435379b84d78cd26a22c139e1455f05a52ad",
+    "frontend/src/assets/v7/noto-serif-400.woff2": "b3738c0e9eaffe9d0d39b5fff14644a8443fb8460512a5175df52333a11dc456",
+    "frontend/src/assets/v7/noto-serif-500.woff2": "eb9b2bed1175001911382f08b8ef0e8296614cb1aba3e9a61f3322d22a245545",
+    "frontend/src/assets/v7/noto-serif-600.woff2": "0ed1fdffc7af88c6ba7edb7b1828cbbed36078abe3032247f54af91b79805be7",
+    "frontend/src/assets/v7/noto-serif-700.woff2": "8a5e907ad55db1f3a226bb1a50c8f58a747db786b1ed7846af35d9fc0149d0e5",
+    "frontend/src/assets/v7/pho.jpg": "8e8094c5221cdc9e0bccda83dfedefd6efbd61bfe30dde87c690dee2ee08b892",
+    "frontend/src/assets/vite.svg": "2f1f6c6f90a0ef7422cbb4cfafcd8ad329c507a18afdc34cc21fa72179b9c54a",
+    "frontend/src/components/ui/Alert.jsx": "26823090d314eb123442764ed0ae166c4b0d8b936b1958e4676d9c2e326d8fb8",
+    "frontend/src/components/ui/Button.jsx": "11632996bede530c208f2f9e7bd7dee9c2182146850c275b7793d4f04465b13a",
+    "frontend/src/components/ui/EmptyState.jsx": "95d9f9ac04d36278877bbb470c9fbd6dbc0d2518bb56ae8d0408bae9e846ccc5",
+    "frontend/src/components/ui/PageHeader.jsx": "235864cd30fad4f970372d10236cc8aab81a1302ae04de13b356aa55742fe375",
+    "frontend/src/components/ui/Spinner.jsx": "0288e2fc536506e69631c1a2a1f2943532cb8af77e856d1933b836e898cbc8cc",
+    "frontend/src/components/ui/TextArea.jsx": "a8610c10027a4d8ea80a164540d77e102c66f2178ef20fbe7ba0fb4b51af68b4",
+    "frontend/src/components/ui/TextField.jsx": "0d4585537e50670d3531caea927e12b056f76cd4256d6726d4bf09d61b03ab5b",
+    "frontend/src/features/admin/AdminReportsPage.jsx": "4995301737a766b47bbbaa875f396fec4a441d65aeb0a57040bc14c5ccfeb8b0",
+    "frontend/src/features/admin/AdminReportsPage.test.jsx": "db615dcdede0a0caf359a28c807eab18c2cecc5bbff35bb1787b3a9e7a93767c",
+    "frontend/src/features/admin/ReasonDialog.jsx": "a6d001742be2fc3b622cdcba52522f6d65792e75604241fcedd7f55652049d8e",
+    "frontend/src/features/admin/UnlockAccountForm.jsx": "f37aee38dc53ea3294187965b8428a22d94c8ecdc89ed9e86e0b1cdf64d83c4c",
+    "frontend/src/features/admin/adminErrors.js": "056bc8d4d0968124e27852d011b734500f05a77638be3d31339a4af2893cd961",
+    "frontend/src/features/allergy/AllergyFilter.test.jsx": "3f8cc05fb3920eced6a61a4624270c77895253226da296d49e1d36cf031a3b88",
+    "frontend/src/features/allergy/AllergyFilterBar.jsx": "8c1abec71b702dfaedcbcab612b0cb4435c82f57d77558837e4d08124aacb207",
+    "frontend/src/features/allergy/AllergyFilterProvider.jsx": "36a722b2eac75477bcb5ebaa0ad1118390f2f1f00fdb8d5fb2939043712ef685",
+    "frontend/src/features/allergy/AllergyNote.jsx": "565281d14f7f931a0c2493a0facbd785b1e1bccb63e08ba993237313c61e59c5",
+    "frontend/src/features/allergy/Unauthorized401.test.jsx": "53ef5bfd4b65b75108763d9106c8c40732fb10a134b3bec2b596c7d66efc63ca",
+    "frontend/src/features/allergy/allergyFilterContext.js": "ba7ff31c7f8a13626213a362eec97073b780f3e29e9c5ea27a9881efb7e47fd6",
+    "frontend/src/features/allergy/guestAllergyStorage.js": "9e23087897cc6f4c14e4635d886150bde4fee2055fe4f204ac7888c545cee230",
+    "frontend/src/features/allergy/guestAllergyStorage.test.js": "9186e1b4b02b0f15ca739a1ea73b1ea6094a3885802ec8a5b12e0b9dd7fb95b6",
+    "frontend/src/features/allergy/useAllergyFilter.js": "ccf0c02e13450c1cef937424fc7eb48a69afead6776955a87ee9e585ac9f17ae",
+    "frontend/src/features/auth/AuthContext.js": "f889aeb3a28b895c2cf5019073754c1cd65782e203bdc09de2305daa3fb59b38",
+    "frontend/src/features/auth/AuthForm.jsx": "deefbd62559850082960db8e2f5fc63e63fc3ebf4ea234265f87591d284d0cb6",
+    "frontend/src/features/auth/AuthForm.test.jsx": "0143ca9c032bad38f3dff69939011729b8c2fd61eeea0db8df284b9fbe95e349",
+    "frontend/src/features/auth/AuthProvider.jsx": "945bd575f2433f431bd31afb1c175b3862870e21b62c68ae8b3f3fdda157717b",
+    "frontend/src/features/auth/AuthProvider.test.jsx": "124496bfc0ed007114c00978c44b4e9b4eaa15ca4d16f2d6d8d83d5f5b4b80d0",
+    "frontend/src/features/auth/LoginPage.jsx": "737992ebc458a39de26c7389f4dca792e854d5c29451e9c683bcf9a22e77e206",
+    "frontend/src/features/auth/RegisterPage.jsx": "54018c6ce6c2728edcda493f25f7186e4d314035572d2e4316a7190449e4932a",
+    "frontend/src/features/auth/ReloginDialog.jsx": "4817965def3d6f6f39fb814bab80095e8224ba6f3f0b9cfe4c7a3089e8e8ea2e",
+    "frontend/src/features/auth/RequireAuth.jsx": "c7b43c988f317168da793fb1a2ea8f0340e745f838c6983153f9a168d0ee4544",
+    "frontend/src/features/auth/RequireRole.jsx": "9054d6072e7adef3b93ffce9621eb9bda64567783697e1473de8a6892b290fda",
+    "frontend/src/features/auth/authErrors.js": "404d3201936440a8bb70837b25a5dae08ac61d3ff77e1ca15c3c4a46a03095f5",
+    "frontend/src/features/auth/authErrors.test.js": "6c72f6564436fda31e37edfc65c893440e089c524757d412fb3c200935f84dd8",
+    "frontend/src/features/auth/guards.test.jsx": "9dc02baeb6845500baf540ac7c9cf7a65dadaf55b5687e6d873b8e69cb21d6f2",
+    "frontend/src/features/auth/useAuth.js": "b7a38a5e077b005f26a1500029123b32797d685d79d7c52560a79d4e0d82b596",
+    "frontend/src/features/auth/useRequireMember.js": "c5a2acc161447aadd3e1fe6db9a6f8e19ae914b2ab9a3ee60d781f6b30762c1b",
+    "frontend/src/features/auth/useRequireMember.test.jsx": "75dde4212a9661eee832970a11a192a392e0e219ba55fffc35af7d40a65ede17",
+    "frontend/src/features/auth/validation.js": "b153a7e4a606b707356021a567ffb56ab1dc53d93fc710096859e9b369812b9d",
+    "frontend/src/features/auth/validation.test.js": "55c6acbfc83c855b66fb487573b6c3665c58ff3cd1a8dd9210398d02e76511fa",
+    "frontend/src/features/community/CommunityPage.jsx": "00f2bd8f30b95da63fabb782fd3b3e71703dfd0fdd3afb2b450283a9766e61d1",
+    "frontend/src/features/community/CommunityPage.test.jsx": "0b06bf480a886893692bdaff0e0f8b824223824ef6eb3b32f84ae13003795f2c",
+    "frontend/src/features/dishes/CatalogUI.jsx": "2bceff6612baa696f23c45dce616f84d48ccd232a8380ed0f55dc7c169dfca4e",
+    "frontend/src/features/dishes/DishListPage.jsx": "12e8bea74390114a4695efbb20710ce3e5b245c085d1113267dca764758768fa",
+    "frontend/src/features/dishes/catalogNavigation.js": "e47ccf8dc0f15219d5cef76925b2519eca86f606355f0d29fb40b05697736d13",
+    "frontend/src/features/dishes/useCatalogResource.js": "55d82fe7faa43d21cf931b337309eb4182dea4ad16824a196a0850d82b4612af",
+    "frontend/src/features/ingredient-match/IngredientMatchTab.test.jsx": "397152257f7e2335de3c2d88da6b2536d4bcf2d41956302cd94eee7ff1f55463",
+    "frontend/src/features/ingredient-match/components/IngredientChip.jsx": "6a38155418f4345e2339c751d7b8651f256d92c3785c16f449473a9a3f6aa883",
+    "frontend/src/features/ingredient-match/components/IngredientMatchTab.jsx": "5e2480bb3a164af2065dd1d38c09999f8cf3372242bccda645f2aab549f17b0a",
+    "frontend/src/features/ingredient-match/components/IngredientPicker.jsx": "dc1330fd36f351bf1c4eece8cba3001e6a5fd24bf09ebac528fd5aabeb918c20",
+    "frontend/src/features/ingredient-match/components/MatchDishCard.jsx": "e7f791084f1fa384d55367879a492ff80af5e327205122cc03fcebbd76c3e19f",
+    "frontend/src/features/ingredient-match/components/MatchResultGroup.jsx": "7ef02a55c577cb46d6c404c54c6e5cf6d71a0fcb5b3bb5dfea96e2814f29e05c",
+    "frontend/src/features/ingredient-match/components/MatchResultGroup.test.jsx": "c0f7b4923d36c06a9895b70d6b927af68e173f875c682ea0e4c85287c3b1345a",
+    "frontend/src/features/ingredient-match/components/MatchResults.jsx": "0c65dfa4fcc48af0106f97192ec462836178c72cb0efe1da85fee5a25921c5c9",
+    "frontend/src/features/ingredient-match/components/MatchResults.test.jsx": "f7758896ccf47048c42565f195f8d9909b00f90574c6a24bba7e6a7abad37bbd",
+    "frontend/src/features/ingredient-match/components/PantryToggle.jsx": "7e57c59c3a9ca10df6c3554b399fbd021161df26b78faa4eb52c73ec1e21a064",
+    "frontend/src/features/ingredient-match/enhancements/IngredientEnhancements.integration.test.jsx": "d7e000b2b4a1a0d1a82e228087d6d54e8a94ec7489d0bc8b0aa19e5924bff70b",
+    "frontend/src/features/ingredient-match/enhancements/PinIngredientButton.jsx": "4ff38d9a791dd0a09284e53b3c28eac2294b2a9723a3e7b4facf7b4a1d062592",
+    "frontend/src/features/ingredient-match/enhancements/PurchaseSuggestions.jsx": "9d78cb0c7f24566bc0353fc280a0a86b8a4bf9a559586cfd8d862b613cdde0df",
+    "frontend/src/features/ingredient-match/enhancements/ShoppingListButton.jsx": "9dc77ffc2a4311e13f4ba1ce64fbb8d79b7668d27f98eba4273a4933d16699da",
+    "frontend/src/features/ingredient-match/enhancements/enhancements.test.jsx": "c8e3d12e7f9e93440d2a85bb75a359ceba63fb709c60d81268ba16ebd0f64050",
+    "frontend/src/features/ingredient-match/enhancements/pinnedIngredients.js": "ab33003f6217aab57c5a66b1649192cb1bf6a2b64ff5dfa1f732e869ef4ea74d",
+    "frontend/src/features/ingredient-match/enhancements/shoppingList.js": "494b19f9275091a94ac932ff184895b9688b90b6a1c41a68960ded088e442fb0",
+    "frontend/src/features/ingredient-match/enhancements/useIngredientEnhancements.js": "d8ac055f4d24d73b597ff8d659869c6c62ff26895d0075ea2816857e3eaed0e5",
+    "frontend/src/features/ingredient-match/groupMatchResults.js": "9460421e3a787a285581c1c9d210702869adaf799765084df2a5cc57d50c89e1",
+    "frontend/src/features/ingredient-match/groupMatchResults.test.js": "36d3feaaccbb344988b93b9e243591fd0b1740deeeeb1e79b3b2531b1e9530b4",
+    "frontend/src/features/ingredient-match/useIngredientMatch.js": "131ccc07df028f0b8c9962bf7f0a72ba2e6af062b9f7290c7985b96ace7995e9",
+    "frontend/src/features/ingredient-match/useIngredientSearch.js": "0db9f323161877e39391c7eb2270abb5b787b0fc20a95e0eebec50831f2e457c",
+    "frontend/src/features/ingredient-match/useIngredientSearch.test.jsx": "c60d1388315f4afc45f90e1eeaa49c86f96a7fa1834db4ceccae2c6e4bd58161",
+    "frontend/src/features/posts/CommentForm.jsx": "b5a11c0cd9c6fc96f51db85065d4ec7f8efb687bd015e6e4eb1ad0fd7cde41aa",
+    "frontend/src/features/posts/CommentsSection.jsx": "bcd5210144ff72d21523931f9f1dd547efd3473dac1560b6331c5e3a5910aad8",
+    "frontend/src/features/posts/CommentsSection.test.jsx": "c88a08ccc3887bbda8c632d96ffa9c075cb6e1a94cd58dcdb614ed99ec1cedca",
+    "frontend/src/features/posts/CreatePostPage.jsx": "05be79d8f589a5722aaff7efb0b51de95ac1bf9c1ed441a7f7f29aecf99b105b",
+    "frontend/src/features/posts/CreatePostPage.test.jsx": "9810bceb60859efb79d189f6e1ea90327177ba50112351490b5c676c1acabe13",
+    "frontend/src/features/posts/DishPicker.jsx": "838efebdffc6fbce42dd35ae0690e89ccfb98fdf173de0ba78894c6805c8f40d",
+    "frontend/src/features/posts/PostCard.counts.test.jsx": "666323348d7f9f0d1ae62e8657f1ff8a84c274e22cc33dfe3b5c4f5c4765a5e1",
+    "frontend/src/features/posts/PostCard.jsx": "14f3e2914780ff18979b8a225bfdd8b23f591747c6f79fd5762d3220d103f118",
+    "frontend/src/features/posts/PostDetailPage.jsx": "c4058207b3c33744180ecc89b175037bbfe51e3677b42eedf41e9acbb748bff2",
+    "frontend/src/features/posts/PostDetailPage.test.jsx": "2b32f59cf72bf7c39d2673f836b4c74a84c4ffdf34328fc2f69095a13e9849bc",
+    "frontend/src/features/posts/PostInteractions.jsx": "9dee658933e763ffa94d26f9d1acd130d076c077c3b8208e1b9da8289a3829d2",
+    "frontend/src/features/posts/PostInteractions.test.jsx": "e880f3d61d88c9ffaf4849cde0d959f73f9f2de2dd47048b574f48d973856b68",
+    "frontend/src/features/posts/ReportDialog.jsx": "ed01f293a641238957e951743825341cd49fd2392aeab9403496fb6f6da3d5f3",
+    "frontend/src/features/posts/commentTree.js": "4561cd976cbbd84f06575dfd67f599293a413106eb4c104ef3357f9bd13bfc00",
+    "frontend/src/features/posts/commentTree.test.js": "dc36be259dab3ec3e34658fd6dd4fdd0e6eeb78c560d18d3658dfcbfef480ef1",
+    "frontend/src/features/posts/interactionErrors.js": "02758e45bba9763ff8da660888ba004657c3f0f8b3404e9c5b3dc340045c98b9",
+    "frontend/src/features/posts/postFormValidation.js": "bec1bd204dd9ab7cd51385291d3eb0b292dd2e904528edacd8ac69716f0f9d81",
+    "frontend/src/features/posts/postFormValidation.test.js": "08da132b735d0d7eedd2b7f6ac19daa2ba272b24aa547c7156776d964aefaaf1",
+    "frontend/src/features/profile/AllergySection.jsx": "9920cd49e784629ff9666add3535c83bc7ab5c3df7be806511a7dd4495f2605d",
+    "frontend/src/features/profile/IngredientSearchInput.jsx": "69f0cddc7945bfcbfd8b75ef9e172d6839f816350edb5127bd080ebb4b5ab00f",
+    "frontend/src/features/profile/ProfileForm.jsx": "a41a15638b2c4170babbeb427aeb970d52fbf1edf079126be6d80970c0fd0579",
+    "frontend/src/features/profile/ProfilePage.jsx": "e373b4a531dd1254817752b8cd25918e027fbf9c0b5d92853f0c7c2b80f92e4b",
+    "frontend/src/features/profile/ProfilePage.test.jsx": "707c8a7c2b7556c8c24dce559afc633898afc906fcafca1b06c560bdd1964311",
+    "frontend/src/features/profile/noIngredientsApi.test.jsx": "703fae57600af74aefbbb473f37f3594233ac8f12c7480d8b92e55a2fb431ed4",
+    "frontend/src/features/profile/profileChangedClearsSuggestions.test.jsx": "ad2a56210a0d0e2ac3f934083abd6c87f15e73dac7a6ea3f2f78e994dda7b5fd",
+    "frontend/src/features/profile/profileValidation.js": "4c25d71163a1661b6cbfb986f799da3bcb61121e3956ec3a3b55b821fbfc0b08",
+    "frontend/src/features/profile/profileValidation.test.js": "fdb5b1dbd27c6ebaa9d27e23759fb142c82e74ce15d2131c417b90fbd7c44e64",
+    "frontend/src/features/suggest/SuggestSessionContext.jsx": "b59fadd5b64567c8916737797d98185f864ad8b2fb5413404f61fd9c45a6431e",
+    "frontend/src/features/suggest/SuggestSessionContext.test.jsx": "74efd2b0100ab811aae825859dacb4a3ce891c638d06c3d7a0871c948837555a",
+    "frontend/src/features/suggest/components/ContextChips.jsx": "a285cd8f09dce00badf0b0acb1309b4a4d1d1e4b93f3b13048ba5e1a381f06db",
+    "frontend/src/features/suggest/components/ContextChips.test.jsx": "da0e1202fe79e268fcf35c6ce77174f38844974b7ee77cdbe911d93194259060",
+    "frontend/src/features/suggest/components/DishSuggestionCard.jsx": "8f743a363ec27709497dae35cf54ff360ffc3eca9fd2fd23cf99663909d7acaf",
+    "frontend/src/features/suggest/components/SuggestStates.jsx": "54fd42c812c48fd93e61b01cc3e3532ac586609653a0d51002b22543e3e3d63f",
+    "frontend/src/features/suggest/components/SuggestTab.jsx": "84cb7bd26eab29a47ea0045e2bac4bc129de0f2b5e123a83bc9d8f24dfc2b653",
+    "frontend/src/features/suggest/constants.js": "16a5a9acb9cd4ac306f3dbf3c7215ccd84a7c48613b6dfbd4f9958f71f34a10a",
+    "frontend/src/features/suggest/sessionReducer.js": "be011719517d5cb2a9f194a1448e964ce20022b1c3192e9f148a982342b5dda3",
+    "frontend/src/features/suggest/sessionReducer.test.js": "ad11fba10b63a3445df06aaf6b8b3e2c51e0ad74534276f757ed1601e56b788c",
+    "frontend/src/features/suggest/useDishSuggestions.js": "2c114b592106efac25acfcb88e725ffe187875ccdae0c0bce61d51d7eab44b6e",
+    "frontend/src/features/suggest/useDishSuggestions.test.jsx": "d04a086829bd19178263c8fbee007c4afd4c2eb1e024e713825c29d5505e495f",
+    "frontend/src/i18n/vi.js": "c15924c9d54b0d33daafca6f9b378f92e37ff26cdf48d9d0be268613647c77da",
+    "frontend/src/index.css": "b77188d27e5ae817037d255be83c104773847fc09d001fb81c66cd7aac1a4be0",
+    "frontend/src/lib/api/client.js": "58e2116e4d3d388c4fd425b7b28261bf7d0628fde95111f410634b66d443eb76",
+    "frontend/src/lib/api/client.test.js": "70ba8e895e9a11ff3f05a60cb65955e0443fe5d569356ca0b121d2e498f77018",
+    "frontend/src/lib/api/errors.js": "527e1717d1d530d8a5df56ca114444102f8cc0e1b4f0fb528d3526c03b74e37b",
+    "frontend/src/lib/api/errors.test.js": "b1caee87d2004aa098aa477f5741b1f4948a2cc1907a94eb6ac2d5b621aa6fe5",
+    "frontend/src/lib/api/index.js": "1c864976cd97f3f216572bb9145df6addbfa70a342d1f8675d514e858c241ff3",
+    "frontend/src/lib/api/mappers.js": "a7935e0594172ce4294daba461baed73a74581a6ed1924299e95b1f130146da2",
+    "frontend/src/lib/api/mappers.test.js": "15a440203e586136ea4b84d7f59aef906323b09a655fec6f23a788e89c9692c8",
+    "frontend/src/lib/api/mock/mock.test.js": "b60f5ba9a36ba7ae2be8273617c01563d96a0ac1b560e75f0d2beb57d9b5fb1a",
+    "frontend/src/lib/api/mock/seed.js": "ed2e62fa8b83955d4d705d602e51385e31d8569d935d60354d702a2f511e4169",
+    "frontend/src/lib/api/mock/server.js": "98ea9a891a033184ba4f0f42b4f8e17adbea02f77a69f66d3d9e680b85785e33",
+    "frontend/src/lib/api/mockGate.test.js": "777d51c69d9bbc36e5f0bb748815ec82b614950d36a380089360c2b17422bac6",
+    "frontend/src/lib/api/services/admin.js": "f3399d69cef40113114c420522e7cbac11165d44983bc87e9f688baf3dffca75",
+    "frontend/src/lib/api/services/allergyGroups.js": "d292b9768fa1ba94f699b79df5958ad09c4d609355bceba9150ab8550a0ea5f3",
+    "frontend/src/lib/api/services/comments.js": "49da94ce188743c904e990f10fc2c9e4d60eb3f1312083f8c663bbf2f52a75ef",
+    "frontend/src/lib/api/services/dishes-allergy.test.js": "d31a82d75cbca49da8a4eaa05095f9c9b61a7e9853ac8be38769e0639353264c",
+    "frontend/src/lib/api/services/dishes.js": "0c498b206ed5f3ee20c2492e25f682ca6bd5dbbf942056123931a73129490cbf",
+    "frontend/src/lib/api/services/ingredients.js": "e7bed37cf7a898522fb58bf2bb0d5ffa22ec180fcb2d763a7f7edee6e21586ec",
+    "frontend/src/lib/api/services/ingredients.test.js": "be2aa4398c242004e90e5026c311af2f1a48dc1fa2f54110e6a0ae02c93d457f",
+    "frontend/src/lib/api/services/interactions.test.js": "15f0849d5e115a3c5415366d48d222ce161045dbbf51b15d21ae0fcff340e2bb",
+    "frontend/src/lib/api/services/me.js": "2942aba9baf95723cdaeeb45aa14dfd0da6d170f283ae3a5e9263529a4799630",
+    "frontend/src/lib/api/services/me.test.js": "6d3453c3fe50cacde8a038804142c4b8c7038f9dc7c501fbd441576280e57dcf",
+    "frontend/src/lib/api/services/posts.js": "744a2ddd3c9cb852d3b7919fd6d8c980650ffff95bc37c41ef03cadff8efe43e",
+    "frontend/src/lib/api/services/reactions.js": "a51aef35b57869e82574b731cfec754687dec9075bdb01d44086fe307a493096",
+    "frontend/src/lib/api/services/recipes.js": "64eaf052e13bec3c34ade96e3975e47f98034c3ff00373dd40fdd0c17ba4bc0a",
+    "frontend/src/lib/api/services/reports.js": "1048f3aa1fe2ab64c4e7666f426a0c55224592a24e5727099eea5bf0e8d329a2",
+    "frontend/src/lib/api/services/shares.js": "d178b9f734e5467046ce01939a81f7b8eb3891ead3a969d0568aebb26a998e5e",
+    "frontend/src/lib/clipboard.js": "d64fb6d924e05866f9eda9e3f163e2471268bc836683f07e04c688e235c771c6",
+    "frontend/src/lib/clipboard.test.js": "2142d8cedd72d2bdb51227fdd13c8b27911e8b53ef3c2ddb61e258d50390ada0",
+    "frontend/src/lib/config.js": "65eb2a12436a496bf570c0ccab3e3fd52687a2a3368eaff949b5204fdeddd74e",
+    "frontend/src/lib/config.test.js": "1136370fa565bf30401b875449348679885fa7e17cbf772744db0c0fa336f5b5",
+    "frontend/src/lib/format.js": "28fab78ba632336fe27db17fce2589de9ba6fa5668d80c87041ca42a9ce83ca9",
+    "frontend/src/lib/redirect.js": "21388959a29765c87fb83d479c7036f7ff350da8f2c50c62497020f1eccebb80",
+    "frontend/src/lib/redirect.test.js": "431617b58ff577d29c0a36ef8e4a1214d2853713f430e15697e9bbc10f8c2fcb",
+    "frontend/src/lib/supabase.js": "b1a9c50d011aff08e0e224720a39dabf0d3da9e5f07c2adb3f4c9ef4c2c90e56",
+    "frontend/src/main.jsx": "7f1138182a0a2884b00819e56f8f81823a0334f3c4e20398e18bc4cfc6e18412",
+    "frontend/src/mocks/dishMatch.mock.js": "b0fe682c1742de3d1834dd1065152c2017fdb573f71a90a5c750490f744ec7f7",
+    "frontend/src/mocks/dishMatch.mock.test.js": "290e0c96f8d18b7c7f7510e53183645ad6fdd3db80a38fe9267dc4d13384d1be",
+    "frontend/src/mocks/ingredientEnhancements.mock.js": "f14ad5f26a72f39447cd35e393c7700f431b575519192f2aaf120a32341e31d1",
+    "frontend/src/mocks/ingredients.mock.js": "ca5c1bd9b7cf54fcb0b61616b8b87a94917866794afd8b97ec224df348473f34",
+    "frontend/src/mocks/suggestions.mock.js": "691916b3e144262b3c7ec17041ccc48aa2b13cd8ca582d976e23e227198b1b1e",
+    "frontend/src/pages/CatalogFlow.test.jsx": "8341acb04a181aac5bdf21ccc4678ecf3a3a90c00043e437e68c806e20bab496",
+    "frontend/src/pages/DishDetailPage.jsx": "c91d7711320a3e84b6f65147a3da509b6887345af73374cbf3894462917521e1",
+    "frontend/src/pages/DishRecipesPage.jsx": "6cbe285333a83151e6a4263dac2594591e97c6d926332d0824b84916b98a09b2",
+    "frontend/src/pages/HomePage.jsx": "173d59ca8f57966d9ca5fe3866ff08337a81900661bf3c582ccf7e2627d440dd",
+    "frontend/src/pages/RecipeDetailPage.jsx": "5b9ff29448f9268f51666e63f7c0f2cd15235d5e672a9c6b58431a1fe989f859",
+    "frontend/src/pages/SearchAllergy.test.jsx": "5fbda6c675bacb646124935a90dba91ce65b4b5323a4c6db1cd072eada3c9cd8",
+    "frontend/src/pages/SearchPage.jsx": "2c157dae7eb96d751b5e4c940aa5b1a5a18c778449eaf3abda3073b6f2d23af3",
+    "frontend/src/pages/SuggestPage.jsx": "2784c579384d2c6036f1775a4ff0cd4bf2af05831a8ac30c9720c6f6e48e6e85",
+    "frontend/src/pages/SuggestPage.test.jsx": "53171664624235ab81fdd4e27de14b34b594f670f1d7718fff638d348f1f3f62",
+    "frontend/src/test/qa09-risk.test.jsx": "473ed2d10dcc773081215ccdf608d36b61c84fc78ae8cc736e4ead413a6ff2d0",
+    "frontend/src/test/renderWithAuth.jsx": "439cf9c4c208b30fca4585e760f4e5d078145187877f7f1e135c5d1b19a8c73d",
+    "frontend/src/test/setup.js": "1b32a82cb1d6a83205ae927108abc190030707bbf31f4e4e0353c868562b70d3",
+    "scripts/check-backend-syntax.mjs": "3cf38f8248b64cbea74144ec521cea04a10db554b49e5218f59c60fd68286757",
+    "scripts/qa07-audit-provenance.mjs": "bcd2f13539bb5722cf6d4b2b5f816bcba89d3ce6ed09bc4d0634aeb809d56883",
+    "scripts/qa07-check.mjs": "b81cb4d95dfabed98f47ca7efe5d61e9768fdcbe01791ec35b784bf56d05f75a",
+    "scripts/qa07-oracle.mjs": "e3ab107846211d6bd24eaa97047b49c43db7a9e8273dbffc51133941209617c3",
+    "scripts/qa07-oracle.test.mjs": "8037cfc87922647745dbcb8e50bbc3ff66e8bd97e98d04001dbedb4190e05d9f",
+    "scripts/qa07-review-pr49.mjs": "8b4787383d00a185308398f0caa9b2f424bdb1ec19a3b06d4776a38afecf8c67",
+    "scripts/qa08-comment-e2e-prepare.py": "c4e9d3398a99cde309c44052f42cf7a4e173c83674ec457bf9bee9a282b73b34",
+    "scripts/qa08-comment-postgrest-e2e.mjs": "61ce8fae824e8fa11500b87ae6e7c0557ec3bf60eae2783a1b939314bd18adda",
+    "scripts/qa08-hosted-catalog-readonly.mjs": "77a03091d6b268f81ac8d5d2eee076517bb8b085656b29833e494eca2a721d19",
+    "scripts/qa08-hosted-public-smoke.mjs": "955a2f2240ca48f3b8d8f017b85c5178f803040815656afedc4a6fbd829743e2",
+    "scripts/qa08-integration-reply-browser.cjs": "acfdd4af37f965ca86a37640e497a27ad663d4ed03deae8130fe75a88e502944",
+    "scripts/qa08-integration-ui-build.cjs": "d1537361377bf0e56acd9dd8a2a5cb980b4a349bfc50dc750f44167dff9c83ab",
+    "scripts/qa08-pr49-browser.cjs": "7680d7d8191ed8f6149404170c3d2963ee14d3aed2407419fea077986d70e6a9",
+    "scripts/qa08-pr49-categories-probe.mjs": "60be32d79ab92559f911fedcf70df3142db8ea7a62ce10d53e3abbc00e5d123b",
+    "scripts/qa08-pr49-nondb-browser.cjs": "c778776e73b4726fbd66ce9cac93e274b330e6860e88be899cf9a5d8e0139c63",
+    "scripts/qa08-pr49-readonly-server.mjs": "18f9024213cb302cc4ddab7eccc7d7f69589c7bf735ff2c8db016e9b419815d1",
+    "scripts/sprint3-hosted-backup.sh": "28e7b7bf99136f9389f8ff20f65328a09301796f0c3cbe87cd33376d3f7bdefb",
+    "scripts/sprint3-rehearse-copy.sh": "419584de82b2fb5e4d31037db2ee8d6cef0479d6bce29721276c261f9f559849",
+    "scripts/sprint3-restore-hosted-copy.sh": "61b785aeea21dd2ffaafc6f33f55af3595d182c1c3bc231137119fcf4aefa813",
+    "supabase/migrations/202612100001_hosted_baseline.sql": "cefd15b0ec1d5db6a41f3157619c1877a192ec3897a29dcbea3ba86bab4016e3",
+    "supabase/migrations/202612100002_be13_profile_allergy.sql": "7250a538c65261e7278f92aaa9b5994cbc4a9ee008e18ed76a16228eba48e39b",
+    "supabase/migrations/202612100003_resolve_reports.sql": "e678002fe4be86bc5c236029a936f0d3db733a854ac761232f53e75aba83bbc8",
+    "supabase/migrations/202612100004_like_dislike.sql": "76fecdba4c2d56d5b90af34dd01b637545d1404f8a2e8415cbc7d81bd7c0273f",
+    "supabase/migrations/202612100005_match_recipe_priority.sql": "c22c8f415ca5fa1864438fe0c6481c01276df33914debe35963cf7ff01516a96",
+    "supabase/migrations/20261210044605_secure_recipe_view.sql": "5e8c3d4e5a9bfbfc39ac08426c46234b18f40e91363ba941ffaa91978e24a324",
+    "supabase/migrations/20261210131208_secure_post_recipe_rpc.sql": "e866a53119f65077e20db57e7c73126617cac81496b23396c53c39f1f680a3d0",
+    "supabase/migrations/202612110001_post_comments_read_reply.sql": "8303d5805e9e69d834b0b8d2ac388773eaba71b79b94bec3584f316d56803967"
+  },
+  "tests": {
+    "backend": {
+      "pass": 473,
+      "total": 473,
+      "fail": 0,
+      "artifactSha256": "d283cd84c3e63000a255cc4a17f0f32bd140a4400875f890d7632aa638fb9d07"
+    },
+    "frontend": {
+      "pass": 536,
+      "total": 536,
+      "fail": 0,
+      "artifactSha256": "65cca622839d12d39a496fc4bff62a744cd46906a6963556195233468cbac485"
+    },
+    "risk": {
+      "pass": 69,
+      "total": 69,
+      "fail": 0,
+      "artifactSha256": "ac2e06148211581b079a0cd653aa728e14c61b821cf40f8412ed1ce1a0b9b108"
+    },
+    "backendNode": {
+      "pass": 10,
+      "total": 10,
+      "fail": 0
+    }
+  },
+  "apiLocal": {
+    "checkedAt": "2026-12-11T07:33:23.286Z",
+    "scope": "Actual local PostgreSQL17 + GoTrue issued sessions + PostgREST14 + unchanged Express API; synthetic data only; no hosted access or backup restore",
+    "migrationFiles": [
+      "202612100001_hosted_baseline.sql",
+      "202612100002_be13_profile_allergy.sql",
+      "202612100003_resolve_reports.sql",
+      "202612100004_like_dislike.sql",
+      "202612100005_match_recipe_priority.sql",
+      "20261210044605_secure_recipe_view.sql",
+      "20261210131208_secure_post_recipe_rpc.sql",
+      "202612110001_post_comments_read_reply.sql"
+    ],
+    "beforePatch": [
+      {
+        "id": "read-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "create-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "final-chain-contract-before-patch",
+        "expected": "reject missing RPC",
+        "actual": "rejected"
+      }
+    ],
+    "results": [
+      {
+        "id": "local-browser-auth-preflight",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "active-chain-post-interactions-contract",
+        "cases": [
+          "C31",
+          "C55",
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-empty-list",
+        "cases": [
+          "C31",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-root-by-real-user-A",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-reply-by-real-user-B",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-page-and-parent-ids",
+        "cases": [
+          "C31",
+          "C32",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "legacy-two-argument-postgrest-call",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "guest-and-invalid-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "locked-real-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "blank-and-missing-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "different-post-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "parent-hidden-through-real-admin-api",
+        "cases": [
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "hidden-parent-reply-denied",
+        "cases": [
+          "C33",
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "direct-public-table-rls-does-not-leak-hidden-parent",
+        "cases": [
+          "C34",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "cross-user-private-profile-rls",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "like-dislike-counts-not-overwritten",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "nonpublic-post-and-unknown-post-hidden",
+        "cases": [
+          "C33",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "anonymous-direct-write-denied-and-overloads-precise",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C25-real-auth-ban-login-refresh-and-unlock",
+        "cases": [
+          "C25"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C41-reaction-race-on-distinct-postgres-connections",
+        "cases": [
+          "C41"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C55-real-feed-detail-counts-and-private-cache",
+        "cases": [
+          "C55"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "prepare-real-authenticated-ui-root",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      }
+    ],
+    "caseResults": [
+      {
+        "id": "C25",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C25-real-auth-ban-login-refresh-and-unlock"
+        ]
+      },
+      {
+        "id": "C31",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "public-empty-list",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C32",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "create-root-by-real-user-A",
+          "create-reply-by-real-user-B",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C33",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "guest-and-invalid-jwt-denied",
+          "locked-real-jwt-denied",
+          "blank-and-missing-parent-denied",
+          "different-post-parent-denied",
+          "hidden-parent-reply-denied",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C34",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "parent-hidden-through-real-admin-api",
+          "hidden-parent-reply-denied",
+          "direct-public-table-rls-does-not-leak-hidden-parent"
+        ]
+      },
+      {
+        "id": "C41",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C41-reaction-race-on-distinct-postgres-connections"
+        ]
+      },
+      {
+        "id": "C55",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "C55-real-feed-detail-counts-and-private-cache"
+        ]
+      },
+      {
+        "id": "C56",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "public-empty-list",
+          "public-page-and-parent-ids",
+          "direct-public-table-rls-does-not-leak-hidden-parent",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C60",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "legacy-two-argument-postgrest-call",
+          "cross-user-private-profile-rls",
+          "like-dislike-counts-not-overwritten",
+          "anonymous-direct-write-denied-and-overloads-precise"
+        ]
+      }
+    ],
+    "summary": {
+      "PASS": 22
+    }
+  },
+  "uiReply": {
+    "checkedAt": "2026-12-11T07:37:46.094Z",
+    "scope": "Real authenticated local product UI/API/PostgREST; production build with explicit VITE_COMMENT_REPLIES=true; mock flags false; no hosted access",
+    "results": [
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "PASS": 4
+    }
+  },
+  "uiFull": {
+    "checkedAt": "2026-12-11T07:38:54.411Z",
+    "sourceSha": "6e218390ad22532eadad5d3dec014eddd5a07455",
+    "scope": "Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; explicit local logout transport fault injection; no hosted access",
+    "selectedCase": null,
+    "apiResults": [
+      {
+        "id": "D5-canonical-name-GET-and-PUT",
+        "status": "PASS",
+        "getStatus": 200,
+        "putStatus": 200,
+        "canonicalName": "Tôm QA08 D5",
+        "ingredientId": 1
+      },
+      {
+        "id": "admin-API-guest-401-member-403",
+        "status": "PASS"
+      },
+      {
+        "id": "admin-API-real-admin-200",
+        "status": "PASS"
+      }
+    ],
+    "results": [
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "post-signout-clears-reaction-without-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "stayedOnPublicPost": true,
+          "refetchedAsGuest": true,
+          "previousActorSelectionCleared": true
+        }
+      }
+    ],
+    "runtimeErrors": [],
+    "networkDiagnostics": [
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "method": "GET",
+        "pathname": "/api/me",
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 1440,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "net::ERR_FAILED"
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "method": "GET",
+        "pathname": "/api/me",
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "net::ERR_FAILED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 1440,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "NS_ERROR_FAILURE"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "NS_ERROR_FAILURE"
+      },
+      {
+        "id": "post-signout-clears-reaction-without-reload",
+        "engine": "firefox",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "httpStatus": 204
+      }
+    ],
+    "summary": {
+      "PASS": 29
+    }
+  },
+  "qa07Readonly": {
+    "checkedAt": "2026-12-11T07:34:09.497Z",
+    "fixedSource": "6e218390ad22532eadad5d3dec014eddd5a07455",
+    "summary": {
+      "PASS": 15
+    },
+    "policy": "PO 10/12: unknown license may be NULL; not a QA failure or DA07/import acceptance"
+  },
+  "hostedCatalogReadonly": {
+    "checkedAt": "2026-12-11T07:34:43.440Z",
+    "sourceSha": "6e218390ad22532eadad5d3dec014eddd5a07455",
+    "scope": "Read-only public GET backend + real hosted Supabase; diagnostic observation only; no user data or secrets logged",
+    "results": [
+      {
+        "id": "allergy-group-options",
+        "url": "/api/allergy-groups",
+        "expected": 200,
+        "elapsedMs": 955,
+        "httpStatus": 200,
+        "returnedRows": 12,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "guest-account",
+        "url": "/api/me",
+        "expected": 401,
+        "elapsedMs": 6,
+        "httpStatus": 401,
+        "errorCode": "UNAUTHORIZED",
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "guest-admin",
+        "url": "/api/admin/reports",
+        "expected": 401,
+        "elapsedMs": 6,
+        "httpStatus": 401,
+        "errorCode": "UNAUTHORIZED",
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggestions-public",
+        "url": "/api/suggestions?limit=3",
+        "expected": 200,
+        "elapsedMs": 2099,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-public",
+        "url": "/api/dishes?limit=3",
+        "expected": 200,
+        "elapsedMs": 981,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-search-public",
+        "url": "/api/dishes/search?q=ga&limit=3",
+        "expected": 200,
+        "elapsedMs": 870,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "ingredient-search",
+        "url": "/api/ingredients?search=tom&limit=3",
+        "expected": 200,
+        "elapsedMs": 2029,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggest-next",
+        "url": "/api/ingredients/suggest-next?ingredients=3,5,6,24,13,1&pantry=false",
+        "expected": 200,
+        "elapsedMs": 1514,
+        "httpStatus": 200,
+        "returnedRows": 1,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "match-public",
+        "url": "/api/dishes/match?ingredients=3,5,6,24,13,1&pantry=false",
+        "expected": 200,
+        "elapsedMs": 2715,
+        "httpStatus": 200,
+        "returnedRows": 64,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "dish-detail",
+        "url": "/api/dishes/21",
+        "expected": 200,
+        "elapsedMs": 301,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "dish-recipes",
+        "url": "/api/dishes/21/recipes",
+        "expected": 200,
+        "elapsedMs": 328,
+        "httpStatus": 200,
+        "returnedRows": 1,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "recipe-detail",
+        "url": "/api/recipes/13",
+        "expected": 200,
+        "elapsedMs": 499,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggestions-allergy-assessment",
+        "url": "/api/suggestions?limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 2631,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-allergy-assessment",
+        "url": "/api/dishes?limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 13970,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "search-allergy-assessment",
+        "url": "/api/dishes/search?q=ga&limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 2832,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "match-allergy-assessment",
+        "url": "/api/dishes/match?ingredients=3,5,6,24,13,1&pantry=false&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 1614,
+        "httpStatus": 200,
+        "returnedRows": 39,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      }
+    ],
+    "summary": {
+      "PASS": 16
+    }
+  },
+  "hostedPublicReadonly": {
+    "checkedAt": "2026-12-11T07:34:03.042Z",
+    "sourceSha": "6e218390ad22532eadad5d3dec014eddd5a07455",
+    "sourceHasChanges": false,
+    "scope": "Public GET-only local backend with real Supabase; no mutations or authenticated acceptance",
+    "requiredCounts": [
+      "like_count",
+      "dislike_count",
+      "comment_count",
+      "share_count"
+    ],
+    "results": [
+      {
+        "id": "allergy-group-options",
+        "url": "/api/allergy-groups",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-profile",
+        "url": "/api/me/profile",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-allergies",
+        "url": "/api/me/allergies",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-feed-counts",
+        "url": "/api/posts?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "dislike_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-detail-counts",
+        "url": "/api/posts/7",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "dislike_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "detail-invalid-token",
+        "url": "/api/posts/7",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-comments-parent",
+        "url": "/api/posts/7/comments?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 500,
+        "status": "BLOCKED_SCHEMA",
+        "errorCode": "INTERNAL_ERROR",
+        "databaseDiagnosticCodes": [
+          "PGRST202"
+        ]
+      },
+      {
+        "id": "catalog-invalid-group",
+        "url": "/api/dishes?limit=1&allergy_group_ids=0",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "catalog-invalid-token",
+        "url": "/api/dishes?limit=1",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      }
+    ],
+    "summary": {
+      "PASS": 6,
+      "FAIL": 2,
+      "BLOCKED_SCHEMA": 1
+    }
+  },
+  "hostedCategoriesReadonly": {
+    "checkedAt": "2026-12-11T07:34:04.671Z",
+    "sourceSha": "6e218390ad22532eadad5d3dec014eddd5a07455",
+    "method": "GET",
+    "path": "/api/dishes/categories",
+    "expected": 200,
+    "httpStatus": 500,
+    "errorCode": "INTERNAL_ERROR",
+    "diagnosticCodes": [
+      "42501"
+    ],
+    "scope": "Read-only hosted category lookup; no DDL/grants applied"
+  },
+  "pr49Before": {
+    "number": 49,
+    "url": "https://github.com/24120025TQGBao/NMCNPM-Lab/pull/49",
+    "head": "6e218390ad22532eadad5d3dec014eddd5a07455",
+    "headRef": "huong/integration-sprint3-20261209",
+    "base": "huong/sprint3",
+    "draft": true
+  },
+  "staticChecks": {
+    "backendLint": "PASS",
+    "frontendLint": "PASS with four inherited warnings",
+    "backendSyntaxFiles": 77,
+    "defaultFrontendBuild": "PASS with inherited chunk warning",
+    "localAuthUiBuild": "PASS mock flags false, reply enabled only for local QA",
+    "migrationVersions": "PASS eight unique versions",
+    "rehearsalBashSyntax": "PASS"
+  },
+  "limits": [
+    "No hosted DDL/grants/migrations, Auth mutation, shared fixture writes or backup/restore were performed.",
+    "Four injected local logout transport failures are expected test inputs; user feedback is verified and unhandled runtime errors are zero.",
+    "Known hosted count/comments/category issues remain FAIL/BLOCKED, never converted to PASS.",
+    "Local source and real local Auth/API/PostgREST were tested, not hosted private JWT acceptance.",
+    "The verification commit adds documentation/evidence only; direct PR49 head update must preserve tested product bytes and existing draft/base."
+  ],
+  "cleanup": {
+    "ownedApiAndPreviewStopped": true,
+    "ownedDockerProjectRemoved": true,
+    "localKeysAndSessionsRemoved": true,
+    "defaultBuildRestored": true,
+    "hostedWritten": false
+  }
+}

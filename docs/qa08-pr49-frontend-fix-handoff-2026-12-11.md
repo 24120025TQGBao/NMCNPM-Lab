@@ -1,6 +1,18 @@
 # QA08 — bản sửa frontend và bàn giao Supabase, 11/12/2026
 
-## Cập nhật sau merge PR53 — source mới nhất
+## Xác minh lại sau merge PR54 — head6e21839
+
+Đã kiểm tra lại toàn bộ trên PR49 **`6e218390ad22532eadad5d3dec014eddd5a07455`**. Cây mã trùng PR54 `cdd31ac`, không phát hiện lỗi code mới trong phạm vi đã chạy; giữ nguyên các bản sửa trước.
+
+Kết quả fresh: backend **473+10**, frontend **536**, QA09subset **69**, API local **22/22**, UIreply **4/4**, UIfull **29/29**, QA07 **15/15**, hosted catalog GET **16/16** đều PASS; UI0runtime error. Catalog allergy khoảng **14,0 giây** ở lượt này với deadline25s không đổi. Lint/build/syntax đạt, còn4warning FE và chunk warning có sẵn.
+
+Supabase chưa thay đổi: **feed/detail thiếu counts**, **comments500/PGRST202**, **categories500/42501 (KAN-297)**. Public smoke6PASS/9; categories probe riêng. Bảo đối chiếu migration004/008, chữ ký/grant/schema cache và quyền tối thiểu của service_role với public.thuoc_tinh_mon. Không tính lỗi DB này thành PASS và không gán lại timeout catalog đã sửa cho DB.
+
+Không có DDL/grant/migration/Auth write hoặc backup/restore hosted trong lượt này. Sau rollout cần public9/9, categories200, extended16/16 và JWT/RLS qua tài khoản/fixture được nhóm cho phép; giữ rule dị ứng/chưa rõ, không dùng license NULL làm lỗi QA.
+
+[Báo cáo vòng mới](qa08-pr49-6e21839-verification-2026-12-11.md) · [Evidence](qa08-pr49-6e21839-evidence-2026-12-11.json). Cập nhật trực tiếp head PR49 chỉ sau gate local/code đạt; giữ nguyên draft/base PR49. Hướng dẫn thao tác DB bên dưới tiếp tục áp dụng.
+
+## Vòng kiểm tra sau merge PR53 (lịch sử)
 
 Đã fetch và đưa **cùng nhánh `hien/QA08-PR49-4eb179f-review`** tới head tích hợp **`6cd07ae60bf772cf18f8f5c391be79e7ccf4435e`**. Cây mã sau merge trùng `08b5eab`; hai lỗi tên nguyên liệu và phản ứng đã sửa trước đó vẫn nằm trong bản tích hợp.
 
