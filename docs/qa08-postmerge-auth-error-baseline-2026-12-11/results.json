@@ -1,0 +1,125 @@
+{
+  "checkedAt": "2026-12-11T07:06:16.487Z",
+  "sourceSha": "6cd07ae60bf772cf18f8f5c391be79e7ccf4435e",
+  "scope": "Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; explicit local logout transport fault injection; no hosted access",
+  "selectedCase": "logout-network-error-feedback",
+  "apiResults": [
+    {
+      "id": "D5-canonical-name-GET-and-PUT",
+      "status": "PASS",
+      "getStatus": 200,
+      "putStatus": 200,
+      "canonicalName": "Tôm QA08 D5",
+      "ingredientId": 1
+    },
+    {
+      "id": "admin-API-guest-401-member-403",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-API-real-admin-200",
+      "status": "PASS"
+    }
+  ],
+  "results": [
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "FAIL",
+      "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+      "observations": {}
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 390,
+      "status": "FAIL",
+      "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+      "observations": {}
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "FAIL",
+      "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+      "observations": {}
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 390,
+      "status": "FAIL",
+      "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+      "observations": {}
+    }
+  ],
+  "runtimeErrors": [
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 1440,
+      "message": "Failed to fetch",
+      "stack": "AuthRetryableFetchError: Failed to fetch\n    at Il (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:11231)\n    at async B (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:10927)\n    at async Gl.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:13497)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15971\n    at async rd._useSession (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:8044)\n    at async rd._signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15775)\n    at async rd.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15621)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:86252\n    at async v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110907)"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 390,
+      "message": "Failed to fetch",
+      "stack": "AuthRetryableFetchError: Failed to fetch\n    at Il (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:11231)\n    at async B (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:10927)\n    at async Gl.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:13497)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15971\n    at async rd._useSession (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:8044)\n    at async rd._signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15775)\n    at async rd.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15621)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:86252\n    at async v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110907)"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 1440,
+      "message": "NetworkError when attempting to fetch resource.",
+      "stack": "AuthRetryableFetchError: NetworkError when attempting to fetch resource.\n    at v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110913)\n    at async*Hf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:138967)\n    at h</qf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:143699)\n    at An (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:15178)\n    at qf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:140195)\n    at bh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42569)\n    at vh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42389)\n    at EventListener.handleEvent*Kf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139726)\n    at Uf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139162)\n    at h</Gf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139328)\n    at Gf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139273)\n    at h</e.createRoot (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:50430)\n    at  (http://127.0.0.1:55995/assets/index-DEg"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 390,
+      "message": "NetworkError when attempting to fetch resource.",
+      "stack": "AuthRetryableFetchError: NetworkError when attempting to fetch resource.\n    at v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110913)\n    at async*Hf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:138967)\n    at h</qf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:143699)\n    at An (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:15178)\n    at qf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:140195)\n    at bh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42569)\n    at vh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42389)\n    at EventListener.handleEvent*Kf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139726)\n    at Uf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139162)\n    at h</Gf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139328)\n    at Gf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139273)\n    at h</e.createRoot (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:50430)\n    at  (http://127.0.0.1:55995/assets/index-DEg"
+    }
+  ],
+  "networkDiagnostics": [
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 1440,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 390,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 1440,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "NS_ERROR_FAILURE"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 390,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "NS_ERROR_FAILURE"
+    }
+  ],
+  "summary": {
+    "FAIL": 4
+  }
+}

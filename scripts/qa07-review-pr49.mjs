@@ -13,7 +13,9 @@ require('dotenv').config({ path: process.env.QA_ENV_FILE, quiet: true })
 const fixture = JSON.parse(readFileSync(path.join(source, 'backend/tests/fixtures/sprint3-qa07-minimal.json'), 'utf8'))
 const base = new URL(process.env.SUPABASE_URL)
 if (base.hostname !== `${fixture.project_ref}.supabase.co`) throw Error('Wrong project')
-const fixed = execFileSync('git', ['rev-parse', '09928d5'], { cwd: source, encoding: 'utf8' }).trim()
+// Default retains the original owner pin; later accepted integration heads can
+// be checked by explicitly supplying their SHA without relaxing the dirty check.
+const fixed = execFileSync('git', ['rev-parse', '--verify', `${process.env.QA_EXPECTED_SOURCE_SHA || '09928d5'}^{commit}`], { cwd: source, encoding: 'utf8' }).trim()
 if (execFileSync('git', ['diff', fixed, '--', 'backend/src', 'backend/tests/fixtures/sprint3-qa07-minimal.json'], { cwd: source, encoding: 'utf8' }).length) throw Error('Backend/fixture differs from fixed source')
 const url = new URL('/rest/v1/ct_nguyen_lieu', base)
 url.searchParams.set('select', 'ma_ct,ma_nl,vai_tro_nl')
