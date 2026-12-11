@@ -1,0 +1,360 @@
+{
+  "date": "2026-12-11",
+  "branch": "hien/QA08-PR49-integrated",
+  "basePR": 49,
+  "baseSHA": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+  "patchSHA": "b8711a8",
+  "backend": {
+    "numTotalTests": 469,
+    "numPassedTests": 469,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "nodeTests": {
+    "passed": 10,
+    "failed": 0
+  },
+  "frontend": {
+    "numTotalTests": 516,
+    "numPassedTests": 516,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "apiPostgrest": {
+    "checkedAt": "2026-12-11T02:06:57.276Z",
+    "fixedBase": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+    "patchSource": "b8711a8",
+    "scope": "Actual local PostgreSQL17 + GoTrue issued sessions + PostgREST14 + unchanged Express API; synthetic data only; no hosted access or backup restore",
+    "migrationFiles": [
+      "202612100001_hosted_baseline.sql",
+      "202612100002_be13_profile_allergy.sql",
+      "202612100003_resolve_reports.sql",
+      "202612100004_like_dislike.sql",
+      "202612100005_match_recipe_priority.sql",
+      "20261210044605_secure_recipe_view.sql",
+      "20261210131208_secure_post_recipe_rpc.sql",
+      "202612110001_post_comments_read_reply.sql"
+    ],
+    "beforePatch": [
+      {
+        "id": "read-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "create-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      }
+    ],
+    "results": [
+      {
+        "id": "public-empty-list",
+        "cases": [
+          "C31",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-root-by-real-user-A",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-reply-by-real-user-B",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-page-and-parent-ids",
+        "cases": [
+          "C31",
+          "C32",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "legacy-two-argument-postgrest-call",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "guest-and-invalid-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "locked-real-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "blank-and-missing-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "different-post-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "parent-hidden-through-real-admin-api",
+        "cases": [
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "hidden-parent-reply-denied",
+        "cases": [
+          "C33",
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "direct-public-table-rls-does-not-leak-hidden-parent",
+        "cases": [
+          "C34",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "cross-user-private-profile-rls",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "like-dislike-counts-not-overwritten",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "nonpublic-post-and-unknown-post-hidden",
+        "cases": [
+          "C33",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "anonymous-direct-write-denied-and-overloads-precise",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C25-real-auth-ban-login-refresh-and-unlock",
+        "cases": [
+          "C25"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C41-reaction-race-on-distinct-postgres-connections",
+        "cases": [
+          "C41"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C55-real-feed-detail-counts-and-private-cache",
+        "cases": [
+          "C55"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "prepare-real-authenticated-ui-root",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      }
+    ],
+    "caseResults": [
+      {
+        "id": "C25",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C25-real-auth-ban-login-refresh-and-unlock"
+        ]
+      },
+      {
+        "id": "C31",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "public-empty-list",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C32",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "create-root-by-real-user-A",
+          "create-reply-by-real-user-B",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C33",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "guest-and-invalid-jwt-denied",
+          "locked-real-jwt-denied",
+          "blank-and-missing-parent-denied",
+          "different-post-parent-denied",
+          "hidden-parent-reply-denied",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C34",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "parent-hidden-through-real-admin-api",
+          "hidden-parent-reply-denied",
+          "direct-public-table-rls-does-not-leak-hidden-parent"
+        ]
+      },
+      {
+        "id": "C41",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C41-reaction-race-on-distinct-postgres-connections"
+        ]
+      },
+      {
+        "id": "C55",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C55-real-feed-detail-counts-and-private-cache"
+        ]
+      },
+      {
+        "id": "C56",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "public-empty-list",
+          "public-page-and-parent-ids",
+          "direct-public-table-rls-does-not-leak-hidden-parent",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C60",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "legacy-two-argument-postgrest-call",
+          "cross-user-private-profile-rls",
+          "like-dislike-counts-not-overwritten",
+          "anonymous-direct-write-denied-and-overloads-precise"
+        ]
+      }
+    ],
+    "summary": {
+      "PASS": 20
+    }
+  },
+  "reactionConcurrency": {
+    "pids": 4,
+    "transactions": 4
+  },
+  "authenticatedReplyUI": {
+    "checkedAt": "2026-12-11T02:09:21.595Z",
+    "scope": "Real authenticated local product UI/API/PostgREST; production build with explicit VITE_COMMENT_REPLIES=true; mock flags false; no hosted access",
+    "results": [
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "PASS": 4
+    }
+  },
+  "caseSummary": {
+    "PASS_AUTO": 46,
+    "PASS_LOCAL": 10,
+    "REUSED_PASS": 4
+  },
+  "build": {
+    "status": "PASS",
+    "mockFlags": "false",
+    "VITE_COMMENT_REPLIES": "true for local test bundle only",
+    "mainChunkKB": 717.05
+  },
+  "lint": {
+    "backendErrors": 0,
+    "frontendErrors": 0,
+    "frontendInheritedWarnings": 4
+  },
+  "backendSyntaxFiles": 77,
+  "productJavaScriptDiffFromPR49": "NONE",
+  "patchSqlSHA256": "8303d5805e9e69d834b0b8d2ac388773eaba71b79b94bec3584f316d56803967",
+  "knownCarryover": "KAN-297 category500/42501 is outside this comment patch; no ACL change",
+  "hostedMigration": "NOT_PERFORMED",
+  "PR49": "unchanged draft",
+  "cleanup": "Only synthetic local runtime removed after capture"
+}

@@ -41,7 +41,7 @@ async function call(base, route, { method = 'GET', token, body } = {}) {
   const text = await response.text()
   let data
   try { data = JSON.parse(text) } catch { data = null }
-  return { status: response.status, data }
+  return { status: response.status, data, headers: Object.fromEntries(response.headers) }
 }
 async function ready(url) {
   for (let i = 0; i < 30; i++) {
@@ -84,10 +84,11 @@ try {
   await ready('http://127.0.0.1:55993/')
   const users = {}
   for (const label of ['A', 'B', 'ADMIN', 'LOCKED']) {
-    const signed = await call(gatewayBase, '/auth/v1/signup', { method: 'POST', body: { email: `qa08-${label.toLowerCase()}-${Date.now()}@example.test`, password: randomBytes(20).toString('base64url'), data: { display_name: `QA08 ${label}` } } })
+    const email = `qa08-${label.toLowerCase()}-${Date.now()}@example.test`, password = randomBytes(20).toString('base64url')
+    const signed = await call(gatewayBase, '/auth/v1/signup', { method: 'POST', body: { email, password, data: { display_name: `QA08 ${label}` } } })
     assert.equal(signed.status, 200, 'Local Auth signup failed: ' + signed.status)
     assert.ok(signed.data.access_token && signed.data.user?.id, 'Auth did not issue a real session')
-    users[label] = { id: signed.data.user.id, token: signed.data.access_token }
+    users[label] = { id: signed.data.user.id, token: signed.data.access_token, email, password, session: signed.data }
     sql(`INSERT INTO public.nguoi_dung(ma_nd,ten_hien_thi,vai_tro,trang_thai) VALUES (${q(users[label].id)},${q('QA08 '+label)},${q(label==='ADMIN'?'ADMIN':'USER')},${q(label==='LOCKED'?'LOCKED':'ACTIVE')}) ON CONFLICT(ma_nd) DO UPDATE SET vai_tro=excluded.vai_tro,trang_thai=excluded.trang_thai;`)
   }
   const dish = JSON.parse(sql("INSERT INTO public.mon_an(ten_mon) VALUES ('QA08 isolated dish') RETURNING row_to_json(mon_an);"))
@@ -98,7 +99,7 @@ try {
   process.env.SUPABASE_ANON_KEY = anonKey
   process.env.SUPABASE_SERVICE_ROLE_KEY = serviceKey
   process.env.NODE_ENV = 'test'
-  process.env.CORS_ORIGINS = 'http://localhost:5173'
+  process.env.CORS_ORIGINS = 'http://localhost:5173,http://127.0.0.1:55995'
   const { createApp } = await import('../backend/src/app.js')
   backend = createApp().listen(55994, '127.0.0.1')
   await ready(apiBase + '/api/health')
@@ -205,14 +206,66 @@ try {
     const functions=JSON.parse(sql("SELECT json_agg(x) FROM (SELECT pronargs,pronargdefaults FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='create_post_comment' ORDER BY pronargs) x;"))
     assert.deepEqual(functions,[{pronargs:2,pronargdefaults:0},{pronargs:3,pronargdefaults:0}])
   })
+  if (process.env.QA08_INTEGRATION === 'true') {
+    await check('C25-real-auth-ban-login-refresh-and-unlock', ['C25'], async () => {
+      const target=users.B
+      const locked=await call(apiBase,`/api/admin/users/${target.id}/status`,{method:'PUT',token:users.ADMIN.token,body:{status:'LOCKED',reason:'QA local ban'}})
+      assert.equal(locked.status,200,'Auth ban sync must succeed')
+      const old=await call(apiBase,'/api/me/profile',{token:target.token});assert.ok([401,403].includes(old.status),'Old token must be denied')
+      const login=await call(gatewayBase,'/auth/v1/token?grant_type=password',{method:'POST',body:{email:target.email,password:target.password}})
+      assert.ok(login.status>=400 && !login.data?.access_token,'Banned login must not issue a token')
+      const refreshed=await call(gatewayBase,'/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:target.session.refresh_token}})
+      assert.ok(refreshed.status>=400 && !refreshed.data?.access_token,'Banned refresh must not issue a token')
+      const unlocked=await call(apiBase,`/api/admin/users/${target.id}/status`,{method:'PUT',token:users.ADMIN.token,body:{status:'ACTIVE',reason:'QA local unlock'}});assert.equal(unlocked.status,200)
+      const restored=await call(gatewayBase,'/auth/v1/token?grant_type=password',{method:'POST',body:{email:target.email,password:target.password}})
+      assert.equal(restored.status,200);assert.ok(restored.data?.access_token)
+      assert.equal((await call(apiBase,'/api/me/profile',{token:restored.data.access_token})).status,200)
+    })
+    await check('C41-reaction-race-on-distinct-postgres-connections', ['C41'], async () => {
+      sql(`CREATE TABLE app_private.qa08_reaction_connections(pid integer,tx bigint);
+        CREATE FUNCTION app_private.qa08_record_reaction_connection() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+        BEGIN INSERT INTO app_private.qa08_reaction_connections VALUES(pg_backend_pid(),txid_current());
+          PERFORM pg_sleep(0.05); RETURN coalesce(NEW,OLD); END $$;
+        CREATE TRIGGER qa08_record_reaction_connection AFTER INSERT OR UPDATE OR DELETE ON public.cam_xuc
+        FOR EACH ROW EXECUTE FUNCTION app_private.qa08_record_reaction_connection();`)
+      const raced=await Promise.all(['like','dislike',null,'like'].map(value=>call(apiBase,`/api/posts/${posts[0].ma_bai}/reaction`,{method:'PUT',token:users.A.token,body:{value}})))
+      for(const response of raced)assert.equal(response.status,200)
+      const connections=JSON.parse(sql("SELECT json_build_object('pids',count(distinct pid),'transactions',count(distinct tx)) FROM app_private.qa08_reaction_connections;"))
+      assert.ok(connections.pids>=2,'Race must actually use at least two database connections')
+      assert.ok(connections.transactions>=2)
+      const actual=JSON.parse(sql(`SELECT coalesce(json_agg(loai_cam_xuc),'[]') FROM public.cam_xuc WHERE ma_nd=${q(users.A.id)} AND ma_bai=${posts[0].ma_bai};`))
+      assert.ok(actual.length<=1)
+      const detail=await call(apiBase,`/api/posts/${posts[0].ma_bai}`,{token:users.A.token});assert.equal(detail.status,200)
+      assert.equal(detail.data.data.my_reaction,actual.length?actual[0].toLowerCase():null)
+      assert.equal(detail.data.data.like_count,Number(actual[0]==='LIKE'));assert.equal(detail.data.data.dislike_count,Number(actual[0]==='DISLIKE'))
+      writeFileSync(path.join(runtime,'reaction-race.json'),JSON.stringify(connections)+'\n')
+    })
+    await check('C55-real-feed-detail-counts-and-private-cache', ['C55'], async () => {
+      const feed=await call(apiBase,'/api/posts?page=1&limit=50'),detail=await call(apiBase,`/api/posts/${posts[0].ma_bai}`,{token:users.A.token}),list=await call(apiBase,commentsPath)
+      assert.equal(feed.status,200);assert.equal(detail.status,200)
+      for(const item of [...feed.data.data,detail.data.data]) for(const key of ['like_count','dislike_count','comment_count','share_count'])assert.ok(Number.isInteger(item[key])&&item[key]>=0)
+      assert.equal(detail.data.data.comment_count,list.data.meta.total)
+      assert.match(detail.headers['cache-control'],/private/);assert.match(detail.headers['cache-control'],/no-store/)
+      assert.match(detail.headers.vary,/Authorization/i)
+    })
+    await check('prepare-real-authenticated-ui-root', ['C57'], async () => {
+      const content='QA08 integration browser root'
+      const root=await call(apiBase,commentsPath,{method:'POST',token:users.A.token,body:{content}})
+      assert.equal(root.status,201)
+      // This private fixture is outside the Git worktree and deleted on cleanup.
+      writeFileSync(path.join(runtime,'browser-fixture.json'),JSON.stringify({session:users.A.session,postId:posts[0].ma_bai,rootId:root.data.data.id,rootContent:content})+'\n')
+    })
+  }
 } catch(e) {
   results.push({id:'environment-or-bootstrap',cases:['C60'],status:'FAIL',reason:String(e.message).slice(0,1000)})
 } finally {
   console.error=originalError
-  if(backend) await new Promise(resolve=>backend.close(resolve))
-  if(gateway) await new Promise(resolve=>gateway.close(resolve))
+  const keep=process.env.QA08_KEEP_SERVERS==='true'&&results.length&&!results.some(r=>r.status!=='PASS')
+  if(backend&&!keep) await new Promise(resolve=>backend.close(resolve))
+  if(gateway&&!keep) await new Promise(resolve=>gateway.close(resolve))
   globalThis.fetch=realFetch
-  const caseResults=['C31','C32','C33','C34','C56','C60'].map(id=>{
+  const ids=process.env.QA08_INTEGRATION==='true'?['C25','C31','C32','C33','C34','C41','C55','C56','C60']:['C31','C32','C33','C34','C56','C60']
+  const caseResults=ids.map(id=>{
     const checks=results.filter(r=>r.cases.includes(id));return {id,status:checks.length&&checks.every(r=>r.status==='PASS')?'PASS_LOCAL':'FAIL',checks:checks.map(r=>r.id)}
   })
   const report={checkedAt:new Date().toISOString(),fixedBase:'09928d5743652f72e5b5cc3cf164ba9e07357d0c',patchSource:'b8711a8',scope:'Actual local PostgreSQL17 + GoTrue issued sessions + PostgREST14 + unchanged Express API; synthetic data only; no hosted access or backup restore',migrationFiles,beforePatch:before,results,caseResults}

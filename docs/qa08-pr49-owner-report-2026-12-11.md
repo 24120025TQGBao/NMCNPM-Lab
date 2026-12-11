@@ -1,5 +1,7 @@
 # QA08 — báo cáo kiểm thử owner trên PR49 `09928d5`
 
+> Đây là kết quả lịch sử của fixed09928d5. Bản tích hợp có patch và kiểm chứng mới ở [qa08-integrated-review-2026-12-11.md](qa08-integrated-review-2026-12-11.md); không dùng lỗi/gap cũ ở dưới làm trạng thái hiện tại của nhánh đã sửa.
+
 **Kết luận: đã hoàn tất báo cáo trên mốc được PO chỉ định; chưa đề nghị đóng QA08 hoặc nghiệm thu release.** Có một lỗi release chain mới cần xử lý trước luồng bình luận: QA08-B01. Bản sửa riêng đã có test local nhưng chưa được tích hợp vào mốc báo cáo.
 
 Ngày11/12/2026. Fixed source `09928d5743652f72e5b5cc3cf164ba9e07357d0c`, PR49 draft, base `huong/sprint3`. Đã xác nhận head và CI trực tiếp qua GitHub API. Thông tin Jira lấy từ bình luận PO10/12 do Hiền cung cấp; không tuyên bố đã truy cập trực tiếp board. Không đổi status/assignee, push, merge hoặc ghi Supabase chung.
