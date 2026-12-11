@@ -74,14 +74,41 @@ try {
     const auth = req.url.startsWith('/auth/v1/')
     const rest = req.url.startsWith('/rest/v1/')
     if (!auth && !rest) { res.writeHead(404).end(); return }
+    // The isolated gateway must support actual browser Auth calls, including
+    // logout preflight. These headers are limited to the owned local preview.
+    const uiOrigin = 'http://127.0.0.1:55995'
+    const corsHeaders = req.headers.origin === uiOrigin ? {
+      'access-control-allow-origin': uiOrigin,
+      'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+      'access-control-allow-headers': 'apikey, authorization, content-type, x-client-info, x-supabase-api-version',
+      vary: 'Origin',
+    } : {}
+    if (req.method === 'OPTIONS') {
+      res.writeHead(req.headers.origin === uiOrigin ? 204 : 403, corsHeaders).end()
+      return
+    }
     const pathname = req.url.slice(auth ? '/auth/v1'.length : '/rest/v1'.length)
-    const upstream = http.request({ hostname: '127.0.0.1', port: auth ? 55992 : 55993, path: pathname, method: req.method, headers: req.headers }, incoming => { res.writeHead(incoming.statusCode, incoming.headers); incoming.pipe(res) })
+    const upstream = http.request({ hostname: '127.0.0.1', port: auth ? 55992 : 55993, path: pathname, method: req.method, headers: req.headers }, incoming => { res.writeHead(incoming.statusCode, { ...incoming.headers, ...corsHeaders }); incoming.pipe(res) })
     upstream.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end() })
     req.pipe(upstream)
   })
   await new Promise(resolve => gateway.listen(55991, '127.0.0.1', resolve))
   execFileSync('docker', [...compose, 'up', '-d', 'rest'], { stdio: 'pipe', timeout: 30000 })
   await ready('http://127.0.0.1:55993/')
+  await check('local-browser-auth-preflight', ['C57'], async () => {
+    const probe = await fetch(gatewayBase + '/auth/v1/logout', { method: 'OPTIONS', headers: {
+      Origin: 'http://127.0.0.1:55995', 'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'apikey,authorization,content-type,x-client-info,x-supabase-api-version',
+    } })
+    assert.equal(probe.status, 204)
+    assert.equal(probe.headers.get('access-control-allow-origin'), 'http://127.0.0.1:55995')
+    assert.match(probe.headers.get('access-control-allow-headers'), /x-supabase-api-version/)
+    const actual = await fetch(gatewayBase + '/auth/v1/health', { headers: { Origin: 'http://127.0.0.1:55995' } })
+    assert.equal(actual.status, 200)
+    assert.equal(actual.headers.get('access-control-allow-origin'), 'http://127.0.0.1:55995', 'Do not duplicate upstream CORS headers')
+    const denied = await fetch(gatewayBase + '/auth/v1/logout', { method: 'OPTIONS', headers: { Origin: 'https://untrusted.example' } })
+    assert.equal(denied.status, 403)
+  })
   const users = {}
   for (const label of ['A', 'B', 'ADMIN', 'LOCKED']) {
     const email = `qa08-${label.toLowerCase()}-${Date.now()}@example.test`, password = randomBytes(20).toString('base64url')

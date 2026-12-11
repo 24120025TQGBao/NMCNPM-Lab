@@ -8,6 +8,7 @@ vi.mock('../supabase', () => ({
 const { request } = await import('./client')
 const { dishes } = await import('./services/dishes')
 const { me } = await import('./services/me')
+const { posts } = await import('./services/posts')
 const { ApiError } = await import('./errors')
 
 function respond(status, body, { json = true } = {}) {
@@ -47,6 +48,32 @@ describe('request', () => {
   it('throws 401 without calling the network when auth is required but there is no session', async () => {
     await expect(request('GET', '/me', { auth: true })).rejects.toMatchObject({ status: 401, code: 'UNAUTHORIZED' })
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('keeps public post detail accessible without a session', async () => {
+    fetchMock.mockReturnValue(respond(200, { data: { id: 7, my_reaction: null } }))
+    expect((await posts.get(7)).myReaction).toBeNull()
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/posts/7')
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined()
+  })
+
+  it('sends the current session on public detail and preserves each actor reaction', async () => {
+    session = { access_token: 'actor-a-token', user: { id: 'a' } }
+    fetchMock.mockReturnValueOnce(respond(200, { data: { id: 7, my_reaction: 'dislike' } }))
+    expect((await posts.get(7)).myReaction).toBe('dislike')
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer actor-a-token')
+    session = { access_token: 'actor-b-fresh-token', user: { id: 'b' } }
+    fetchMock.mockReturnValueOnce(respond(200, { data: { id: 7, my_reaction: 'like' } }))
+    expect((await posts.get(7)).myReaction).toBe('like')
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer actor-b-fresh-token')
+  })
+
+  it('keeps 401 for a present invalid optional token without retrying as a guest', async () => {
+    session = { access_token: 'invalid-present-token', user: { id: 'a' } }
+    fetchMock.mockReturnValue(respond(401, { error: { code: 'UNAUTHORIZED', message: 'expired' } }))
+    await expect(posts.get(7)).rejects.toMatchObject({ status: 401, code: 'UNAUTHORIZED' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer invalid-present-token')
   })
 
   it.each([

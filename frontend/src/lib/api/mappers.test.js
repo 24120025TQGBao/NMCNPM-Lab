@@ -129,7 +129,7 @@ describe('allergy mappers', () => {
       ingredient_restrictions: [{ ingredient_id: 100, type: 'ALLERGY' }, { ingredient_id: 210, type: 'AVOID' }, { ingredient_id: 3, type: 'OTHER' }, { type: 'AVOID' }],
     })).toEqual({
       allergyGroupIds: [2, 5],
-      ingredientRestrictions: [{ ingredientId: 100, type: 'ALLERGY' }, { ingredientId: 210, type: 'AVOID' }],
+      ingredientRestrictions: [{ ingredientId: 100, type: 'ALLERGY', name: null }, { ingredientId: 210, type: 'AVOID', name: null }],
     })
     expect(mapAllergies(null)).toEqual({ allergyGroupIds: [], ingredientRestrictions: [] })
   })
@@ -141,6 +141,11 @@ describe('allergy mappers', () => {
   it('maps an allergy group', () => {
     expect(mapAllergyGroup({ id: 2, slug: 'hai-san', name: 'Hải sản' })).toEqual({ id: 2, slug: 'hai-san', name: 'Hải sản' })
     expect(mapAllergyGroup({ id: 'x' })).toEqual({ id: null, slug: '', name: '' })
+  })
+  it('keeps the canonical response name while excluding it from the PUT body', () => {
+    const mapped = mapAllergies({ allergy_group_ids: [], ingredient_restrictions: [{ ingredient_id: 7, type: 'ALLERGY', name: 'Tôm sú' }] })
+    expect(mapped.ingredientRestrictions).toEqual([{ ingredientId: 7, type: 'ALLERGY', name: 'Tôm sú' }])
+    expect(toAllergiesBody(mapped)).toEqual({ allergy_group_ids: [], ingredient_restrictions: [{ ingredient_id: 7, type: 'ALLERGY' }] })
   })
 })
 
