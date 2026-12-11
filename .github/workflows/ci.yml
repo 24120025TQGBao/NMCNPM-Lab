@@ -63,7 +63,7 @@ jobs:
       - name: Test frontend
         run: npm test --prefix frontend
 
-      - name: Sprint 3 frontend risk suite (QA09)
+      - name: QA09 risk coverage (adapters, session, allergy and role guards)
         run: npm run test:qa09 --prefix frontend
 
       - name: Build frontend

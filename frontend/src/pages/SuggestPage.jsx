@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Sparkles, UtensilsCrossed } from 'lucide-react'
 import SuggestTab from '../features/suggest/components/SuggestTab'
 import IngredientMatchTab from '../features/ingredient-match/components/IngredientMatchTab'
+import { AllergyFilterBar } from '../features/allergy/AllergyFilterBar'
 
 export default function SuggestPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -75,6 +76,8 @@ export default function SuggestPage() {
           </button>
         </div>
       </div>
+
+      <AllergyFilterBar />
 
       {/* Tab Panels */}
       {/* Giữ nguyên DOM panel với hidden để bảo toàn state khi chuyển qua lại (FR-02) */}
