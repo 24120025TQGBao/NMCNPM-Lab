@@ -111,8 +111,14 @@ try {
   assert.equal(oldGet.status, 500)
   assert.equal(oldCreate.status, 500)
   assert.equal(sql("SELECT count(*) FROM public.binh_luan;"), '0', 'Failed prepatch request inserted a comment')
+  const interactionContract = readFileSync(path.join(source, 'supabase/tests/sprint3_post_interactions_contract.sql'), 'utf8')
+  assert.throws(() => sql(interactionContract), /Sprint 3 missing RPC/, 'Final-chain check must reject a chain missing the reply migration')
+  before.push({ id: 'final-chain-contract-before-patch', expected: 'reject missing RPC', actual: 'rejected' })
   const patch = '202612110001_post_comments_read_reply.sql'
   sql(readFileSync(path.join(source, 'supabase/migrations', patch), 'utf8'))
+  await check('active-chain-post-interactions-contract', ['C31', 'C55', 'C60'], async () => {
+    sql(interactionContract)
+  })
   migrationFiles.push(patch)
   for (let i = 0; i < 20; i++) {
     const probe = await call(apiBase, commentsPath)
