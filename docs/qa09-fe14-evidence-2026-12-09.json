@@ -1,0 +1,27 @@
+{
+  "qa09-risk.json": {
+    "numTotalTests": 27,
+    "numPassedTests": 27,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "qa09-frontend.json": {
+    "numTotalTests": 370,
+    "numPassedTests": 370,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "date": "2026-12-09",
+  "dependencies": {
+    "main": "b253f63",
+    "FE14": "be1d00a"
+  },
+  "scope": "Local RTL and unit verification, not deployed E2E",
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 4
+  },
+  "build": "PASS"
+}
