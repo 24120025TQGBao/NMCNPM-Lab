@@ -29,8 +29,8 @@ export function AllergySection() {
   const [groups, setGroups] = useState({ status: 'loading', items: [] }) // loading | ready | error
   const [groupsReload, setGroupsReload] = useState(0)
   const [selected, setSelected] = useState([])
-  const [restrictions, setRestrictions] = useState([]) // { ingredientId, type }
-  // API chỉ trả ID nguyên liệu nên tên chỉ biết với các nguyên liệu vừa chọn trong phiên này.
+  const [restrictions, setRestrictions] = useState([]) // { ingredientId, type, name? }
+  // Cache autocomplete cho lựa chọn mới; tên chuẩn từ response GET/PUT được ưu tiên.
   const [names, setNames] = useState({})
   const [addError, setAddError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -71,7 +71,7 @@ export function AllergySection() {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }
 
-  const nameOf = (ingredientId) => names[ingredientId] || t.ingredientFallback(ingredientId)
+  const nameOf = (row) => row.name || names[row.ingredientId] || t.ingredientFallback(row.ingredientId)
 
   function addIngredient(item) {
     const ingredientId = Number(item?.id)
@@ -170,7 +170,7 @@ export function AllergySection() {
       ) : (
         <ul aria-label={t.listLabel} className="mt-3 divide-y divide-border rounded-control border border-border">
           {restrictions.map((row) => {
-            const name = nameOf(row.ingredientId)
+            const name = nameOf(row)
             return (
               <li key={row.ingredientId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
                 <span className="font-medium break-words">{name}</span>

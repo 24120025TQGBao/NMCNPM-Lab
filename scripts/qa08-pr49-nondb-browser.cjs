@@ -71,7 +71,12 @@ async function contextFor(browser, width, session) {
           const page = await context.newPage(); page.setDefaultTimeout(15000)
           const observations = {}
           page.on('pageerror', error => runtimeErrors.push({ engine, width, message: error.message.slice(0, 300) }))
-          try { await run(page, observations); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow'); results.push({ id, engine, width, status: 'PASS', observations }) }
+          try {
+            await run(page, observations)
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow')
+            if (id.startsWith('D5-') || id === 'post-signout-clears-reaction-without-reload') await page.screenshot({ path: path.join(output, `${engine}-${width}-${id}.png`), fullPage: true })
+            results.push({ id, engine, width, status: 'PASS', observations })
+          }
           catch (error) { await page.screenshot({ path: path.join(output, `${engine}-${width}-${id}.png`), fullPage: true }).catch(() => {}); results.push({ id, engine, width, status: 'FAIL', reason: String(error.message).slice(0, 600), observations }) }
           finally { await context.close() }
         }
@@ -112,6 +117,7 @@ async function contextFor(browser, width, session) {
           await page.reload({ waitUntil: 'networkidle' }); await list.waitFor()
           observations.reloadedUiText = await list.innerText()
           observations.expectedName = name; observations.fallbackVisible = observations.reloadedUiText.includes(`Nguyên liệu #${ingredientId}`)
+          assert.ok(observations.apiPutHasCanonicalName && observations.putSentNoName)
           assert.ok(observations.reloadedUiText.includes(name), 'UI discarded canonical ingredient name returned by GET/PUT; displays ID fallback after reload')
         })
         await check('post-dislike-save-reload', fixture.session, async (page, observations) => {
@@ -135,13 +141,41 @@ async function contextFor(browser, width, session) {
           observations.uiDislikePressed = await button.getAttribute('aria-pressed')
           observations.uiDislikeCount = publicDetail.data.dislike_count
           assert.equal(authenticatedDetail.body.data.my_reaction, 'dislike', 'Authenticated API must retain the saved reaction')
+          assert.ok(observations.uiGetSentBearer, 'Member detail must send the current session token')
           assert.equal(observations.uiDislikePressed, 'true')
+          await page.screenshot({ path: path.join(output, `${engine}-${width}-post-dislike-selected-after-reload.png`), fullPage: true })
+          for (const expected of ['like', null]) {
+            const [changed] = await Promise.all([
+              page.waitForResponse(r => r.url().endsWith(`/api/posts/${fixture.postId}/reaction`) && r.request().method() === 'PUT'),
+              page.getByRole('button', { name: /^Thích/ }).click(),
+            ])
+            assert.equal(changed.status(), 200); assert.equal((await changed.json()).data.my_reaction, expected)
+            await page.reload({ waitUntil: 'networkidle' })
+            assert.equal(await page.getByRole('button', { name: /^Thích/ }).getAttribute('aria-pressed'), String(expected === 'like'))
+            assert.equal(await button.getAttribute('aria-pressed'), 'false')
+          }
+          observations.verifiedSequence = ['dislike', 'like', null]
+        })
+        if (engine === 'firefox' && width === 390) await check('post-signout-clears-reaction-without-reload', adminSession, async (page, observations) => {
+          assert.equal((await call(`/api/posts/${fixture.postId}/reaction`, { session: adminSession, method: 'PUT', body: { value: 'like' } })).status, 200)
+          await page.goto(uiBase + '/posts/' + fixture.postId, { waitUntil: 'networkidle' })
+          const like = page.getByRole('button', { name: /^Thích/ }); await like.waitFor()
+          assert.equal(await like.getAttribute('aria-pressed'), 'true')
+          await page.locator('button[aria-haspopup="menu"]').click()
+          const [publicResponse] = await Promise.all([
+            page.waitForResponse(r => r.url().endsWith(`/api/posts/${fixture.postId}`) && r.request().method() === 'GET' && !r.request().headers().authorization),
+            page.getByRole('menuitem', { name: 'Đăng xuất', exact: true }).click(),
+          ])
+          assert.equal((await publicResponse.json()).data.my_reaction, null)
+          await like.waitFor(); assert.equal(await like.getAttribute('aria-pressed'), 'false')
+          assert.equal(new URL(page.url()).pathname, '/posts/' + fixture.postId)
+          observations.stayedOnPublicPost = true; observations.refetchedAsGuest = true; observations.previousActorSelectionCleared = true
         })
       }
     } finally { await browser.close() }
   }
 })().catch(error => results.push({ id: 'local-diagnostic-setup', status: 'BLOCKED_ENVIRONMENT', reason: String(error.message).slice(0, 500) })).finally(() => {
-  const report = { checkedAt: new Date().toISOString(), sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), scope: 'Unchanged PR49 product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; no hosted access', apiResults, results, runtimeErrors }
+  const report = { checkedAt: new Date().toISOString(), sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), scope: 'Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; no hosted access', apiResults, results, runtimeErrors }
   report.summary = Object.fromEntries([...new Set(results.map(r => r.status))].map(s => [s, results.filter(r => r.status === s).length]))
   writeFileSync(path.join(output, 'results.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(JSON.stringify({ summary: report.summary, apiChecks: apiResults.length, runtimeErrors: runtimeErrors.length }))

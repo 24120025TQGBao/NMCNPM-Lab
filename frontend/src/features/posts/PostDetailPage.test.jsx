@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { ApiError } from '../../lib/api'
@@ -26,6 +26,14 @@ const detail = {
   steps: [{ order: 1, content: 'Chần xương' }, { order: 2, content: 'Ninh nước dùng' }, { order: 3, content: 'Trụng bánh phở' }],
 }
 
+const member = id => ({ status: 'member', isAuthenticated: true, user: { id } })
+function renderWithActor(auth) {
+  const router = createMemoryRouter([{ path: '/posts/:id', element: <PostDetailPage /> }], { initialEntries: ['/posts/7'] })
+  const view = value => <AuthContext.Provider value={value}><RouterProvider router={router} /></AuthContext.Provider>
+  const { rerender } = render(view(auth))
+  return value => rerender(view(value))
+}
+
 function renderAt(path = '/posts/7') {
   const router = createMemoryRouter(
     [{ path: '/community', element: <p>bảng tin</p> }, { path: '/posts/:id', element: <PostDetailPage /> }],
@@ -46,6 +54,44 @@ beforeEach(() => {
 })
 
 describe('PostDetailPage', () => {
+  it('waits for Auth initialization before fetching actor-specific detail', async () => {
+    posts.get.mockResolvedValue({ ...detail, myReaction: 'dislike' })
+    const changeActor = renderWithActor({ status: 'loading' })
+    expect(posts.get).not.toHaveBeenCalled()
+    changeActor(member('a'))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'true'))
+    expect(posts.get).toHaveBeenCalledTimes(1)
+  })
+
+  it('refetches and resets reactions across account changes and sign-out on the same route', async () => {
+    let resolveB
+    posts.get.mockResolvedValueOnce({ ...detail, myReaction: 'dislike' })
+      .mockReturnValueOnce(new Promise(resolve => { resolveB = resolve }))
+      .mockResolvedValueOnce({ ...detail, myReaction: null })
+    const changeActor = renderWithActor(member('a'))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'true'))
+    changeActor(member('b'))
+    expect(screen.queryByRole('button', { name: /^Không thích/ })).not.toBeInTheDocument()
+    await act(async () => resolveB({ ...detail, myReaction: 'like' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true'))
+    changeActor({ status: 'guest', user: null })
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'false'))
+    expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(posts.get).toHaveBeenCalledTimes(3)
+  })
+
+  it('ignores a late detail response from the previous account', async () => {
+    let resolveA
+    posts.get.mockReturnValueOnce(new Promise(resolve => { resolveA = resolve }))
+      .mockResolvedValueOnce({ ...detail, myReaction: 'like' })
+    const changeActor = renderWithActor(member('a'))
+    changeActor(member('b'))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true'))
+    await act(async () => resolveA({ ...detail, myReaction: 'dislike' }))
+    expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('shows loading then the post', async () => {
     posts.get.mockResolvedValue(detail)
     renderAt()

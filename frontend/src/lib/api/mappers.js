@@ -189,12 +189,11 @@ export function toProfileBody({ displayName, avatarUrl, dietaryNotes }) {
 
 const positiveInt = (v) => (Number.isSafeInteger(v) && v > 0 ? v : null)
 
-// Dị ứng (contract 8.1): { allergy_group_ids: [id], ingredient_restrictions: [{ ingredient_id, type }] }.
-// Response chỉ có ID nguyên liệu, không có tên.
+// Dị ứng (contract 8.1/D5): response có tên chuẩn từ DB; PUT chỉ gửi ID/type.
 export function mapAllergies(raw) {
   const groups = Array.isArray(raw?.allergy_group_ids) ? raw.allergy_group_ids.map(positiveInt).filter((id) => id !== null) : []
   const restrictions = (Array.isArray(raw?.ingredient_restrictions) ? raw.ingredient_restrictions : [])
-    .map((row) => ({ ingredientId: positiveInt(row?.ingredient_id), type: row?.type === 'AVOID' ? 'AVOID' : row?.type === 'ALLERGY' ? 'ALLERGY' : null }))
+    .map((row) => ({ ingredientId: positiveInt(row?.ingredient_id), type: row?.type === 'AVOID' ? 'AVOID' : row?.type === 'ALLERGY' ? 'ALLERGY' : null, name: str(row?.name) }))
     .filter((row) => row.ingredientId !== null && row.type !== null)
   return { allergyGroupIds: groups, ingredientRestrictions: restrictions }
 }
