@@ -32,12 +32,14 @@ previous="$result_dir/before-counts.json"
 
 for migration in "$repo_root"/supabase/migrations/20261210000[2-5]_*.sql \
   "$repo_root"/supabase/migrations/20261210044605_*.sql \
-  "$repo_root"/supabase/migrations/20261210131208_*.sql; do
+  "$repo_root"/supabase/migrations/20261210131208_*.sql \
+  "$repo_root"/supabase/migrations/202612110001_post_comments_read_reply.sql; do
   name=$(basename "$migration" .sql)
   version=${name%%_*}
   step=${version: -3}
   if [[ "$version" == 20261210044605 ]]; then step=006; fi
   if [[ "$version" == 20261210131208 ]]; then step=007; fi
+  if [[ "$version" == 202612110001 ]]; then step=008; fi
   started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   before=$(python3 -c 'import time; print(time.monotonic())')
   "${psql[@]}" -f /dev/stdin < "$migration" > "$result_dir/$name.log" 2>&1
@@ -58,4 +60,6 @@ done
   > "$result_dir/postflight.log"
 "${psql[@]}" -f /dev/stdin < "$repo_root/supabase/tests/sprint3_secure_post_recipe_rpc.sql" \
   > "$result_dir/secure-post-rpc.log"
+"${psql[@]}" -f /dev/stdin < "$repo_root/supabase/tests/sprint3_post_interactions_contract.sql" \
+  > "$result_dir/post-interactions-contract.log"
 printf 'PASS local copy migration chain: %s\n' "$copy_db"
