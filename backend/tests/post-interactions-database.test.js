@@ -111,10 +111,28 @@ beforeAll(async () => {
     new URL('../../supabase/migrations/202612110001_post_comments_read_reply.sql', import.meta.url),
     'utf8'
   ));
+  // The Sprint 1 fixture predates the catalog and Supabase service role.
+  await db.exec(`
+    CREATE ROLE service_role NOLOGIN BYPASSRLS;
+    CREATE TABLE public.thuoc_tinh_mon (ma_tt bigint PRIMARY KEY, nhom_tt text, gia_tri text);
+    INSERT INTO public.thuoc_tinh_mon VALUES (1, 'LOAI_MON', 'QA Category');
+  `);
+  await db.exec(await readFile(
+    new URL('../../supabase/migrations/202612130001_categories_service_role_read.sql', import.meta.url),
+    'utf8'
+  ));
 }, 30000);
 
 afterAll(async () => {
   await db?.close();
+});
+
+it('grants the service role only the two catalog columns without write access', async () => {
+  await identity('service_role');
+  const result = await db.query('SELECT nhom_tt, gia_tri FROM public.thuoc_tinh_mon');
+  expect(result.rows).toEqual([{ nhom_tt: 'LOAI_MON', gia_tri: 'QA Category' }]);
+  await expect(db.query('SELECT ma_tt FROM public.thuoc_tinh_mon')).rejects.toMatchObject({ code: '42501' });
+  await expect(db.query('UPDATE public.thuoc_tinh_mon SET gia_tri = NULL')).rejects.toMatchObject({ code: '42501' });
 });
 
 beforeEach(async () => {

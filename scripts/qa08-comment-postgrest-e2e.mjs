@@ -143,10 +143,27 @@ try {
   before.push({ id: 'final-chain-contract-before-patch', expected: 'reject missing RPC', actual: 'rejected' })
   const patch = '202612110001_post_comments_read_reply.sql'
   sql(readFileSync(path.join(source, 'supabase/migrations', patch), 'utf8'))
+  migrationFiles.push(patch)
+  // The isolated baseline has no category SELECT grant. Exercise the actual
+  // service_role query before and after the incremental KAN-297 migration.
+  assert.throws(() => sql(interactionContract), /Missing service_role category read privileges/)
+  sql("INSERT INTO public.thuoc_tinh_mon (nhom_tt, gia_tri) VALUES ('LOAI_MON', 'QA Category')")
+  diagnostics.clear()
+  const oldCategories = await call(apiBase, '/api/dishes/categories')
+  assert.equal(oldCategories.status, 500)
+  assert.ok(diagnostics.has('42501'), 'Expected insufficient privilege before category grant')
+  before.push({ id: 'categories-before-grant', expected: 500, actual: oldCategories.status, code: '42501' })
+  const categoryGrant = '202612130001_categories_service_role_read.sql'
+  sql(readFileSync(path.join(source, 'supabase/migrations', categoryGrant), 'utf8'))
+  migrationFiles.push(categoryGrant)
   await check('active-chain-post-interactions-contract', ['C31', 'C55', 'C60'], async () => {
     sql(interactionContract)
   })
-  migrationFiles.push(patch)
+  await check('category-read-after-grant', ['KAN-297'], async () => {
+    const response = await call(apiBase, '/api/dishes/categories')
+    assert.equal(response.status, 200)
+    assert.ok(response.data.data.some(row => row.code === 'QA_CATEGORY' && row.name === 'QA Category'))
+  })
   for (let i = 0; i < 20; i++) {
     const probe = await call(apiBase, commentsPath)
     if (probe.status === 200) break

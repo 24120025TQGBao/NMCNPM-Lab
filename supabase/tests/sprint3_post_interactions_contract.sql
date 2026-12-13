@@ -1,4 +1,4 @@
--- Read-only final-chain check. Run as DB owner after migrations 002-008.
+-- Read-only final-chain check. Run as DB owner after migrations 002-009.
 -- No user data is returned and no write RPC is called.
 BEGIN READ ONLY;
 DO $$
@@ -50,6 +50,12 @@ BEGIN
       AND pronargdefaults <> 0
   ) THEN
     RAISE EXCEPTION 'Sprint 3 reply overload must require an explicit parent argument';
+  END IF;
+
+  IF NOT has_schema_privilege('service_role', 'public', 'USAGE')
+     OR NOT has_column_privilege('service_role', 'public.thuoc_tinh_mon', 'nhom_tt', 'SELECT')
+     OR NOT has_column_privilege('service_role', 'public.thuoc_tinh_mon', 'gia_tri', 'SELECT') THEN
+    RAISE EXCEPTION 'Missing service_role category read privileges';
   END IF;
 
   feed := public.get_public_posts(1, 50);
