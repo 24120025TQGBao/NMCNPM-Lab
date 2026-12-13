@@ -23,6 +23,7 @@ export function mapDish(raw) {
     name: str(raw.name) ?? str(raw.ten_mon) ?? '',
     description: str(raw.description) ?? str(raw.mo_ta_ngan) ?? '',
     imageUrl: str(raw.image_url) ?? str(raw.hinh_anh),
+    cookTimeMinutes: num(raw.cook_time_minutes),
   }
 }
 
@@ -141,6 +142,7 @@ export function mapRecipeSummary(raw) {
     id: raw?.id ?? null,
     dishId: raw?.dish_id ?? null,
     name: str(raw?.name) ?? '',
+    servings: num(raw?.servings),
     prepTimeMinutes: num(raw?.prep_time_minutes),
     ingredientCount,
     incomplete: raw?.incomplete === true,
