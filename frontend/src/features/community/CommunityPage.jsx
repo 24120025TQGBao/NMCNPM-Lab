@@ -24,6 +24,7 @@ export default function CommunityPage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState('')
   const [reload, setReload] = useState(0)
+  const [activeTab, setActiveTab] = useState('RECIPE')
   const moreController = useRef(null)
   const busy = useRef(false)
 
@@ -120,7 +121,7 @@ export default function CommunityPage() {
     const hasMore = items.length < total
     content = (
       <>
-        <ul aria-label={vi.community.feedLabel} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label={vi.community.feedLabel} className="mx-auto flex max-w-2xl flex-col gap-5">
           {items.map((post) => <PostCard key={post.id} post={post} />)}
         </ul>
         <div className="mt-6 space-y-3">
@@ -141,8 +142,21 @@ export default function CommunityPage() {
   return (
     <>
       <PageHeader title={vi.community.title} subtitle={vi.community.subtitle} />
-      <div className="mb-6">{action}</div>
-      {content}
+      <div role="tablist" aria-label="Loại bài cộng đồng" className="mb-6 flex border-b border-border">
+        <button type="button" role="tab" aria-selected={activeTab === 'RECIPE'} onClick={() => setActiveTab('RECIPE')} className={`min-h-12 border-b-2 px-5 font-semibold ${activeTab === 'RECIPE' ? 'border-lemon-gold text-jungle-green' : 'border-transparent text-ink-muted'}`}>Tự nấu</button>
+        <button type="button" role="tab" aria-selected={activeTab === 'REVIEW'} onClick={() => setActiveTab('REVIEW')} className={`min-h-12 border-b-2 px-5 font-semibold ${activeTab === 'REVIEW' ? 'border-lemon-gold text-jungle-green' : 'border-transparent text-ink-muted'}`}>Quán ăn</button>
+      </div>
+      {activeTab === 'RECIPE' ? (
+        <div role="tabpanel" className="mx-auto max-w-2xl">
+          <div className="mb-6">{action}</div>
+          {content}
+        </div>
+      ) : (
+        <div role="tabpanel" className="mx-auto max-w-2xl rounded-card border border-border bg-surface p-8">
+          <h2 className="text-2xl font-semibold text-jungle-green">Đánh giá quán ăn</h2>
+          <p className="mt-3 text-ink-muted">Bảng tin đánh giá quán sẽ hiển thị khi API bài đánh giá được triển khai. Hiện hệ thống chỉ cung cấp bài chia sẻ công thức.</p>
+        </div>
+      )}
     </>
   )
 }

@@ -27,6 +27,15 @@ function renderFeed(auth = { isAuthenticated: false }) {
 beforeEach(() => { posts.list.mockReset() })
 
 describe('CommunityPage', () => {
+  it('shows a clear unavailable state for restaurant reviews without requesting an unsupported API', async () => {
+    posts.list.mockResolvedValue(page([1], 1))
+    renderFeed()
+    await screen.findByRole('link', { name: 'Bài 1' })
+    await userEvent.click(screen.getByRole('tab', { name: 'Quán ăn' }))
+    expect(screen.getByText(/API bài đánh giá được triển khai/)).toBeInTheDocument()
+    expect(posts.list).toHaveBeenCalledTimes(1)
+    expect(posts.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'RECIPE' }))
+  })
   it('shows loading then posts, without a save button', async () => {
     posts.list.mockResolvedValue(page([1, 2], 2))
     renderFeed()

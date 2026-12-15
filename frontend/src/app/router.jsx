@@ -6,6 +6,8 @@ import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { RequireRole } from '../features/auth/RequireRole'
+import ProfilePage from '../features/profile/ProfilePage'
+import AdminReportsPage from '../features/admin/AdminReportsPage'
 import CommunityPage from '../features/community/CommunityPage'
 import PostDetailPage from '../features/posts/PostDetailPage'
 import CreatePostPage from '../features/posts/CreatePostPage'
@@ -17,6 +19,7 @@ import RecipeDetailPage from '../pages/RecipeDetailPage'
 import DishRecipesPage from '../pages/DishRecipesPage'
 import { ROLE_ADMIN } from '../lib/config'
 import { vi } from '../i18n/vi'
+import HomePage from '../pages/HomePage'
 
 const f = vi.construction.features
 const wip = (name) => <UnderConstructionPage feature={name} />
@@ -27,7 +30,8 @@ export const router = createBrowserRouter([
     path: '/',
     element: <AppLayout />,
     children: [
-      { index: true, element: <CommunityPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'community', element: <CommunityPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'posts/:id', element: <PostDetailPage /> },
@@ -43,6 +47,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: 'posts/new', element: <CreatePostPage /> },
+          { path: 'me/profile', element: <ProfilePage /> },
           { path: 'posts/:id/edit', element: wip(f.editPost) },
           { path: 'me/drafts', element: wip(f.drafts) },
           { path: 'saved', element: wip(f.saved) },
@@ -50,7 +55,7 @@ export const router = createBrowserRouter([
       },
       {
         element: <RequireRole role={ROLE_ADMIN} />,
-        children: [{ path: 'admin/reports', element: wip(f.adminReports) }],
+        children: [{ path: 'admin/reports', element: <AdminReportsPage /> }],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

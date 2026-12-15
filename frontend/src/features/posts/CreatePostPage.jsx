@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useBlocker, useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { posts as postsApi } from '../../lib/api'
@@ -16,12 +16,14 @@ const t = vi.createPost
 const MAX_ROWS = 50
 
 let nextKey = 0
-const newIngredient = () => ({ key: ++nextKey, name: '', quantity: '', unit: '', toTaste: false })
+const newIngredient = () => ({ key: ++nextKey, name: '', quantity: '', unit: '', toTaste: false, role: 'SECONDARY' })
 const newStep = () => ({ key: ++nextKey, content: '' })
 
 // FE05: form đăng bài công thức. Chỉ dành cho người đã đăng nhập (RequireAuth ở router).
 export default function CreatePostPage() {
   const navigate = useNavigate()
+  const ingredientsHintId = useId()
+  const ingredientsErrorId = `${ingredientsHintId}-error`
   const formRef = useRef(null)
   const submittedRef = useRef(false)
   const [dish, setDish] = useState(null)
@@ -37,7 +39,7 @@ export default function CreatePostPage() {
 
   const form = { dishId: dish?.id ?? null, title, content, ingredients, steps }
   const dirty = Boolean(dish) || title.trim() !== '' || content.trim() !== '' ||
-    ingredients.some((r) => r.name.trim() || r.quantity.trim() || r.unit.trim()) ||
+    ingredients.some((r) => r.name.trim() || r.quantity.trim() || r.unit.trim() || r.role === 'PRIMARY') ||
     steps.some((r) => r.content.trim())
 
   // Cảnh báo khi rời trang mà còn dữ liệu chưa gửi (đổi route trong ứng dụng và đóng/tải lại tab).
@@ -129,9 +131,17 @@ export default function CreatePostPage() {
           error={errors.content}
         />
 
-        <fieldset className="space-y-4">
+        <fieldset
+          aria-describedby={errors.ingredients ? `${ingredientsHintId} ${ingredientsErrorId}` : ingredientsHintId}
+          className="space-y-4"
+        >
           <legend className="font-serif text-2xl font-semibold">{t.ingredients}</legend>
-          {errors.ingredients && <p role="alert" data-form-error tabIndex={-1} className="text-sm text-danger-fg">{errors.ingredients}</p>}
+          <p id={ingredientsHintId} className="text-sm">{t.primaryIngredientHint}</p>
+          {errors.ingredients && (
+            <p id={ingredientsErrorId} role="alert" data-form-error tabIndex={-1} className="text-sm text-danger-fg">
+              {errors.ingredients}
+            </p>
+          )}
           {ingredients.map((row, i) => {
             const n = i + 1
             return (
@@ -168,6 +178,19 @@ export default function CreatePostPage() {
                       onChange={(e) => { update(setIngredients, row.key, { toTaste: e.target.checked }); clearError(`ingredients[${i}].quantity`) }}
                     />
                     <span aria-hidden="true">{t.toTaste}</span>
+                  </label>
+                  <label className="flex min-h-11 items-center gap-2">
+                    <input
+                      type="checkbox"
+                      className="size-5"
+                      aria-label={t.primaryIngredientFor(n)}
+                      checked={row.role === 'PRIMARY'}
+                      onChange={(e) => {
+                        update(setIngredients, row.key, { role: e.target.checked ? 'PRIMARY' : 'SECONDARY' })
+                        clearError('ingredients')
+                      }}
+                    />
+                    <span>{t.primaryIngredient}</span>
                   </label>
                   <Button
                     variant="secondary"
