@@ -1,5 +1,7 @@
 # Sprint 3 final integration review — 10/12/2026
 
+> Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
+
 This is a technical review of draft PR #49 and Jira labels `Sprint3`/`Sprint4`, not an owner sign-off. PR #49 head at review start was `66f9da6`, base `huong/sprint3`, not `main`; check the latest head and CI again before GO. The project remains **NO-GO** for hosted migration, production deployment, main merge and Sprint 3 acceptance.
 
 ## Verified
