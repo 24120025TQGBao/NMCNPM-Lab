@@ -21,5 +21,6 @@ SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args,
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
 WHERE n.nspname='public' AND p.proname IN
  ('update_own_profile','get_own_allergies','replace_own_allergies',
-  'resolve_report','set_post_reaction','match_dishes_v2') ORDER BY 1,2;
+  'resolve_report','set_post_reaction','match_dishes_v2',
+  'get_public_posts','get_public_post','get_public_post_comments','create_post_comment') ORDER BY 1,2;
 SELECT relname, reloptions FROM pg_class WHERE oid='public.thong_tin_cong_thuc'::regclass;

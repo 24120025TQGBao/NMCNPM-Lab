@@ -21,7 +21,7 @@ describe('me service (profile and allergies)', () => {
     put.mockResolvedValue({ data: { allergy_group_ids: [2], ingredient_restrictions: [{ ingredient_id: 100, type: 'AVOID' }] } })
     const result = await me.updateAllergies({ allergyGroupIds: [2], ingredientRestrictions: [{ ingredientId: 100, type: 'AVOID' }] })
     expect(put).toHaveBeenLastCalledWith('/me/allergies', { allergy_group_ids: [2], ingredient_restrictions: [{ ingredient_id: 100, type: 'AVOID' }] }, expect.any(Object))
-    expect(result).toEqual({ allergyGroupIds: [2], ingredientRestrictions: [{ ingredientId: 100, type: 'AVOID' }] })
+    expect(result).toEqual({ allergyGroupIds: [2], ingredientRestrictions: [{ ingredientId: 100, type: 'AVOID', name: null }] })
   })
 
   it('GET calls map snake_case to camelCase and require auth', async () => {

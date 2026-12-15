@@ -23,6 +23,7 @@ export const vi = {
     register: 'Đăng ký',
     logout: 'Đăng xuất',
     loggingOut: 'Đang đăng xuất…',
+    logoutFailed: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.',
     restoring: 'Đang khôi phục phiên…',
     memberFallback: 'Thành viên',
   },

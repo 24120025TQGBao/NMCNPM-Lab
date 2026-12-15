@@ -77,10 +77,9 @@ beforeAll(async () => {
 
   await db.exec(fixture);
 
-  for (const file of [
-    '202612070001_post_interactions.sql',
-    '202612080001_post_interactions_read_reply.sql'
-  ]) {
+  // This fixture exercises upgrading existing Sprint 2 interactions. Read/reply
+  // must come from the active release migration, never the archived reply SQL.
+  for (const file of ['202612070001_post_interactions.sql']) {
     const sql = await readFile(
       new URL(
         '../../supabase/legacy-migrations/' + file,
@@ -108,10 +107,32 @@ beforeAll(async () => {
   await db.exec(upgrade);
   const { rows: legacy } = await db.query('select loai_cam_xuc from cam_xuc where ma_nd=$1', [A]);
   expect(legacy).toEqual([{ loai_cam_xuc: 'LIKE' }]);
+  await db.exec(await readFile(
+    new URL('../../supabase/migrations/202612110001_post_comments_read_reply.sql', import.meta.url),
+    'utf8'
+  ));
+  // The Sprint 1 fixture predates the catalog and Supabase service role.
+  await db.exec(`
+    CREATE ROLE service_role NOLOGIN BYPASSRLS;
+    CREATE TABLE public.thuoc_tinh_mon (ma_tt bigint PRIMARY KEY, nhom_tt text, gia_tri text);
+    INSERT INTO public.thuoc_tinh_mon VALUES (1, 'LOAI_MON', 'QA Category');
+  `);
+  await db.exec(await readFile(
+    new URL('../../supabase/migrations/202612130001_categories_service_role_read.sql', import.meta.url),
+    'utf8'
+  ));
 }, 30000);
 
 afterAll(async () => {
   await db?.close();
+});
+
+it('grants the service role only the two catalog columns without write access', async () => {
+  await identity('service_role');
+  const result = await db.query('SELECT nhom_tt, gia_tri FROM public.thuoc_tinh_mon');
+  expect(result.rows).toEqual([{ nhom_tt: 'LOAI_MON', gia_tri: 'QA Category' }]);
+  await expect(db.query('SELECT ma_tt FROM public.thuoc_tinh_mon')).rejects.toMatchObject({ code: '42501' });
+  await expect(db.query('UPDATE public.thuoc_tinh_mon SET gia_tri = NULL')).rejects.toMatchObject({ code: '42501' });
 });
 
 beforeEach(async () => {
@@ -188,7 +209,34 @@ beforeEach(async () => {
   await identity('authenticated', A);
 });
 
-describe('Integrated post interactions PostgreSQL draft', () => {
+describe('Sprint 2 interactions upgraded with active Sprint 3 migrations', () => {
+  it('passes the final deployment contract with active read/reply RPCs and numeric counts', async () => {
+    await db.exec('RESET ROLE');
+    await db.exec(await readFile(
+      new URL('../../supabase/tests/sprint3_post_interactions_contract.sql', import.meta.url),
+      'utf8'
+    ));
+  });
+
+  it('rejects a legacy feed response missing counts even when the RPC returns successfully', async () => {
+    await db.exec('RESET ROLE');
+    const { rows } = await db.query(
+      "select pg_get_functiondef('public.get_public_posts(integer,integer)'::regprocedure) as definition"
+    );
+    const definition = rows[0].definition;
+    const contract = await readFile(
+      new URL('../../supabase/tests/sprint3_post_interactions_contract.sql', import.meta.url),
+      'utf8'
+    );
+    try {
+      await db.exec(definition.replace("'like_count'", "'legacy_like_count'"));
+      await expect(db.exec(contract)).rejects.toThrow('missing or invalid post count');
+    } finally {
+      await db.exec('ROLLBACK');
+      await db.exec(definition);
+    }
+  });
+
   it('Public page ordering and hidden comment filtering', async () => {
     await identity('anon');
 
@@ -227,7 +275,7 @@ describe('Integrated post interactions PostgreSQL draft', () => {
 
   it('Root and reply are persisted correctly', async () => {
     const root = await call(
-      "select public.create_post_comment(1, 'Root via default') as value"
+      "select public.create_post_comment(1, 'Root with explicit parent', NULL::bigint) as value"
     );
 
     const reply = await create(1, root.id);

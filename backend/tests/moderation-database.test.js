@@ -131,3 +131,22 @@ it('dismisses only the selected report', async () => {
   const { rows } = await db.query('select ma_bao_cao,trang_thai from bao_cao where ma_bao_cao in ($1,$2) order by ma_bao_cao', [first.ma_bao_cao, second.ma_bao_cao]);
   expect(rows).toEqual([{ ma_bao_cao: first.ma_bao_cao, trang_thai: 'DISMISSED' }, { ma_bao_cao: second.ma_bao_cao, trang_thai: 'PENDING' }]);
 });
+
+it('C21 rolls back hiding and every report update when audit insertion fails', async () => {
+  await authenticateAs(MEMBER);
+  const { rows: [report] } = await db.query("insert into bao_cao(ma_nguoi_bao_cao,ma_bai,ly_do) values (auth.uid(),51,'Atomicity') returning ma_bao_cao");
+  await db.exec('reset role');
+  await db.exec(`create function public.qa08_reject_audit() returns trigger language plpgsql as $$
+    begin raise exception 'QA08 synthetic audit failure'; end $$;
+    create trigger qa08_reject_audit before insert on public.nhat_ky_kiem_duyet
+    for each row execute function public.qa08_reject_audit();`);
+  await authenticateAs(ADMIN);
+  await db.exec('savepoint audit_failure');
+  await expect(db.query('select public.resolve_report($1,$2,$3)', [report.ma_bao_cao, 'RESOLVED', 'Violation']))
+    .rejects.toThrow('QA08 synthetic audit failure');
+  await db.exec('rollback to savepoint audit_failure');
+  expect((await db.query('select trang_thai from bai_dang where ma_bai=51')).rows).toEqual([{ trang_thai: 'PUBLIC' }]);
+  expect((await db.query('select trang_thai,ma_nguoi_xu_ly from bao_cao where ma_bao_cao=$1', [report.ma_bao_cao])).rows)
+    .toEqual([{ trang_thai: 'PENDING', ma_nguoi_xu_ly: null }]);
+  expect(await auditFor('bao_cao', report.ma_bao_cao)).toEqual([]);
+});

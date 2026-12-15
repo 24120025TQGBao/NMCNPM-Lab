@@ -50,6 +50,15 @@ beforeEach(() => {
 })
 
 describe('ProfilePage loading', () => {
+  it('renders canonical names from a freshly loaded saved restriction list', async () => {
+    me.getAllergies.mockResolvedValue({ allergyGroupIds: [], ingredientRestrictions: [{ ingredientId: 7, type: 'ALLERGY', name: 'Tôm sú' }] })
+    renderPage()
+    const list = await screen.findByRole('list', { name: 'Nguyên liệu hạn chế' })
+    expect(within(list).getByText('Tôm sú')).toBeInTheDocument()
+    expect(within(list).queryByText('Nguyên liệu #7')).not.toBeInTheDocument()
+    expect(ingredients.search).not.toHaveBeenCalled()
+  })
+
   it('shows the saved profile and allergy list', async () => {
     me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: 'https://x.test/a.png', dietaryNotes: 'Ít cay' })
     me.getAllergies.mockResolvedValue({ allergyGroupIds: [2], ingredientRestrictions: [{ ingredientId: 100, type: 'ALLERGY' }, { ingredientId: 210, type: 'AVOID' }] })
@@ -60,7 +69,7 @@ describe('ProfilePage loading', () => {
     expect(await screen.findByRole('button', { name: 'Đậu phộng' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Hải sản' })).toHaveAttribute('aria-pressed', 'false')
     const list = screen.getByRole('list', { name: 'Nguyên liệu hạn chế' })
-    // API chỉ trả ID nên hiện tên dự phòng.
+    // Response cũ thiếu tên mới cần nhãn ID dự phòng.
     expect(within(list).getByText('Nguyên liệu #100')).toBeInTheDocument()
     expect(within(list).getByLabelText('Loại hạn chế của Nguyên liệu #100')).toHaveValue('ALLERGY')
     expect(within(list).getByLabelText('Loại hạn chế của Nguyên liệu #210')).toHaveValue('AVOID')
@@ -289,6 +298,21 @@ describe('ProfilePage allergies', () => {
     })
     const list = screen.getByRole('list', { name: 'Nguyên liệu hạn chế' })
     expect(within(list).getByLabelText('Loại hạn chế của Tôm')).toHaveValue('AVOID')
+  })
+
+  it('prefers the server name after save and retains it on a fresh page load', async () => {
+    const user = userEvent.setup()
+    const stored = { allergyGroupIds: [], ingredientRestrictions: [{ ingredientId: 7, type: 'ALLERGY', name: 'Tôm sú chuẩn hóa' }] }
+    me.updateAllergies.mockResolvedValue(stored)
+    await ready()
+    await addIngredient(user, 'tô', 'Tôm')
+    await save(user)
+    expect(await screen.findByText('Tôm sú chuẩn hóa')).toBeInTheDocument()
+    cleanup()
+    me.getAllergies.mockResolvedValue(stored)
+    renderPage()
+    expect(await screen.findByText('Tôm sú chuẩn hóa')).toBeInTheDocument()
+    expect(screen.queryByText('Nguyên liệu #7')).not.toBeInTheDocument()
   })
 
   it('does not allow the same ingredient twice', async () => {
