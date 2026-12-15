@@ -988,7 +988,7 @@ Giữ nguyên quy ước mục 1: envelope `data`/`meta`, envelope lỗi mục 1
 | 403 | `NOT_RESTAURANT_OWNER` | Người gọi không phải chủ quán. |
 | 403 | `NOT_POST_OWNER` | Người gọi không phải tác giả bài (bài đang `PUBLIC`). Nháp của người khác trả `404` (10.9). |
 | 409 | `RESTAURANT_ALREADY_EXISTS` | Đã có quán `ACTIVE` hoặc `HIDDEN` **trùng hệt** tên (sau trim, viết thường) **và** tọa độ. Database chặn cứng bằng index `quan_an_exact_unique`; `confirm_not_duplicate` không vượt qua được. |
-| 409 | `POST_NOT_EDITABLE` | Bài đang `HIDDEN` (admin đã ẩn), tác giả không sửa **và không xóa** được. Bài `DELETED` không dùng mã này mà trả `404 NOT_FOUND` (mục 10.8). |
+| 409 | `POST_NOT_EDITABLE` | Bài đang `HIDDEN` (admin đã ẩn), tác giả không sửa **và không xóa** được; hoặc sửa bài RECIPE có công thức đang được bài khác dùng chung (10.8). Bài `DELETED` không dùng mã này mà trả `404 NOT_FOUND`. |
 | 409 | `RESTAURANT_NOT_EDITABLE` | Quán đang `HIDDEN` (admin đã ẩn), chủ quán không sửa thông tin, thực đơn **và không xóa** được. Quán `DELETED` trả `404 NOT_FOUND`. |
 | 413 | `PAYLOAD_TOO_LARGE` | Body request vượt 100 KB (giới hạn chung của `express.json`). |
 
@@ -1204,11 +1204,12 @@ Lỗi: `400`, `404`, `500`.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
-| `PUT /api/posts/:id` | Tác giả. Body giống lúc tạo theo `type` của bài (RECIPE: mục 2.2; REVIEW: mục 10.6). Không đổi được `type`. RECIPE **không đổi được `dish_id`** (khác món cũ → `400`, trường `dish_id`), vì trigger `guard_write` cấm đổi `cong_thuc.ma_mon` | `200`, cấu trúc như `GET /api/posts/:id`, `edited_at` là thời điểm sửa | `400`, `401`, `403`, `403 NOT_POST_OWNER`, `404` (không tồn tại hoặc `DELETED`), `409 POST_NOT_EDITABLE` (`HIDDEN`), `409 PROFILE_NOT_FOUND`, `500` |
+| `PUT /api/posts/:id` | Tác giả. Body giống lúc tạo theo `type` của bài (RECIPE: mục 2.2; REVIEW: mục 10.6). Không đổi được `type`. RECIPE **không đổi được `dish_id`** (khác món cũ → `400`, trường `dish_id`), vì trigger `guard_write` cấm đổi `cong_thuc.ma_mon` | `200`, cấu trúc như `GET /api/posts/:id`, `edited_at` là thời điểm sửa | `400`, `401`, `403`, `403 NOT_POST_OWNER`, `404` (không tồn tại hoặc `DELETED`), `409 POST_NOT_EDITABLE` (`HIDDEN`, hoặc công thức dùng chung), `409 PROFILE_NOT_FOUND`, `500` |
 | `DELETE /api/posts/:id` | Tác giả. Chỉ bài `PUBLIC` | `204`. Xóa mềm `trang_thai = DELETED` | `400`, `401`, `403`, `403 NOT_POST_OWNER`, `404` (không tồn tại hoặc đã `DELETED`), `409 POST_NOT_EDITABLE` (`HIDDEN`), `409 PROFILE_NOT_FOUND`, `500` |
 
 - Sửa bài RECIPE thay thế toàn bộ nguyên liệu và bước nấu trong **một transaction**; lỗi giữa chừng thì giữ nguyên nội dung cũ (QĐ 3.2). Vẫn bắt buộc ít nhất một `PRIMARY` (mục 8.4).
 - Sửa không làm thay đổi số cảm xúc, bình luận, chia sẻ. Backend ghi `bai_dang.sua_luc`.
+- Sửa bài RECIPE ghi thẳng vào công thức của bài (không tạo bản sao). Nếu công thức đó đang được **bài khác** dùng chung (`bai_dang.ma_ct` trùng; luồng đăng bài thường không tạo ra trường hợp này) → `409 POST_NOT_EDITABLE`, message "Công thức này đang được bài viết khác sử dụng, không sửa được".
 - Bài `DELETED`: không còn trên bảng tin; `GET /api/posts/:id` trả `404`; cảm xúc, bình luận, báo cáo trả `404` (QĐ 3.3).
 - **Bài đã xóa coi như không tồn tại:** mọi thao tác trên bài `DELETED` trả `404 NOT_FOUND`, kể cả khi tác giả sửa bài ở một tab trong lúc tab khác đã xóa bài đó. Chỉ bài `HIDDEN` mới trả `409 POST_NOT_EDITABLE`, vì bài vẫn còn và tác giả cần biết lý do không sửa được.
 - Admin không dùng route này; admin ẩn bài qua mục 8.3.
@@ -1308,11 +1309,14 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 | 10 | RLS `nguoi_dung` không cho đọc hồ sơ người khác | `Restaurant.owner` chỉ trả `id`. Tên tác giả bài đánh giá lấy qua RPC `SECURITY DEFINER` như bài RECIPE. |
 | 11 | Body giới hạn 100 KB, errorHandler chưa xử lý | Dùng giới hạn chung; thêm `413 PAYLOAD_TOO_LARGE`. |
 | 12 | `gia_da_tra`, `gia_ban` là `numeric(12,2)` | `>= 0`, `< 10^10`, tối đa 2 chữ số thập phân. |
+| 13 | Không có `UNIQUE` trên `bai_dang.ma_ct`; tạo bản sao công thức khi sửa sẽ làm bản sao lọt vào gợi ý/đối sánh | Không tạo bản sao. Công thức dùng chung → `409 POST_NOT_EDITABLE`. |
+| 14 | `match_dishes_v2` và gợi ý có lọc dị ứng không kiểm tra trạng thái bài liên kết: công thức của bài `HIDDEN`/`DELETED` vẫn được gợi ý (lỗi có sẵn từ Sprint 3, vi phạm QĐ 3.3) | Tạo bug riêng cho Châu (chủ module gợi ý), Bảo hỗ trợ SQL. Không sửa trong BE24. |
 
 ### Lịch sử thay đổi Sprint 4
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 15/12/2026 | Linh (TV2) | Thêm 10.13 mục 13–14: sửa RECIPE không tạo bản sao, công thức dùng chung trả `409 POST_NOT_EDITABLE`; ghi nhận lỗi gợi ý vẫn lấy công thức của bài đã ẩn/xóa. |
 | 15/12/2026 | Linh (TV2) | Sửa theo đối chiếu schema (10.13 mục 4–12): thêm `RESTAURANT_ALREADY_EXISTS`, `PAYLOAD_TOO_LARGE`; `HIDDEN` không sửa/xóa; RECIPE không đổi món; nháp chỉ RECIPE, xóa mềm, nháp người khác 404; REVIEW đọc qua RPC mới, bỏ `type=ALL`; `owner` chỉ còn `id`; quy tắc giá; kiểm tra hồ sơ ở route ghi. |
 | 15/12/2026 | Linh (TV2) | Chốt 10.13 theo trả lời của Bảo: nới ràng buộc nháp ở DB; không thêm báo cáo quán; S4-D2 đổi sang 100 m, tương đồng ≥ 0,5 hoặc tên chứa nhau (theo kết quả thử 6 cặp). |
 | 15/12/2026 | Linh (TV2) | Sửa theo review của Bảo: thống nhất mã lỗi khi sửa bài đã xóa (`404`, chỉ `HIDDEN` trả `409 POST_NOT_EDITABLE`); bổ sung trường hợp đổi tên quán vào điều kiện nghi trùng ở 10.0. Áp cùng nguyên tắc `DELETED` → `404`, `HIDDEN` → `409` cho quán (thêm `RESTAURANT_NOT_EDITABLE`); ghi rõ tác giả/chủ quán được xóa đối tượng đang `HIDDEN`. |
