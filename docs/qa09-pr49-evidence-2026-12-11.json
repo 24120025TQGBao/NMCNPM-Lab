@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-11",
+  "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+  "scope": "QA09-only test/package/CI overlay on fixed product source",
+  "result": {
+    "numTotalTests": 69,
+    "numPassedTests": 69,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "files": [
+    {
+      "file": "src/api/adapters.test.js",
+      "passed": 8
+    },
+    {
+      "file": "src/api/suggestAdaptersMockGate.test.js",
+      "passed": 6
+    },
+    {
+      "file": "src/test/qa09-risk.test.jsx",
+      "passed": 9
+    },
+    {
+      "file": "src/features/allergy/AllergyFilter.test.jsx",
+      "passed": 27
+    },
+    {
+      "file": "src/features/auth/guards.test.jsx",
+      "passed": 16
+    },
+    {
+      "file": "src/features/suggest/SuggestSessionContext.test.jsx",
+      "passed": 3
+    }
+  ],
+  "fixedHeadCI": [
+    {
+      "id": 48579913849,
+      "head_sha": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48579913849"
+    },
+    {
+      "id": 48578546456,
+      "head_sha": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48578546456"
+    },
+    {
+      "id": 48578528093,
+      "head_sha": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48578528093"
+    }
+  ],
+  "newGateCI": "Unpublished; not yet run remotely",
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 4
+  }
+}

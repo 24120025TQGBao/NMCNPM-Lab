@@ -1,0 +1,180 @@
+{
+  "checkedAt": "2026-12-11T01:27:00.600Z",
+  "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+  "scope": "Actual production bundle, mock flags false, real public GET Supabase; guest browsers only, not authenticated E2E",
+  "results": [
+    {
+      "id": "home-public-layout",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "search-public-real-api",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "allergy-real-api-and-session",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "community-public-real-api",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/posts/new",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/me/profile",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/admin/reports",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "home-public-layout",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "search-public-real-api",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "allergy-real-api-and-session",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "community-public-real-api",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/posts/new",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/me/profile",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/admin/reports",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "home-public-layout",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "search-public-real-api",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "allergy-real-api-and-session",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "community-public-real-api",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/posts/new",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/me/profile",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/admin/reports",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS"
+    },
+    {
+      "id": "home-public-layout",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "search-public-real-api",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "allergy-real-api-and-session",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "community-public-real-api",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/posts/new",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/me/profile",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS"
+    },
+    {
+      "id": "guest-guard-/admin/reports",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS"
+    }
+  ],
+  "attemptedWrites": [],
+  "runtimeErrors": [],
+  "summary": {
+    "PASS": 28
+  }
+}

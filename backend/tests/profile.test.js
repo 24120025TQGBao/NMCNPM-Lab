@@ -18,6 +18,13 @@ const storedAllergies = {
   allergy_group_ids: [2, 7],
   ingredient_restrictions: [{ ingredient_id: 3, type: 'ALLERGY' }, { ingredient_id: 9, type: 'AVOID' }]
 };
+const namedAllergies = {
+  ...storedAllergies,
+  ingredient_restrictions: [
+    { ingredient_id: 3, type: 'ALLERGY', name: 'Tôm' },
+    { ingredient_id: 9, type: 'AVOID', name: 'Hành' }
+  ]
+};
 
 function setup() {
   const account = { ten_hien_thi: 'Ban đầu', anh_dai_dien: null, trang_thai: 'ACTIVE',
@@ -45,9 +52,18 @@ function setup() {
   vi.spyOn(supabase, 'getAnonClient').mockReturnValue({
     auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: CALLER } } }) }
   });
-  const userClient = vi.spyOn(supabase, 'createUserClient').mockReturnValue({ from: () => query, rpc });
+  const ingredientQuery = {
+    select: vi.fn().mockReturnThis(),
+    in: vi.fn().mockResolvedValue({ data: [
+      { ma_nl: 3, ten_nl: 'Tôm' }, { ma_nl: 9, ten_nl: 'Hành' }
+    ], error: null })
+  };
+  const userClient = vi.spyOn(supabase, 'createUserClient').mockReturnValue({
+    from: table => table === 'nguyen_lieu' ? ingredientQuery : query,
+    rpc
+  });
   const app = request(createApp());
-  return { app, account, query, rpc, userClient };
+  return { app, account, query, ingredientQuery, rpc, userClient };
 }
 
 function authenticated(app, method, url) {
@@ -94,13 +110,14 @@ it('saves and reads only the authenticated profile, disregarding a submitted use
 });
 
 it('replaces, reads and clears both lists, disregarding a submitted user_id', async () => {
-  const { app, rpc, query, userClient } = setup();
+  const { app, rpc, query, ingredientQuery, userClient } = setup();
   const put = await authenticated(app, 'put', allergyPath).send({ ...allergyInput, user_id: OTHER });
   const get = await authenticated(app, 'get', allergyPath);
 
   expect(put.status).toBe(200);
-  expect(put.body).toEqual({ data: storedAllergies });
+  expect(put.body).toEqual({ data: namedAllergies });
   expect(get.body).toEqual(put.body);
+  expect(ingredientQuery.in).toHaveBeenCalledWith('ma_nl', [3, 9]);
   expect(rpc).toHaveBeenCalledWith('replace_own_allergies', {
     p_group_ids: allergyInput.allergy_group_ids, p_ingredient_restrictions: allergyInput.ingredient_restrictions
   });
@@ -111,6 +128,15 @@ it('replaces, reads and clears both lists, disregarding a submitted user_id', as
   const clear = await authenticated(app, 'put', allergyPath).send(emptyAllergies);
   expect(clear.status).toBe(200);
   expect((await authenticated(app, 'get', allergyPath)).body).toEqual({ data: emptyAllergies });
+});
+
+it('does not claim a restriction name when its ingredient row cannot be read', async () => {
+  const { app, ingredientQuery } = setup();
+  ingredientQuery.in.mockResolvedValue({ data: [{ ma_nl: 3, ten_nl: 'Tôm' }], error: null });
+  const response = await authenticated(app, 'put', allergyPath).send(allergyInput);
+  expect(response.status).toBe(500);
+  expect(response.body.error.code).toBe('INTERNAL_ERROR');
+  expect(response.text).not.toContain('Nguyên liệu #9');
 });
 
 it.each([

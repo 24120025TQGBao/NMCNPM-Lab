@@ -1,0 +1,521 @@
+{
+  "checkedAt": "2026-12-07T10:33:06.263Z",
+  "scope": "GET-only ACTIVE dish provenance audit; not matching or dataset acceptance",
+  "datasetRef": null,
+  "dbImportRef": null,
+  "httpStatus": 200,
+  "contentRange": "0-71/72",
+  "totalActiveDishes": 72,
+  "activeDishesRead": 72,
+  "completeRead": true,
+  "audit": [
+    {
+      "dishId": 17,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 18,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 19,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 20,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 21,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 22,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 23,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 24,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 25,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 26,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 27,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 28,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 29,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 30,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 31,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 32,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 33,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 34,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 35,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 36,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 37,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 38,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 39,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 40,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 41,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 42,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 43,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 44,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 45,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 46,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 47,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 48,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 49,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 50,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 51,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 52,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 53,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 54,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 55,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 56,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 57,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 58,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 59,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 60,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 61,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 62,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 63,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 64,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 65,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 66,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 67,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 68,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 69,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 70,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 71,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 72,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 73,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 74,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 75,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 76,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 77,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 78,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 79,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 80,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 81,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 82,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 83,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 84,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 85,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 86,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 87,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    },
+    {
+      "dishId": 88,
+      "dataStatus": "CHUA_RA_SOAT",
+      "missingFields": [
+        "giay_phep"
+      ]
+    }
+  ],
+  "completeProvenanceCount": 0,
+  "incompleteProvenanceCount": 72,
+  "status": "READ",
+  "note": "Does not validate licensing approval, labels, DA07 revision, DB19 import or 10–15 matching cases."
+}

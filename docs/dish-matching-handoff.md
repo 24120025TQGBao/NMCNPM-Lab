@@ -4,7 +4,7 @@ Ngày 22/11/2026, người nhận TV4. Ưu tiên P0; hạn yêu cầu 18/11/2026
 
 ## Triển khai
 
-Chạy toàn bộ [migration đối sánh](../supabase/migrations/202611220001_dish_matching.sql) bằng quyền postgres sau bốn migration BE07, metadata `202611210001` và từ điển `202611210002`. File có transaction, chạy lại được và yêu cầu PostgREST tải lại schema. Database mới dùng [apply.sql](../supabase/apply.sql) sau schema nền; database hiện có chỉ chạy migration còn thiếu. Không chạy fixture/test lên production.
+Chạy toàn bộ [migration đối sánh](../supabase/legacy-migrations/202611220001_dish_matching.sql) bằng quyền postgres sau bốn migration BE07, metadata `202611210001` và từ điển `202611210002`. File có transaction, chạy lại được và yêu cầu PostgREST tải lại schema. Database mới dùng [apply.sql](../supabase/apply.sql) sau schema nền; database hiện có chỉ chạy migration còn thiếu. Không chạy fixture/test lên production.
 
 Giữ nguyên `match_recipes(bigint[], numeric, numeric)` cho caller cũ. BE10 và BE12 dùng RPC mới `match_dishes` để nhận một kết quả cho mỗi món; không gọi cả hai rồi tự trộn điểm. Nếu cần thay trọng số, cần thống nhất và sửa contract RPC mới; 2:1 là lựa chọn triển khai kế thừa từ RPC cũ.
 

@@ -1,20 +1,30 @@
 import { Router } from 'express';
-import { createSuggestionsController } from '../controllers/suggestions.controller.js';
-import { getServiceRoleClient } from '../lib/supabase.js';
 
-const serviceRoleClient = {
-  from(table) {
-    return getServiceRoleClient().from(table);
-  }
-};
+import {
+  createSuggestionsController
+} from '../controllers/suggestions.controller.js';
 
-export function createSuggestionsRouter(client = serviceRoleClient, options) {
+import {
+  optionalAuth
+} from '../middleware/auth.js';
+
+export function createSuggestionsRouter(
+  client,
+  options
+) {
   const router = Router();
-  const controller = createSuggestionsController(client, options);
 
-  router.get('/', controller.getSuggestions);
+  const controller =
+    createSuggestionsController(client, options);
+
+  router.get(
+    '/',
+    optionalAuth,
+    controller.getSuggestions
+  );
 
   return router;
 }
 
-export const suggestionsRouter = createSuggestionsRouter();
+export const suggestionsRouter =
+  createSuggestionsRouter();

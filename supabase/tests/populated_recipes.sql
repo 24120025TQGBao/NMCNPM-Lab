@@ -18,7 +18,7 @@ INSERT INTO public.ct_nguyen_lieu(ma_ct,ma_nl,so_luong,don_vi,ghi_chu) VALUES
  (900005,900001,100,'g',NULL);
 COMMIT;
 
-\ir ../migrations/202611110001_integrity.sql
+\ir ../legacy-migrations/202611110001_integrity.sql
 
 DO $$ BEGIN
   IF (SELECT array_agg(trang_thai_thanh_phan ORDER BY ma_ct) FROM public.cong_thuc WHERE ma_ct BETWEEN 900001 AND 900005)

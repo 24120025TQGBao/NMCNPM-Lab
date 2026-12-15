@@ -17,6 +17,31 @@ function throwProfileError(error) {
   }
 }
 
+async function withIngredientNames(client, restrictions) {
+  const ids = restrictions.ingredient_restrictions.map(item => item.ingredient_id);
+  if (ids.length === 0) return restrictions;
+
+  const { data, error } = await client.from('nguyen_lieu')
+    .select('ma_nl, ten_nl')
+    .in('ma_nl', ids);
+  if (error) throwProfileError(error);
+  if (!Array.isArray(data)) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Không đọc được tên nguyên liệu');
+  }
+  const names = new Map(data.map(ingredient => [Number(ingredient.ma_nl), ingredient.ten_nl]));
+  if (ids.some(id => !names.has(id))) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Không đọc được tên nguyên liệu');
+  }
+
+  return {
+    ...restrictions,
+    ingredient_restrictions: restrictions.ingredient_restrictions.map(item => ({
+      ...item,
+      name: names.get(item.ingredient_id)
+    }))
+  };
+}
+
 export async function getOwnProfile({ accessToken, userId }) {
   const account = await getCurrentProfile(createUserClient(accessToken), userId,
     'ten_hien_thi, anh_dai_dien, trang_thai, ho_so_an_uong(ghi_chu_an_uong)');
@@ -46,17 +71,18 @@ export async function getOwnAllergies({ accessToken, userId }) {
   const { data, error } = await client.rpc('get_own_allergies', {}, { get: true });
   if (error) throwProfileError(error);
   if (!data) throw new AppError(409, 'PROFILE_NOT_FOUND', 'Chưa có hồ sơ ăn uống');
-  return data;
+  return withIngredientNames(client, data);
 }
 
 export async function replaceOwnAllergies({ accessToken }, { allergy_group_ids, ingredient_restrictions }) {
-  const { error } = await createUserClient(accessToken).rpc('replace_own_allergies', {
+  const client = createUserClient(accessToken);
+  const { error } = await client.rpc('replace_own_allergies', {
     p_group_ids: allergy_group_ids,
     p_ingredient_restrictions: ingredient_restrictions
   });
   if (error) throwProfileError(error);
-  return {
+  return withIngredientNames(client, {
     allergy_group_ids: allergy_group_ids.toSorted((a, b) => a - b),
     ingredient_restrictions: ingredient_restrictions.toSorted((a, b) => a.ingredient_id - b.ingredient_id)
-  };
+  });
 }

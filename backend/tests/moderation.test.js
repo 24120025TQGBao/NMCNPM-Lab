@@ -35,6 +35,7 @@ function setup() {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     neq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockResolvedValue({ data: [{ ma_bai: 51, ma_bl: 51, ma_tac_gia: MEMBER }], error: null }),
     maybeSingle: findTarget
   };
   const saveReport = vi.fn().mockResolvedValue({ data: { ma_bao_cao: 8, trang_thai: 'PENDING' }, error: null });
@@ -189,7 +190,7 @@ describe('report and moderation routes', () => {
   });
 
   it('lists reports for an admin with pagination and status filter', async () => {
-    const { app, listQuery } = setup();
+    const { app, listQuery, targetQuery } = setup();
     listQuery.range.mockResolvedValue({
       data: [{ ma_bao_cao: 8, ma_bai: 51, ma_bl: null, ly_do: 'Nội dung không phù hợp', trang_thai: 'PENDING',
         ma_nguoi_bao_cao: MEMBER, ma_nguoi_xu_ly: null, thoi_diem_xu_ly: null, ly_do_xu_ly: null,
@@ -199,12 +200,33 @@ describe('report and moderation routes', () => {
     const ok = await send(app, 'get', '/api/admin/reports?status=PENDING&page=1&limit=20', undefined, ADMIN_TOKEN);
     expect(ok.status).toBe(200);
     expect(ok.body.meta).toEqual({ page: 1, limit: 20, total: 1 });
-    expect(ok.body.data[0]).toMatchObject({ id: 8, target_type: 'POST', target_id: 51, status: 'PENDING' });
+    expect(ok.body.data[0]).toMatchObject({ id: 8, target_type: 'POST', target_id: 51, target_author_id: MEMBER, status: 'PENDING' });
+    expect(targetQuery.in).toHaveBeenCalledWith('ma_bai', [51]);
     expect(listQuery.eq).toHaveBeenCalledWith('trang_thai', 'PENDING');
     expect(listQuery.range).toHaveBeenCalledWith(0, 19);
     expect((await send(app, 'get', '/api/admin/reports', undefined, MEMBER_TOKEN)).status).toBe(403);
     expect((await send(app, 'get', '/api/admin/reports')).status).toBe(401);
     expect((await send(app, 'get', '/api/admin/reports?status=BAD', undefined, ADMIN_TOKEN)).status).toBe(400);
+  });
+
+  it('uses the target author for resolved POST and COMMENT reports with the same numeric ID', async () => {
+    const { app, listQuery, targetQuery } = setup();
+    listQuery.range.mockResolvedValue({
+      data: [
+        { ma_bao_cao: 8, ma_bai: 51, ma_bl: null, trang_thai: 'RESOLVED', ma_nguoi_bao_cao: MEMBER },
+        { ma_bao_cao: 9, ma_bai: null, ma_bl: 51, trang_thai: 'RESOLVED', ma_nguoi_bao_cao: ADMIN }
+      ],
+      error: null, count: 2
+    });
+    targetQuery.in
+      .mockResolvedValueOnce({ data: [{ ma_bai: 51, ma_tac_gia: ADMIN }], error: null })
+      .mockResolvedValueOnce({ data: [{ ma_bl: 51, ma_tac_gia: MEMBER }], error: null });
+
+    const response = await send(app, 'get', '/api/admin/reports', undefined, ADMIN_TOKEN);
+    expect(response.status).toBe(200);
+    expect(response.body.data.map(report => report.target_author_id)).toEqual([ADMIN, MEMBER]);
+    expect(targetQuery.in).toHaveBeenNthCalledWith(1, 'ma_bai', [51]);
+    expect(targetQuery.in).toHaveBeenNthCalledWith(2, 'ma_bl', [51]);
   });
 
   it('returns 409 for an authenticated caller without a profile', async () => {
@@ -213,6 +235,13 @@ describe('report and moderation routes', () => {
     const response = await send(app, 'put', resolutionPath, resolutionInput, ADMIN_TOKEN);
     expect(response).toMatchObject({ status: 409, body: { error: { code: 'PROFILE_NOT_FOUND' } } });
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('maps an already processed report to 409', async () => {
+    const { app, rpc } = setup();
+    rpc.mockResolvedValue({ error: { code: 'P0001', message: 'ERR_REPORT_ALREADY_PROCESSED' } });
+    const response = await send(app, 'put', resolutionPath, resolutionInput, ADMIN_TOKEN);
+    expect(response).toMatchObject({ status: 409, body: { error: { code: 'REPORT_ALREADY_PROCESSED' } } });
   });
 
   it.each([

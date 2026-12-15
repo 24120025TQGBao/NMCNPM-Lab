@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ImageOff, AlertTriangle } from 'lucide-react'
 import { vi } from '../../../i18n/vi'
+import { AllergyNote } from '../../allergy/AllergyNote'
 
 export default function MatchDishCard({ dish }) {
   const location = useLocation()
@@ -78,6 +79,8 @@ export default function MatchDishCard({ dish }) {
             <span>{vi.ingredientMatch.incompleteDish}</span>
           </div>
         )}
+
+        <AllergyNote dish={dish} />
 
         {/* Chip nguyên liệu thiếu */}
         {hasIngredients && visibleMissing.length > 0 && (

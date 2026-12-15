@@ -1,0 +1,878 @@
+{
+  "recordedAtUtc": "2026-12-11T06:52:59.261758+00:00",
+  "branch": "hien/QA08-PR49-4eb179f-review",
+  "basePR49": "4eb179f28af895cbd0ffc115f2e5536b4093f202",
+  "appFixCommit": "268d9ab37166851adce24a19d69f51ad74b94d8c",
+  "e2eSourceCommit": "517530f86930d120261cc93b897a174e75c72601",
+  "codeGate": "PASS",
+  "hostedGate": "DB_PENDING",
+  "provenance": "Full suites ran on appFixCommit. Later commits changed local QA gateway/diagnostics only; product frontend/backend/migrations are byte-identical by git diff. API/browser reran on e2eSourceCommit after CORS normalization. Hosted probes are explicitly allowed DB exceptions, not PASS.",
+  "fileSha256": {
+    "frontend/src/lib/api/mappers.js": "a7935e0594172ce4294daba461baed73a74581a6ed1924299e95b1f130146da2",
+    "frontend/src/features/profile/AllergySection.jsx": "9920cd49e784629ff9666add3535c83bc7ab5c3df7be806511a7dd4495f2605d",
+    "frontend/src/lib/api/client.js": "58e2116e4d3d388c4fd425b7b28261bf7d0628fde95111f410634b66d443eb76",
+    "frontend/src/lib/api/services/posts.js": "744a2ddd3c9cb852d3b7919fd6d8c980650ffff95bc37c41ef03cadff8efe43e",
+    "frontend/src/features/posts/PostDetailPage.jsx": "c4058207b3c33744180ecc89b175037bbfe51e3677b42eedf41e9acbb748bff2",
+    "scripts/qa08-comment-postgrest-e2e.mjs": "61ce8fae824e8fa11500b87ae6e7c0557ec3bf60eae2783a1b939314bd18adda",
+    "scripts/qa08-pr49-nondb-browser.cjs": "fded0dbc9107756b644a674f757d7622eca720dd225de431fd5e3849a3a5cacd",
+    "scripts/qa08-pr49-categories-probe.mjs": "60be32d79ab92559f911fedcf70df3142db8ea7a62ce10d53e3abbc00e5d123b"
+  },
+  "tests": {
+    "backend": {
+      "pass": 471,
+      "total": 471,
+      "fail": 0,
+      "artifactSha256": "852d53971becd271e3a746bafbcc70f51479ecec7ea7ff68b02cf488f01c9e8c",
+      "source": "268d9ab37166851adce24a19d69f51ad74b94d8c"
+    },
+    "frontend": {
+      "pass": 534,
+      "total": 534,
+      "fail": 0,
+      "artifactSha256": "7709ee458a2774bc963115854f139fa4c7ad6ccb82e5ffed7f7511b1de038051",
+      "source": "268d9ab37166851adce24a19d69f51ad74b94d8c"
+    },
+    "risk": {
+      "pass": 69,
+      "total": 69,
+      "fail": 0,
+      "artifactSha256": "2bcd72e516c88f143bc45b796d66c838117260c363105fdf812ea5dcd5650828",
+      "source": "268d9ab37166851adce24a19d69f51ad74b94d8c"
+    },
+    "backendNode": {
+      "pass": 10,
+      "total": 10,
+      "fail": 0,
+      "source": "268d9ab37166851adce24a19d69f51ad74b94d8c"
+    }
+  },
+  "apiLocal": {
+    "checkedAt": "2026-12-11T06:49:47.094Z",
+    "scope": "Actual local PostgreSQL17 + GoTrue issued sessions + PostgREST14 + unchanged Express API; synthetic data only; no hosted access or backup restore",
+    "migrationFiles": [
+      "202612100001_hosted_baseline.sql",
+      "202612100002_be13_profile_allergy.sql",
+      "202612100003_resolve_reports.sql",
+      "202612100004_like_dislike.sql",
+      "202612100005_match_recipe_priority.sql",
+      "20261210044605_secure_recipe_view.sql",
+      "20261210131208_secure_post_recipe_rpc.sql",
+      "202612110001_post_comments_read_reply.sql"
+    ],
+    "beforePatch": [
+      {
+        "id": "read-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "create-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "final-chain-contract-before-patch",
+        "expected": "reject missing RPC",
+        "actual": "rejected"
+      }
+    ],
+    "results": [
+      {
+        "id": "local-browser-auth-preflight",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "active-chain-post-interactions-contract",
+        "cases": [
+          "C31",
+          "C55",
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-empty-list",
+        "cases": [
+          "C31",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-root-by-real-user-A",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-reply-by-real-user-B",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-page-and-parent-ids",
+        "cases": [
+          "C31",
+          "C32",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "legacy-two-argument-postgrest-call",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "guest-and-invalid-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "locked-real-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "blank-and-missing-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "different-post-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "parent-hidden-through-real-admin-api",
+        "cases": [
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "hidden-parent-reply-denied",
+        "cases": [
+          "C33",
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "direct-public-table-rls-does-not-leak-hidden-parent",
+        "cases": [
+          "C34",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "cross-user-private-profile-rls",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "like-dislike-counts-not-overwritten",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "nonpublic-post-and-unknown-post-hidden",
+        "cases": [
+          "C33",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "anonymous-direct-write-denied-and-overloads-precise",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C25-real-auth-ban-login-refresh-and-unlock",
+        "cases": [
+          "C25"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C41-reaction-race-on-distinct-postgres-connections",
+        "cases": [
+          "C41"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C55-real-feed-detail-counts-and-private-cache",
+        "cases": [
+          "C55"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "prepare-real-authenticated-ui-root",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      }
+    ],
+    "caseResults": [
+      {
+        "id": "C25",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C25-real-auth-ban-login-refresh-and-unlock"
+        ]
+      },
+      {
+        "id": "C31",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "public-empty-list",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C32",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "create-root-by-real-user-A",
+          "create-reply-by-real-user-B",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C33",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "guest-and-invalid-jwt-denied",
+          "locked-real-jwt-denied",
+          "blank-and-missing-parent-denied",
+          "different-post-parent-denied",
+          "hidden-parent-reply-denied",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C34",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "parent-hidden-through-real-admin-api",
+          "hidden-parent-reply-denied",
+          "direct-public-table-rls-does-not-leak-hidden-parent"
+        ]
+      },
+      {
+        "id": "C41",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C41-reaction-race-on-distinct-postgres-connections"
+        ]
+      },
+      {
+        "id": "C55",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "C55-real-feed-detail-counts-and-private-cache"
+        ]
+      },
+      {
+        "id": "C56",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "public-empty-list",
+          "public-page-and-parent-ids",
+          "direct-public-table-rls-does-not-leak-hidden-parent",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C60",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "legacy-two-argument-postgrest-call",
+          "cross-user-private-profile-rls",
+          "like-dislike-counts-not-overwritten",
+          "anonymous-direct-write-denied-and-overloads-precise"
+        ]
+      }
+    ],
+    "summary": {
+      "PASS": 22
+    }
+  },
+  "reactionRaceConnections": {
+    "pids": 4,
+    "transactions": 4
+  },
+  "replyUiLocal": {
+    "checkedAt": "2026-12-11T06:51:14.270Z",
+    "scope": "Real authenticated local product UI/API/PostgREST; production build with explicit VITE_COMMENT_REPLIES=true; mock flags false; no hosted access",
+    "results": [
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "PASS": 4
+    }
+  },
+  "nonDbUiLocal": {
+    "checkedAt": "2026-12-11T06:52:15.538Z",
+    "sourceSha": "517530f86930d120261cc93b897a174e75c72601",
+    "scope": "Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; no hosted access",
+    "apiResults": [
+      {
+        "id": "D5-canonical-name-GET-and-PUT",
+        "status": "PASS",
+        "getStatus": 200,
+        "putStatus": 200,
+        "canonicalName": "Tôm QA08 D5",
+        "ingredientId": 1
+      },
+      {
+        "id": "admin-API-guest-401-member-403",
+        "status": "PASS"
+      },
+      {
+        "id": "admin-API-real-admin-200",
+        "status": "PASS"
+      }
+    ],
+    "results": [
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "post-signout-clears-reaction-without-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "stayedOnPublicPost": true,
+          "refetchedAsGuest": true,
+          "previousActorSelectionCleared": true
+        }
+      }
+    ],
+    "runtimeErrors": [],
+    "networkDiagnostics": [
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "method": "GET",
+        "pathname": "/api/me",
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "method": "GET",
+        "pathname": "/api/me",
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "id": "post-signout-clears-reaction-without-reload",
+        "engine": "firefox",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "httpStatus": 204
+      }
+    ],
+    "summary": {
+      "PASS": 25
+    }
+  },
+  "qa07HostedReadonly": {
+    "checkedAt": "2026-12-11T06:38:39.683Z",
+    "summary": {
+      "PASS": 15
+    },
+    "policy": "PO 10/12: unknown license may be NULL; not a QA failure or DA07/import acceptance"
+  },
+  "hostedPublicReadonly": {
+    "checkedAt": "2026-12-11T06:37:15.295Z",
+    "sourceSha": "268d9ab37166851adce24a19d69f51ad74b94d8c",
+    "sourceHasChanges": false,
+    "scope": "Public GET-only local backend with real Supabase; no mutations or authenticated acceptance",
+    "requiredCounts": [
+      "like_count",
+      "dislike_count",
+      "comment_count",
+      "share_count"
+    ],
+    "results": [
+      {
+        "id": "allergy-group-options",
+        "url": "/api/allergy-groups",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-profile",
+        "url": "/api/me/profile",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-allergies",
+        "url": "/api/me/allergies",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-feed-counts",
+        "url": "/api/posts?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "dislike_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-detail-counts",
+        "url": "/api/posts/7",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "dislike_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "detail-invalid-token",
+        "url": "/api/posts/7",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-comments-parent",
+        "url": "/api/posts/7/comments?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 500,
+        "status": "BLOCKED_SCHEMA",
+        "errorCode": "INTERNAL_ERROR",
+        "databaseDiagnosticCodes": [
+          "PGRST202"
+        ]
+      },
+      {
+        "id": "catalog-invalid-group",
+        "url": "/api/dishes?limit=1&allergy_group_ids=0",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "catalog-invalid-token",
+        "url": "/api/dishes?limit=1",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      }
+    ],
+    "summary": {
+      "PASS": 6,
+      "FAIL": 2,
+      "BLOCKED_SCHEMA": 1
+    }
+  },
+  "hostedCategoriesReadonly": {
+    "checkedAt": "2026-12-11T06:47:05.458Z",
+    "sourceSha": "5bd9cb4a6329d8a023188d30ab4cc44402ca1f3a",
+    "method": "GET",
+    "path": "/api/dishes/categories",
+    "expected": 200,
+    "httpStatus": 500,
+    "errorCode": "INTERNAL_ERROR",
+    "diagnosticCodes": [
+      "42501"
+    ],
+    "scope": "Read-only hosted category lookup; no DDL/grants applied"
+  },
+  "preexistingSourceProof": {
+    "frontend/src/lib/api/mappers.js": {
+      "oldPR49Blob": "867c110da3cb5143cafb414a5875c26aeb8ae763",
+      "mergedPR49Blob": "867c110da3cb5143cafb414a5875c26aeb8ae763",
+      "unchangedBeforeFix": true
+    },
+    "frontend/src/features/profile/AllergySection.jsx": {
+      "oldPR49Blob": "62da7e9fcc45c422fcbed189cc16c3ff5a106f79",
+      "mergedPR49Blob": "62da7e9fcc45c422fcbed189cc16c3ff5a106f79",
+      "unchangedBeforeFix": true
+    },
+    "frontend/src/lib/api/client.js": {
+      "oldPR49Blob": "1b03f963bef17f70a6830a17355d7a999d7ad97a",
+      "mergedPR49Blob": "1b03f963bef17f70a6830a17355d7a999d7ad97a",
+      "unchangedBeforeFix": true
+    },
+    "frontend/src/lib/api/services/posts.js": {
+      "oldPR49Blob": "f8b8e21df0eb5a5a78b49516a06b5d8cce7ea695",
+      "mergedPR49Blob": "f8b8e21df0eb5a5a78b49516a06b5d8cce7ea695",
+      "unchangedBeforeFix": true
+    },
+    "frontend/src/features/posts/PostDetailPage.jsx": {
+      "oldPR49Blob": "2411ce5f18c54b41367a40591444ddb2b9b97d65",
+      "mergedPR49Blob": "2411ce5f18c54b41367a40591444ddb2b9b97d65",
+      "unchangedBeforeFix": true
+    }
+  },
+  "staticChecks": {
+    "backendLint": "PASS",
+    "frontendLint": "PASS with four inherited warnings",
+    "backendSyntaxFiles": 77,
+    "migrationVersions": "PASS eight unique versions",
+    "rehearsalShellSyntax": "PASS",
+    "defaultFrontendBuild": "PASS with inherited chunk-size warning",
+    "localAuthUiBuild": "PASS, mocks false and replies enabled only for local QA"
+  },
+  "localGatewayCorrection": "Initial browser logout found missing/duplicate CORS allow-origin headers in the isolated gateway. Header keys were normalized and restricted to preview loopback origin; API check now verifies OPTIONS, actual Auth response and denied foreign origin. Browser runtime errors remain a failing gate; none were filtered out.",
+  "limits": [
+    "No hosted DDL, grant, Auth mutation, shared fixture write, backup or restore was performed.",
+    "Category 500/42501 remains KAN-297 carryover; comments PGRST202 and count shape still need DB owner rollout.",
+    "No claim that local success establishes hosted QA acceptance or that Vercel has deployed this new branch.",
+    "Prior failure reports and screenshots are preserved as historical evidence."
+  ],
+  "cleanup": {
+    "ownedApiAndPreviewStopped": true,
+    "ownedDockerProjectRemoved": true,
+    "localKeysAndAuthSessionsRemoved": true,
+    "defaultBuildRestored": true,
+    "hostedWritten": false
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-07",
+  "sourceSha": "d440aff9306bb8b01e200e5e00bd7c2eb926a0af",
+  "backendAllergyAvailable": "f5dda49",
+  "result": {
+    "passed": 21,
+    "failed": 0,
+    "todo": 3,
+    "total": 24,
+    "files": [
+      {
+        "file": "src/api/adapters.test.js",
+        "status": "passed",
+        "passed": 4,
+        "pending": 0
+      },
+      {
+        "file": "src/test/qa09-risk.test.jsx",
+        "status": "passed",
+        "passed": 6,
+        "pending": 0
+      },
+      {
+        "file": "src/features/auth/guards.test.jsx",
+        "status": "passed",
+        "passed": 8,
+        "pending": 0
+      },
+      {
+        "file": "src/features/suggest/SuggestSessionContext.test.jsx",
+        "status": "passed",
+        "passed": 3,
+        "pending": 0
+      }
+    ]
+  },
+  "featureGap": "Real frontend allergy warning/selection component is absent; TODOs are not passing feature tests",
+  "ciUiFix": {
+    "branch": "hien/QA08-ui-regression-fix",
+    "sha": "287a2233c4293751820eb7e2826cfa2cacbe2202",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/47766676806"
+  }
+}

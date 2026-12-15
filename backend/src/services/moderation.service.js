@@ -58,11 +58,15 @@ async function runModerationRpc(accessToken, name, args, notFoundMessage) {
 }
 
 export async function resolveReport({ accessToken }, id, { decision, reason }) {
-  await runModerationRpc(accessToken, 'resolve_report', {
+  const { error } = await createUserClient(accessToken).rpc('resolve_report', {
     report_id: id,
     decision,
     reason
-  }, 'Không tìm thấy báo cáo đang chờ xử lý hoặc nội dung cần ẩn');
+  });
+  if (error?.code === 'P0001' && error.message?.includes('ERR_REPORT_ALREADY_PROCESSED')) {
+    throw new AppError(409, 'REPORT_ALREADY_PROCESSED', 'Báo cáo đã được xử lý');
+  }
+  if (error) throwDatabaseError(error, 'Không tìm thấy báo cáo hoặc nội dung cần ẩn');
   return { id, status: decision };
 }
 
@@ -91,7 +95,8 @@ export async function setAccountStatus({ accessToken }, id, { status, reason }) 
 
 export async function listReports({ accessToken }, { page, limit, status }) {
   const { from, to } = getPaginationRange(page, limit);
-    let query = createUserClient(accessToken).from('bao_cao')
+  const client = createUserClient(accessToken);
+  let query = client.from('bao_cao')
     .select('ma_bao_cao, ma_bai, ma_bl, ly_do, trang_thai, ma_nguoi_bao_cao, ma_nguoi_xu_ly, thoi_diem_xu_ly, ly_do_xu_ly, tao_luc',
       { count: 'exact' })
     .order('tao_luc', { ascending: false })
@@ -101,11 +106,28 @@ export async function listReports({ accessToken }, { page, limit, status }) {
   const { data, error, count } = await query.range(from, to);
   if (error) throwDatabaseError(error, 'Không tìm thấy báo cáo');
 
+  const authors = { POST: new Map(), COMMENT: new Map() };
+  for (const [type, table, idColumn, reportColumn] of [
+    ['POST', 'bai_dang', 'ma_bai', 'ma_bai'],
+    ['COMMENT', 'binh_luan', 'ma_bl', 'ma_bl']
+  ]) {
+    const ids = [...new Set((data ?? []).map(row => row[reportColumn]).filter(id => id != null))];
+    if (ids.length === 0) continue;
+    const { data: targets, error: targetError } = await client.from(table)
+      .select(`${idColumn}, ma_tac_gia`)
+      .in(idColumn, ids);
+    if (targetError) throwDatabaseError(targetError, 'Không đọc được tác giả nội dung');
+    for (const target of targets ?? []) authors[type].set(target[idColumn], target.ma_tac_gia);
+  }
+
   return {
-    data: data.map(row => ({
+    data: (data ?? []).map(row => ({
       id: row.ma_bao_cao,
       target_type: row.ma_bai != null ? 'POST' : 'COMMENT',
       target_id: row.ma_bai ?? row.ma_bl,
+      target_author_id: row.ma_bai != null
+        ? (authors.POST.get(row.ma_bai) ?? null)
+        : (authors.COMMENT.get(row.ma_bl) ?? null),
       reason: row.ly_do,
       status: row.trang_thai,
       reporter_id: row.ma_nguoi_bao_cao,

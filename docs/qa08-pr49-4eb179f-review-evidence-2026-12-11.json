@@ -1,0 +1,732 @@
+{
+  "recordedAtUtc": "2026-12-11T06:26:27.874178+00:00",
+  "sourceSha": "4eb179f28af895cbd0ffc115f2e5536b4093f202",
+  "branch": "hien/QA08-PR49-4eb179f-review",
+  "scope": "Fresh PR49 exact-head local tests and actual unchanged product UI; owned isolated synthetic DB fully migrated; no hosted database access or mutation",
+  "productSourceUnchanged": true,
+  "sourceFilesSha256": {
+    "frontend/src/lib/api/mappers.js": "3a2c2493b364a608ea645941f58c16a27a8b916b2ab4624973ae18953ea1287f",
+    "frontend/src/features/profile/AllergySection.jsx": "583aa56661b2ef2db62bea73df1c2c5193e16900b44beca29a57213bdf27739f",
+    "frontend/src/lib/api/services/posts.js": "0288a3a066907a9078340db05864deb89db11f13b6998a4ca43a385fd31e61d2",
+    "frontend/src/lib/api/client.js": "2bb7149fbf3309f93046085ca90ae2265d6abc36fb5b3bde4a4447590e234385",
+    "backend/src/services/posts.service.js": "96b586e1398505e01fc214682092e1e3597d2e5e2133d79ac1454baf1abcb1d6"
+  },
+  "tests": {
+    "backendVitest": {
+      "pass": 471,
+      "total": 471,
+      "fail": 0,
+      "artifactSha256": "e6661061c99997620bc1492d084c94e51ba4f014129b7a25fc8d0907d4818313"
+    },
+    "frontendVitest": {
+      "pass": 525,
+      "total": 525,
+      "fail": 0,
+      "artifactSha256": "73ac35d264bfbd597ffd586f625781a8e767a871231f368aedace74f0e908b84"
+    },
+    "qa09Subset": {
+      "pass": 69,
+      "total": 69,
+      "fail": 0,
+      "artifactSha256": "6346840e77eb6bd96dffad46cf8933db8fd9d755f713e92e2fcfa45e04f528c0"
+    },
+    "backendNode": {
+      "pass": 10,
+      "total": 10,
+      "fail": 0
+    }
+  },
+  "apiLocal": {
+    "checkedAt": "2026-12-11T06:17:52.427Z",
+    "scope": "Actual local PostgreSQL17 + GoTrue issued sessions + PostgREST14 + unchanged Express API; synthetic data only; no hosted access or backup restore",
+    "migrationFiles": [
+      "202612100001_hosted_baseline.sql",
+      "202612100002_be13_profile_allergy.sql",
+      "202612100003_resolve_reports.sql",
+      "202612100004_like_dislike.sql",
+      "202612100005_match_recipe_priority.sql",
+      "20261210044605_secure_recipe_view.sql",
+      "20261210131208_secure_post_recipe_rpc.sql",
+      "202612110001_post_comments_read_reply.sql"
+    ],
+    "beforePatch": [
+      {
+        "id": "read-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "create-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "final-chain-contract-before-patch",
+        "expected": "reject missing RPC",
+        "actual": "rejected"
+      }
+    ],
+    "results": [
+      {
+        "id": "active-chain-post-interactions-contract",
+        "cases": [
+          "C31",
+          "C55",
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-empty-list",
+        "cases": [
+          "C31",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-root-by-real-user-A",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-reply-by-real-user-B",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-page-and-parent-ids",
+        "cases": [
+          "C31",
+          "C32",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "legacy-two-argument-postgrest-call",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "guest-and-invalid-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "locked-real-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "blank-and-missing-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "different-post-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "parent-hidden-through-real-admin-api",
+        "cases": [
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "hidden-parent-reply-denied",
+        "cases": [
+          "C33",
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "direct-public-table-rls-does-not-leak-hidden-parent",
+        "cases": [
+          "C34",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "cross-user-private-profile-rls",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "like-dislike-counts-not-overwritten",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "nonpublic-post-and-unknown-post-hidden",
+        "cases": [
+          "C33",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "anonymous-direct-write-denied-and-overloads-precise",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C25-real-auth-ban-login-refresh-and-unlock",
+        "cases": [
+          "C25"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C41-reaction-race-on-distinct-postgres-connections",
+        "cases": [
+          "C41"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C55-real-feed-detail-counts-and-private-cache",
+        "cases": [
+          "C55"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "prepare-real-authenticated-ui-root",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      }
+    ],
+    "caseResults": [
+      {
+        "id": "C25",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C25-real-auth-ban-login-refresh-and-unlock"
+        ]
+      },
+      {
+        "id": "C31",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "public-empty-list",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C32",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "create-root-by-real-user-A",
+          "create-reply-by-real-user-B",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C33",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "guest-and-invalid-jwt-denied",
+          "locked-real-jwt-denied",
+          "blank-and-missing-parent-denied",
+          "different-post-parent-denied",
+          "hidden-parent-reply-denied",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C34",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "parent-hidden-through-real-admin-api",
+          "hidden-parent-reply-denied",
+          "direct-public-table-rls-does-not-leak-hidden-parent"
+        ]
+      },
+      {
+        "id": "C41",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C41-reaction-race-on-distinct-postgres-connections"
+        ]
+      },
+      {
+        "id": "C55",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "C55-real-feed-detail-counts-and-private-cache"
+        ]
+      },
+      {
+        "id": "C56",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "public-empty-list",
+          "public-page-and-parent-ids",
+          "direct-public-table-rls-does-not-leak-hidden-parent",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C60",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "legacy-two-argument-postgrest-call",
+          "cross-user-private-profile-rls",
+          "like-dislike-counts-not-overwritten",
+          "anonymous-direct-write-denied-and-overloads-precise"
+        ]
+      }
+    ],
+    "summary": {
+      "PASS": 21
+    }
+  },
+  "reactionRaceConnections": {
+    "pids": 4,
+    "transactions": 4
+  },
+  "replyUiLocal": {
+    "checkedAt": "2026-12-11T06:22:16.669Z",
+    "scope": "Real authenticated local product UI/API/PostgREST; production build with explicit VITE_COMMENT_REPLIES=true; mock flags false; no hosted access",
+    "results": [
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "PASS": 4
+    }
+  },
+  "nonDbUiLocal": {
+    "checkedAt": "2026-12-11T06:25:18.994Z",
+    "sourceSha": "4eb179f28af895cbd0ffc115f2e5536b4093f202",
+    "scope": "Unchanged PR49 product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; no hosted access",
+    "apiResults": [
+      {
+        "id": "D5-canonical-name-GET-and-PUT",
+        "status": "PASS",
+        "getStatus": 200,
+        "putStatus": 200,
+        "canonicalName": "Tôm QA08 D5",
+        "ingredientId": 1
+      },
+      {
+        "id": "admin-API-guest-401-member-403",
+        "status": "PASS"
+      },
+      {
+        "id": "admin-API-real-admin-200",
+        "status": "PASS"
+      }
+    ],
+    "results": [
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "FAIL",
+        "reason": "UI discarded canonical ingredient name returned by GET/PUT; displays ID fallback after reload",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Nguyên liệu #1\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Nguyên liệu #1\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": true
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "FAIL",
+        "reason": "Expected values to be strictly equal:\n\n'false' !== 'true'\n",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": false,
+          "uiApiMyReaction": null,
+          "uiDislikePressed": "false",
+          "uiDislikeCount": 1
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "FAIL",
+        "reason": "UI discarded canonical ingredient name returned by GET/PUT; displays ID fallback after reload",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Nguyên liệu #1\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Nguyên liệu #1\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": true
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "FAIL",
+        "reason": "Expected values to be strictly equal:\n\n'false' !== 'true'\n",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": false,
+          "uiApiMyReaction": null,
+          "uiDislikePressed": "false",
+          "uiDislikeCount": 1
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "FAIL",
+        "reason": "UI discarded canonical ingredient name returned by GET/PUT; displays ID fallback after reload",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Nguyên liệu #1\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Nguyên liệu #1\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": true
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "FAIL",
+        "reason": "Expected values to be strictly equal:\n\n'false' !== 'true'\n",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": false,
+          "uiApiMyReaction": null,
+          "uiDislikePressed": "false",
+          "uiDislikeCount": 1
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "FAIL",
+        "reason": "UI discarded canonical ingredient name returned by GET/PUT; displays ID fallback after reload",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Nguyên liệu #1\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Nguyên liệu #1\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": true
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "FAIL",
+        "reason": "Expected values to be strictly equal:\n\n'false' !== 'true'\n",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": false,
+          "uiApiMyReaction": null,
+          "uiDislikePressed": "false",
+          "uiDislikeCount": 1
+        }
+      }
+    ],
+    "runtimeErrors": [],
+    "summary": {
+      "PASS": 16,
+      "FAIL": 8
+    }
+  },
+  "findings": [
+    {
+      "id": "QA08-ND01",
+      "area": "Frontend profile mapping/rendering",
+      "proposedPriority": "P2",
+      "reproductions": 4,
+      "rootCause": "mapAllergies drops canonical response name; AllergySection resolves only names selected in the current session",
+      "apiContractStatus": "GET/PUT names and PUT body exclusion PASS; frontend loses the provided label"
+    },
+    {
+      "id": "QA08-ND02",
+      "area": "Frontend optional authentication on public post detail",
+      "proposedPriority": "P2",
+      "reproductions": 4,
+      "rootCause": "posts.get does not request optional authentication and client only attaches Bearer with auth=true; reload sees anonymous my_reaction=null",
+      "apiContractStatus": "Authenticated detail returns dislike correctly; UI GET sends no Bearer"
+    }
+  ],
+  "checksOnActualIntegrationHead": {
+    "head": "4eb179f28af895cbd0ffc115f2e5536b4093f202",
+    "base": "huong/sprint3",
+    "draft": true,
+    "url": "https://github.com/24120025TQGBao/NMCNPM-Lab/pull/49",
+    "runs": [
+      {
+        "id": 48726684329,
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48726684329"
+      },
+      {
+        "id": 48726680317,
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/48726680317"
+      }
+    ],
+    "checks": [
+      {
+        "name": "Vercel Preview Comments",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "GitGuardian Security Checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Supabase Preview",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "statuses": [
+      {
+        "context": "Vercel – backend",
+        "state": "success"
+      },
+      {
+        "context": "Vercel – frontend",
+        "state": "success"
+      }
+    ]
+  },
+  "staticChecks": {
+    "backendLint": "PASS",
+    "frontendLint": "PASS with four inherited warnings",
+    "backendSyntaxFiles": 77,
+    "migrationVersions": "PASS eight unique versions",
+    "rehearsalShellSyntax": "PASS",
+    "defaultFrontendBuild": "PASS; inherited chunk-size warning",
+    "localAuthReplyBuild": "PASS; mock flags false and reply flag enabled for local QA only"
+  },
+  "diagnosticScriptSha256": "2e864849bb7e59257189d7b113d3b587a9752df9fa18526de4f57bc852ca3428",
+  "limits": [
+    "8 browser failures are 2 distinct frontend bugs across 4 browser/viewport combinations, not 8 separate defects.",
+    "No claim that passing technical suites replace all QA08 owner acceptance cases.",
+    "D5 explicitly requires API names; it does not literally specify reload UI copy. QA08-ND01 is a frontend integration/usability defect, not a backend response failure.",
+    "No shared database migration, backup, restore or rehearsal was repeated.",
+    "Hosted schema/count/category issues remain outside this local non-DB audit; no new hosted PASS is asserted.",
+    "Reply is enabled only in the local QA bundle; production deployment flag remains an operating condition."
+  ],
+  "cleanup": {
+    "ownedApiAndPreviewStopped": true,
+    "ownedDockerProjectRemoved": true,
+    "localCredentialsAndSessionsRemoved": true,
+    "defaultFrontendBuildRestored": true,
+    "sharedDatabaseWritten": false
+  }
+}
