@@ -1,5 +1,7 @@
 # Kế hoạch migration Sprint 3 — đề nghị PO quyết định GO/NO-GO
 
+> Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
+
 Ngày 10/12/2026. Project đích duy nhất: `zccymzcmljwqurdgfvul`. **Trạng thái hiện tại: NO-GO.** PO cho phép triển khai có điều kiện sau khi toàn bộ preflight đạt; hiện chưa được phép ghi database chung, đánh dấu baseline applied, merge PR hoặc mua tài nguyên.
 
 ## Chứng cứ đã có và gate thiếu

@@ -1,5 +1,7 @@
 # Sprint 3 migration GO/NO-GO — working checklist
 
+> Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
+
 Target project: `zccymzcmljwqurdgfvul`. Draft PR #49 rehearsal base: `868f427`; current head must be read from GitHub before GO. Rehearsal date: 10/12/2026. This checklist is **NO-GO** until all mandatory rows pass. The PO has authorized the migration conditionally, only after every preflight gate is met; this document does not itself establish that GO has occurred.
 
 | Gate | Current evidence | Status |
