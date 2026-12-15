@@ -1,5 +1,7 @@
 # Sprint 3 migration GO/NO-GO — working checklist
 
+> Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
+
 Target project: `zccymzcmljwqurdgfvul`. Fixed Sprint 3 draft PR #49 head: `09928d5`; `integration/sprint4` starts at that head as a temporary development base. Rehearsal date: 10/12/2026. This checklist is **NO-GO for hosted release** until the remaining mandatory rows pass. Bảo is the sole DB operations owner under the PO decision of 10/12; Hương hands off code/evidence and does not run hosted migration. See [DB owner handoff](sprint3-db-owner-handoff.md). Sprint 4 planning and local feature development may proceed independently on `integration/sprint4`.
 
 | Gate | Current evidence | Status |
