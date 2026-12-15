@@ -118,22 +118,47 @@ export const REACTIONS = {
   [21]: { [USERS.hung.id]: 'like' },
 }
 
+// Danh sách phẳng có parent_id (contract 8.5). Bài 1 có chuỗi 4 cấp (301 → 305 → 306 → 307) để thử thụt tối đa 3 cấp.
 export const COMMENTS = [
-  { id: 301, post_id: 1, author: USERS.lan, content: 'Mình làm theo và nước dùng rất trong, cảm ơn bạn!', created_at: day(7, 8), edited_at: null },
-  { id: 302, post_id: 1, author: USERS.hung, content: 'Có thể thay xương ống bằng xương đuôi không?', created_at: day(7, 10), edited_at: day(7, 11) },
-  { id: 303, post_id: 4, author: USERS.minh, content: 'Sườn ướp qua đêm đúng là khác hẳn.', created_at: day(9, 9), edited_at: null },
-  { id: 304, post_id: 21, author: USERS.thao, content: 'Đã thử, đồng ý với đánh giá này.', created_at: day(10, 9), edited_at: null },
+  { id: 301, post_id: 1, parent_id: null, author: USERS.lan, content: 'Mình làm theo và nước dùng rất trong, cảm ơn bạn!', created_at: day(7, 8), edited_at: null },
+  { id: 302, post_id: 1, parent_id: null, author: USERS.hung, content: 'Có thể thay xương ống bằng xương đuôi không?', created_at: day(7, 10), edited_at: day(7, 11) },
+  { id: 303, post_id: 4, parent_id: null, author: USERS.minh, content: 'Sườn ướp qua đêm đúng là khác hẳn.', created_at: day(9, 9), edited_at: null },
+  { id: 304, post_id: 21, parent_id: null, author: USERS.thao, content: 'Đã thử, đồng ý với đánh giá này.', created_at: day(10, 9), edited_at: null },
+  { id: 305, post_id: 1, parent_id: 301, author: USERS.minh, content: 'Vui vì bạn thích! Nhớ chần xương kỹ nhé.', created_at: day(7, 9), edited_at: null },
+  { id: 306, post_id: 1, parent_id: 305, author: USERS.lan, content: 'Chần bao lâu thì vừa bạn?', created_at: day(7, 12), edited_at: null },
+  { id: 307, post_id: 1, parent_id: 306, author: USERS.minh, content: 'Khoảng 5 phút là đủ.', created_at: day(7, 13), edited_at: null },
+]
+
+// DỮ LIỆU GIẢ: nhóm dị ứng mẫu cho mock vì backend chưa có GET /api/allergy-groups (docs/sprint3-fe-handoff.md).
+// ID và tên KHÔNG phải dữ liệu thật trong bảng nhom_di_ung.
+export const ALLERGY_GROUPS = [
+  { id: 1, slug: 'hai-san', name: 'Hải sản (dữ liệu giả)' },
+  { id: 2, slug: 'dau-phong', name: 'Đậu phộng (dữ liệu giả)' },
+  { id: 3, slug: 'sua', name: 'Sữa (dữ liệu giả)' },
+  { id: 4, slug: 'trung', name: 'Trứng (dữ liệu giả)' },
+  { id: 5, slug: 'gluten', name: 'Gluten (dữ liệu giả)' },
 ]
 
 // Báo cáo ban đầu (cho màn hình quản trị): bài bị ẩn đã được xử lý, một bình luận đang chờ.
+// Báo cáo ban đầu (cho màn hình quản trị), đúng shape contract 8.3 (không có excerpt/report_count).
+// Dữ liệu giả: bài 8 đã bị ẩn và báo cáo đã xử lý; hai báo cáo đang chờ; một báo cáo đã bỏ qua.
 export const REPORTS = [
   {
-    id: 401, target_type: 'POST', target_id: 8, reason: 'Nội dung không phù hợp', report_count: 3,
-    created_at: day(6, 8), status: 'RESOLVED',
-    resolution: { handled_by: 'Quản trị viên', handled_at: day(6, 10), reason: 'Vi phạm quy định cộng đồng' },
+    id: 401, target_type: 'POST', target_id: 8, reason: 'Nội dung không phù hợp', status: 'RESOLVED',
+    reporter_id: USERS.lan.id, resolved_by: uuid(900), resolved_at: day(6, 10), resolution_reason: 'Vi phạm quy định cộng đồng', created_at: day(6, 8),
   },
-  { id: 402, target_type: 'COMMENT', target_id: 302, reason: 'Spam', report_count: 1, created_at: day(10, 8), status: 'PENDING', resolution: null },
-  { id: 403, target_type: 'POST', target_id: 7, reason: 'Sai thông tin công thức', report_count: 2, created_at: day(10, 13), status: 'PENDING', resolution: null },
+  {
+    id: 402, target_type: 'COMMENT', target_id: 302, reason: 'Spam', status: 'PENDING',
+    reporter_id: USERS.minh.id, resolved_by: null, resolved_at: null, resolution_reason: null, created_at: day(10, 8),
+  },
+  {
+    id: 403, target_type: 'POST', target_id: 7, reason: 'Sai thông tin công thức', status: 'PENDING',
+    reporter_id: USERS.thao.id, resolved_by: null, resolved_at: null, resolution_reason: null, created_at: day(10, 13),
+  },
+  {
+    id: 404, target_type: 'POST', target_id: 4, reason: 'Nghi ngờ sao chép nội dung', status: 'DISMISSED',
+    reporter_id: USERS.hung.id, resolved_by: uuid(900), resolved_at: day(9, 15), resolution_reason: 'Không tìm thấy vi phạm', created_at: day(9, 12),
+  },
 ]
 
 // Công thức theo món (GET /dishes/:id/recipes, /recipes/:id). Một công thức cố ý thiếu bước (QĐ 4.4).
@@ -147,3 +172,6 @@ export const RECIPES = [
   rec(4, DISHES[2], 'Cơm tấm sườn nướng', 60, [ing('sườn', 4, 'miếng'), ing('gạo tấm', 300, 'g')], ['Ướp và nướng sườn.', 'Nấu cơm tấm.']),
   rec(5, DISHES[3], 'Bánh mì trứng', 15, [ing('bánh mì', 2, 'ổ'), ing('trứng', 2, 'quả')], [], true),
 ]
+
+// DỮ LIỆU GIẢ cho GET /ingredients của mock: lấy từ nguyên liệu trong công thức mẫu (ID trùng ID trong công thức mẫu, không phải ID thật).
+export const INGREDIENTS = [...ingredientIds].map(([name, id]) => ({ id, name: name.charAt(0).toUpperCase() + name.slice(1), is_basic_pantry: ['muối', 'nước mắm'].includes(name) }))

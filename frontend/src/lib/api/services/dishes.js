@@ -7,9 +7,11 @@ export const dishes = {
     const body = await get('/dishes', { query: { search, page, limit }, signal })
     return mapDishList(body)
   },
-  async search({ search, category, flavor, maxCookTime, page, limit, signal } = {}) {
+  async search({ search, category, flavor, maxCookTime, page, limit, signal, allergyGroupIds = [], authenticated = false } = {}) {
     return mapDishList(await get('/dishes', {
-      query: { search, category, flavor, max_cook_time: maxCookTime, page, limit }, signal, mockable: true,
+      query: { search, category, flavor, max_cook_time: maxCookTime, page, limit,
+        allergy_group_ids: authenticated || allergyGroupIds.length === 0 ? undefined : allergyGroupIds.join(',') },
+      signal, auth: authenticated, mockable: true,
     }))
   },
   async categories({ signal } = {}) {

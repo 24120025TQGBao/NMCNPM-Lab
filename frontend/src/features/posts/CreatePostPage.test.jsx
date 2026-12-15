@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom'
 import { AuthContext } from '../auth/AuthContext'
 import { ApiError } from '../../lib/api'
+import { parseApiError } from '../../lib/api/errors'
 import CreatePostPage from './CreatePostPage'
 
 vi.mock('../../lib/api', async (orig) => ({
@@ -32,13 +33,14 @@ function renderPage() {
   return router
 }
 
-async function fillValid(user) {
+async function fillValid(user, { primary = true } = {}) {
   await screen.findByRole('option', { name: 'Phở bò' })
   await user.selectOptions(await screen.findByLabelText('Món ăn'), 'Phở bò')
   await user.type(screen.getByLabelText('Tiêu đề'), 'Phở bò nhà làm')
   await user.type(screen.getByLabelText('Tên nguyên liệu 1'), 'Xương bò')
   await user.type(screen.getByLabelText('Định lượng 1'), '1,5')
   await user.type(screen.getByLabelText('Đơn vị 1'), 'kg')
+  if (primary) await user.click(screen.getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 1' }))
   await user.type(screen.getByLabelText('Bước 1'), 'Ninh xương')
 }
 
@@ -62,14 +64,23 @@ describe('CreatePostPage', () => {
     expect(screen.getByText('Nhập nội dung bước này.')).toBeInTheDocument()
   })
 
-  it('submits, then goes to the new post with a success flag', async () => {
+  it('submits the chosen roles, then goes to the new post with a success flag', async () => {
     const user = userEvent.setup()
     posts.create.mockResolvedValue({ id: 42 })
     const router = renderPage()
-    await fillValid(user)
+    await fillValid(user, { primary: false })
     await user.click(screen.getByLabelText('Tùy khẩu vị, nguyên liệu 1'))
     expect(screen.getByLabelText('Định lượng 1')).toBeDisabled()
     await user.click(screen.getByLabelText('Tùy khẩu vị, nguyên liệu 1'))
+    const primary = screen.getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 1' })
+    await user.tab()
+    expect(primary).toHaveFocus()
+    await user.keyboard(' ')
+    expect(primary).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Thêm nguyên liệu' }))
+    await user.type(screen.getByLabelText('Tên nguyên liệu 2'), 'Muối')
+    await user.click(screen.getByLabelText('Tùy khẩu vị, nguyên liệu 2'))
+    expect(screen.getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 2' })).not.toBeChecked()
     await user.click(screen.getByRole('button', { name: 'Đăng bài' }))
     expect(await screen.findByText('chi tiết bài')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/posts/42')
@@ -77,11 +88,78 @@ describe('CreatePostPage', () => {
     expect(posts.create).toHaveBeenCalledWith(
       {
         dishId: 3, title: 'Phở bò nhà làm',
-        ingredients: [{ name: 'Xương bò', quantity: 1.5, unit: 'kg', toTaste: false }],
+        ingredients: [
+          { name: 'Xương bò', quantity: 1.5, unit: 'kg', toTaste: false, role: 'PRIMARY' },
+          { name: 'Muối', quantity: null, unit: null, toTaste: true, role: 'SECONDARY' },
+        ],
         steps: [{ content: 'Ninh xương' }],
       },
       expect.any(Object),
     )
+  })
+
+  it('blocks an otherwise valid recipe without a selected primary ingredient', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await fillValid(user, { primary: false })
+    const group = screen.getByRole('group', { name: 'Nguyên liệu' })
+    expect(group).toHaveAccessibleDescription('Đánh dấu nguyên liệu chính để hệ thống gợi ý món chính xác hơn.')
+    expect(within(group).getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 1' })).not.toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: 'Đăng bài' }))
+
+    const error = within(group).getByRole('alert')
+    expect(error).toHaveTextContent('Chọn ít nhất một nguyên liệu chính.')
+    await waitFor(() => expect(error).toHaveFocus())
+    expect(posts.create).not.toHaveBeenCalled()
+  })
+
+  it('shows the backend ingredients error in the group and preserves input and selection', async () => {
+    const user = userEvent.setup()
+    posts.create.mockRejectedValue(parseApiError(400, {
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Công thức phải có ít nhất một nguyên liệu chính',
+        details: [{ field: 'ingredients', message: 'Chọn ít nhất một nguyên liệu có role PRIMARY' }],
+      },
+    }))
+    renderPage()
+    await fillValid(user)
+    await user.type(screen.getByLabelText('Nội dung (không bắt buộc)'), 'Cách nấu tại nhà')
+    await user.click(screen.getByRole('button', { name: 'Đăng bài' }))
+
+    const group = screen.getByRole('group', { name: 'Nguyên liệu' })
+    const error = await within(group).findByRole('alert')
+    expect(error).toHaveTextContent('Chọn ít nhất một nguyên liệu có role PRIMARY')
+    await waitFor(() => expect(error).toHaveFocus())
+    expect(screen.getByLabelText('Món ăn')).toHaveValue('3')
+    expect(screen.getByLabelText('Tiêu đề')).toHaveValue('Phở bò nhà làm')
+    expect(screen.getByLabelText('Nội dung (không bắt buộc)')).toHaveValue('Cách nấu tại nhà')
+    expect(screen.getByLabelText('Tên nguyên liệu 1')).toHaveValue('Xương bò')
+    expect(screen.getByLabelText('Định lượng 1')).toHaveValue('1,5')
+    expect(screen.getByLabelText('Đơn vị 1')).toHaveValue('kg')
+    expect(screen.getByLabelText('Bước 1')).toHaveValue('Ninh xương')
+    expect(within(group).getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 1' })).toBeChecked()
+    expect(posts.create).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps checked and unchecked roles attached to their respective rows after removing a primary', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    const addIngredient = screen.getByRole('button', { name: 'Thêm nguyên liệu' })
+    await user.click(addIngredient)
+    await user.click(addIngredient)
+    await user.click(screen.getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 1' }))
+    await user.type(screen.getByLabelText('Tên nguyên liệu 2'), 'Muối')
+    await user.type(screen.getByLabelText('Tên nguyên liệu 3'), 'Xương bò')
+    await user.click(screen.getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 3' }))
+
+    await user.click(screen.getByRole('button', { name: 'Xóa nguyên liệu 1' }))
+
+    expect(screen.getByLabelText('Tên nguyên liệu 1')).toHaveValue('Muối')
+    expect(screen.getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 1' })).not.toBeChecked()
+    expect(screen.getByLabelText('Tên nguyên liệu 2')).toHaveValue('Xương bò')
+    expect(screen.getByRole('checkbox', { name: 'Nguyên liệu chính, dòng 2' })).toBeChecked()
   })
 
   it('shows 400 field errors under the matching inputs and keeps the data', async () => {

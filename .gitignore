@@ -23,6 +23,14 @@ logs/
 .npm/
 .cache/
 
+# Private database backups and generated audit output
+*.dump
+*.pgdump
+*.backup
+*.sql.gz
+/backups/
+/artifacts/
+
 # Local agent workspace files
 /.agents/
 /.codex/

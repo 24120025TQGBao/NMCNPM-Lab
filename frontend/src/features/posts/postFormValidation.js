@@ -9,9 +9,15 @@ export function parseQuantity(text) {
   return Number(normalized)
 }
 
-// Khớp bảng Validation của api.md v1.0 (BE03). Khóa lỗi dùng đúng tên trường của API
+export function validateIngredientList(ingredients) {
+  if (ingredients.length < 1) return t.ingredientsRequired
+  if (ingredients.length > 50) return t.ingredientsTooMany
+  return ingredients.some((row) => row.role === 'PRIMARY') ? '' : t.primaryIngredientRequired
+}
+
+// Khớp bảng validation của POST /api/posts. Khóa lỗi dùng đúng tên trường của API
 // (dish_id, title, ingredients[0].quantity...) để lỗi 400 từ máy chủ và lỗi phía giao diện dùng chung một chỗ hiển thị.
-// form: { dishId, title, content, ingredients[{name, quantity, unit, toTaste}], steps[{content}] }
+// form: { dishId, title, content, ingredients[{name, quantity, unit, toTaste, role}], steps[{content}] }
 export function validatePostForm(form) {
   const errors = {}
   if (!form.dishId) errors.dish_id = t.dishRequired
@@ -19,8 +25,8 @@ export function validatePostForm(form) {
   if (title.length < 3 || title.length > 150) errors.title = t.titleLength
   if (form.content.trim().length > 2000) errors.content = t.contentTooLong
 
-  if (form.ingredients.length < 1) errors.ingredients = t.ingredientsRequired
-  else if (form.ingredients.length > 50) errors.ingredients = t.ingredientsTooMany
+  const ingredientListError = validateIngredientList(form.ingredients)
+  if (ingredientListError) errors.ingredients = ingredientListError
   form.ingredients.forEach((row, i) => {
     if (!row.name.trim()) errors[`ingredients[${i}].name`] = t.ingredientNameRequired
     if (!row.toTaste) {
@@ -52,6 +58,7 @@ export function toPostInput(form) {
       quantity: row.toTaste ? null : parseQuantity(row.quantity),
       unit: row.unit.trim() || null,
       toTaste: row.toTaste,
+      role: row.role,
     })),
     steps: form.steps.map((row) => ({ content: row.content.trim() })),
   }

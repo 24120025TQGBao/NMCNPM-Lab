@@ -7,6 +7,9 @@ import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Spinner } from '../../components/ui/Spinner'
 import { vi } from '../../i18n/vi'
+import { CommentsSection } from './CommentsSection'
+import { PostInteractions } from './PostInteractions'
+import { useAuth } from '../auth/useAuth'
 
 // 404 (không tồn tại, bị ẩn, bị xóa) và 400 (id không phải số nguyên dương) đều hiện như không còn khả dụng.
 const isUnavailable = (err) => err?.status === 404 || err?.status === 400
@@ -19,33 +22,40 @@ function formatQuantity(ing) {
 export default function PostDetailPage() {
   const { id } = useParams()
   const posted = useLocation().state?.posted === true
-  const [state, setState] = useState({ status: 'loading', post: null, error: '' })
+  const { status: authStatus, user } = useAuth()
+  const viewerKey = authStatus === 'loading' ? null : user?.id ?? 'guest'
+  const requestKey = JSON.stringify([id, viewerKey])
+  const [state, setState] = useState({ status: 'loading', post: null, error: '', requestKey: null })
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
+    if (viewerKey === null) return
     const controller = new AbortController()
     postsApi.get(id, { signal: controller.signal })
-      .then((post) => setState({ status: 'ready', post, error: '' }))
+      .then((post) => {
+        if (!controller.signal.aborted) setState({ status: 'ready', post, error: '', requestKey })
+      })
       .catch((err) => {
         if (controller.signal.aborted) return
         setState({
           status: isUnavailable(err) ? 'unavailable' : 'error',
           post: null,
           error: err.message || vi.errors.generic,
+          requestKey,
         })
       })
     return () => controller.abort()
-  }, [id, reload])
+  }, [id, viewerKey, requestKey, reload])
 
   const retry = () => {
-    setState({ status: 'loading', post: null, error: '' })
+    setState({ status: 'loading', post: null, error: '', requestKey })
     setReload((n) => n + 1)
   }
 
-  if (state.status === 'loading') return <Spinner label={vi.post.loading} />
+  if (viewerKey === null || state.requestKey !== requestKey || state.status === 'loading') return <Spinner label={vi.post.loading} />
   if (state.status === 'unavailable') {
     return (
-      <EmptyState title={vi.post.unavailableTitle} action={<Button to="/">{vi.post.backToFeed}</Button>}>
+      <EmptyState title={vi.post.unavailableTitle} action={<Button to="/community">{vi.post.backToFeed}</Button>}>
         {vi.post.unavailableBody}
       </EmptyState>
     )
@@ -56,7 +66,7 @@ export default function PostDetailPage() {
         <Alert tone="error">{state.error}</Alert>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={retry}>{vi.post.retry}</Button>
-          <Button to="/" variant="secondary">{vi.post.backToFeed}</Button>
+          <Button to="/community" variant="secondary">{vi.post.backToFeed}</Button>
         </div>
       </div>
     )
@@ -68,7 +78,7 @@ export default function PostDetailPage() {
   return (
     <article className="max-w-3xl">
       {posted && <Alert tone="success" className="mb-4">{vi.createPost.posted}</Alert>}
-      <Button to="/" variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
+      <Button to="/community" variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
       <h1 className="font-serif text-[32px] leading-[38px] font-semibold break-words md:text-5xl md:leading-[56px]">{post.title}</h1>
       <div aria-hidden="true" className="mt-3 h-[5px] w-16 bg-lemon-gold" />
       {post.dish?.name && <p className="mt-4 font-semibold text-jungle-green">{vi.post.dish(post.dish.name)}</p>}
@@ -77,6 +87,7 @@ export default function PostDetailPage() {
         {when && <> · <time dateTime={post.createdAt}>{when}</time></>}
       </p>
       {body && <p className="mt-6 break-words whitespace-pre-line">{body}</p>}
+      <PostInteractions key={`like-${post.id}-${viewerKey}`} post={post} />
 
       <section aria-labelledby="post-ingredients" className="mt-8">
         <h2 id="post-ingredients" className="font-serif text-2xl font-semibold">{vi.post.ingredients}</h2>
@@ -118,6 +129,8 @@ export default function PostDetailPage() {
           </ol>
         )}
       </section>
+
+      <CommentsSection key={`comments-${post.id}-${viewerKey}`} postId={post.id} />
     </article>
   )
 }

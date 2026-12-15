@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import UserMenu from './UserMenu'
 import { Alert } from '../components/ui/Alert'
 import { useAuth } from '../features/auth/useAuth'
 import { vi } from '../i18n/vi'
 
 const links = [
+  { to: '/', label: 'Trang chủ', end: true },
   { to: '/goi-y', label: 'Gợi ý món' },
-  { to: '/search', label: 'Tìm món' },
   { to: '/restaurants', label: vi.nav.restaurants },
-  { to: '/', label: vi.nav.community, end: true },
+  { to: '/community', label: vi.nav.community },
 ]
 
 function navClass({ isActive }) {
@@ -32,13 +32,21 @@ export default function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-white focus:px-4 focus:py-2">
         {vi.nav.skip}
       </a>
-      <header className="border-b border-border bg-white">
+      <header className="relative z-30 border-b border-border bg-white">
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 py-3 md:px-10">
           <Link to="/" className="font-serif text-xl font-semibold text-jungle-green no-underline">
             {vi.brand}<span className="text-lemon-gold">?</span>
           </Link>
           <nav aria-label={vi.nav.main} className="hidden items-center gap-8 md:flex">
-            {links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>{l.label}</NavLink>)}
+            {links.map((l) => l.to === '/goi-y' ? (
+              <div key={l.to} className="group relative flex items-center">
+                <NavLink to={l.to} className={navClass}>{l.label} <ChevronDown aria-hidden="true" className="ml-1 size-4" /></NavLink>
+                <div className="invisible absolute left-0 top-full z-40 min-w-44 rounded-card border border-border bg-white p-2 opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <Link className="block rounded-control px-3 py-2 hover:bg-surface" to="/goi-y">Khám phá</Link>
+                  <Link className="block rounded-control px-3 py-2 hover:bg-surface" to="/goi-y?tab=nguyen-lieu">Nguyên liệu</Link>
+                </div>
+              </div>
+            ) : <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>{l.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-2">
             <UserMenu />
@@ -57,12 +65,17 @@ export default function AppLayout() {
         {menuOpen && (
           <div id="mobile-menu" className="border-t border-border px-5 pb-3 md:hidden">
             <nav aria-label={vi.nav.main} className="flex flex-col py-2">
-              {links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={navClass} onClick={closeMenu}>{l.label}</NavLink>)}
+              {links.map((l) => l.to === '/goi-y' ? (
+                <div key={l.to} className="flex flex-col">
+                  <NavLink to="/goi-y" className={navClass} onClick={closeMenu}>Gợi ý món · Khám phá</NavLink>
+                  <NavLink to="/goi-y?tab=nguyen-lieu" className={navClass} onClick={closeMenu}>Gợi ý món · Nguyên liệu</NavLink>
+                </div>
+              ) : <NavLink key={l.to} to={l.to} end={l.end} className={navClass} onClick={closeMenu}>{l.label}</NavLink>)}
             </nav>
           </div>
         )}
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1240px] flex-1 px-5 py-10 md:px-10">
+      <main id="main" className={`mx-auto w-full max-w-[1240px] flex-1 px-5 md:px-10 ${location.pathname === '/' ? 'py-0' : 'py-10'}`}>
         {profileError && (
           <Alert tone="warning" className="mb-6">
             {profileError === 'missing' ? vi.auth.missingProfile : vi.auth.profileLoadFailed}
@@ -70,8 +83,8 @@ export default function AppLayout() {
         )}
         <Outlet />
       </main>
-      <footer className="bg-jungle-green text-white">
-        <div className="mx-auto max-w-[1240px] px-5 py-8 text-sm md:px-10">{vi.footer}</div>
+      <footer className="border-t border-border bg-white text-ink-muted">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm md:px-10"><span className="font-serif text-lg font-semibold text-jungle-green">Hôm nay ăn gì?</span><span>{vi.footer}</span></div>
       </footer>
     </div>
   )

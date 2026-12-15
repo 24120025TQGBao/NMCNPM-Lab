@@ -1,0 +1,1432 @@
+{
+  "recordedAtUtc": "2026-12-11T07:23:34.668895+00:00",
+  "branch": "hien/QA08-PR49-4eb179f-review",
+  "mergedPR49Head": "6cd07ae60bf772cf18f8f5c391be79e7ccf4435e",
+  "frontendFixCommit": "6ca3f657583bfc44da24b66a2e50739a4045aac4",
+  "finalCodeCommit": "37fed99c388170f234ad665c661b0122122843cd",
+  "codeGate": "PASS",
+  "hostedGate": "DB_PENDING",
+  "provenance": "Merged head equals PR53 tested tree. Frontend full suite ran after logout fix; frontend files unchanged by later catalog fix. Updated backend full suite, real local API and final browsers ran against finalCodeCommit. Hosted GET/catalog/oracle reran on finalCodeCommit without writes.",
+  "fileSha256": {
+    "frontend/src/app/UserMenu.jsx": "a203232d6ec7b39b0b0f761629803cc3ed8d60418bb34ba2d077f0200d09dbb6",
+    "frontend/src/app/UserMenu.test.jsx": "22dc79c2a6fcf8ae9a9babd8404363a348a6b05a77bd9e2383f7e29ba3660ed4",
+    "frontend/src/i18n/vi.js": "c15924c9d54b0d33daafca6f9b378f92e37ff26cdf48d9d0be268613647c77da",
+    "backend/src/services/allergy.service.js": "9f40dfd43e7a5e581d381c9a8bb279dfb1d1ad531b6d738dc70023dcbe00726f",
+    "backend/src/services/dishes.service.js": "2a1a6089ddb03121178cf7e27082c1c7ac3713924f658ebddc88bff062628c2a",
+    "backend/tests/dishes-allergy.test.js": "6e70ac577cde67baba2ded810f345c2a442bf7f28e06a0b69e379d4355453e97",
+    "scripts/qa08-pr49-nondb-browser.cjs": "c778776e73b4726fbd66ce9cac93e274b330e6860e88be899cf9a5d8e0139c63",
+    "scripts/qa08-hosted-catalog-readonly.mjs": "77a03091d6b268f81ac8d5d2eee076517bb8b085656b29833e494eca2a721d19",
+    "scripts/qa07-review-pr49.mjs": "8b4787383d00a185308398f0caa9b2f424bdb1ec19a3b06d4776a38afecf8c67"
+  },
+  "tests": {
+    "backend": {
+      "pass": 473,
+      "total": 473,
+      "fail": 0,
+      "source": "37fed99c388170f234ad665c661b0122122843cd",
+      "artifactSha256": "759ee818b04e71bb83ab167bb47a454350e9c1b558171272b3dcb441d56f019e"
+    },
+    "frontend": {
+      "pass": 536,
+      "total": 536,
+      "fail": 0,
+      "source": "6ca3f657583bfc44da24b66a2e50739a4045aac4",
+      "artifactSha256": "f760538743dc69a0c17f308917834e8d50cefbdabef390b85c073b500e874948"
+    },
+    "qa09Subset": {
+      "pass": 69,
+      "total": 69,
+      "fail": 0,
+      "source": "6ca3f657583bfc44da24b66a2e50739a4045aac4",
+      "artifactSha256": "029ffcdfa8f8283b44317fdbbe83e9d3e282de296a5d9be2a1ded9ecd4719e79"
+    },
+    "backendNode": {
+      "pass": 10,
+      "fail": 0,
+      "source": "37fed99c388170f234ad665c661b0122122843cd"
+    }
+  },
+  "apiLocal": {
+    "checkedAt": "2026-12-11T07:18:01.700Z",
+    "scope": "Actual local PostgreSQL17 + GoTrue issued sessions + PostgREST14 + unchanged Express API; synthetic data only; no hosted access or backup restore",
+    "migrationFiles": [
+      "202612100001_hosted_baseline.sql",
+      "202612100002_be13_profile_allergy.sql",
+      "202612100003_resolve_reports.sql",
+      "202612100004_like_dislike.sql",
+      "202612100005_match_recipe_priority.sql",
+      "20261210044605_secure_recipe_view.sql",
+      "20261210131208_secure_post_recipe_rpc.sql",
+      "202612110001_post_comments_read_reply.sql"
+    ],
+    "beforePatch": [
+      {
+        "id": "read-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "create-before-patch",
+        "expected": 500,
+        "actual": 500,
+        "code": "INTERNAL_ERROR"
+      },
+      {
+        "id": "final-chain-contract-before-patch",
+        "expected": "reject missing RPC",
+        "actual": "rejected"
+      }
+    ],
+    "results": [
+      {
+        "id": "local-browser-auth-preflight",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "active-chain-post-interactions-contract",
+        "cases": [
+          "C31",
+          "C55",
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-empty-list",
+        "cases": [
+          "C31",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-root-by-real-user-A",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "create-reply-by-real-user-B",
+        "cases": [
+          "C32"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "public-page-and-parent-ids",
+        "cases": [
+          "C31",
+          "C32",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "legacy-two-argument-postgrest-call",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "guest-and-invalid-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "locked-real-jwt-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "blank-and-missing-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "different-post-parent-denied",
+        "cases": [
+          "C33"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "parent-hidden-through-real-admin-api",
+        "cases": [
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "hidden-parent-reply-denied",
+        "cases": [
+          "C33",
+          "C34"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "direct-public-table-rls-does-not-leak-hidden-parent",
+        "cases": [
+          "C34",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "cross-user-private-profile-rls",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "like-dislike-counts-not-overwritten",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "nonpublic-post-and-unknown-post-hidden",
+        "cases": [
+          "C33",
+          "C56"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "anonymous-direct-write-denied-and-overloads-precise",
+        "cases": [
+          "C60"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C25-real-auth-ban-login-refresh-and-unlock",
+        "cases": [
+          "C25"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C41-reaction-race-on-distinct-postgres-connections",
+        "cases": [
+          "C41"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "C55-real-feed-detail-counts-and-private-cache",
+        "cases": [
+          "C55"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "prepare-real-authenticated-ui-root",
+        "cases": [
+          "C57"
+        ],
+        "status": "PASS"
+      }
+    ],
+    "caseResults": [
+      {
+        "id": "C25",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C25-real-auth-ban-login-refresh-and-unlock"
+        ]
+      },
+      {
+        "id": "C31",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "public-empty-list",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C32",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "create-root-by-real-user-A",
+          "create-reply-by-real-user-B",
+          "public-page-and-parent-ids"
+        ]
+      },
+      {
+        "id": "C33",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "guest-and-invalid-jwt-denied",
+          "locked-real-jwt-denied",
+          "blank-and-missing-parent-denied",
+          "different-post-parent-denied",
+          "hidden-parent-reply-denied",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C34",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "parent-hidden-through-real-admin-api",
+          "hidden-parent-reply-denied",
+          "direct-public-table-rls-does-not-leak-hidden-parent"
+        ]
+      },
+      {
+        "id": "C41",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "C41-reaction-race-on-distinct-postgres-connections"
+        ]
+      },
+      {
+        "id": "C55",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "C55-real-feed-detail-counts-and-private-cache"
+        ]
+      },
+      {
+        "id": "C56",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "public-empty-list",
+          "public-page-and-parent-ids",
+          "direct-public-table-rls-does-not-leak-hidden-parent",
+          "nonpublic-post-and-unknown-post-hidden"
+        ]
+      },
+      {
+        "id": "C60",
+        "status": "PASS_LOCAL",
+        "checks": [
+          "active-chain-post-interactions-contract",
+          "legacy-two-argument-postgrest-call",
+          "cross-user-private-profile-rls",
+          "like-dislike-counts-not-overwritten",
+          "anonymous-direct-write-denied-and-overloads-precise"
+        ]
+      }
+    ],
+    "summary": {
+      "PASS": 22
+    }
+  },
+  "uiReply": {
+    "checkedAt": "2026-12-11T07:19:44.592Z",
+    "scope": "Real authenticated local product UI/API/PostgREST; production build with explicit VITE_COMMENT_REPLIES=true; mock flags false; no hosted access",
+    "results": [
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      },
+      {
+        "case": "C57",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "postStatus": 201,
+        "parentPersisted": true,
+        "reloadedThroughActualAPI": true
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "PASS": 4
+    }
+  },
+  "uiFull": {
+    "checkedAt": "2026-12-11T07:20:54.777Z",
+    "sourceSha": "37fed99c388170f234ad665c661b0122122843cd",
+    "scope": "Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; explicit local logout transport fault injection; no hosted access",
+    "selectedCase": null,
+    "apiResults": [
+      {
+        "id": "D5-canonical-name-GET-and-PUT",
+        "status": "PASS",
+        "getStatus": 200,
+        "putStatus": 200,
+        "canonicalName": "Tôm QA08 D5",
+        "ingredientId": 1
+      },
+      {
+        "id": "admin-API-guest-401-member-403",
+        "status": "PASS"
+      },
+      {
+        "id": "admin-API-real-admin-200",
+        "status": "PASS"
+      }
+    ],
+    "results": [
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "guest-protected-route-guards",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "member-admin-route-denied",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "admin-route-real-report-API",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {}
+      },
+      {
+        "id": "D5-profile-restriction-name-after-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "apiGetHasCanonicalName": true,
+          "initialUiText": "Tôm QA08 D5\n×",
+          "apiPutHasCanonicalName": true,
+          "putSentNoName": true,
+          "reloadedUiText": "Tôm QA08 D5\n×",
+          "expectedName": "Tôm QA08 D5",
+          "fallbackVisible": false
+        }
+      },
+      {
+        "id": "post-dislike-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "savedReaction": "dislike",
+          "authenticatedApiMyReaction": "dislike",
+          "uiGetSentBearer": true,
+          "uiApiMyReaction": "dislike",
+          "uiDislikePressed": "true",
+          "uiDislikeCount": 1,
+          "verifiedSequence": [
+            "dislike",
+            "like",
+            null
+          ]
+        }
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "faultInjection": "Aborted only the local Auth logout transport",
+          "feedbackVisible": true,
+          "stayedOnPost": true
+        }
+      },
+      {
+        "id": "post-signout-clears-reaction-without-reload",
+        "engine": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "observations": {
+          "stayedOnPublicPost": true,
+          "refetchedAsGuest": true,
+          "previousActorSelectionCleared": true
+        }
+      }
+    ],
+    "runtimeErrors": [],
+    "networkDiagnostics": [
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 1440,
+        "method": "GET",
+        "pathname": "/api/me",
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 1440,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "net::ERR_FAILED"
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "chromium",
+        "width": 390,
+        "method": "GET",
+        "pathname": "/api/me",
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "net::ERR_FAILED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 1440,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "NS_ERROR_FAILURE"
+      },
+      {
+        "id": "profile-notes-save-reload",
+        "engine": "firefox",
+        "width": 390,
+        "method": "GET",
+        "pathname": "/api/me",
+        "failure": "NS_BINDING_ABORTED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "NS_ERROR_FAILURE"
+      },
+      {
+        "id": "post-signout-clears-reaction-without-reload",
+        "engine": "firefox",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "httpStatus": 204
+      }
+    ],
+    "summary": {
+      "PASS": 29
+    }
+  },
+  "logoutBaseline": {
+    "checkedAt": "2026-12-11T07:06:16.487Z",
+    "sourceSha": "6cd07ae60bf772cf18f8f5c391be79e7ccf4435e",
+    "scope": "Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; explicit local logout transport fault injection; no hosted access",
+    "selectedCase": "logout-network-error-feedback",
+    "apiResults": [
+      {
+        "id": "D5-canonical-name-GET-and-PUT",
+        "status": "PASS",
+        "getStatus": 200,
+        "putStatus": 200,
+        "canonicalName": "Tôm QA08 D5",
+        "ingredientId": 1
+      },
+      {
+        "id": "admin-API-guest-401-member-403",
+        "status": "PASS"
+      },
+      {
+        "id": "admin-API-real-admin-200",
+        "status": "PASS"
+      }
+    ],
+    "results": [
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 1440,
+        "status": "FAIL",
+        "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+        "observations": {}
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 390,
+        "status": "FAIL",
+        "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+        "observations": {}
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 1440,
+        "status": "FAIL",
+        "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+        "observations": {}
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 390,
+        "status": "FAIL",
+        "reason": "locator.waitFor: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: 'Chưa thể xác nhận đăng xuất hoàn tất. Vui lòng kiểm tra kết nối.' }) to be visible\u001b[22m\n",
+        "observations": {}
+      }
+    ],
+    "runtimeErrors": [
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 1440,
+        "message": "Failed to fetch",
+        "stack": "AuthRetryableFetchError: Failed to fetch\n    at Il (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:11231)\n    at async B (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:10927)\n    at async Gl.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:13497)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15971\n    at async rd._useSession (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:8044)\n    at async rd._signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15775)\n    at async rd.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15621)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:86252\n    at async v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110907)"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 390,
+        "message": "Failed to fetch",
+        "stack": "AuthRetryableFetchError: Failed to fetch\n    at Il (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:11231)\n    at async B (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:10927)\n    at async Gl.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:19:13497)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15971\n    at async rd._useSession (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:8044)\n    at async rd._signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15775)\n    at async rd.signOut (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:15621)\n    at async http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:86252\n    at async v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110907)"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 1440,
+        "message": "NetworkError when attempting to fetch resource.",
+        "stack": "AuthRetryableFetchError: NetworkError when attempting to fetch resource.\n    at v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110913)\n    at async*Hf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:138967)\n    at h</qf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:143699)\n    at An (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:15178)\n    at qf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:140195)\n    at bh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42569)\n    at vh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42389)\n    at EventListener.handleEvent*Kf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139726)\n    at Uf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139162)\n    at h</Gf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139328)\n    at Gf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139273)\n    at h</e.createRoot (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:50430)\n    at  (http://127.0.0.1:55995/assets/index-DEg"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 390,
+        "message": "NetworkError when attempting to fetch resource.",
+        "stack": "AuthRetryableFetchError: NetworkError when attempting to fetch resource.\n    at v (http://127.0.0.1:55995/assets/index-DEgQm08D.js:22:110913)\n    at async*Hf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:138967)\n    at h</qf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:143699)\n    at An (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:15178)\n    at qf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:140195)\n    at bh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42569)\n    at vh (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:42389)\n    at EventListener.handleEvent*Kf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139726)\n    at Uf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139162)\n    at h</Gf/< (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139328)\n    at Gf (http://127.0.0.1:55995/assets/index-DEgQm08D.js:8:139273)\n    at h</e.createRoot (http://127.0.0.1:55995/assets/index-DEgQm08D.js:9:50430)\n    at  (http://127.0.0.1:55995/assets/index-DEg"
+      }
+    ],
+    "networkDiagnostics": [
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 1440,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "net::ERR_FAILED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "chromium",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "net::ERR_FAILED"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 1440,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "NS_ERROR_FAILURE"
+      },
+      {
+        "id": "logout-network-error-feedback",
+        "engine": "firefox",
+        "width": 390,
+        "method": "POST",
+        "pathname": "/auth/v1/logout",
+        "failure": "NS_ERROR_FAILURE"
+      }
+    ],
+    "summary": {
+      "FAIL": 4
+    }
+  },
+  "unitRegressionEvidence": {
+    "logoutBefore": {
+      "failed": 1,
+      "passed": 5
+    },
+    "logoutAfter": {
+      "failed": 0,
+      "passed": 6
+    },
+    "catalogBefore": {
+      "failed": 2,
+      "passed": 22
+    },
+    "catalogAfter": {
+      "failed": 0,
+      "passed": 42
+    }
+  },
+  "catalogBefore": {
+    "summary": {
+      "PASS": 15,
+      "BLOCKED_TIMEOUT": 1
+    },
+    "timeout": {
+      "id": "catalog-allergy-assessment",
+      "url": "/api/dishes?limit=3&allergy_group_ids=1",
+      "expected": 200,
+      "elapsedMs": 25008,
+      "status": "BLOCKED_TIMEOUT",
+      "timeoutMs": 25000,
+      "transportCode": "ECONNABORTED",
+      "databaseDiagnostics": []
+    }
+  },
+  "catalogAfter": {
+    "checkedAt": "2026-12-11T07:17:13.519Z",
+    "sourceSha": "37fed99c388170f234ad665c661b0122122843cd",
+    "scope": "Read-only public GET backend + real hosted Supabase; diagnostic observation only; no user data or secrets logged",
+    "results": [
+      {
+        "id": "allergy-group-options",
+        "url": "/api/allergy-groups",
+        "expected": 200,
+        "elapsedMs": 973,
+        "httpStatus": 200,
+        "returnedRows": 12,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "guest-account",
+        "url": "/api/me",
+        "expected": 401,
+        "elapsedMs": 8,
+        "httpStatus": 401,
+        "errorCode": "UNAUTHORIZED",
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "guest-admin",
+        "url": "/api/admin/reports",
+        "expected": 401,
+        "elapsedMs": 7,
+        "httpStatus": 401,
+        "errorCode": "UNAUTHORIZED",
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggestions-public",
+        "url": "/api/suggestions?limit=3",
+        "expected": 200,
+        "elapsedMs": 1209,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-public",
+        "url": "/api/dishes?limit=3",
+        "expected": 200,
+        "elapsedMs": 308,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-search-public",
+        "url": "/api/dishes/search?q=ga&limit=3",
+        "expected": 200,
+        "elapsedMs": 309,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "ingredient-search",
+        "url": "/api/ingredients?search=tom&limit=3",
+        "expected": 200,
+        "elapsedMs": 546,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggest-next",
+        "url": "/api/ingredients/suggest-next?ingredients=3,5,6,24,13,1&pantry=false",
+        "expected": 200,
+        "elapsedMs": 931,
+        "httpStatus": 200,
+        "returnedRows": 1,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "match-public",
+        "url": "/api/dishes/match?ingredients=3,5,6,24,13,1&pantry=false",
+        "expected": 200,
+        "elapsedMs": 2076,
+        "httpStatus": 200,
+        "returnedRows": 64,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "dish-detail",
+        "url": "/api/dishes/21",
+        "expected": 200,
+        "elapsedMs": 559,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "dish-recipes",
+        "url": "/api/dishes/21/recipes",
+        "expected": 200,
+        "elapsedMs": 281,
+        "httpStatus": 200,
+        "returnedRows": 1,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "recipe-detail",
+        "url": "/api/recipes/13",
+        "expected": 200,
+        "elapsedMs": 302,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggestions-allergy-assessment",
+        "url": "/api/suggestions?limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 1901,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-allergy-assessment",
+        "url": "/api/dishes?limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 13731,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "search-allergy-assessment",
+        "url": "/api/dishes/search?q=ga&limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 4745,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "match-allergy-assessment",
+        "url": "/api/dishes/match?ingredients=3,5,6,24,13,1&pantry=false&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 2303,
+        "httpStatus": 200,
+        "returnedRows": 39,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      }
+    ],
+    "summary": {
+      "PASS": 16
+    }
+  },
+  "catalogConfirmation": {
+    "checkedAt": "2026-12-11T07:22:23.610Z",
+    "sourceSha": "37fed99c388170f234ad665c661b0122122843cd",
+    "scope": "Read-only public GET backend + real hosted Supabase; diagnostic observation only; no user data or secrets logged",
+    "results": [
+      {
+        "id": "allergy-group-options",
+        "url": "/api/allergy-groups",
+        "expected": 200,
+        "elapsedMs": 1633,
+        "httpStatus": 200,
+        "returnedRows": 12,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "guest-account",
+        "url": "/api/me",
+        "expected": 401,
+        "elapsedMs": 10,
+        "httpStatus": 401,
+        "errorCode": "UNAUTHORIZED",
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "guest-admin",
+        "url": "/api/admin/reports",
+        "expected": 401,
+        "elapsedMs": 8,
+        "httpStatus": 401,
+        "errorCode": "UNAUTHORIZED",
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggestions-public",
+        "url": "/api/suggestions?limit=3",
+        "expected": 200,
+        "elapsedMs": 2827,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-public",
+        "url": "/api/dishes?limit=3",
+        "expected": 200,
+        "elapsedMs": 413,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-search-public",
+        "url": "/api/dishes/search?q=ga&limit=3",
+        "expected": 200,
+        "elapsedMs": 405,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "ingredient-search",
+        "url": "/api/ingredients?search=tom&limit=3",
+        "expected": 200,
+        "elapsedMs": 1536,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggest-next",
+        "url": "/api/ingredients/suggest-next?ingredients=3,5,6,24,13,1&pantry=false",
+        "expected": 200,
+        "elapsedMs": 1636,
+        "httpStatus": 200,
+        "returnedRows": 1,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "match-public",
+        "url": "/api/dishes/match?ingredients=3,5,6,24,13,1&pantry=false",
+        "expected": 200,
+        "elapsedMs": 3592,
+        "httpStatus": 200,
+        "returnedRows": 64,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "dish-detail",
+        "url": "/api/dishes/21",
+        "expected": 200,
+        "elapsedMs": 403,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "dish-recipes",
+        "url": "/api/dishes/21/recipes",
+        "expected": 200,
+        "elapsedMs": 367,
+        "httpStatus": 200,
+        "returnedRows": 1,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "recipe-detail",
+        "url": "/api/recipes/13",
+        "expected": 200,
+        "elapsedMs": 449,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "suggestions-allergy-assessment",
+        "url": "/api/suggestions?limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 1850,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "catalog-allergy-assessment",
+        "url": "/api/dishes?limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 16178,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "search-allergy-assessment",
+        "url": "/api/dishes/search?q=ga&limit=3&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 4277,
+        "httpStatus": 200,
+        "returnedRows": 3,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      },
+      {
+        "id": "match-allergy-assessment",
+        "url": "/api/dishes/match?ingredients=3,5,6,24,13,1&pantry=false&allergy_group_ids=1",
+        "expected": 200,
+        "elapsedMs": 2174,
+        "httpStatus": 200,
+        "returnedRows": 39,
+        "status": "PASS",
+        "databaseDiagnostics": []
+      }
+    ],
+    "summary": {
+      "PASS": 16
+    }
+  },
+  "catalogTimingMs": [
+    13731,
+    16178
+  ],
+  "qa07Readonly": {
+    "checkedAt": "2026-12-11T07:19:09.293Z",
+    "fixedSource": "37fed99c388170f234ad665c661b0122122843cd",
+    "summary": {
+      "PASS": 15
+    },
+    "policy": "PO 10/12: unknown license may be NULL; not a QA failure or DA07/import acceptance"
+  },
+  "hostedPublic": {
+    "checkedAt": "2026-12-11T07:19:01.374Z",
+    "sourceSha": "37fed99c388170f234ad665c661b0122122843cd",
+    "sourceHasChanges": true,
+    "scope": "Public GET-only local backend with real Supabase; no mutations or authenticated acceptance",
+    "requiredCounts": [
+      "like_count",
+      "dislike_count",
+      "comment_count",
+      "share_count"
+    ],
+    "results": [
+      {
+        "id": "allergy-group-options",
+        "url": "/api/allergy-groups",
+        "expected": 200,
+        "httpStatus": 200,
+        "status": "PASS",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-profile",
+        "url": "/api/me/profile",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "guest-allergies",
+        "url": "/api/me/allergies",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-feed-counts",
+        "url": "/api/posts?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "dislike_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-detail-counts",
+        "url": "/api/posts/7",
+        "expected": 200,
+        "httpStatus": 200,
+        "missingCountFields": [
+          "like_count",
+          "dislike_count",
+          "comment_count",
+          "share_count"
+        ],
+        "status": "FAIL",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "detail-invalid-token",
+        "url": "/api/posts/7",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "public-comments-parent",
+        "url": "/api/posts/7/comments?page=1&limit=2",
+        "expected": 200,
+        "httpStatus": 500,
+        "status": "BLOCKED_SCHEMA",
+        "errorCode": "INTERNAL_ERROR",
+        "databaseDiagnosticCodes": [
+          "PGRST202"
+        ]
+      },
+      {
+        "id": "catalog-invalid-group",
+        "url": "/api/dishes?limit=1&allergy_group_ids=0",
+        "expected": 400,
+        "httpStatus": 400,
+        "status": "PASS",
+        "errorCode": "VALIDATION_ERROR",
+        "databaseDiagnosticCodes": []
+      },
+      {
+        "id": "catalog-invalid-token",
+        "url": "/api/dishes?limit=1",
+        "expected": 401,
+        "httpStatus": 401,
+        "status": "PASS",
+        "errorCode": "UNAUTHORIZED",
+        "databaseDiagnosticCodes": []
+      }
+    ],
+    "summary": {
+      "PASS": 6,
+      "FAIL": 2,
+      "BLOCKED_SCHEMA": 1
+    }
+  },
+  "hostedCategories": {
+    "checkedAt": "2026-12-11T07:19:02.889Z",
+    "sourceSha": "37fed99c388170f234ad665c661b0122122843cd",
+    "method": "GET",
+    "path": "/api/dishes/categories",
+    "expected": 200,
+    "httpStatus": 500,
+    "errorCode": "INTERNAL_ERROR",
+    "diagnosticCodes": [
+      "42501"
+    ],
+    "scope": "Read-only hosted category lookup; no DDL/grants applied"
+  },
+  "staticChecks": {
+    "backendLint": "PASS",
+    "frontendLint": "PASS with four inherited warnings",
+    "backendSyntaxFiles": 77,
+    "migrationVersions": "PASS eight unique versions",
+    "rehearsalShellSyntax": "PASS",
+    "defaultFrontendBuild": "PASS with inherited chunk warning",
+    "localAuthUiBuild": "PASS mock false; reply enabled for local QA only"
+  },
+  "limits": [
+    "Logout transport failure was explicitly injected only on local Auth, not an observed Supabase outage.",
+    "Expected aborted logout requests are retained in diagnostics; unhandled runtime errors remain a failing gate and are zero after the fix.",
+    "Two measured catalog runs are observations, not a general latency SLA; the 25 second response budget was unchanged.",
+    "No hosted DDL/grant/migration, Auth mutation, backup or restore was performed.",
+    "Counts/comments/category DB issues remain explicit exceptions, not PASS. No hosted private JWT acceptance is claimed."
+  ],
+  "cleanup": {
+    "ownedApiPreviewStopped": true,
+    "ownedDockerRemoved": true,
+    "localKeysAndSessionsRemoved": true,
+    "defaultBuildRestored": true,
+    "hostedWritten": false
+  }
+}

@@ -1,10 +1,10 @@
 -- psql only. Run against an EMPTY DISPOSABLE database as superuser.
 \set ON_ERROR_STOP on
 \ir fixture.sql
-\ir ../migrations/202611110001_integrity.sql
-\ir ../migrations/202611110002_access.sql
-\ir ../migrations/202611110003_moderation.sql
-\ir ../migrations/202611110004_queries.sql
+\ir ../legacy-migrations/202611110001_integrity.sql
+\ir ../legacy-migrations/202611110002_access.sql
+\ir ../legacy-migrations/202611110003_moderation.sql
+\ir ../legacy-migrations/202611110004_queries.sql
 
 INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'), ('00000000-0000-0000-0000-000000000003');
 INSERT INTO public.nguoi_dung(ma_nd, vai_tro, trang_thai) VALUES
@@ -21,14 +21,14 @@ CREATE TEMP TABLE original_rows AS
  UNION ALL SELECT 'ingredient',to_jsonb(n) FROM public.nguyen_lieu n
  UNION ALL SELECT 'recipe',to_jsonb(c) FROM public.cong_thuc c
  UNION ALL SELECT 'role',to_jsonb(i) FROM public.ct_nguyen_lieu i;
-\ir ../migrations/202611210001_discovery_metadata.sql
+\ir ../legacy-migrations/202611210001_discovery_metadata.sql
 INSERT INTO public.tag(ma_tag,slug,ten_tag) VALUES (1,'bua-sang','Bữa sáng'),(2,'an-nhanh','Ăn nhanh');
 SELECT setval('public.tag_ma_tag_seq', 2);
 INSERT INTO public.mon_an_tag VALUES (1,1),(1,2),(2,1);
 UPDATE public.mon_an SET vung_mien='BAC' WHERE ma_mon=1;
 UPDATE public.nguyen_lieu SET la_gia_vi_co_ban=true WHERE ma_nl=2;
 -- Rerun over populated new tables and curated values as well as legacy data.
-\ir ../migrations/202611210001_discovery_metadata.sql
+\ir ../legacy-migrations/202611210001_discovery_metadata.sql
 BEGIN;
 CREATE FUNCTION public.test_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; END $$;
