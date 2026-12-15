@@ -93,17 +93,20 @@ it('rolls back both child tables, the recipe and a new dictionary entry on a lat
   expect(await value("EXISTS (SELECT FROM nguyen_lieu WHERE ten_nl = 'Tiêu')")).toBe(false);
 });
 
-it('keeps other posts intact when they refer to the same recipe', async () => {
+it.each(['PUBLIC', 'HIDDEN', 'DELETED', 'DRAFT'])('rejects a recipe shared with a %s post without changing it', async status => {
   await identity('', 'postgres');
-  const { rows: [shared] } = await db.query(`
+  await db.query(`
     INSERT INTO bai_dang(ma_tac_gia, loai_bai, ma_ct, tieu_de, noi_dung, trang_thai)
-    VALUES ($1, 'RECIPE', 1, 'Bài khác', 'Giữ nguyên', 'PUBLIC') RETURNING ma_bai`, [other]);
+    VALUES ($1, 'RECIPE', 1, 'Bài khác', 'Giữ nguyên', $2)`, [other, status]);
   await identity(owner);
-  const readOther = () => value('public.get_public_post($1)', [shared.ma_bai]);
-  const before = await readOther();
-  await edit();
-  expect(await readOther()).toEqual(before);
-  expect((await detail()).steps[0].content).toBe(steps[0].content);
+  const before = await detail();
+  await db.exec('SAVEPOINT shared_edit');
+  await expect(edit()).rejects.toThrow('ERR_RECIPE_SHARED');
+  await db.exec('ROLLBACK TO shared_edit');
+  expect(await detail()).toEqual(before);
+  await db.exec('RESET ROLE');
+  expect(await value('(SELECT ten_ct FROM cong_thuc)')).toBe('Tên cũ');
+  expect(await value('(SELECT count(*) FROM bai_dang WHERE ma_ct = 1)')).toBe(2);
 });
 
 it('denies anonymous execution', async () => {

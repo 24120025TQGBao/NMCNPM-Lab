@@ -32,7 +32,12 @@ BEGIN
   IF post.loai_bai <> 'RECIPE' THEN RAISE EXCEPTION 'ERR_VALIDATION'; END IF;
 
   SELECT * INTO recipe FROM public.cong_thuc WHERE ma_ct = post.ma_ct FOR UPDATE;
-  IF NOT FOUND OR recipe.ma_nguoi_tao IS DISTINCT FROM actor THEN
+  IF NOT FOUND THEN RAISE EXCEPTION 'ERR_POST_NOT_FOUND'; END IF;
+  -- Kiểm tra dưới khóa, kể cả khi bài khác bị RLS ẩn với tác giả.
+  IF EXISTS (SELECT 1 FROM public.bai_dang WHERE ma_ct = post.ma_ct AND ma_bai <> p_post_id) THEN
+    RAISE EXCEPTION 'ERR_RECIPE_SHARED';
+  END IF;
+  IF recipe.ma_nguoi_tao IS DISTINCT FROM actor THEN
     RAISE EXCEPTION 'ERR_NOT_OWNER';
   END IF;
   IF recipe.ma_mon IS DISTINCT FROM p_dish_id THEN RAISE EXCEPTION 'ERR_DISH_CHANGED'; END IF;
@@ -59,16 +64,9 @@ BEGIN
        OR length(btrim(s->>'content')) NOT BETWEEN 1 AND 1000
   ) THEN RAISE EXCEPTION 'ERR_VALIDATION'; END IF;
 
-  -- ma_ct không có ràng buộc UNIQUE trên bai_dang. Không sửa nội dung của bài khác.
-  IF EXISTS (SELECT 1 FROM public.bai_dang WHERE ma_ct = recipe.ma_ct AND ma_bai <> p_post_id) THEN
-    INSERT INTO public.cong_thuc(ma_mon, ma_nguoi_tao, ten_ct, thoi_gian_phut, servings)
-    VALUES (recipe.ma_mon, actor, btrim(p_title), recipe.thoi_gian_phut, recipe.servings)
-    RETURNING ma_ct INTO recipe.ma_ct;
-  ELSE
-    UPDATE public.cong_thuc SET ten_ct = btrim(p_title) WHERE ma_ct = recipe.ma_ct;
-    DELETE FROM public.ct_nguyen_lieu WHERE ma_ct = recipe.ma_ct;
-    DELETE FROM public.buoc_cong_thuc WHERE ma_ct = recipe.ma_ct;
-  END IF;
+  UPDATE public.cong_thuc SET ten_ct = btrim(p_title) WHERE ma_ct = recipe.ma_ct;
+  DELETE FROM public.ct_nguyen_lieu WHERE ma_ct = recipe.ma_ct;
+  DELETE FROM public.buoc_cong_thuc WHERE ma_ct = recipe.ma_ct;
 
   FOR item IN SELECT value FROM jsonb_array_elements(p_ingredients) LOOP
     IF item ? 'role' AND coalesce(item->>'role', '') NOT IN ('PRIMARY', 'SECONDARY') THEN
@@ -120,7 +118,7 @@ BEGIN
   FROM jsonb_array_elements(p_steps) WITH ORDINALITY AS s(val, ord);
 
   UPDATE public.bai_dang
-  SET ma_ct = recipe.ma_ct, tieu_de = btrim(p_title),
+  SET tieu_de = btrim(p_title),
       noi_dung = coalesce(btrim(p_content), btrim(p_title)), sua_luc = now()
   WHERE ma_bai = p_post_id
   RETURNING sua_luc INTO edited_at;

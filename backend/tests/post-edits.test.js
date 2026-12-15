@@ -136,6 +136,17 @@ describe('PUT RECIPE', () => {
     expect(await put({ ...recipe, type: 'RECIPE' })).toMatchObject({ status, body: { error: { code } } });
   });
 
+  it('returns a distinct 409 message when another post uses the recipe', async () => {
+    rpc.mockResolvedValue({ error: { message: 'ERR_RECIPE_SHARED' } });
+    const response = await put(recipe);
+    expect(response.status).toBe(409);
+    expect(response.body.error).toEqual({
+      code: 'POST_NOT_EDITABLE',
+      message: 'Công thức này đang được bài viết khác sử dụng, không sửa được'
+    });
+    expect(post.update).not.toHaveBeenCalled();
+  });
+
   it('logs only the error code on unexpected RPC failure', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     rpc.mockResolvedValue({ error: { code: 'XX000', message: 'private SQL' } });

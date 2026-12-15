@@ -130,6 +130,9 @@ const RPC_ERRORS = {
   ERR_POST_NOT_FOUND: postNotFound,
   ERR_NOT_OWNER: notOwner,
   ERR_NOT_EDITABLE: notEditable,
+  ERR_RECIPE_SHARED: () => new AppError(
+    409, 'POST_NOT_EDITABLE', 'Công thức này đang được bài viết khác sử dụng, không sửa được'
+  ),
   ERR_DISH_CHANGED: dishChanged,
   ERR_VALIDATION: () => new AppError(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ'),
   ERR_UNAUTHORIZED: () => new AppError(401, 'UNAUTHORIZED', 'Bạn cần đăng nhập để thực hiện thao tác này'),
