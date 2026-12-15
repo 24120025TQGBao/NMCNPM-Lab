@@ -1,6 +1,6 @@
 # API Contract - "Hôm nay ăn gì?" (Sprint 1–3)
 
-> **Trạng thái:** Mục 1–6: bản chốt Sprint 1 (v1.0), khớp schema Supabase thực tế (đối chiếu ngày 11/11/2026). **Mục 7: bản nháp Sprint 2 (v2.0), chờ TV2, TV3, TV4 xác nhận.**
+> **Trạng thái:** Mục 1–6: bản chốt Sprint 1 (v1.0), khớp schema Supabase thực tế (đối chiếu ngày 11/11/2026). **Mục 7: bản nháp Sprint 2 (v2.0), chờ TV2, TV3, TV4 xác nhận.** **Mục 10: bản nháp Sprint 4 (BE20).**
 > **Sprint 3:** Mục 8 ghi contract KAN-267, gồm hành vi hiện tại và các phần **chưa triển khai**.
 > **Áp dụng cho:** Frontend (TV2), Backend (TV1, TV4), Database (TV3), QA/DevOps (TV5).
 
@@ -179,6 +179,7 @@ Lỗi: `400` (page/limit sai), `500`.
 - Quyền: công khai.
 - `:id` là số nguyên dương.
 - Chỉ trả bài `RECIPE` + `PUBLIC`. Bài ở trạng thái khác hoặc loại `REVIEW` trả `404`.
+- Từ Sprint 4, xem 10.6: route trả cả bài REVIEW.
 
 #### Response `200`
 Cấu trúc giống response `201` của `POST /api/posts` (mục 2.2).
@@ -957,3 +958,362 @@ Giả định chưa được TV3 xác nhận: ràng buộc một người một 
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 cập nhật trạng thái ba route báo cáo và kiểm duyệt, ghi việc gắn `requireAdmin`, bổ sung lỗi `409 PROFILE_NOT_FOUND` và nêu rõ `404` cho nội dung bị xóa mềm hoặc bị RLS ẩn. Làm rõ phạm vi khóa tài khoản trong PostgreSQL và Supabase Auth. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-264 cập nhật trạng thái bốn route hồ sơ và dị ứng, ghi các RPC đọc và ghi, làm rõ cách bỏ qua `user_id` trong body và thứ tự ID của danh sách trả về. |
 | 30/11/2026 | Nguyễn Lưu Hương (TV1) | KAN-263 triển khai kiểm tra ít nhất một `PRIMARY` ở backend và RPC tạo bài. Ghi lỗi `400 VALIDATION_ERROR` cho trường `ingredients` và quy tắc mặc định `SECONDARY` cho từng nguyên liệu. |
+
+---
+
+## 10. Sprint 4 — Quán ăn, bài đánh giá, sửa/xóa/nháp bài (BẢN NHÁP)
+
+> **Trạng thái:** bản nháp BE20 (KAN-302), người viết Linh (TV2). Chờ Bảo (DB18), Châu (BE22, BE25), Hương (FE19–FE21), Hiền (QA10) xác nhận trước **15/12/2026**. Toàn bộ mục này **chưa triển khai**. Các câu hỏi mở đã chốt ngày 15/12 (mục 10.13).
+> Mục 10.1–10.9 do Linh viết. Mục 10.10 (Châu) và 10.11 (Bảo) để người phụ trách tự điền theo quy ước ở 10.0.
+
+### 10.0. Quy ước và quyết định chung Sprint 4
+
+Giữ nguyên quy ước mục 1: envelope `data`/`meta`, envelope lỗi mục 1.2, phân trang mục 1.3, người thực hiện lấy từ token (mọi `user_id`, `owner_id`, `author_id` trong body bị bỏ qua), tài khoản `LOCKED` trả `403`, đã xác thực nhưng chưa có hồ sơ trả `409 PROFILE_NOT_FOUND`.
+
+**Quyết định đã chốt (14/12):**
+
+| Mã | Quyết định |
+|---|---|
+| S4-D1 | Thực đơn chỉ gồm món có trong danh mục `mon_an` đang `ACTIVE`. Chủ quán không tạo món mới. |
+| S4-D2 | Nghi trùng quán khi quán khác `ACTIVE` nằm trong **100 m** **và** tên gần giống: sau khi chuẩn hóa (không phân biệt hoa thường, bỏ dấu, bỏ khoảng trắng thừa), độ tương đồng trigram **≥ 0,5** **hoặc** tên này chứa trọn tên kia (ví dụ "Phở Hòa" và "Phở Hòa Pasteur"). Kiểm tra khi thêm quán và khi sửa quán có đổi tên hoặc đổi vị trí. Bán kính và ngưỡng là hằng số cấu hình, chỉnh được. Không chặn cứng: trả `409` kèm danh sách nghi trùng; người dùng gửi lại với `confirm_not_duplicate: true` để vẫn tạo hoặc lưu. |
+| S4-D3 | Bài đánh giá (`REVIEW`) **bắt buộc** chấm sao số nguyên 1–5 cho **quán**. Trang quán hiện điểm trung bình và số bài đánh giá. |
+| S4-D4 | Trạng thái quán: `ACTIVE` (hiển thị), `HIDDEN` (admin ẩn), `DELETED` (chủ quán xóa mềm). Khách và thành viên chỉ thấy `ACTIVE`. Chủ quán vẫn thấy quán `HIDDEN` của mình qua `GET /api/me/restaurants`. |
+| S4-D5 | Người thêm quán là chủ sở hữu duy nhất (QĐ 2.3). Chưa có chuyển quyền sở hữu. |
+
+**Mã lỗi mới:**
+
+| HTTP | `code` | Khi nào |
+|---|---|---|
+| 409 | `RESTAURANT_DUPLICATE_SUSPECTED` | Thêm quán, hoặc sửa quán có **đổi tên hoặc đổi vị trí**, bị nghi trùng (S4-D2), chưa gửi `confirm_not_duplicate: true`. |
+| 403 | `NOT_RESTAURANT_OWNER` | Người gọi không phải chủ quán. |
+| 403 | `NOT_POST_OWNER` | Người gọi không phải tác giả bài (bài đang `PUBLIC`). Nháp của người khác trả `404` (10.9). |
+| 409 | `RESTAURANT_ALREADY_EXISTS` | Đã có quán `ACTIVE` hoặc `HIDDEN` **trùng hệt** tên (sau trim, viết thường) **và** tọa độ. Database chặn cứng bằng index `quan_an_exact_unique`; `confirm_not_duplicate` không vượt qua được. |
+| 409 | `POST_NOT_EDITABLE` | Bài đang `HIDDEN` (admin đã ẩn), tác giả không sửa **và không xóa** được. Bài `DELETED` không dùng mã này mà trả `404 NOT_FOUND` (mục 10.8). |
+| 409 | `RESTAURANT_NOT_EDITABLE` | Quán đang `HIDDEN` (admin đã ẩn), chủ quán không sửa thông tin, thực đơn **và không xóa** được. Quán `DELETED` trả `404 NOT_FOUND`. |
+| 413 | `PAYLOAD_TOO_LARGE` | Body request vượt 100 KB (giới hạn chung của `express.json`). |
+
+**Nguyên tắc chung cho bài và quán:** đối tượng `DELETED` coi như không tồn tại, mọi thao tác trả `404 NOT_FOUND`. Đối tượng `HIDDEN` bị **đóng băng**: chủ sở hữu sửa hoặc xóa đều nhận `409 ..._NOT_EDITABLE` để biết lý do; người khác nhận `404`. (Khớp trigger `guard_write` hiện có, vốn cấm tác giả chuyển bài `HIDDEN` sang `DELETED`.)
+
+**Mọi route ghi** kiểm tra hồ sơ người gọi như `getCurrentProfile` hiện có: tài khoản `LOCKED` → `403 FORBIDDEN`, chưa có hồ sơ → `409 PROFILE_NOT_FOUND`.
+
+**Đối tượng `Restaurant` dùng chung** (BE21 trả khi ghi; BE22 của Châu trả khi đọc, cùng shape):
+
+```json
+{
+  "id": 12,
+  "name": "Phở Hòa Pasteur",
+  "address": "260C Pasteur, Phường Võ Thị Sáu, Quận 3, TP.HCM",
+  "location": { "lat": 10.7868, "lng": 106.6915 },
+  "opening_hours": "06:00–22:00",
+  "description": "Phở bò truyền thống",
+  "status": "ACTIVE",
+  "is_demo": false,
+  "owner": { "id": "44444444-4444-4444-4444-444444444444" },
+  "rating": { "average": 4.3, "count": 18 },
+  "created_at": "2026-12-15T02:30:00.000Z"
+}
+```
+
+- `rating.average` làm tròn 1 chữ số thập phân, chỉ tính bài `REVIEW` đang `PUBLIC`. Chưa có đánh giá thì `{ "average": null, "count": 0 }`.
+- `is_demo` là `true` với quán demo do DB18 nạp; frontend hiện nhãn "Dữ liệu mẫu".
+- `owner` chỉ có `id` (frontend so với tài khoản đang đăng nhập để hiện nút quản lý). Không trả tên hay email chủ quán, vì RLS `nguoi_dung` không cho đọc hồ sơ người khác.
+
+**Đối tượng `MenuItem`:**
+
+```json
+{ "dish": { "id": 17, "name": "Phở bò" }, "price": 65000, "updated_at": "2026-12-15T02:30:00.000Z" }
+```
+
+`price` là số VNĐ, `>= 0`, `< 10 000 000 000`, tối đa 2 chữ số thập phân (khớp `numeric(12,2)`). Sai một trong các điều kiện → `400`. Quy tắc này dùng chung cho `price_paid` (10.6).
+
+---
+
+### 10.1. `POST /api/restaurants` — Thêm quán mới (US12)
+
+- Quyền: **thành viên `ACTIVE`**. Người gọi trở thành chủ quán.
+- Quán mới có `status = ACTIVE`.
+
+#### Request body
+
+```json
+{
+  "name": "Phở Hòa Pasteur",
+  "address": "260C Pasteur, Phường Võ Thị Sáu, Quận 3, TP.HCM",
+  "location": { "lat": 10.7868, "lng": 106.6915 },
+  "opening_hours": "06:00–22:00",
+  "description": "Phở bò truyền thống",
+  "confirm_not_duplicate": false
+}
+```
+
+| Trường | Bắt buộc | Quy tắc | Cột DB |
+|---|---|---|---|
+| `name` | Có | 2–150 ký tự sau trim | `quan_an.ten_quan` |
+| `address` | Có | 5–300 ký tự sau trim | `quan_an.dia_chi` |
+| `location.lat` | Có | Số trong [-90, 90] | `quan_an.vi_do` |
+| `location.lng` | Có | Số trong [-180, 180] | `quan_an.kinh_do` |
+| `opening_hours` | Không | Chuỗi 1–100 ký tự hoặc `null` (văn bản tự do) | `quan_an.gio_mo_cua` (**DB18 thêm**) |
+| `description` | Không | 1–1000 ký tự hoặc `null` | `quan_an.mo_ta` (**DB18 thêm**) |
+| `confirm_not_duplicate` | Không | Boolean, mặc định `false` | — |
+
+#### Response `201 Created`
+
+`{ "data": <Restaurant> }` với `rating = { "average": null, "count": 0 }`.
+
+#### Response `409 RESTAURANT_DUPLICATE_SUSPECTED`
+
+```json
+{
+  "error": {
+    "code": "RESTAURANT_DUPLICATE_SUSPECTED",
+    "message": "Có thể quán này đã có trên hệ thống",
+    "candidates": [
+      { "id": 12, "name": "Phở Hòa", "address": "260C Pasteur, Quận 3", "distance_m": 18 }
+    ]
+  }
+}
+```
+
+Frontend hiện danh sách để người dùng chọn "Đây là quán này" (chuyển sang trang quán) hoặc "Vẫn thêm mới" (gửi lại cùng body với `confirm_not_duplicate: true`). Khi đã xác nhận, backend tạo quán dù có nghi trùng.
+
+#### Lỗi
+
+`400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `409 PROFILE_NOT_FOUND`, `409 RESTAURANT_DUPLICATE_SUSPECTED`, `409 RESTAURANT_ALREADY_EXISTS`, `500 INTERNAL_ERROR`.
+
+Thứ tự: trùng hệt (index DB) luôn trả `RESTAURANT_ALREADY_EXISTS`, kể cả khi đã gửi `confirm_not_duplicate: true`. Chỉ nghi trùng (S4-D2) mới được xác nhận để vượt qua.
+
+---
+
+### 10.2. `PUT /api/restaurants/:id` — Chủ quán sửa thông tin quán (US13)
+
+- Quyền: **chủ quán**. Chỉ sửa được quán `ACTIVE`. Quán `HIDDEN` trả `409 RESTAURANT_NOT_EDITABLE`; quán `DELETED` trả `404` (nguyên tắc ở 10.0).
+- Body giống 10.1, phải gửi đủ `name`, `address`, `location` (thay thế toàn bộ). Trường tùy chọn không gửi thì đặt `null`.
+- Nếu `location` hoặc `name` thay đổi thì kiểm tra nghi trùng như 10.1, bỏ qua chính quán này.
+
+Response `200`: `{ "data": <Restaurant> }`.
+Lỗi: `400`, `401`, `403 FORBIDDEN`, `403 NOT_RESTAURANT_OWNER`, `404 NOT_FOUND`, `409 PROFILE_NOT_FOUND`, `409 RESTAURANT_DUPLICATE_SUSPECTED`, `409 RESTAURANT_ALREADY_EXISTS`, `409 RESTAURANT_NOT_EDITABLE`, `500`.
+
+### 10.3. `DELETE /api/restaurants/:id` — Chủ quán xóa quán
+
+- Quyền: **chủ quán**. Xóa mềm: `status = DELETED`. Thực đơn và bài đánh giá giữ nguyên trong DB nhưng không hiển thị công khai.
+- Quán `HIDDEN` → `409 RESTAURANT_NOT_EDITABLE`. Quán đã `DELETED` (ví dụ xóa ở tab khác) → `404`.
+- Response `204 No Content`. Lỗi: `400`, `401`, `403`, `403 NOT_RESTAURANT_OWNER`, `404`, `409 PROFILE_NOT_FOUND`, `409 RESTAURANT_NOT_EDITABLE`, `500`.
+
+---
+
+### 10.4. Thực đơn và giá (US13)
+
+| Endpoint | Request | Thành công | Lỗi |
+|---|---|---|---|
+| `PUT /api/restaurants/:id/menu/:dishId` | Chủ quán. Body `{ "price": 65000 }` | `200`, `{ "data": <MenuItem> }`. Món chưa có trong thực đơn thì thêm, có rồi thì cập nhật giá và `updated_at` | `400` (giá sai, `dishId` không phải món `ACTIVE`), `401`, `403`, `403 NOT_RESTAURANT_OWNER`, `404` (quán `DELETED` hoặc không tồn tại), `409 RESTAURANT_NOT_EDITABLE` (quán `HIDDEN`), `409 PROFILE_NOT_FOUND`, `500` |
+| `DELETE /api/restaurants/:id/menu/:dishId` | Chủ quán | `204` | `400`, `401`, `403`, `403 NOT_RESTAURANT_OWNER`, `404` (quán `DELETED`, không tồn tại, hoặc món không có trong thực đơn), `409 RESTAURANT_NOT_EDITABLE` (quán `HIDDEN`), `409 PROFILE_NOT_FOUND`, `500` |
+
+- Chủ quán chọn món bằng API tìm món có sẵn (`GET /api/dishes?search=`), không gõ tên tự do (S4-D1).
+- Thực đơn đọc qua chi tiết quán `GET /api/restaurants/:id` (mục 10.10, Châu).
+
+### 10.5. `GET /api/me/restaurants` — Quán của tôi
+
+- Quyền: **thành viên**. Trả các quán người gọi sở hữu, trạng thái `ACTIVE` và `HIDDEN` (không trả `DELETED`), mới nhất trước, có phân trang.
+- Response `200`: `{ "data": [<Restaurant>], "meta": {...} }`. Dùng cho FE20 để hiện nút quản lý thực đơn.
+
+---
+
+### 10.6. Bài đánh giá quán (US15) — mở rộng `POST /api/posts`
+
+Thêm trường `type`. Không gửi `type` thì coi là `RECIPE` và giữ nguyên hành vi mục 2.2 (không phá client cũ).
+
+#### Request body khi `type = "REVIEW"`
+
+```json
+{
+  "type": "REVIEW",
+  "restaurant_id": 12,
+  "dish_id": 17,
+  "price_paid": 65000,
+  "rating": 5,
+  "title": "Phở Hòa vẫn ngon như xưa",
+  "content": "Nước dùng ngọt thanh, thịt mềm. Phục vụ nhanh."
+}
+```
+
+| Trường | Bắt buộc | Quy tắc | Cột DB |
+|---|---|---|---|
+| `restaurant_id` | Có | Quán tồn tại và `ACTIVE` | `bai_dang.ma_quan` |
+| `rating` | Có | Số nguyên 1–5 | `bai_dang.so_sao` (**DB18 thêm**) |
+| `title` | Có | 3–150 ký tự sau trim | `bai_dang.tieu_de` |
+| `content` | Có | 1–2000 ký tự sau trim | `bai_dang.noi_dung` |
+| `dish_id` | Không | Món `ACTIVE` trong danh mục (không bắt buộc có trong thực đơn quán) | `bai_dang.ma_mon_da_dung` |
+| `price_paid` | Không | `null` hoặc số theo quy tắc giá ở `MenuItem` (10.0) | `bai_dang.gia_da_tra` |
+| `ingredients`, `steps` | Không được gửi | Gửi kèm với `REVIEW` trả `400` | — |
+
+Backend ghi `loai_bai = 'REVIEW'`, `trang_thai = 'PUBLIC'`. Mỗi người được viết nhiều bài đánh giá cho cùng một quán (mỗi lần ghé là một bài).
+
+#### Response `201`
+
+```json
+{
+  "data": {
+    "id": 88,
+    "type": "REVIEW",
+    "title": "Phở Hòa vẫn ngon như xưa",
+    "content": "Nước dùng ngọt thanh, thịt mềm. Phục vụ nhanh.",
+    "rating": 5,
+    "price_paid": 65000,
+    "restaurant": { "id": 12, "name": "Phở Hòa Pasteur" },
+    "dish": { "id": 17, "name": "Phở bò" },
+    "author": { "id": "4444...", "display_name": "Minh" },
+    "created_at": "2026-12-16T05:00:00.000Z",
+    "edited_at": null
+  }
+}
+```
+
+**Ảnh hưởng tới route cũ:**
+- `GET /api/posts` nhận thêm query `type` = `RECIPE` | `REVIEW`, mặc định `RECIPE` (giữ hành vi cũ). Tab "Quán ăn" ở Cộng đồng gọi `type=REVIEW`.
+- `GET /api/posts/:id` trả được cả bài `REVIEW` (mục 2.4 cũ trả `404` cho `REVIEW`, nay bỏ giới hạn này). Mọi bài trả thêm `type` và `edited_at`.
+- Cảm xúc, bình luận, chia sẻ, báo cáo (mục 8) áp dụng cho bài `REVIEW` như bài `RECIPE`.
+- Bài `REVIEW` của quán không còn `ACTIVE` không xuất hiện ở bảng tin, chi tiết bài và danh sách đánh giá.
+- **Cách triển khai đọc:** RPC `get_public_posts` / `get_public_post` hiện chỉ lấy RECIPE và đang được frontend, QA dùng. **Không sửa hai RPC này.** Thêm RPC mới (`SECURITY DEFINER`, chỉ trả `display_name`, không trả email): `get_public_reviews(p_restaurant_id, p_limit, p_offset)`, `get_public_review(p_post_id)`. `GET /api/posts?type=RECIPE` (mặc định) giữ đường cũ; `type=REVIEW` dùng RPC mới. `type=ALL` **không làm** trong Sprint 4 (bỏ khỏi contract).
+
+### 10.7. `GET /api/restaurants/:id/reviews` — Đánh giá của quán (US11)
+
+- Quyền: công khai. Quán phải `ACTIVE`, không thì `404`.
+- Chỉ trả bài `REVIEW` đang `PUBLIC`, mới nhất trước, phân trang mục 1.3.
+
+```json
+{
+  "data": [
+    {
+      "id": 88, "title": "Phở Hòa vẫn ngon như xưa", "content": "Nước dùng ngọt thanh...",
+      "rating": 5, "price_paid": 65000, "dish": { "id": 17, "name": "Phở bò" },
+      "author": { "id": "4444...", "display_name": "Minh" },
+      "like_count": 3, "comment_count": 1,
+      "created_at": "2026-12-16T05:00:00.000Z", "edited_at": null
+    }
+  ],
+  "meta": { "page": 1, "limit": 20, "total": 18 },
+  "summary": { "average": 4.3, "count": 18, "distribution": { "1": 0, "2": 1, "3": 2, "4": 6, "5": 9 } }
+}
+```
+
+Lỗi: `400`, `404`, `500`.
+
+---
+
+### 10.8. Sửa và xóa bài của mình (US14, QĐ 3.2, 3.3)
+
+| Endpoint | Request | Thành công | Lỗi |
+|---|---|---|---|
+| `PUT /api/posts/:id` | Tác giả. Body giống lúc tạo theo `type` của bài (RECIPE: mục 2.2; REVIEW: mục 10.6). Không đổi được `type`. RECIPE **không đổi được `dish_id`** (khác món cũ → `400`, trường `dish_id`), vì trigger `guard_write` cấm đổi `cong_thuc.ma_mon` | `200`, cấu trúc như `GET /api/posts/:id`, `edited_at` là thời điểm sửa | `400`, `401`, `403`, `403 NOT_POST_OWNER`, `404` (không tồn tại hoặc `DELETED`), `409 POST_NOT_EDITABLE` (`HIDDEN`), `409 PROFILE_NOT_FOUND`, `500` |
+| `DELETE /api/posts/:id` | Tác giả. Chỉ bài `PUBLIC` | `204`. Xóa mềm `trang_thai = DELETED` | `400`, `401`, `403`, `403 NOT_POST_OWNER`, `404` (không tồn tại hoặc đã `DELETED`), `409 POST_NOT_EDITABLE` (`HIDDEN`), `409 PROFILE_NOT_FOUND`, `500` |
+
+- Sửa bài RECIPE thay thế toàn bộ nguyên liệu và bước nấu trong **một transaction**; lỗi giữa chừng thì giữ nguyên nội dung cũ (QĐ 3.2). Vẫn bắt buộc ít nhất một `PRIMARY` (mục 8.4).
+- Sửa không làm thay đổi số cảm xúc, bình luận, chia sẻ. Backend ghi `bai_dang.sua_luc`.
+- Bài `DELETED`: không còn trên bảng tin; `GET /api/posts/:id` trả `404`; cảm xúc, bình luận, báo cáo trả `404` (QĐ 3.3).
+- **Bài đã xóa coi như không tồn tại:** mọi thao tác trên bài `DELETED` trả `404 NOT_FOUND`, kể cả khi tác giả sửa bài ở một tab trong lúc tab khác đã xóa bài đó. Chỉ bài `HIDDEN` mới trả `409 POST_NOT_EDITABLE`, vì bài vẫn còn và tác giả cần biết lý do không sửa được.
+- Admin không dùng route này; admin ẩn bài qua mục 8.3.
+
+### 10.9. Bản nháp (US14)
+
+Nháp là `bai_dang` có `trang_thai = 'DRAFT'`, dữ liệu đang soạn lưu ở `ban_nhap_cong_thuc.du_lieu` (JSONB). Chỉ tác giả xem được.
+
+**Sprint 4 chỉ hỗ trợ nháp bài công thức (`RECIPE`)**, khớp US14 và trigger `guard_community_payload` hiện có. Bài đánh giá không có nháp.
+
+| Endpoint | Request | Thành công |
+|---|---|---|
+| `POST /api/drafts` | Thành viên. Body `{ "data": { ... } }`. `data` là một phần body RECIPE của `POST /api/posts`, được phép thiếu trường. Gửi `type` khác `RECIPE` → `400` | `201`, `{ "data": <Draft> }` |
+| `GET /api/me/drafts` | Thành viên. Phân trang | `200`, danh sách `<Draft>` của mình, sửa gần nhất trước |
+| `GET /api/drafts/:id` | Tác giả | `200`, `{ "data": <Draft> }` |
+| `PUT /api/drafts/:id` | Tác giả. Body `{ "data": { ... } }` (thay thế toàn bộ `data`) | `200`, `{ "data": <Draft> }` |
+| `DELETE /api/drafts/:id` | Tác giả | `204`. Xóa mềm: `trang_thai = DELETED` (trigger `guard_write` và RLS cấm xóa cứng `bai_dang`). Nháp đã xóa không còn trong danh sách |
+| `POST /api/drafts/:id/publish` | Tác giả. Không body | `201`, cấu trúc như `POST /api/posts`. Validate đầy đủ như lúc đăng; thiếu trường thì `400` và nháp giữ nguyên |
+
+```json
+{
+  "id": 95,
+  "type": "RECIPE",
+  "data": { "dish_id": 17, "title": "Phở bò", "ingredients": [], "steps": [] },
+  "updated_at": "2026-12-16T05:00:00.000Z"
+}
+```
+
+- Giới hạn kích thước là giới hạn chung của body (100 KB), vượt → `413 PAYLOAD_TOO_LARGE`. Backend chỉ kiểm tra `data` là object và kiểu của các trường có gửi; không bắt đủ trường.
+- **Nháp của người khác trả `404`, không phải `403`** (RLS ẩn nháp người khác, backend không phân biệt được và cũng không nên tiết lộ nháp tồn tại).
+- Lỗi chung: `400`, `401`, `403` (tài khoản `LOCKED`), `404` (không tồn tại, của người khác, không phải nháp, đã xóa hoặc đã đăng), `409 PROFILE_NOT_FOUND`, `413`, `500`.
+- Nháp không xuất hiện ở bất kỳ API công khai nào và không nhận cảm xúc, bình luận, báo cáo. `POST /api/reports` với đích là nháp → `404` (cần bổ sung kiểm tra trong `createReport`, hiện chỉ loại `DELETED`).
+
+---
+
+### 10.10. Phần của Châu (BE22, BE25, KAN-297) — chờ điền
+
+Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
+
+- `GET /api/restaurants` — quán `ACTIVE` theo `dish_id`, khoảng cách (`lat`, `lng`, `radius_m`), khoảng giá (`price_min`, `price_max`), phân trang; mỗi phần tử thêm `distance_m` (khi có tọa độ) và `price` của món đang lọc.
+- `GET /api/restaurants/:id` — `Restaurant` + `menu: [<MenuItem>]`.
+- Tìm kiếm bài đăng (mở rộng `GET /api/posts` với `q`, hay route riêng): Châu chọn, ghi rõ ở đây.
+- Lọc món theo loại món, khẩu vị, thời gian chế biến (bổ sung mục 7.4).
+
+### 10.11. Phần của Bảo (FS01–FS03) — chờ điền
+
+- Lưu món yêu thích: `GET /api/me/favorites`, `PUT`/`DELETE /api/me/favorites/:dishId`.
+- Sở thích ăn uống: `GET`/`PUT /api/me/preferences`.
+- Upload ảnh/video (P1).
+
+---
+
+### 10.12. Ánh xạ JSON ↔ Database và yêu cầu cho DB18
+
+| JSON | Cột DB | Ghi chú |
+|---|---|---|
+| `Restaurant.id` | `quan_an.ma_quan` | |
+| `name`, `address` | `quan_an.ten_quan`, `dia_chi` | |
+| `location.lat`, `location.lng` | `quan_an.vi_do`, `kinh_do` | |
+| `status` | `quan_an.trang_thai` | Đã có CHECK `ACTIVE/HIDDEN/DELETED` |
+| `owner.id` | `quan_an.ma_chu_so_huu` | |
+| `opening_hours`, `description`, `is_demo` | `quan_an.gio_mo_cua`, `mo_ta`, `la_du_lieu_mau` | **DB18 thêm**, đều nullable trừ `la_du_lieu_mau` (mặc định `false`) |
+| `MenuItem.price`, `updated_at` | `thuc_don.gia_ban`, `cap_nhat_luc` | Khóa `(ma_quan, ma_mon)` |
+| `post.type` | `bai_dang.loai_bai` | `RECIPE`/`REVIEW` |
+| `rating` | `bai_dang.so_sao` | **DB18 thêm** `smallint`, CHECK 1–5; bắt buộc khi `loai_bai = 'REVIEW'` và `trang_thai = 'PUBLIC'` |
+| `restaurant_id`, `dish_id` (review), `price_paid` | `bai_dang.ma_quan`, `ma_mon_da_dung`, `gia_da_tra` | Cột đã có |
+| `edited_at` | `bai_dang.sua_luc` | |
+| Draft `data`, `updated_at` | `ban_nhap_cong_thuc.du_lieu`, `sua_luc` | |
+
+**Yêu cầu gửi Bảo cho DB18:**
+1. Thêm các cột đánh dấu **DB18 thêm** ở bảng trên.
+2. ~~Ràng buộc `thuc_don`~~: đã có sẵn trong baseline, không cần làm.
+3. Hàm kiểm tra nghi trùng (S4-D2): mở rộng từ `nearby_restaurants(latitude, longitude, radius_metres)` đã có (dòng 1312 baseline) thành `find_duplicate_restaurants(lat, lng, name, exclude_id)` trả thêm `similarity` và loại trừ chính quán đang sửa. **Giữ nguyên** index `quan_an_exact_unique` (chặn trùng hệt → `RESTAURANT_ALREADY_EXISTS`).
+4. RLS: mọi người đọc quán `ACTIVE`; chỉ `ma_chu_so_huu` sửa quán và `thuc_don` của quán mình; chủ quán đọc được quán `HIDDEN` của mình.
+5. Cách tính `rating` (view hoặc RPC), chỉ tính `REVIEW` + `PUBLIC`.
+6. Nới ràng buộc `tieu_de`/`noi_dung` của `bai_dang` cho `trang_thai = 'DRAFT'` (mục 10.13). Chỉ cần cho RECIPE; `guard_community_payload` giữ nguyên. **Thêm:** nới `bai_dang_target` để bài RECIPE không có `ma_ct` được ở trạng thái `DRAFT` **hoặc `DELETED`** (hiện chỉ cho `DRAFT`, nên xóa mềm nháp chưa có công thức bị lỗi `23514`; Codex đã kiểm chứng bằng PGlite).
+7. Duyệt và đánh số các RPC Linh viết trong file `PENDING_*.sql`: `get_public_reviews`, `get_public_review`, tạo bài REVIEW, sửa bài RECIPE, tạo/đăng/xóa nháp. Đã có sẵn và **không cần làm**: PK/FK `thuc_don`, trigger `cap_nhat_luc`, RLS chủ quán (đọc quán `HIDDEN` của mình, quản lý quán và thực đơn).
+
+### 10.13. Các câu hỏi đã chốt (15/12, Bảo)
+
+| # | Câu hỏi | Kết luận |
+|---|---|---|
+| 1 | Nháp thiếu tiêu đề/nội dung vi phạm ràng buộc `bai_dang` | Bảo nới ràng buộc `tieu_de`/`noi_dung` cho `trang_thai = 'DRAFT'` trên Supabase (gộp vào migration DB18). Backend **không** ghi tiêu đề giả. Khi `publish` vẫn validate đầy đủ như mục 2.2/10.6. |
+| 2 | Có thêm đích báo cáo `RESTAURANT` không | **Không** trong Sprint 4. Cần ẩn quán thì Bảo chạy SQL đặt `trang_thai = 'HIDDEN'`. Ghi vào "vấn đề còn tồn tại" của báo cáo cuối. |
+| 3 | Ngưỡng nghi trùng | Xem S4-D2 (đã cập nhật theo kết quả thử của Bảo). |
+
+**Quyết định sau khi đối chiếu schema thật (15/12 chiều, Phase 0 của Codex):** chọn hướng giữ ràng buộc DB có sẵn, sửa contract cho khớp.
+
+| # | Phát hiện | Quyết định |
+|---|---|---|
+| 4 | Index `quan_an_exact_unique` chặn trùng hệt tên + tọa độ | Giữ index. Thêm `409 RESTAURANT_ALREADY_EXISTS`, không vượt qua được bằng `confirm_not_duplicate`. |
+| 5 | `guard_write` cấm tác giả chuyển bài `HIDDEN` → `DELETED` | `HIDDEN` bị đóng băng: không sửa, không xóa (409). Áp cùng cho quán. |
+| 6 | `guard_write` cấm đổi `cong_thuc.ma_mon` | Sửa RECIPE không đổi được món. |
+| 7 | `guard_community_payload` chỉ nhận nháp RECIPE | Sprint 4 chỉ có nháp RECIPE. |
+| 8 | Trigger + RLS cấm xóa cứng `bai_dang`, ẩn nháp người khác | Xóa nháp là xóa mềm; nháp người khác trả 404. Cần Bảo nới thêm `bai_dang_target` cho RECIPE `DELETED` không có `ma_ct` (10.12 mục 6). |
+| 9 | `get_public_posts`/`get_public_post` chỉ lấy RECIPE, đang dùng chung | Không sửa; thêm RPC riêng cho REVIEW. Bỏ `type=ALL`. |
+| 10 | RLS `nguoi_dung` không cho đọc hồ sơ người khác | `Restaurant.owner` chỉ trả `id`. Tên tác giả bài đánh giá lấy qua RPC `SECURITY DEFINER` như bài RECIPE. |
+| 11 | Body giới hạn 100 KB, errorHandler chưa xử lý | Dùng giới hạn chung; thêm `413 PAYLOAD_TOO_LARGE`. |
+| 12 | `gia_da_tra`, `gia_ban` là `numeric(12,2)` | `>= 0`, `< 10^10`, tối đa 2 chữ số thập phân. |
+
+### Lịch sử thay đổi Sprint 4
+
+| Ngày | Người đổi | Nội dung |
+|---|---|---|
+| 15/12/2026 | Linh (TV2) | Sửa theo đối chiếu schema (10.13 mục 4–12): thêm `RESTAURANT_ALREADY_EXISTS`, `PAYLOAD_TOO_LARGE`; `HIDDEN` không sửa/xóa; RECIPE không đổi món; nháp chỉ RECIPE, xóa mềm, nháp người khác 404; REVIEW đọc qua RPC mới, bỏ `type=ALL`; `owner` chỉ còn `id`; quy tắc giá; kiểm tra hồ sơ ở route ghi. |
+| 15/12/2026 | Linh (TV2) | Chốt 10.13 theo trả lời của Bảo: nới ràng buộc nháp ở DB; không thêm báo cáo quán; S4-D2 đổi sang 100 m, tương đồng ≥ 0,5 hoặc tên chứa nhau (theo kết quả thử 6 cặp). |
+| 15/12/2026 | Linh (TV2) | Sửa theo review của Bảo: thống nhất mã lỗi khi sửa bài đã xóa (`404`, chỉ `HIDDEN` trả `409 POST_NOT_EDITABLE`); bổ sung trường hợp đổi tên quán vào điều kiện nghi trùng ở 10.0. Áp cùng nguyên tắc `DELETED` → `404`, `HIDDEN` → `409` cho quán (thêm `RESTAURANT_NOT_EDITABLE`); ghi rõ tác giả/chủ quán được xóa đối tượng đang `HIDDEN`. |
+| 14/12/2026 | Linh (TV2) | Bản nháp BE20: quán, thực đơn, bài đánh giá có chấm sao, sửa/xóa bài, bản nháp; quyết định S4-D1–D5; yêu cầu DB18. |
