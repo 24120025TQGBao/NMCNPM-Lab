@@ -1284,7 +1284,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 3. Hàm kiểm tra nghi trùng (S4-D2): mở rộng từ `nearby_restaurants(latitude, longitude, radius_metres)` đã có (dòng 1312 baseline) thành `find_duplicate_restaurants(lat, lng, name, exclude_id)` trả thêm `similarity` và loại trừ chính quán đang sửa. **Giữ nguyên** index `quan_an_exact_unique` (chặn trùng hệt → `RESTAURANT_ALREADY_EXISTS`).
 4. RLS: mọi người đọc quán `ACTIVE`; chỉ `ma_chu_so_huu` sửa quán và `thuc_don` của quán mình; chủ quán đọc được quán `HIDDEN` của mình.
 5. Cách tính `rating` (view hoặc RPC), chỉ tính `REVIEW` + `PUBLIC`.
-6. Nới ràng buộc `tieu_de`/`noi_dung` của `bai_dang` cho `trang_thai = 'DRAFT'` (mục 10.13). Chỉ cần cho RECIPE; `guard_community_payload` giữ nguyên. **Thêm:** nới `bai_dang_target` để bài RECIPE không có `ma_ct` được ở trạng thái `DRAFT` **hoặc `DELETED`** (hiện chỉ cho `DRAFT`, nên xóa mềm nháp chưa có công thức bị lỗi `23514`; Codex đã kiểm chứng bằng PGlite).
+6. Nới ràng buộc `tieu_de`/`noi_dung` của `bai_dang` cho `trang_thai = 'DRAFT'` (mục 10.13). Chỉ cần cho RECIPE; `guard_community_payload` giữ nguyên. **Thêm:** nới `bai_dang_target` để bài RECIPE không có `ma_ct` được ở trạng thái `DRAFT` **hoặc `DELETED`** (hiện chỉ cho `DRAFT`, nên xóa mềm nháp chưa có công thức bị lỗi `23514`, đã kiểm chứng bằng PGlite).
 7. Duyệt và đánh số các RPC Linh viết trong file `PENDING_*.sql`: `get_public_reviews`, `get_public_review`, tạo bài REVIEW, sửa bài RECIPE, tạo/đăng/xóa nháp. Đã có sẵn và **không cần làm**: PK/FK `thuc_don`, trigger `cap_nhat_luc`, RLS chủ quán (đọc quán `HIDDEN` của mình, quản lý quán và thực đơn).
 
 ### 10.13. Các câu hỏi đã chốt (15/12, Bảo)
@@ -1295,7 +1295,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 | 2 | Có thêm đích báo cáo `RESTAURANT` không | **Không** trong Sprint 4. Cần ẩn quán thì Bảo chạy SQL đặt `trang_thai = 'HIDDEN'`. Ghi vào "vấn đề còn tồn tại" của báo cáo cuối. |
 | 3 | Ngưỡng nghi trùng | Xem S4-D2 (đã cập nhật theo kết quả thử của Bảo). |
 
-**Quyết định sau khi đối chiếu schema thật (15/12 chiều, Phase 0 của Codex):** chọn hướng giữ ràng buộc DB có sẵn, sửa contract cho khớp.
+**Quyết định sau khi đối chiếu schema thật (15/12 chiều, Phase 0):** chọn hướng giữ ràng buộc DB có sẵn, sửa contract cho khớp.
 
 | # | Phát hiện | Quyết định |
 |---|---|---|
