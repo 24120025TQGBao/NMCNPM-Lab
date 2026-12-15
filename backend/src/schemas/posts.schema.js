@@ -169,6 +169,40 @@ export const createPostSchema = z
     });
   });
 
+const reviewBodySchema = z.object({
+  restaurant_id: positiveInt('Mã quán').safe(),
+  dish_id: positiveInt('Mã món ăn').safe().optional(),
+  rating: z.number({
+    required_error: 'Cần chấm sao cho quán',
+    invalid_type_error: 'Số sao phải là số nguyên từ 1 đến 5'
+  }).refine(value => Number.isInteger(value) && value >= 1 && value <= 5,
+    'Số sao phải là số nguyên từ 1 đến 5'),
+  title: textField('Tiêu đề bài viết', { min: 3, max: 150 }),
+  content: textField('Nội dung bài viết', { max: 2000 }),
+  price_paid: z.number({ invalid_type_error: 'Giá đã trả phải là số' })
+    .refine(value => value >= 0 && value < 1e10 && Number(value.toFixed(2)) === value,
+      'Giá đã trả phải từ 0 đến dưới 10 tỷ đồng, tối đa 2 chữ số thập phân')
+    .nullish(),
+  ingredients: z.never({ invalid_type_error: 'Bài đánh giá không có nguyên liệu' }).optional(),
+  steps: z.never({ invalid_type_error: 'Bài đánh giá không có bước nấu' }).optional()
+});
+
+// Chọn schema theo loại đang lưu, kể cả khi client không gửi type.
+export function parsePostUpdate(body, currentType) {
+  z.object({
+    type: z.literal(currentType, { errorMap: () => ({ message: 'Không được đổi loại bài viết' }) }).optional()
+  }, { required_error: 'Cần gửi nội dung bài viết', invalid_type_error: 'Nội dung yêu cầu không hợp lệ' }).parse(body);
+  const schema = currentType === 'REVIEW' ? reviewBodySchema : createPostSchema;
+  return schema.parse(body, {
+    errorMap(issue, context) {
+      if (issue.code === 'invalid_type' && issue.received === 'undefined') {
+        return { message: 'Thiếu trường bắt buộc' };
+      }
+      return { message: context.defaultError };
+    }
+  });
+}
+
 // Schema thêm hoặc bỏ Like.
 export const setReactionSchema = z.object({
   value: z.enum(['like', 'dislike']).nullable()
