@@ -10,6 +10,7 @@ import { vi } from '../../i18n/vi'
 import { mapAuthError } from './authErrors'
 import { validateAuth } from './validation'
 import { useAuth } from './useAuth'
+import hero from '../../assets/v7/hero.jpg'
 
 export function AuthForm({ mode }) {
   const isRegister = mode === 'register'
@@ -70,7 +71,14 @@ export function AuthForm({ mode }) {
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2 lg:gap-14">
+      <section className="citrus-scene relative overflow-hidden rounded-card border border-border p-8 lg:min-h-[550px] lg:p-12" aria-label="Giới thiệu Hôm nay ăn gì">
+        <p className="home-eyebrow">Bếp nhỏ, niềm vui lớn</p>
+        <h1 className="mt-5 max-w-md font-serif text-4xl leading-tight text-jungle-green lg:text-5xl">Mỗi ngày là một món ngon mới.</h1>
+        <p className="mt-5 max-w-sm leading-7 text-ink-muted">Lưu món yêu thích, thiết lập khẩu vị và chia sẻ công thức cùng những người yêu bếp.</p>
+        <img src={hero} alt="Mâm cơm Việt Nam" className="mt-7 hidden size-48 rounded-full object-cover shadow-lg lg:block" />
+      </section>
+      <div className="w-full max-w-md justify-self-center">
       <PageHeader title={isRegister ? vi.auth.registerTitle : vi.auth.loginTitle} />
       {!configured && <Alert tone="warning" className="mb-4">{vi.auth.notConfigured}</Alert>}
       {status === 'blocked' && <Alert tone="error" className="mb-4">{vi.auth.blocked}</Alert>}
@@ -96,6 +104,7 @@ export function AuthForm({ mode }) {
           {isRegister ? vi.auth.toLogin : vi.auth.toRegister}
         </Link>
       </p>
+      </div>
     </div>
   )
 }

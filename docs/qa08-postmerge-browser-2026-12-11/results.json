@@ -1,0 +1,399 @@
+{
+  "checkedAt": "2026-12-11T07:20:54.777Z",
+  "sourceSha": "37fed99c388170f234ad665c661b0122122843cd",
+  "scope": "Working branch product; real local Auth/PostgREST/PostgreSQL/API, mock false; synthetic data only; explicit local logout transport fault injection; no hosted access",
+  "selectedCase": null,
+  "apiResults": [
+    {
+      "id": "D5-canonical-name-GET-and-PUT",
+      "status": "PASS",
+      "getStatus": 200,
+      "putStatus": 200,
+      "canonicalName": "Tôm QA08 D5",
+      "ingredientId": 1
+    },
+    {
+      "id": "admin-API-guest-401-member-403",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-API-real-admin-200",
+      "status": "PASS"
+    }
+  ],
+  "results": [
+    {
+      "id": "guest-protected-route-guards",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "member-admin-route-denied",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "admin-route-real-report-API",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "profile-notes-save-reload",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "D5-profile-restriction-name-after-reload",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {
+        "apiGetHasCanonicalName": true,
+        "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+        "apiPutHasCanonicalName": true,
+        "putSentNoName": true,
+        "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+        "expectedName": "Tôm QA08 D5",
+        "fallbackVisible": false
+      }
+    },
+    {
+      "id": "post-dislike-save-reload",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {
+        "savedReaction": "dislike",
+        "authenticatedApiMyReaction": "dislike",
+        "uiGetSentBearer": true,
+        "uiApiMyReaction": "dislike",
+        "uiDislikePressed": "true",
+        "uiDislikeCount": 1,
+        "verifiedSequence": [
+          "dislike",
+          "like",
+          null
+        ]
+      }
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {
+        "faultInjection": "Aborted only the local Auth logout transport",
+        "feedbackVisible": true,
+        "stayedOnPost": true
+      }
+    },
+    {
+      "id": "guest-protected-route-guards",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "member-admin-route-denied",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "admin-route-real-report-API",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "profile-notes-save-reload",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "D5-profile-restriction-name-after-reload",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "observations": {
+        "apiGetHasCanonicalName": true,
+        "initialUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+        "apiPutHasCanonicalName": true,
+        "putSentNoName": true,
+        "reloadedUiText": "Tôm QA08 D5\nDị ứng\nKiêng\n×",
+        "expectedName": "Tôm QA08 D5",
+        "fallbackVisible": false
+      }
+    },
+    {
+      "id": "post-dislike-save-reload",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "observations": {
+        "savedReaction": "dislike",
+        "authenticatedApiMyReaction": "dislike",
+        "uiGetSentBearer": true,
+        "uiApiMyReaction": "dislike",
+        "uiDislikePressed": "true",
+        "uiDislikeCount": 1,
+        "verifiedSequence": [
+          "dislike",
+          "like",
+          null
+        ]
+      }
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "observations": {
+        "faultInjection": "Aborted only the local Auth logout transport",
+        "feedbackVisible": true,
+        "stayedOnPost": true
+      }
+    },
+    {
+      "id": "guest-protected-route-guards",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "member-admin-route-denied",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "admin-route-real-report-API",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "profile-notes-save-reload",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "D5-profile-restriction-name-after-reload",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {
+        "apiGetHasCanonicalName": true,
+        "initialUiText": "Tôm QA08 D5\n×",
+        "apiPutHasCanonicalName": true,
+        "putSentNoName": true,
+        "reloadedUiText": "Tôm QA08 D5\n×",
+        "expectedName": "Tôm QA08 D5",
+        "fallbackVisible": false
+      }
+    },
+    {
+      "id": "post-dislike-save-reload",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {
+        "savedReaction": "dislike",
+        "authenticatedApiMyReaction": "dislike",
+        "uiGetSentBearer": true,
+        "uiApiMyReaction": "dislike",
+        "uiDislikePressed": "true",
+        "uiDislikeCount": 1,
+        "verifiedSequence": [
+          "dislike",
+          "like",
+          null
+        ]
+      }
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "observations": {
+        "faultInjection": "Aborted only the local Auth logout transport",
+        "feedbackVisible": true,
+        "stayedOnPost": true
+      }
+    },
+    {
+      "id": "guest-protected-route-guards",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "member-admin-route-denied",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "admin-route-real-report-API",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "profile-notes-save-reload",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {}
+    },
+    {
+      "id": "D5-profile-restriction-name-after-reload",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {
+        "apiGetHasCanonicalName": true,
+        "initialUiText": "Tôm QA08 D5\n×",
+        "apiPutHasCanonicalName": true,
+        "putSentNoName": true,
+        "reloadedUiText": "Tôm QA08 D5\n×",
+        "expectedName": "Tôm QA08 D5",
+        "fallbackVisible": false
+      }
+    },
+    {
+      "id": "post-dislike-save-reload",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {
+        "savedReaction": "dislike",
+        "authenticatedApiMyReaction": "dislike",
+        "uiGetSentBearer": true,
+        "uiApiMyReaction": "dislike",
+        "uiDislikePressed": "true",
+        "uiDislikeCount": 1,
+        "verifiedSequence": [
+          "dislike",
+          "like",
+          null
+        ]
+      }
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {
+        "faultInjection": "Aborted only the local Auth logout transport",
+        "feedbackVisible": true,
+        "stayedOnPost": true
+      }
+    },
+    {
+      "id": "post-signout-clears-reaction-without-reload",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "observations": {
+        "stayedOnPublicPost": true,
+        "refetchedAsGuest": true,
+        "previousActorSelectionCleared": true
+      }
+    }
+  ],
+  "runtimeErrors": [],
+  "networkDiagnostics": [
+    {
+      "id": "profile-notes-save-reload",
+      "engine": "chromium",
+      "width": 1440,
+      "method": "GET",
+      "pathname": "/api/me",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 1440,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "id": "profile-notes-save-reload",
+      "engine": "chromium",
+      "width": 390,
+      "method": "GET",
+      "pathname": "/api/me",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "chromium",
+      "width": 390,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 1440,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "NS_ERROR_FAILURE"
+    },
+    {
+      "id": "profile-notes-save-reload",
+      "engine": "firefox",
+      "width": 390,
+      "method": "GET",
+      "pathname": "/api/me",
+      "failure": "NS_BINDING_ABORTED"
+    },
+    {
+      "id": "logout-network-error-feedback",
+      "engine": "firefox",
+      "width": 390,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "failure": "NS_ERROR_FAILURE"
+    },
+    {
+      "id": "post-signout-clears-reaction-without-reload",
+      "engine": "firefox",
+      "width": 390,
+      "method": "POST",
+      "pathname": "/auth/v1/logout",
+      "httpStatus": 204
+    }
+  ],
+  "summary": {
+    "PASS": 29
+  }
+}
