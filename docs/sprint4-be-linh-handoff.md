@@ -26,7 +26,73 @@ Các quyết định dưới đây giữ nguyên trigger và RLS. Riêng dòng 8
 
 - Mọi route ghi cần kiểm tra hồ sơ như [getCurrentProfile](../backend/src/services/me.service.js). Tài khoản LOCKED nhận 403, thiếu hồ sơ nhận `409 PROFILE_NOT_FOUND`.
 - BE23 cần lưu ý mục 10.6 yêu cầu `type` và `edited_at` cho cả hai loại bài. RPC chi tiết RECIPE hiện chưa trả `sua_luc`. Giữ nguyên RPC theo dòng 9 và ghi nhận phần còn thiếu khi triển khai.
-- BE24 cần bổ sung kiểm tra trong [createReport](../backend/src/services/moderation.service.js) để báo cáo nháp trả 404, kể cả khi người gọi đọc được nháp qua RLS.
+- BE24 phần A đã bổ sung kiểm tra trong [createReport](../backend/src/services/moderation.service.js) để báo cáo nháp trả 404. Sửa REVIEW mới kiểm thử HTTP bằng mock, chờ DB18 thêm `bai_dang.so_sao`. Phần API nháp triển khai sau DB18.
+
+### BE24 phần A — Sửa công thức dùng chung
+
+- `bai_dang.ma_ct` là khóa ngoại, không có ràng buộc duy nhất. `create_post_with_recipe` tạo công thức mới cho mỗi bài. Hai bài cùng món có thể có `ma_ct` khác nhau.
+- Dữ liệu kiểm thử có [hai bài PUBLIC cùng tác giả](../backend/tests/qa08-comment-rpc-migration.test.js#L32) và [hai bài PUBLIC khác tác giả cùng một bài HIDDEN](../backend/tests/post-interactions-database.test.js#L171) dùng chung công thức. Chưa kiểm tra số lượng trên Supabase hosted.
+- **Phương án A** áp dụng cho `PUT /api/posts/:id`. RPC `update_post_with_recipe` khóa bài và công thức. Khi chỉ bài này tham chiếu công thức, tác giả bài đồng thời là người tạo công thức được sửa trực tiếp trong một giao dịch. Giữ nguyên `ma_ct`, nguồn và trạng thái dữ liệu. Không tạo bản sao để đưa vào gợi ý, đối sánh hay danh mục công thức.
+- Nếu có bài khác trỏ cùng `ma_ct`, kể cả `HIDDEN`, `DELETED` hoặc `DRAFT`, RPC báo `ERR_RECIPE_SHARED` trước khi ghi. API trả `409 POST_NOT_EDITABLE` với thông báo “Công thức này đang được bài viết khác sử dụng, không sửa được”. Tất cả bài vẫn trỏ tới công thức gốc. Tên, nguyên liệu và bước nấu giữ nguyên. Quy tắc này chỉ áp dụng khi sửa.
+
+### Lỗi có sẵn trong đối sánh và gợi ý — đã chuyển cho Châu
+
+Đã tái hiện trên nền `3ed901e` chỉ với migration Sprint 3. BE24 không sửa luồng này. Khi bài RECIPE duy nhất của công thức chuyển sang `HIDDEN` hoặc `DELETED`, [get_catalog_recipe](../supabase/migrations/202612100001_hosted_baseline.sql#L1101) kiểm tra `catalog_recipe_is_public` và trả `NULL`. [match_dishes_v2](../supabase/migrations/202612100005_match_recipe_priority.sql) vẫn chọn công thức ACTIVE của món ACTIVE.
+
+| Luồng đã kiểm tra qua service với PGlite | Kết quả khi bài bị ẩn hoặc xóa mềm |
+|---|---|
+| `GET /api/recipes/1` | Không tìm thấy công thức (404). |
+| `GET /api/dishes/match` chọn đậu | Vẫn chọn `recipe_id = 1`, `match_ratio = 1`. |
+| `GET /api/suggestions` lọc dị ứng gạo | Vẫn chọn `recipe_id = 1` vì công thức chỉ có đậu. |
+| Gợi ý không lọc | Không trả ID công thức. Thời gian nấu của món vẫn lấy từ công thức này (20 phút). |
+
+**Cách tái hiện** — Trong thư mục `backend/` đã cài phụ thuộc, chạy đoạn sau bằng Bash. PGlite tạo DB trong bộ nhớ. Hai truy vấn đối sánh lần lượt dùng nguyên liệu đậu và bộ lọc dị ứng gạo.
+
+```bash
+node --input-type=module <<'JS'
+import { readFileSync, readdirSync } from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
+
+const db = await PGlite.create({ extensions: { unaccent } });
+const sql = path => readFileSync('../supabase/' + path, 'utf8');
+await db.exec(sql('tests/fixture.sql').split('CREATE TABLE public.bai_dang')[0]);
+await db.exec('GRANT USAGE ON SCHEMA auth TO anon, authenticated');
+for (const f of readdirSync('../supabase/migrations').sort()) {
+  if (/^\d+_.*\.sql$/.test(f) && f <= '202612130001_categories_service_role_read.sql') {
+    await db.exec(sql('migrations/' + f));
+  }
+}
+const id = '11111111-1111-4111-8111-111111111111';
+await db.exec(`
+  INSERT INTO auth.users(id) VALUES ('${id}');
+  INSERT INTO nguoi_dung(ma_nd,ten_hien_thi) VALUES ('${id}','Minh');
+  INSERT INTO mon_an(ten_mon,mo_ta_ngan,hinh_anh) VALUES ('Đậu luộc','Món thử','image');
+  INSERT INTO cong_thuc(ma_mon,ma_nguoi_tao,ten_ct,thoi_gian_phut)
+    VALUES (1,'${id}','Đậu luộc',20);
+  INSERT INTO nguyen_lieu(ten_nl) VALUES ('Đậu');
+  INSERT INTO ct_nguyen_lieu(ma_ct,ma_nl,vai_tro_nl) VALUES (1,1,'PRIMARY');
+  INSERT INTO buoc_cong_thuc(ma_ct,stt,noi_dung) VALUES (1,1,'Luộc đậu');
+  INSERT INTO bai_dang(ma_tac_gia,loai_bai,ma_ct,tieu_de,noi_dung,trang_thai)
+    VALUES ('${id}','RECIPE',1,'Đậu luộc','Món thử','PUBLIC');
+  INSERT INTO nhom_di_ung(ma_nhom,slug,ten_nhom)
+    VALUES (990,'gao-test','Gạo'), (991,'dau-test','Đậu');
+  UPDATE nguyen_lieu_nhom_di_ung SET ma_nhom=991,chua_ro=false WHERE ma_nl=1;
+`);
+for (const status of ['PUBLIC', 'HIDDEN', 'DELETED']) {
+  await db.query('UPDATE bai_dang SET trang_thai=$1 WHERE ma_bai=1', [status]);
+  const { rows } = await db.query(`
+    SELECT get_catalog_recipe(1) IS NULL AS hidden_detail,
+      (SELECT ma_ct FROM match_dishes_v2('{1}',false,100,0,'{}')) AS matched,
+      (SELECT ma_ct FROM match_dishes_v2('{}',false,100,0,'{990}')) AS suggested
+  `);
+  console.log(status, rows[0]);
+}
+await db.close();
+JS
+```
+
+Với `PUBLIC`, `hidden_detail = false`. Với `HIDDEN` và `DELETED`, `hidden_detail = true` nhưng `matched` và `suggested` vẫn bằng 1. Mong đợi cả hai giá trị này là `NULL` khi chi tiết bị ẩn vì trong dữ liệu thử không còn công thức công khai nào khác.
 
 ## Phần đang chờ người khác
 
@@ -34,7 +100,7 @@ Các quyết định dưới đây giữ nguyên trigger và RLS. Riêng dòng 8
 - **Bảo (DB18)** — Phase 0 chưa thấy nhánh DB18 trên remote. Chờ các cột `quan_an.gio_mo_cua`, `mo_ta`, `la_du_lieu_mau`, `bai_dang.so_sao`, ràng buộc sao 1–5 và cách tính điểm từ REVIEW PUBLIC. Hàm `nearby_restaurants` (dòng 1312) mới lọc theo khoảng cách. Chờ `find_duplicate_restaurants` hỗ trợ so tên, trả khoảng cách, độ tương đồng và loại trừ chính quán đang sửa. [Fixture hiện tại](../supabase/tests/fixture.sql) chưa có cột DB18.
 - **Bảo (nháp và migration)** — Dòng 1 mục 10.13 vẫn cần nới NOT NULL và CHECK của `bai_dang.tieu_de`, `noi_dung` cho RECIPE DRAFT (dòng 58–70, 1751–1759). Backend không ghi tiêu đề giả. Bảo sẽ duyệt và đánh số SQL tạm của BE23, BE24 khi có.
 - **Châu và Bảo** — Bổ sung lần lượt mục 10.10 và 10.11. BE21 và BE22 dùng chung cấu trúc quán, thực đơn ở mục 10.0.
-- **Linh** — Duyệt Phase 1 trước khi chuyển sang Phase 2. Phase 3 chờ Linh xác nhận đã có DB18.
+- **Linh** — Phase 1 và 2 đã duyệt. Chờ xác nhận DB18 trước khi bắt đầu Phase 3.
 
 ## Kết quả kiểm tra từng Phase
 
@@ -48,5 +114,6 @@ Theo [INT04](sprint3-closeout-2026-12-15.md#int04-và-các-nhánh), các nhánh 
 |---|---|---|---|---|---|
 | 0 · Đo nền | `linh/sprint4-be-phase0` | Đạt | 474/474, 24 tệp | 10/10 | 484 đạt, 0 lỗi, 0 bỏ qua |
 | 1 · BE20 | `linh/be20-contract` | Đạt | 474/474, 24 tệp | 10/10 | 484 đạt, 0 lỗi, 0 bỏ qua |
+| 5A · BE24 | `linh/be24-post-edit-drafts` | Đạt | 545/545, 26 tệp | 10/10 | 555 đạt, 0 lỗi, 0 bỏ qua |
 
 Phase 0 chạy `npm ci` rồi `npm run lint && npm test` trong `backend/` của bản sao sạch, với Node.js 22.23.4, npm 10.9.9 và fixture SQL cục bộ. Mỗi lần chạy đều gồm 53 test `posts.test.js` và 12 test `post-interactions-database.test.js`. npm báo 5 lỗ hổng phụ thuộc (1 trung bình, 1 cao, 3 nghiêm trọng). Giữ nguyên lockfile để so sánh các Phase tiếp theo.
