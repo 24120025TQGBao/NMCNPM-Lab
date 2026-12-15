@@ -1,5 +1,7 @@
 # Kế hoạch migration Sprint 3 — đề nghị PO quyết định GO/NO-GO
 
+> Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
+
 Ngày 10/12/2026. Project đích duy nhất: `zccymzcmljwqurdgfvul`. **Trạng thái hosted: NO-GO.** Theo quyết định PO mới, Bảo là DB owner phụ trách toàn bộ backup, migration hosted, bảo trì và recovery; Hương chỉ bàn giao code/bằng chứng. Sprint 4 bắt đầu trên branch tạm `integration/sprint4` từ head Sprint 3 `09928d5`, không phải bản production. Chưa ghi database chung, đánh dấu baseline applied, merge PR #49 hoặc mua tài nguyên. [Hướng dẫn bàn giao](sprint3-db-owner-handoff.md).
 
 ## Chứng cứ đã có và gate thiếu
