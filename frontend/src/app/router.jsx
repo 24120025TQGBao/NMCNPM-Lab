@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router-dom'
 import AppLayout from './AppLayout'
 import NotFoundPage from './NotFoundPage'
 import UnderConstructionPage from './UnderConstructionPage'
+import { BaseMap } from '../components/map/BaseMap'
+import { PageHeader } from '../components/ui/PageHeader'
 import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
@@ -42,7 +44,15 @@ export const router = createBrowserRouter([
       { path: 'recipes/:id', element: <RecipeDetailPage /> },
       { path: 'dishes/:id/recipes', element: <DishRecipesPage /> },
       { path: 'by-ingredient', element: wip(f.byIngredient) },
-      { path: 'restaurants', element: wip(f.restaurants) },
+      {
+        path: 'restaurants',
+        element: import.meta.env.DEV ? (
+          <>
+            <PageHeader title={f.restaurants} subtitle={vi.map.preview} />
+            <BaseMap center={{ lat: 10.7769, lng: 106.7009 }} zoom={13} />
+          </>
+        ) : wip(f.restaurants),
+      },
       {
         element: <RequireAuth />,
         children: [
