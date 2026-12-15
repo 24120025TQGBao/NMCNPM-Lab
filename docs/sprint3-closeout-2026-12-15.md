@@ -55,6 +55,11 @@ cặp này nên **không chạy nhiều writer đồng thời**. Báo cáo mặc
 đường dẫn riêng từng lượt. Cấu hình nguồn chưa phải bằng chứng PO duyệt; DB20/DB15a–e/DB16
 vẫn In Review trên Jira. Không merge #42 khi chưa có xác nhận các gate này.
 
+CI #42 tại `6d8d95c` đã PASS cả push và pull_request:
+[49483546275](https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/49483546275),
+[49483550811](https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/49483550811).
+GitGuardian và Vercel PASS, Supabase Preview SKIPPED; không xem skipped là DB PASS.
+
 ## Kiểm thử local
 
 | Cây file | Backend Vitest | Backend Node | Frontend | Lint / build / syntax |
@@ -85,6 +90,8 @@ CI remote của mỗi head mới phải kiểm tra riêng; không gọi local PA
   nhánh mới để tương thích. Không force push, không xóa nhánh.
 - Linh cần xác nhận mọi thành viên đã chuyển nền/nhánh theo KAN-318;
   có nhánh đúng và test PASS chưa đủ để đánh dấu INT04 Done.
+- CI Sprint 4 bổ sung chạy DO05 offline 3 ca và QA11 Python unittest 6 ca;
+  các lệnh này chỉ dùng fixture, không gọi hệ thống hosted.
 
 ## Công việc còn lại theo thành viên
 
