@@ -1,6 +1,12 @@
 
 # DA05 — Crawler dữ liệu công thức nấu ăn
 
+> Review tích hợp 15/12/2026: xem [kết quả review và gate còn lại](../../../docs/da05-integration-review-2026-12-15.md).
+> Chỉ Bảo thao tác database hosted. Không chạy các lệnh crawl/check-db bên dưới trên hosted
+> trước khi owner xác nhận DB20, dependency schema và PO duyệt nguồn/điều khoản.
+> Giấy phép chưa xác định được phép NULL; đây không phải blocker độc lập.
+> CI chạy toàn bộ Node tests của crawler qua `npm test`, tách khỏi Vitest.
+
 **Dự án:** Hôm nay ăn gì? (NMCNPM-Lab)  
 **Nguồn:** Điện Máy Xanh — https://www.dienmayxanh.com/vao-bep  
 **Đích lưu trữ:** PostgreSQL/Supabase, `app_private.du_lieu_tho` (DB20)

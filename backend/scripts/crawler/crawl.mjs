@@ -1,5 +1,7 @@
 
 import 'dotenv/config';
+import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -55,7 +57,7 @@ const articlePattern =
 // 1. CHUẨN HÓA URL
 // =====================================
 
-function canonicalRecipe(raw, base = allowedOrigin) {
+export function canonicalRecipe(raw, base = allowedOrigin) {
   let url;
 
   try {
@@ -98,7 +100,7 @@ function isLikelyRecipeUrl(url) {
   return /^(?:\d+-)?cach-(lam|nau|kho|rang|rim|chien|xao|hap|nuong|luoc|om)-/.test(slug);
 }
 
-function discoverLinks(html, currentUrl) {
+export function discoverLinks(html, currentUrl) {
   const $ = cheerio.load(html);
   const found = new Set();
 
@@ -123,7 +125,7 @@ function discoverLinks(html, currentUrl) {
 // Không yêu cầu các trường phê duyệt trong JSON.
 // Chỉ kiểm tra crawler đang sử dụng đúng nguồn.
 
-function validSource(cfg) {
+export function validSource(cfg) {
   return (
     cfg.nguon === 'DIENMAYXANH_VAO_BEP' &&
     cfg.base_url === allowedOrigin &&
@@ -141,12 +143,13 @@ function validSource(cfg) {
 // 4. ĐỌC HTTP RESPONSE CÓ GIỚI HẠN
 // =====================================
 
-async function boundedText(response, limit = maxBytes) {
+export async function boundedText(response, limit = maxBytes) {
   const declared = Number(
     response.headers.get('content-length')
   );
 
   if (Number.isFinite(declared) && declared > limit) {
+    await response.body?.cancel().catch(() => {});
     throw Error('BODY_TOO_LARGE');
   }
 
@@ -414,7 +417,7 @@ async function main() {
     // 8.6. DUYỆT CÁC URL
     // -------------------------------------
 
-    let previousRequestAt = 0;
+    let previousRequestAt = Date.now(); // robots.txt is also a request to this origin.
     let processed = 0;
 
     for (
@@ -709,6 +712,10 @@ async function main() {
     // 8.9. LƯU LÝ DO DỪNG
     // -------------------------------------
 
+    if (report.counts.failed === 0 && report.counts.blocked === 0) {
+      report.counts.failed++;
+    }
+
     report.stop_reason =
       error.message || String(error);
 
@@ -759,7 +766,7 @@ async function main() {
   }
 }
 
-main().catch(error => {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) main().catch(error => {
   console.error(
     'CONFIG_ERROR:',
     error.message || error

@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "lint": "eslint src/ tests/",
-    "test": "vitest run --exclude src/dishes.test.js && node --test src/dishes.test.js"
+    "lint": "eslint src/ tests/ scripts/crawler/",
+    "test": "vitest run --exclude src/dishes.test.js --exclude \"scripts/crawler/tests/**\" && node --test src/dishes.test.js scripts/crawler/tests/*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

@@ -287,6 +287,7 @@ function runCase({
   robotsStatus,
   dbInsertError = false,
   connectError = false,
+  maxBytes = 5000000,
 } = {}) {
   // Mỗi test dùng một thư mục tạm.
   const root = mkdtempSync(
@@ -415,6 +416,7 @@ function runCase({
             'postgresql://mock-only/da05',
 
           CRAWLER_TIMEOUT_MS: '3000',
+          CRAWLER_MAX_BYTES: String(maxBytes),
           CRAWLER_MIN_DELAY_MS: '2000',
 
           DA05_TEST_SCENARIO: scenarioFile,
@@ -725,3 +727,42 @@ test(
     );
   }
 );
+
+for (const [name, page, reason] of [
+  ['redirect', {status: 302}, /UNEXPECTED_STATUS_OR_REDIRECT_302/],
+  ['non HTML', {contentType: 'application/json'}, /NON_HTML_RESPONSE/],
+  ['empty HTML', {body: '   '}, /EMPTY_HTML/],
+  ['challenge page', {body: '<title>Access denied</title>'}, /SOURCE_BLOCKED_CHALLENGE_PAGE/],
+  ['network failure', {networkError: true}, /HTTP_NETWORK_ERROR/],
+]) {
+  test(name + ' stops before the next URL without saving', () => {
+    const {proc, report, db, trace} = runCase({seeds: [A, B], pages: {[A]: page, [B]: {body: HTML}}});
+    assert.equal(proc.status, 1);
+    assert.match(report.stop_reason, reason);
+    assert.equal(db.length, 0);
+    assert.equal(trace.some(x => x.event === 'HTTP' && x.url === B), false);
+  });
+}
+
+test('database connection failure is counted and no article is requested', () => {
+  const {proc, report, trace} = runCase({connectError: true});
+  assert.equal(proc.status, 1);
+  assert.match(report.stop_reason, /MOCK_CONNECT_FAILED/);
+  assert.equal(report.counts.failed, 1);
+  assert.equal(trace.some(x => x.event === 'HTTP' && x.url === A), false);
+});
+
+test('oversized HTML stops without saving', () => {
+  const {proc, report, db} = runCase({maxBytes: 10});
+  assert.equal(proc.status, 1);
+  assert.match(report.stop_reason, /BODY_TOO_LARGE/);
+  assert.equal(db.length, 0);
+});
+
+test('canonical seed duplicates produce one saved record', () => {
+  const {proc, report, db} = runCase({seeds: [A, A + '?ref=test#fragment']});
+  assert.equal(proc.status, 0, proc.stderr);
+  assert.equal(report.counts.seed_urls, 1);
+  assert.equal(report.counts.saved, 1);
+  assert.equal(db.length, 1);
+});

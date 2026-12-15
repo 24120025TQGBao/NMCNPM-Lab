@@ -27,7 +27,8 @@ try {
   const result = {
     ...info.rows[0],
     can_use_schema: false,
-    can_insert: false
+    can_insert: false,
+    can_select: false
   };
 
   if (result.raw_table === 'app_private.du_lieu_tho') {
@@ -42,7 +43,8 @@ try {
           current_user,
           'app_private.du_lieu_tho',
           'INSERT'
-        ) AS can_insert
+        ) AS can_insert,
+        has_table_privilege(current_user, 'app_private.du_lieu_tho', 'SELECT') AS can_select
     `);
 
     Object.assign(result, permissions.rows[0]);
@@ -57,7 +59,7 @@ try {
     );
   }
 
-  if (!result.can_use_schema || !result.can_insert) {
+  if (!result.can_use_schema || !result.can_insert || !result.can_select) {
     throw new Error(
       'Current database role has insufficient permissions.'
     );
