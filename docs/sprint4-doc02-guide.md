@@ -1,6 +1,6 @@
 # Hôm nay ăn gì? · Hướng dẫn sử dụng
 
-Bản rà soát Sprint 4. Hai ảnh dưới đây chụp từ bản chạy cục bộ FE25 ngày 14/12/2026. Các mục ghi “chờ xác nhận” mô tả quy trình dự kiến, cần đối chiếu giao diện bản bàn giao.
+Bản rà soát Sprint 4. Ba ảnh dưới đây chụp từ bản chạy cục bộ FE25 trên nền main ngày 16/12/2026, với dữ liệu Supabase của nhóm. Các mục ghi “chờ xác nhận” mô tả quy trình dự kiến, cần đối chiếu giao diện bản bàn giao.
 
 ## 1. Khách
 
@@ -13,7 +13,11 @@ Bản rà soát Sprint 4. Hai ảnh dưới đây chụp từ bản chạy cục
 
 ![Biểu mẫu Tìm món ăn với từ khóa pho, loại Món nước và nút Xóa lịch sử](assets/doc02/tim-mon.png)
 
-*Hình 1. Tìm theo tên và loại món. Nếu có mục Gần đây, chọn một từ khóa để điền lại ô tên rồi bấm Tìm món. Dùng Xóa lịch sử trên máy dùng chung.*
+*Hình 1. Tìm với từ khóa “pho”, loại Món nước, khẩu vị Thanh đạm và thời gian tối đa 120 phút. Nếu có mục Gần đây, chọn một từ khóa để điền lại ô tên rồi bấm Tìm món. Dùng Xóa lịch sử trên máy dùng chung.*
+
+![Trang chi tiết Phở bắp bò bằng nồi áp suất, có định lượng và từng bước thực hiện](assets/doc02/cong-thuc.png)
+
+*Hình 2. Thời gian chế biến của món này là 60 phút. Mục khẩu phần ghi Chưa cập nhật. Chọn Quay lại danh sách công thức để xem các lựa chọn khác của cùng món.*
 
 ### Tận dụng nguyên liệu sẵn có
 
@@ -24,7 +28,7 @@ Bản rà soát Sprint 4. Hai ảnh dưới đây chụp từ bản chạy cục
 
 ![Tab Nguyên liệu với các nhóm dị ứng, ô nhập nguyên liệu và công tắc gia vị](assets/doc02/nguyen-lieu.png)
 
-*Hình 2. Chọn nguyên liệu từ danh sách trước khi bấm Tìm món.*
+*Hình 3. Chọn nguyên liệu từ danh sách trước khi bấm Tìm món.*
 
 **Khi thấy cảnh báo chưa rõ**, kiểm tra lại nguyên liệu trong công thức. Dữ liệu thiếu và thông tin dị ứng chưa xác định là hai tình huống riêng. Mức khớp cao không bảo đảm món phù hợp với người có dị ứng.
 
@@ -45,14 +49,14 @@ Bản rà soát Sprint 4. Hai ảnh dưới đây chụp từ bản chạy cục
 
 1. Vào **Cộng đồng** và mở biểu mẫu đăng công thức. Chọn món, điền nội dung, nguyên liệu chính và phụ, định lượng và các bước nấu. Kiểm tra dữ liệu trước khi đăng.
 2. Mở một bài để bày tỏ cảm xúc, bình luận hoặc trả lời. Khi chia sẻ, người nhận có thể xem bài còn công khai. Nếu nội dung vi phạm, chọn báo cáo, nhập lý do và kiểm tra phản hồi trước khi gửi lại.
-3. **Nháp, sửa và xóa — chờ xác nhận.** Chọn **Lưu nháp**, mở `/me/drafts` để tiếp tục soạn hoặc đăng. Với bài của mình, mở chức năng sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
-4. **Đánh giá quán — chờ xác nhận.** Tìm và chọn đúng quán, nhập món đã dùng, mức giá và nhận xét. Sau khi đăng, xem lại ở trang quán và tab **Quán ăn** trong Cộng đồng.
+3. **Nháp, sửa và xóa — chờ xác nhận.** Khi soạn công thức, chọn **Lưu nháp**, mở `/me/drafts` để tiếp tục soạn hoặc đăng. Với bài của mình, mở chức năng sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
+4. **Đánh giá quán — chờ xác nhận.** Tìm và chọn đúng quán, chấm từ 1 đến 5 sao cho quán, nhập tiêu đề và nhận xét. Có thể ghi thêm món đã dùng và số tiền đã trả. Sau khi đăng, xem lại ở trang quán và tab **Quán ăn** trong Cộng đồng.
 
 ## 3. Chủ quán · Chờ xác nhận
 
-1. Đăng nhập, chọn **Thêm quán**, nhập tên, địa chỉ và đánh dấu vị trí. Nếu hệ thống báo quán trùng ở gần, kiểm tra bản ghi hiện có trước khi tiếp tục.
-2. Mở quán do mình tạo. Trong phần quản lý thực đơn, chọn món, nhập giá rồi lưu. Mở lại chi tiết để kiểm tra món và giá đang hiển thị.
-3. Khi thay đổi thực đơn, chọn đúng món để sửa giá hoặc gỡ. Nếu không thấy phần quản lý, kiểm tra tài khoản đã tạo quán. Quyền quản lý chỉ áp dụng cho quán tương ứng.
+1. Đăng nhập, chọn **Thêm quán**, nhập tên, địa chỉ và đánh dấu vị trí. Nếu có quán gần tên tương tự, hãy kiểm tra quán được gợi ý. Chỉ xác nhận thêm mới khi đó là quán khác. Quán trùng hệt tên và tọa độ sẽ bị từ chối.
+2. Mở quán do mình tạo. Trong phần quản lý thực đơn, chọn món có sẵn trong danh mục, nhập giá rồi lưu. Mở lại chi tiết để kiểm tra món và giá đang hiển thị.
+3. Khi thay đổi thực đơn, chọn đúng món để sửa giá hoặc gỡ. Nếu không thấy phần quản lý, kiểm tra tài khoản đã tạo quán. Quyền quản lý chỉ áp dụng cho quán tương ứng. Khi quán bị ẩn, chủ quán vẫn thấy quán trong danh sách riêng nhưng không thể chỉnh sửa, cập nhật thực đơn hoặc xóa quán.
 
 ## 4. Quản trị viên
 
@@ -71,7 +75,9 @@ KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Phần này sẽ
 | Lỗi mở, người phụ trách, quyết định với mỗi lỗi P0 | Chờ đối chiếu QA11 và Jira |
 | P1 không đưa vào bản cuối | Chưa có quyết định cắt. Cần đối chiếu lịch sử tìm kiếm, Khám phá ngoài sở thích và sửa/xóa bình luận |
 
-**Hướng phát triển.** Ưu tiên hoàn thiện dữ liệu khẩu vị, minh bạch nguồn dữ liệu quán và kiểm tra trải nghiệm khi bản đồ không khả dụng. Đưa các mục P1 còn lại vào kế hoạch sau khi PO chốt phạm vi.
+**Vấn đề cần theo dõi.** Theo dự thảo BE20 mục 10.13, Sprint 4 chưa hỗ trợ báo cáo trực tiếp một quán. Nhóm cũng cần kiểm tra lại khả năng công thức thuộc bài đã ẩn hoặc xóa vẫn xuất hiện trong gợi ý và đối sánh nguyên liệu (QA10, S46).
+
+**Hướng phát triển.** Ưu tiên minh bạch nguồn dữ liệu quán và kiểm tra trải nghiệm khi bản đồ không khả dụng. Đưa các mục P1 còn lại vào kế hoạch sau khi PO chốt phạm vi.
 
 ### Các bước hoàn thiện của nhóm
 
