@@ -21,16 +21,38 @@ function respond(url, options) {
     '/api/dishes/categories': { data: [{ code: 'MON_NUOC', name: 'Món nước' }] },
     '/api/dishes?limit=1': { data: [{ id: 33 }] },
     '/api/dishes/33': { data: { id: 33 } },
-    '/api/dishes/33/recipes': { data: [] },
-    '/api/posts': { data: [] },
+    '/api/dishes/33/recipes': { data: [{ id: 47 }] },
+    '/api/recipes/47': { data: { id: 47, dish_id: 33, ingredients: [] } },
+    '/api/posts': { data: [{ id: 12, like_count: 0, dislike_count: 0, comment_count: 0, share_count: 0 }] },
+    '/api/posts/12/comments': { data: [] },
   }
   return Response.json(data[path], { headers: cors, status: path === '/api/me' ? 401 : 200 })
 }
 
 test('uses GET only and follows the returned dish ID', async () => {
   const rows = await smoke(fe, be, respond)
-  assert.equal(rows.length, 10)
+  assert.equal(rows.length, 12)
   assert.ok(rows.every(r => r.ok))
+})
+
+test('requires the recipe to belong to the selected dish and checks public comments', async () => {
+  const rows = await smoke(fe, be, (url, options) => {
+    if (url.endsWith('/recipes/47')) {
+      return Response.json({ data: { id: 47, dish_id: 99, ingredients: [] } }, { headers: cors })
+    }
+    if (url.endsWith('/comments')) return Response.json({}, { status: 500, headers: cors })
+    return respond(url, options)
+  })
+  assert.deepEqual(rows.filter(r => !r.ok).map(r => r.path),
+    ['/api/recipes/47', '/api/posts/12/comments'])
+})
+
+test('empty fixtures cannot silently skip the detail checks and pass', async () => {
+  const rows = await smoke(fe, be, (url, options) =>
+    url.endsWith('/recipes') || url.endsWith('/posts')
+      ? Response.json({ data: [] }, { headers: cors }) : respond(url, options))
+  assert.equal(rows.filter(row => !row.ok).length, 2)
+  assert.equal(rows.length, 10)
 })
 
 test('rejects nonlocal HTTP, paths and credentials before any request', async () => {

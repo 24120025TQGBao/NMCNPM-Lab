@@ -1,6 +1,6 @@
 # DO05 · Triển khai và kiểm tra bản bàn giao
 
-KAN-322 · Hạn 23/12/2026. Chờ INT04, QA11 và SHA được duyệt trên main. Chưa triển khai bản cuối. Hiền có thể chạy kiểm tra qua URL công khai mà không cần quyền Vercel.
+KAN-322 · Hạn 23/12/2026. Main đã có Sprint 3 ở `44a2d6d`. Chờ xác nhận chuyển nhánh INT04, QA11 và SHA Sprint 4 được duyệt trên main. Chưa triển khai bản cuối. Hiền có thể chạy kiểm tra qua URL công khai mà không cần quyền Vercel.
 
 ## Phân công và điều kiện
 
@@ -31,9 +31,11 @@ $be = Read-Host 'Origin HTTPS backend'
 node scripts/do05-smoke.mjs $fe $be
 ```
 
-Đối chiếu từng đường dẫn và mã trả về trong JSON. Mã thoát 0 khi tất cả kiểm tra đã chạy đạt, 1 khi có lỗi, 2 khi sai đầu vào. Nếu không lấy được món, hai bước phụ thuộc ID không chạy. Yêu cầu đủ 10/10 khi đối chiếu. Công cụ chỉ GET, từ chối chuyển hướng và chỉ cho HTTP ở loopback. Kiểm tra HTML ứng dụng, CORS, health, 401 khi thiếu phiên, danh mục, danh sách món, chi tiết, danh sách công thức và cấu trúc số đếm trên bài công khai nếu có. Việc tải HTML và mảng rỗng chưa chứng minh màn hình hoạt động hay có công thức mẫu.
+Đối chiếu từng đường dẫn và mã trả về trong JSON. Mã thoát 0 khi tất cả kiểm tra đã chạy đạt, 1 khi có lỗi, 2 khi sai đầu vào. Yêu cầu đủ 12/12. Nếu danh sách món, công thức hoặc bài trống, kiểm tra sẽ báo lỗi thiếu dữ liệu và bỏ qua bước cần ID. Chuẩn bị bộ dữ liệu công khai có món đầu tiên kèm công thức và ít nhất một bài trước khi chạy. Khi thiếu mẫu cần đối chiếu lại dữ liệu với Bảo trước khi kết luận lỗi API.
 
-Ngày 14/12, kiểm tra script đạt 3/3. Chạy thử với frontend build FE25, backend cục bộ nền 3187da4 và dữ liệu Supabase thật đạt 10/10. Chưa xác nhận HTTPS production, đăng nhập, quán hoặc thao tác đăng bài.
+Công cụ chỉ GET, từ chối chuyển hướng và chỉ cho HTTP ở loopback. Kiểm tra HTML ứng dụng, CORS, health, 401 khi thiếu phiên, danh mục, danh sách món, chi tiết món, danh sách công thức, chi tiết công thức thuộc đúng món, số đếm bài viết và khả năng đọc bình luận. Việc tải HTML chưa chứng minh tương tác trên trình duyệt.
+
+Ngày 16/12, kiểm tra script đạt 5/5. Chạy thử với frontend build FE25, backend cục bộ nền `44a2d6d` và dữ liệu Supabase thật đạt 12/12. Món 51 liên kết đúng công thức 49, bình luận bài 8 trả 200. Chưa xác nhận HTTPS production, đăng nhập, quán hoặc thao tác đăng bài.
 
 ## Kiểm tra thủ công sau triển khai
 
