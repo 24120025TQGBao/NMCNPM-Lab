@@ -16,7 +16,7 @@ Trang `/search` đã có bộ lọc và lưu điều kiện trong URL. Thay đ�
 
 ### Tái lập trên dữ liệu thật
 
-Từ `backend` đã cấu hình đúng môi trường thử, chạy `node --env-file=.env tests/fe25-catalog-readonly.mjs`. Script chỉ gọi GET qua backend cục bộ. Kiểm tra ID, thời gian công thức và nhãn nếu bộ dữ liệu thay đổi. Đã thấy seed của Châu tại `feat/search-by-categories@9d62f1a`. Không cần nạp lại seed.
+Từ `backend` đã cấu hình đúng môi trường thử, chạy `node --env-file=.env tests/fe25-catalog-readonly.mjs`. Script chỉ gọi GET qua backend cục bộ. Kiểm tra ID, thời gian công thức và nhãn nếu bộ dữ liệu thay đổi. Đã thấy seed của Châu tại `feat/search-by-categories@8f0f656`. Không cần nạp lại seed.
 
 Ngày 16/12, đủ 6/6 tình huống với mẫu 42, Phở bắp bò bằng nồi áp suất.
 
@@ -26,6 +26,12 @@ Ngày 16/12, đủ 6/6 tình huống với mẫu 42, Phở bắp bò bằng nồ
 | Hạ xuống 60 phút | Còn món 42, đúng thời gian tối thiểu trong các công thức công khai |
 | Hạ xuống 59 phút | 0 món |
 | Từ mẫu 120 phút, thay riêng từ khóa bằng chuỗi không khớp, loại thành MON_AN_VAT hoặc vị thành MAN | Cả ba lần đều trả 0 món |
+
+### Đối chiếu KAN-297 sau cập nhật nhánh Châu
+
+Đã kiểm tra [mục 7.4 và 7.9](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/8f0f656/docs/api.md) ngày 16/12. GET danh mục trả 10 mã duy nhất, không phân trang, tên sắp theo tiếng Việt, mã chuẩn hóa đúng. Hai độ dài hợp lệ 1 và 100 đều trả 200. Bảy đầu vào sai trả 400 VALIDATION_ERROR và đúng tên trường gồm mã loại rỗng, dài 101, chữ thường, dấu gạch ngang, vị lạ và thời gian 0 hoặc 1441 phút.
+
+Kiểm tra riêng bằng PGlite với 9 migration main và migration KAN-297, tạo 72 món ACTIVE giả lập theo ID 17–88. Nạp `supabase/seed_dish_flavors.sql` hai lần cho cùng 99 cặp món–khẩu vị. Đối chiếu tập ID của từng mã với các GET công khai trên dữ liệu thật, khớp 99/99. Không suy ra trường flavor trong phản hồi gợi ý hoặc chi tiết món từ kết quả lọc này.
 
 ### Tái lập kiểm tra SQL độc lập
 
@@ -43,5 +49,5 @@ Hàm `search_catalog_dishes` trong `202612100001_hosted_baseline.sql` so nhóm s
 
 ## Chưa nghiệm thu
 
-- Dữ liệu KAN-297 đã đủ để kiểm tra tổ hợp dương và âm. Chờ xác nhận contract cuối và kiểm thử chéo của Linh.
+- Dữ liệu KAN-297 đã đủ để kiểm tra tổ hợp dương và âm. Đã có contract trên nhánh Châu. Chờ tích hợp và kiểm thử chéo của Linh.
 - Khám phá món ngoài sở thích cần FS02, BE26 và quyết định giữ P1. Tab **Khám phá** hiện tại trong Gợi ý món chưa chứng minh US5. Không tự đặt đường dẫn API hoặc nới bộ lọc để có kết quả.
