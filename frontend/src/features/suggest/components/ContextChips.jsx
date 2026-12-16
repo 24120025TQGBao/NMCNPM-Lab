@@ -12,7 +12,7 @@ export default function ContextChips({
   const hasFilter = selectedChips.length > 0 || Boolean(selectedRegion)
 
   return (
-    <div className="mb-6 space-y-3">
+    <section aria-label="Bộ lọc hoàn cảnh" className="mb-6 space-y-4 rounded-card border border-border bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium text-foreground">
           Chọn hoàn cảnh (có thể chọn nhiều):
@@ -29,7 +29,7 @@ export default function ContextChips({
         )}
       </div>
 
-      <div role="group" aria-labelledby="context-chips-label" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Hoàn cảnh" className="flex flex-wrap gap-2">
         {CONTEXT_CHIPS.map((chip) => {
           const isSelected = selectedChips.includes(chip.id)
           return (
@@ -53,8 +53,9 @@ export default function ContextChips({
       </div>
 
       {/* P1: Vùng miền (Chọn một) */}
-      <div role="group" aria-labelledby="region-chips-label" className="flex flex-wrap items-center gap-2 pt-1">
-        <span id="region-chips-label" className="text-xs text-muted">Vùng miền:</span>
+      <div role="group" aria-labelledby="region-chips-label" className="space-y-2 border-t border-border pt-3">
+        <span id="region-chips-label" className="block text-sm font-medium text-foreground">Vùng miền</span>
+        <div className="flex flex-wrap gap-2">
         {REGIONS.map((r) => {
           const isSelected = selectedRegion === r.id
           return (
@@ -73,7 +74,8 @@ export default function ContextChips({
             </button>
           )
         })}
+        </div>
       </div>
-    </div>
+    </section>
   )
 }

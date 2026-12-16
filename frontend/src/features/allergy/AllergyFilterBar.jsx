@@ -21,6 +21,7 @@ export function AllergyFilterBar() {
   const showGroups = provided && !authenticated
   const [groups, setGroups] = useState({ status: 'loading', items: [] }) // loading | ready | error
   const [reload, setReload] = useState(0)
+  const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
     if (!showGroups) return undefined
@@ -57,6 +58,10 @@ export function AllergyFilterBar() {
         )}
       </div>
       <p className="mt-1 text-xs text-ink-muted">{t.barHint}</p>
+      <button type="button" aria-expanded={expanded} aria-controls="allergy-group-options" onClick={() => setExpanded((value) => !value)}
+        className="mt-3 min-h-11 w-full rounded-control border border-border bg-white px-4 text-left font-medium text-jungle-green">
+        {expanded ? 'Thu gọn nhóm dị ứng' : `Chọn nhóm dị ứng${groupIds.length ? ` · Đã chọn ${groupIds.length}` : ''}`}
+      </button>
       {groups.status === 'loading' && <Spinner label={t.groupsLoading} />}
       {groups.status === 'error' && (
         <div className="mt-2 space-y-2">
@@ -64,7 +69,7 @@ export function AllergyFilterBar() {
           <Button variant="secondary" onClick={retry}>{t.retry}</Button>
         </div>
       )}
-      <div role="group" aria-labelledby="allergy-bar-title" className="mt-2 flex flex-wrap gap-2">
+      <div id="allergy-group-options" role="group" aria-labelledby="allergy-bar-title" className={expanded ? 'mt-3 flex flex-wrap gap-2' : 'hidden'}>
         {groups.items.map((group) => (
           <button key={group.id} type="button" className={chipClass(groupIds.includes(group.id))} aria-pressed={groupIds.includes(group.id)}
             disabled={!ready} onClick={() => toggle(group.id)}>
