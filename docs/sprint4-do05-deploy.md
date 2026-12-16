@@ -20,6 +20,10 @@ KAN-322 · Hạn 23/12/2026. Main đã có Sprint 3 ở `44a2d6d`. Chờ xác nh
 
 Triển khai BE đúng SHA, kiểm tra `/api/health`, sau đó build FE với origin BE đã xác nhận. Rà lại origin FE thực tế trong CORS. Nếu thay đổi biến frontend thì build lại. Mở trực tiếp `/search` và tải lại để xác minh điều hướng SPA.
 
+### Đối chiếu quyền danh mục trước khi phát hành
+
+Trên main `44a2d6d`, migration `202612130001_categories_service_role_read.sql` cấp SELECT cho hai cột `nhom_tt` và `gia_tri`. Backend hiện chỉ đọc hai cột đó khi tải danh mục. Trên nhánh KAN-297 `8f0f656`, migration `202612160001_dish_category_grants.sql` mở rộng SELECT cho cả bảng `thuoc_tinh_mon`. Kiểm tra PGlite xác nhận khác biệt này. Nhờ Bảo và Châu đối chiếu nhu cầu và lịch sử migration trước khi áp. Không tự chạy GRANT hoặc nạp lại seed trên hosted chỉ vì danh mục trả lỗi.
+
 ## Kiểm tra tự động cho Hiền
 
 Tại gốc repo có script DO05, dùng Node có fetch tích hợp. Nhập origin dạng `https://ten-mien`, không kèm đường dẫn, token hoặc tham số.
