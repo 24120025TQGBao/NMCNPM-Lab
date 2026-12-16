@@ -1,0 +1,11 @@
+.base-map .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  color: var(--color-jungle-green);
+}
+
+.base-map .leaflet-control-zoom a:focus-visible {
+  outline: 3px solid var(--color-jungle-green);
+  outline-offset: -3px;
+}
