@@ -1,6 +1,6 @@
 # QA10 · Kế hoạch kiểm thử Sprint 4
 
-KAN-320 · Bản dự thảo 14/12/2026 · Chờ contract BE20 và PO duyệt trước khi dùng để nghiệm thu. Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
+KAN-320 · Cập nhật 16/12/2026 trên main `44a2d6d` theo [dự thảo BE20 mục 10](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/e9844a7/docs/api.md). Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Chờ chốt mục 10.10–10.11 và PO duyệt kế hoạch. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
 
 ## Cách chuẩn bị
 
@@ -29,11 +29,24 @@ Chủ quán là quan hệ theo quán. Đổi A và B khi kiểm tra S. L không 
 |---|---|---|
 | S01–S04 | KAN-297, FE25, API `GET /api/dishes/categories` và `GET /api/dishes` | Mã loại, khẩu vị, thời gian tính bằng phút, dữ liệu dương tính, phản hồi data và meta |
 | S05–S10 | FS01, FS02, BE26 | Trường sở thích, thứ tự ưu tiên, định danh món lưu, tập đã xem, điều kiện bật P1 |
-| S11–S23 | DB18, BE20–22, FE18–20 | Route, payload, phân trang, đơn vị và biên giá/khoảng cách, tiêu chí trùng, mã lỗi, quyền chủ quán |
-| S24–S36 | BE23–25, FE21, FE22, FE24 | Request, response, trạng thái bài, liên kết quán, quyền, phân trang và lỗi |
+| S11–S23, S37–S41 | DB18, BE20–22, FE18–20 | Route, payload, phân trang, đơn vị và biên giá/khoảng cách, tiêu chí trùng, mã lỗi, quyền chủ quán |
+| S24–S36, S42–S48 | BE23–25, FE21, FE22, FE24 | Request, response, trạng thái bài, liên kết quán, quyền, phân trang và lỗi |
 | R01–R16 | API Sprint 1–3, QA07, QA08 | Xác nhận lại đường dẫn cũ, dữ liệu chuẩn và thay đổi sau INT04 |
 
-Khi KAN-302 được duyệt, Linh và Bảo đối chiếu schema, Châu xác nhận bộ lọc. Gắn ví dụ request/response thành công và lỗi cho mỗi nhóm vào phiên bản contract tương ứng. Với ngưỡng số, thử ngay dưới, đúng bằng và ngay trên theo đơn vị đã chốt. Chưa có ngưỡng thì ghi BLOCKED cho bước liên quan.
+### Dữ liệu và yêu cầu mẫu
+
+Các mẫu sau mô tả kỳ vọng để chạy QA, chưa phải kết quả nghiệm thu. Thay ID bằng bản ghi tương ứng trong môi trường thử. Kiểm tra cả HTTP, mã lỗi, nội dung phản hồi và dữ liệu sau từng thao tác.
+
+| Nhóm | Yêu cầu mẫu | Đối chiếu |
+|---|---|---|
+| Lọc món (S02) | `GET /api/dishes?search=pho&category=MON_NUOC&flavor=THANH&max_cook_time=60` | Mẫu ngày 16/12 có món 42 ở 60 phút, loại ở 59 phút. Kiểm tra thời gian tối thiểu từ các công thức công khai trước mỗi lần chạy |
+| S19–S23, S37–S41 | `POST /api/restaurants` với `{"name":"Quán thử A","address":"12 Đường A","location":{"lat":10.78,"lng":106.69}}` | 201, `data.status=ACTIVE`, owner chỉ có id. PUT cùng cấu trúc đến `/api/restaurants/:id`, DELETE thành công trả 204 |
+| S22, S23, S39 | `PUT /api/restaurants/:id/menu/:dishId` với `{"price":65000}` | 200 kèm MenuItem, gửi lại để cập nhật. DELETE cùng đường dẫn trả 204 |
+| S24–S26, S42–S43 | `POST /api/posts` với `{"type":"REVIEW","restaurant_id":12,"rating":5,"title":"Trải nghiệm tại quán","content":"Món được phục vụ nóng."}` | 201. Kiểm tra `GET /api/posts?type=REVIEW` và `GET /api/restaurants/12/reviews`. Mặc định chỉ RECIPE. Không dùng type=ALL |
+| S27–S30, S44–S46 | `PUT /api/posts/:id` dùng đủ nội dung bài theo kiểu lúc tạo, rồi `DELETE /api/posts/:id` | 200, có edited_at. Xóa mềm trả 204. Kiểm tra lại chi tiết và tương tác |
+| S31–S32, S47–S48 | `POST /api/drafts` với `{"data":{"title":"Bún chay"}}` rồi `GET /api/me/drafts` | 201 và 200, sắp theo lần sửa gần nhất. PUT thay toàn bộ data. POST đến `/api/drafts/:id/publish` không gửi body |
+
+Mục 10.10 đang đề xuất truy vấn quán theo `dish_id`, `lat`, `lng`, `radius_m`, `price_min`, `price_max`. Cần Châu xác nhận quy tắc phân trang, biên lọc và tìm bài. Mục 10.11 còn chờ Bảo xác nhận API lưu món và sở thích. Nếu thiếu đầu vào, ghi BLOCKED cho bước tương ứng. Với thao tác ghi luôn thử K, L và tài khoản thiếu hồ sơ, kỳ vọng lần lượt là 401, 403 FORBIDDEN và 409 PROFILE_NOT_FOUND.
 
 ## Danh sách ca Sprint 4
 
@@ -59,22 +72,34 @@ Khi KAN-302 được duyệt, Linh và Bảo đối chiếu schema, Châu xác n
 | S18 | US11 | P0 | R có đánh giá công khai và ẩn | Mở R, đối chiếu dữ liệu và mở ID không tồn tại | Địa chỉ, vị trí, giờ mở nếu có, thực đơn, giá, điểm và số đánh giá công khai đúng, ID thiếu trả 404 |
 | S19 | US12 | P0 | K ở danh sách | Chọn Thêm quán, kiểm tra API khi chưa đăng nhập, đăng nhập A rồi tạo quán hợp lệ | 401 cho khách, trở lại đúng luồng, A là chủ quán mới và thấy quán trên bản đồ |
 | S20 | US12 | P0 | A đang nhập quán | Lần lượt bỏ tên, địa chỉ, tọa độ rồi thử gửi | Chặn dữ liệu thiếu, API báo 400, giữ trường hợp lệ và không tạo quán |
-| S21 | US12 | P0 | Có quán R | Thử tạo trùng gần vị trí R rồi thử vị trí hợp lệ khác | Trùng trả 409, thông báo rõ, giữ dữ liệu, không tạo trùng. Ca hợp lệ tạo được |
+| S21 | US12 | P0 | R đang ACTIVE, tên sau chuẩn hóa giống một phần hoặc độ tương đồng trigram từ 0,5 | Thử cách 99, 100 và 101 m. Thử tên chứa nhau, dưới và đúng ngưỡng 0,5. Gửi lại ca nghi trùng với confirm_not_duplicate=true | Trong 100 m và đủ điều kiện tên trả 409 RESTAURANT_DUPLICATE_SUSPECTED kèm ứng viên. Giữ form, mở được quán gợi ý. Xác nhận cho phép tạo khi không trùng hệt. Ngoài bán kính hoặc tên không đạt cả hai tiêu chí thì không báo nghi trùng |
 | S22 | US13 | P0 | A sở hữu R | Thêm X vào thực đơn, đổi giá, kiểm tra từ K, xóa X | Dữ liệu và danh sách quán bán X cập nhật theo từng bước |
 | S23 | US13 | P0 | R có X | K, B và Q không sở hữu R thử quản lý X qua UI, API và kiểm tra RLS | Không hiện quyền chủ, K nhận 401, người không sở hữu nhận 403, dữ liệu giữ nguyên |
-| S24 | US15 | P0 | A biết tên R | Tìm chọn R, nhập món, giá, nhận xét và đăng đánh giá | Bài REVIEW gắn đúng R, hiện ở trang R và tab Quán ăn, bấm bài về đúng R |
+| S24 | US15 | P0 | A biết tên R | Chọn R, chấm 1 hoặc 5 sao nguyên, nhập tiêu đề và nhận xét. Thử có và không có món, giá đã trả | Bài REVIEW gắn đúng R, hiện ở trang R và tab Quán ăn, bấm bài về đúng R. Món và giá tùy chọn |
 | S25 | US15 | P0 | K và A | K gửi đánh giá hợp lệ. A bỏ quán hoặc chọn ID sai | K nhận 401, A được nhắc chọn quán, API trả 400 khi thiếu hoặc sai quán |
 | S26 | US15 | P0 | Nhiều đánh giá, có bài ẩn | K chuyển trang đánh giá tại R | Chỉ bài công khai của R, không lộ email, không lặp và không lẫn bài của S |
 | S27 | US14 | P0 | Bài A có cảm xúc và bình luận | A sửa nội dung rồi tải lại | Lưu nội dung mới, có thời điểm sửa, giữ số lượt tương tác |
 | S28 | US14 | P0 | Bài A có công thức | Gây lỗi ghi trong DB thử khi sửa, sau đó thử xóa thất bại | Dữ liệu gốc còn nguyên, UI báo lỗi và giữ phần đang sửa |
 | S29 | US14 | P0 | Bài của A | K và B thử sửa, xóa bài A | Không hiện nút cho người khác, K nhận 401, B nhận 403 |
 | S30 | US14 | P0 | Bài thử của A | Hủy xóa, xác nhận xóa, mở liên kết cũ và tương tác lại | Hủy giữ bài, xác nhận xóa mềm, mất trên bảng tin, chi tiết 404, khóa cảm xúc và bình luận |
-| S31 | US14 | P0 | A có nội dung chưa đăng | Lưu nháp, mở /me/drafts, thử xem bằng B và K | A thấy nháp, không công khai, B và K không đọc được |
+| S31 | US14 | P0 | A có nháp RECIPE | Mở /me/drafts, B thử đọc, sửa, xóa và đăng nháp A, K thử đọc riêng | A thấy nháp, B nhận 404, K nhận 401, không có trong danh sách bài công khai |
 | S32 | US14 | P0 | A có nháp | Sửa nháp, tải lại rồi đăng | Nội dung được giữ, có một bài công khai đúng nội dung và không còn nháp đã đăng |
 | S33 | US16 | P0 | Hai loại bài, có bài ẩn | Tìm theo tiêu đề, nội dung, tên món và tên quán, đổi hoa thường và dấu | Đúng bài công khai tương ứng từng tab Tự nấu và Quán ăn |
 | S34 | US16 | P0 | Đủ nhiều bài | Tìm, chuyển trang, mở bài, quay lại rồi tìm chuỗi không khớp | Giữ từ khóa và tab, phân trang đúng, không khớp trả 200 và mảng rỗng |
 | S35 | US16 | P1 | A có bình luận | A sửa, tải lại và xóa | Hiện dấu đã chỉnh sửa, nội dung đã xóa không còn công khai |
 | S36 | US16 | P1 | Bình luận của A | B thử sửa hoặc xóa bình luận của A | Không thấy nút, API trả 403, bình luận giữ nguyên |
+| S37 | US12 | P0 | R ACTIVE hoặc HIDDEN | Tạo trùng tên sau trim, viết thường và đúng tọa độ, thử cả hai giá trị xác nhận | 409 RESTAURANT_ALREADY_EXISTS, xác nhận không tạo bản ghi trùng |
+| S38 | US13 | P0 | A là chủ R đang ACTIVE | PUT thiếu địa chỉ, sau đó gửi đủ và bỏ trường tùy chọn. Đổi tên hoặc tọa độ gần S | Thiếu trường bắt buộc trả 400. Khi hợp lệ, trường tùy chọn bị bỏ chuyển null. Bỏ qua chính R khi xét trùng, cảnh báo khi nghi trùng S |
+| S39 | US13 | P0 | R hoạt động, món có trong danh mục | Thử giá 0, 9999999999.99, -1, 10000000000 và 1.001. Thử món không hoạt động. Gỡ cùng món hai lần | Chấp nhận hai giá đầu. Giá âm, vượt biên, quá hai số lẻ hoặc món không hoạt động trả 400. Gỡ lần lượt 204 và 404 |
+| S40 | US13 | P0 | A sở hữu quán ACTIVE, HIDDEN và DELETED | Xem GET /api/me/restaurants rồi sửa, xóa hoặc cập nhật thực đơn quán ẩn bằng A và B | A thấy ACTIVE và HIDDEN mới nhất trước, không có DELETED. Với quán ẩn A nhận 409 RESTAURANT_NOT_EDITABLE, B nhận 404 |
+| S41 | US11 | P0 | R có thực đơn và đánh giá | A xóa R rồi xem lại quán, đánh giá, bảng tin và thử xóa lần hai | 204 rồi 404. Không còn quán hoặc đánh giá công khai, bản ghi liên quan vẫn còn trong DB thử |
+| S42 | US15 | P0 | R hoạt động | Bỏ rating, thử 0, 6, 2.5, thiếu tiêu đề hoặc nội dung. Thử món ACTIVE ngoài thực đơn và giá âm | Ca sai trả 400, món hợp lệ ngoài thực đơn được chấp nhận khi các trường khác hợp lệ |
+| S43 | US11 | P0 | R chưa có đánh giá | Đọc điểm, thêm ba bài công khai 5, 4, 4 sao và một bài ẩn. Kiểm tra thứ tự | Ban đầu average null và count 0. Sau đó 4,3 và 3, chỉ hiển thị bài công khai mới nhất trước |
+| S44 | US14 | P0 | A có bài RECIPE | Thay type, thay dish_id rồi sửa công thức đang được bài khác dùng chung | Hai thay đổi đầu trả 400. Sửa công thức chung trả 409 POST_NOT_EDITABLE, không sinh bản sao hoặc làm thay đổi bài khác |
+| S45 | US14 | P0 | Bài A bị HIDDEN hoặc DELETED | A và B thử PUT và DELETE | Bài ẩn trả 409 POST_NOT_EDITABLE cho A, 404 cho B. Bài đã xóa luôn trả 404. Với bài PUBLIC của A, B nhận 403 NOT_POST_OWNER |
+| S46 | US14 | P0 | Công thức chỉ liên kết bài thử, có thể gợi ý và đối sánh trước khi ẩn | Ẩn hoặc xóa bài rồi đối sánh nguyên liệu và lấy gợi ý có lọc dị ứng | Công thức đó không xuất hiện. Theo dõi rủi ro đã ghi tại BE20 mục 10.13 dòng 14, tách khỏi kiểm thử sửa bài |
+| S47 | US14 | P0 | A soạn nháp | Gửi nháp REVIEW, nháp RECIPE thiếu trường, body vượt 100 KB. Thử publish nháp chưa đủ, sau đó bổ sung đủ và đăng | Lần lượt 400, 201, 413 PAYLOAD_TOO_LARGE. Đăng thiếu trả 400 và giữ nháp, đăng đủ trả 201, sau đó đọc nháp cũ trả 404 |
+| S48 | US14 | P0 | A đã lưu nháp | Thử báo cáo, bình luận, cảm xúc. PUT bỏ một trường tùy chọn, DELETE rồi kiểm tra danh sách | Báo cáo trả 404, không nhận tương tác. PUT thay toàn bộ data, DELETE trả 204 và xóa mềm, lần đọc tiếp theo 404 |
 
 ## Hồi quy Sprint 1–3
 
