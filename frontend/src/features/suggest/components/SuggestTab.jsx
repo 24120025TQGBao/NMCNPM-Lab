@@ -42,9 +42,9 @@ export default function SuggestTab() {
 
   return (
     <div className="w-full">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-4">
+      <div className="mb-5 space-y-3 rounded-card border border-border bg-surface p-4">
         <p className="font-medium text-jungle-green">Biết tên món bạn muốn ăn?</p>
-        <Button to="/search" variant="secondary"><Search size={18} aria-hidden="true" /> Tìm món và lọc kết quả</Button>
+        <Button to="/search" variant="secondary" className="w-full justify-start text-left"><Search size={18} aria-hidden="true" /> Tìm món và lọc kết quả</Button>
       </div>
       {/* Khối chọn hoàn cảnh */}
       <ContextChips
