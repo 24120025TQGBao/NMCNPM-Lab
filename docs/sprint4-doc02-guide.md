@@ -75,7 +75,7 @@ KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Phần này sẽ
 | Lỗi mở, người phụ trách, quyết định với mỗi lỗi P0 | Chờ đối chiếu QA11 và Jira |
 | P1 không đưa vào bản cuối | Chưa có quyết định cắt. Cần đối chiếu lịch sử tìm kiếm, Khám phá ngoài sở thích và sửa/xóa bình luận |
 
-**Vấn đề cần theo dõi.** Theo dự thảo BE20 mục 10.13, Sprint 4 chưa hỗ trợ báo cáo trực tiếp một quán. Nhóm cũng cần kiểm tra lại khả năng công thức thuộc bài đã ẩn hoặc xóa vẫn xuất hiện trong gợi ý và đối sánh nguyên liệu (QA10, S46).
+**Vấn đề cần theo dõi.** Theo dự thảo BE20 mục 10.13, Sprint 4 chưa hỗ trợ báo cáo trực tiếp một quán. Ca S46 ngày 16/12 đã tái hiện trên cơ sở dữ liệu thử cục bộ việc hàm đối sánh và gợi ý có lọc dị ứng vẫn trả công thức thuộc bài đã ẩn hoặc xóa. Cần kiểm tra lại trên bản bàn giao sau khi sửa.
 
 **Hướng phát triển.** Ưu tiên minh bạch nguồn dữ liệu quán và kiểm tra trải nghiệm khi bản đồ không khả dụng. Đưa các mục P1 còn lại vào kế hoạch sau khi PO chốt phạm vi.
 
