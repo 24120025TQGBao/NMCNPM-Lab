@@ -2,13 +2,19 @@
 
 KAN-321 · Chờ đóng tính năng 21/12/2026 lúc 22:00 giờ Việt Nam. Hạn báo cáo 22/12 trước Sprint Review. Kết quả bên dưới chỉ phục vụ chuẩn bị.
 
-## Kiểm tra sớm ngày 14/12
+## Kiểm tra sớm ngày 16/12
 
 | Bản kiểm tra | Đã chạy | Giới hạn |
 |---|---|---|
-| PR #49, 90d74ff | Backend cục bộ dùng Supabase thật, 9/9 GET công khai đạt. Danh mục trả 200 khi kiểm riêng | Kiểm tra INT03. Chưa xác nhận lịch sử migration trên hosted hay nghiệp vụ ghi |
-| Nền 3187da4, backend giữ nguyên trên nhánh FE25 | 457/457 Vitest, 10/10 Node, lint đạt | Nhánh tạm thiếu hai migration so với PR #49 |
-| FE25 trên nền 3187da4 | 521/521 Vitest, build đạt, lint còn 4 cảnh báo. Đã thử tìm món trên Chromium 159 và Firefox 159 | Khẩu vị chưa có mẫu dương. Chưa tính vào QA11 |
+| main 44a2d6d | Chuỗi tháng 12 có 9 migration. QA07 đọc Supabase qua backend cục bộ đạt 15/15 | Kiểm tra mã nguồn và dữ liệu công khai, chưa xác nhận lịch sử migration hosted |
+| Backend cùng nền trên FE25 | 474/474 Vitest, 10 ca Node gốc và 6 tình huống lọc SQL cục bộ đạt. Lint đạt | Cần kiểm tra lại trên SHA đóng tính năng |
+| FE25 | 541/541 Vitest, build đạt, lint còn 4 cảnh báo. Chromium 159 và Firefox 159 đều đạt 5/5 nhóm thao tác tìm món. Kiểm tra GET bộ lọc trên dữ liệu thật đạt 6/6 | Cần Linh kiểm thử chéo, chưa chạy điện thoại thật |
+| BE21 0d3d8ff | 59/59 ca restaurants.test.js đạt | Kiểm tra khung route, quyền, validation và phản hồi 501. Chưa có đủ nghiệp vụ quán |
+| BE24 02e677d | 103/103 ca post-edits, post-edits-database và moderation đạt | Kiểm tra độc lập trên nhánh triển khai, chưa xác nhận DB18 hosted |
+| FE18 3793453 | 11/11 ca BaseMap đạt | Component bản đồ riêng, chưa kiểm tra tích hợp FE19 và dữ liệu quán |
+| DO05 | 12/12 GET đạt trên ứng dụng cục bộ và dữ liệu Supabase thật. Đã kiểm tra 401, danh mục, chi tiết công thức, số đếm bài và bình luận | Chưa triển khai production |
+
+Mốc đối chiếu Sprint 4 là `integration/sprint4-main-20261215@3ed901e`, đã chứa thay đổi từ PR #55–59. Các kiểm tra trên thực hiện độc lập. Không cộng tổng giữa các nhánh hoặc điền sẵn PASS vào bảng chạy chính thức.
 
 ## 1. Chốt đầu vào cùng PO
 
@@ -36,7 +42,7 @@ python -X utf8 -B -m unittest discover -s scripts -p test_qa11_report.py
 python -X utf8 -B scripts/qa11_report.py init $csv --plan $plan --build $sha
 ```
 
-Bản kế hoạch đầu tiên có 52 ca × 3 môi trường, tổng 156 lượt, gồm 144 P0 và 12 P1. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
+Kế hoạch ngày 16/12 có 64 ca × 3 môi trường, tổng 192 lượt, gồm 180 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
 
 | Cột | Cách điền |
 |---|---|

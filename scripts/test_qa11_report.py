@@ -40,6 +40,25 @@ class ReportTests(unittest.TestCase):
         text = self.render()
         self.assertIn("| US2 | 1/3 | 1 | 1 | 0 | 0 | Chưa đạt |", text)
         self.assertIn("Cần quyết định PO", text)
+        self.assertIn("**P0 còn chờ quyết định PO** · KAN-123", text)
+        self.rows[1]["po_decision"] = "PO đã ghi nhận"
+        self.assertNotIn("**P0 còn chờ quyết định PO**", self.render())
+
+    def test_case_count_requires_all_three_devices(self):
+        for r in self.rows[:2]:
+            r.update(result="PASS", actual="OK", evidence="file", environment="Test")
+        self.assertIn("0/2 ca đạt", self.render())
+        self.assertIn("Phone · S01, S02", self.render())
+        self.rows[2].update(result="PASS", actual="OK", evidence="file", environment="Phone")
+        self.assertIn("1/2 ca đạt", self.render())
+        for r in self.rows[3:]:
+            r.update(result="CUT", po_decision="PO review")
+        self.assertIn("1/1 ca đạt", self.render())
+
+    def test_never_mix_builds(self):
+        self.rows[-1]["build"] = "abc9999"
+        with self.assertRaises(ValueError):
+            self.render()
 
     def test_exclude_only_approved_p1_across_all_environments(self):
         for r in self.rows[3:]:

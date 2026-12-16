@@ -95,9 +95,19 @@ def clean(value):
 def report(plan, source):
     rows, issues = read(plan, source)
     us = sorted({r["us"] for r in rows}, key=lambda s: int(s[2:]))
+    by_case = {}
+    for row in rows:
+        if row["result"] != "CUT":
+            by_case.setdefault(row["id"], set()).add(row["result"])
+    passed = sum(states == {"PASS"} for states in by_case.values())
+    waiting = sorted(bug for bug, (_, level, state, decision) in issues.items()
+                     if level == "P0" and state == "OPEN" and not decision)
     lines = ["# QA11 · Kết quả theo lượt kiểm thử", "",
              f"Bản chạy {clean(rows[0]['build'])} · QA10 {rows[0]['plan']} · "
              f"{len(rows) // len(DEVICES)} ca × {len(DEVICES)} môi trường.",
+             "", f"**{passed}/{len(by_case)} ca đạt trên cả ba môi trường.**",
+             "", ("**P0 còn chờ quyết định PO** · " + ", ".join(waiting)
+                  if waiting else "Cần đối chiếu danh sách P0 với Jira trước khi bàn giao."),
              "", "Mẫu số gồm các lượt chưa chạy và bị chặn. Chỉ trừ P1 được PO cắt.",
              "", "| Nhóm | Đạt/tổng | Lỗi | Chặn | Chưa chạy | Cắt | Kết luận |",
              "|---|---|---|---|---|---|---|"]
@@ -109,6 +119,11 @@ def report(plan, source):
                    else "Đạt" if counts["PASS"] == total else "Chưa đủ kết quả")
         lines.append(f"| {label} | {counts['PASS']}/{total} | {counts['FAIL']} | "
                      f"{counts['BLOCKED']} | {counts['NOT_RUN']} | {counts['CUT']} | {verdict} |")
+    lines.extend(["", "## Ca chưa hoàn tất trên từng môi trường", ""])
+    for device in DEVICES:
+        pending = [r["id"] for r in rows if r["device"] == device
+                   and r["result"] in ("BLOCKED", "NOT_RUN")]
+        lines.append(f"- {device} · " + (", ".join(pending) or "Đã có kết quả"))
     lines.extend(["", "## Bug còn mở đã ghi nhận", ""])
     opened = 0
     for bug, (owner, priority, status, decision) in sorted(issues.items()):
