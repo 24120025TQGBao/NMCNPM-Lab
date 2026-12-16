@@ -1,6 +1,6 @@
 # FE25 · Tìm món theo nhiều tiêu chí
 
-KAN-314 · US2 và US5 · Kiểm tra ngày 14/12/2026 trên nền `3187da4`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
+KAN-314 · US2 và US5 · Kiểm tra ngày 16/12/2026 trên nền `44a2d6d`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
 
 ## Kết quả thực tế
 
@@ -8,11 +8,24 @@ Trang `/search` đã có bộ lọc và lưu điều kiện trong URL. Thay đ�
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Frontend, chạy `npm test`, `npm run lint` và `npm run build` | 521/521 đạt, gồm 5 ca mới. Lint còn 4 cảnh báo cũ ngoài trang tìm kiếm. Build đạt. |
+| Frontend, chạy `npm test`, `npm run lint` và `npm run build` | 541/541 đạt, gồm 5 ca mới. Lint còn 4 cảnh báo cũ ngoài trang tìm kiếm. Build đạt. |
 | Backend cục bộ, GET công khai với Supabase dùng chung | Danh mục 200, 10 loại. Có 72 món, 22 món nước. Tìm `pho` trong `MON_NUOC` được 4 món. |
-| Chromium 159 và Firefox 159, bản build cục bộ, API thật | Cả hai đạt 4 bước kiểm tra bên dưới. Không chạy với tài khoản thật. |
+| Chromium 159 và Firefox 159, bản build cục bộ, API thật | Mỗi trình duyệt đạt 5 nhóm kiểm tra gồm tìm theo loại, lọc đủ 4 tiêu chí, quay lại, kết quả rỗng và lưu/xóa lịch sử. Không chạy với tài khoản thật. |
 | GET /api/dishes với PGlite cục bộ | 6/6 tình huống đạt. Gọi qua router và service thật, thay kết nối Supabase bằng DB trong bộ nhớ, dùng hai hàm SQL từ migration nền trên bảng mẫu tối thiểu. |
-| Lọc từng mã `MAN`, `CAY`, `NGOT`, `CHUA`, `THANH` | Cả 5 đều 200 và 0 món. Dữ liệu thuộc tính đọc được gồm LOAI_MON, CACH_CHE_BIEN, NGUYEN_LIEU_CHINH và VUNG_MIEN. Chưa thấy nhóm khẩu vị. |
+| Lọc từng mã `MAN`, `CAY`, `NGOT`, `CHUA`, `THANH` | Đã có nhóm KHAU_VI. Số món trả về lần lượt là 43, 5, 13, 13, 25. Một món có thể có nhiều vị. |
+
+### Tái lập trên dữ liệu thật
+
+Từ `backend` đã cấu hình đúng môi trường thử, chạy `node --env-file=.env tests/fe25-catalog-readonly.mjs`. Script chỉ gọi GET qua backend cục bộ. Kiểm tra ID, thời gian công thức và nhãn nếu bộ dữ liệu thay đổi. Đã thấy seed của Châu tại `feat/search-by-categories@9d62f1a`. Không cần nạp lại seed.
+
+Ngày 16/12, đủ 6/6 tình huống với mẫu 42, Phở bắp bò bằng nồi áp suất.
+
+| Bộ lọc | Kết quả GET |
+|---|---|
+| `pho` + `MON_NUOC` + `THANH` + tối đa 120 phút | 4 món, ID 39, 40, 41 và 42 |
+| Hạ xuống 60 phút | Còn món 42, đúng thời gian tối thiểu trong các công thức công khai |
+| Hạ xuống 59 phút | 0 món |
+| Từ mẫu 120 phút, thay riêng từ khóa bằng chuỗi không khớp, loại thành MON_AN_VAT hoặc vị thành MAN | Cả ba lần đều trả 0 món |
 
 ### Tái lập kiểm tra SQL độc lập
 
@@ -23,12 +36,12 @@ Hàm `search_catalog_dishes` trong `202612100001_hosted_baseline.sql` so nhóm s
 ## Cách chạy lại cho Linh
 
 1. Mở `/search` ở phiên khách. Nhập `pho`, chọn **Món nước**, bấm **Tìm món**. Đối chiếu danh sách với GET `/api/dishes?search=pho&category=MON_NUOC`. Số lượng có thể thay đổi theo dữ liệu.
-2. Mở một món rồi quay lại. Đối chiếu từ khóa và loại món, danh sách phải tương ứng.
-3. Thêm **Cay**, **Tối đa 60 phút**. Với dữ liệu trên, trang báo không có món và gợi ý giảm điều kiện. Kiểm tra URL vẫn giữ cả 4 tiêu chí và GET gửi `flavor=CAY`, `max_cook_time=60`.
+2. Chọn **Thanh đạm** và **Tối đa 120 phút**. Tìm lại, mở một món rồi quay lại. Đối chiếu đủ bốn điều kiện với danh sách trên.
+3. Đổi sang **Cay**, **Tối đa 60 phút**. Với dữ liệu trên, trang báo không có món và gợi ý giảm điều kiện. Kiểm tra URL vẫn giữ cả 4 tiêu chí và GET gửi `flavor=CAY`, `max_cook_time=60`.
 4. Tải lại, xóa chữ trong ô, bấm từ khóa gần đây. Kiểm tra tìm kiếm chưa tự gửi và các tiêu chí còn nguyên. Bấm **Xóa lịch sử**, tải lại, kiểm tra danh sách gần đây đã biến mất.
-5. Khi Châu xác nhận KAN-297, lấy một món có tên, loại, khẩu vị và thời gian công thức đã biết. Ghi ID và giá trị gốc. Lọc đúng cả bốn điều kiện rồi thay riêng từng điều kiện để loại món đó. Kiểm tra biên thời gian bằng API tại số phút nấu và ít hơn một phút. Ghi cả trường hợp phân trang, đổi tài khoản và quay lại từ chi tiết. Đính kèm kết quả và SHA vào KAN-314.
+5. Chạy script GET trên bản tích hợp, kiểm tra thêm phân trang và đổi tài khoản. Đính kèm kết quả và SHA vào KAN-314.
 
 ## Chưa nghiệm thu
 
-- KAN-297 cần đối chiếu nguồn và ánh xạ khẩu vị với RPC. Không còn tái hiện lỗi quyền ở danh mục. Ca rỗng chưa chứng minh ca dương tính với đủ bốn tiêu chí.
+- Dữ liệu KAN-297 đã đủ để kiểm tra tổ hợp dương và âm. Chờ xác nhận contract cuối và kiểm thử chéo của Linh.
 - Khám phá món ngoài sở thích cần FS02, BE26 và quyết định giữ P1. Tab **Khám phá** hiện tại trong Gợi ý món chưa chứng minh US5. Không tự đặt đường dẫn API hoặc nới bộ lọc để có kết quả.
