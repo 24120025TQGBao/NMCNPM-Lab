@@ -9,12 +9,30 @@ KAN-321 · Chờ đóng tính năng 21/12/2026 lúc 22:00 giờ Việt Nam. Hạ
 | main 44a2d6d | Chuỗi tháng 12 có 9 migration. QA07 đọc Supabase qua backend cục bộ đạt 15/15 | Kiểm tra mã nguồn và dữ liệu công khai, chưa xác nhận lịch sử migration hosted |
 | Backend cùng nền trên FE25 | 474/474 Vitest, 10 ca Node gốc và 6 tình huống lọc SQL cục bộ đạt. Lint đạt | Cần kiểm tra lại trên SHA đóng tính năng |
 | FE25 | 541/541 Vitest, build đạt, lint còn 4 cảnh báo. Chromium 159 và Firefox 159 đều đạt 5/5 nhóm thao tác tìm món. Kiểm tra GET bộ lọc trên dữ liệu thật đạt 6/6 | Cần Linh kiểm thử chéo, chưa chạy điện thoại thật |
+| KAN-297 8f0f656 | 10 loại đúng quy tắc, hai biên độ dài hợp lệ và 7 ca sai trả mã mong đợi. Khớp 99/99 liên kết khẩu vị trên 72 ID món khi so seed với GET | Trên nhánh riêng. Chưa coi migration mới đã được áp trên hosted |
+| S46 trên main 44a2d6d | **FAIL cục bộ**. PUBLIC đạt, HIDDEN và DELETED vẫn trả công thức qua match_dishes_v2 | Đối chiếu riêng trên bản tích hợp sau sửa. Không đưa kết quả này vào bảng sau freeze |
 | BE21 0d3d8ff | 59/59 ca restaurants.test.js đạt | Kiểm tra khung route, quyền, validation và phản hồi 501. Chưa có đủ nghiệp vụ quán |
 | BE24 02e677d | 103/103 ca post-edits, post-edits-database và moderation đạt | Kiểm tra độc lập trên nhánh triển khai, chưa xác nhận DB18 hosted |
 | FE18 3793453 | 11/11 ca BaseMap đạt | Component bản đồ riêng, chưa kiểm tra tích hợp FE19 và dữ liệu quán |
 | DO05 | 12/12 GET đạt trên ứng dụng cục bộ và dữ liệu Supabase thật. Đã kiểm tra 401, danh mục, chi tiết công thức, số đếm bài và bình luận | Chưa triển khai production |
 
 Mốc đối chiếu Sprint 4 là `integration/sprint4-main-20261215@3ed901e`, đã chứa thay đổi từ PR #55–59. Các kiểm tra trên thực hiện độc lập. Không cộng tổng giữa các nhánh hoặc điền sẵn PASS vào bảng chạy chính thức.
+
+## Phát hiện trước khi đóng tính năng · S46
+
+**Công thức thuộc bài bị ẩn hoặc xóa mềm còn xuất hiện trong RPC đối sánh và gợi ý.** Tái hiện theo [bàn giao BE20](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/e9844a7/docs/sprint4-be-linh-handoff.md), mục 10.13 dòng 14 của contract. Châu phụ trách luồng gợi ý, Bảo hỗ trợ SQL. Chưa xác nhận mã Bug Jira.
+
+1. Từ `backend` của nhánh QA11, chạy `npm ci` và `node tests/qa11-s46-local.mjs`. Script tạo DB PGlite trong bộ nhớ từ các migration có phiên bản số, không kết nối hosted.
+2. Bộ thử có duy nhất một công thức đang hoạt động, một bài liên kết và một nguyên liệu. Nhóm dị ứng chọn để kiểm tra không xung đột với nguyên liệu. Từng trạng thái bài được thử độc lập rồi hoàn tác.
+3. Đối chiếu `get_catalog_recipe` với `match_dishes_v2` trong hai trường hợp có nguyên liệu và không có nguyên liệu kèm lọc dị ứng. Bảng ghi sự xuất hiện của **ID công thức**.
+
+| Trạng thái bài | Mong đợi cả ba phép kiểm | Chi tiết | Đối sánh | Gợi ý có lọc dị ứng |
+|---|---|---|---|---|
+| PUBLIC | Có | Có | Có | Có |
+| HIDDEN | Không | Không | Có | Có |
+| DELETED | Không | Không | Có | Có |
+
+Script trả mã thoát 1 khi còn sai khác. Sau khi sửa, chạy lại trên chuỗi migration tích hợp và kiểm tra thêm món có cả công thức riêng tư lẫn công khai. Xác minh API chỉ chọn công thức công khai. Chưa kết luận về giao diện hoặc dữ liệu hosted từ phép thử SQL cục bộ.
 
 ## 1. Chốt đầu vào cùng PO
 
