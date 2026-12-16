@@ -33,6 +33,12 @@ Chủ quán là quan hệ theo quán. Đổi A và B khi kiểm tra S. L không 
 | S24–S36, S42–S48 | BE23–25, FE21, FE22, FE24 | Request, response, trạng thái bài, liên kết quán, quyền, phân trang và lỗi |
 | R01–R16 | API Sprint 1–3, QA07, QA08 | Xác nhận lại đường dẫn cũ, dữ liệu chuẩn và thay đổi sau INT04 |
 
+### Đối chiếu danh mục với KAN-297
+
+Theo [contract của Châu ở 8f0f656](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/8f0f656/docs/api.md), kiểm tra `GET /api/dishes/categories` công khai, không phân trang và không có meta. Mỗi mã là tên loại đã bỏ dấu, đổi sang chữ hoa và phân tách bằng dấu gạch dưới. Kiểm tra loại trùng và thứ tự tên theo tiếng Việt.
+
+Trong S01, gửi `category` dài 1, 100 rồi 101 ký tự. Hai giá trị hợp lệ về cú pháp có thể cho danh sách rỗng. Mã dài 101 ký tự, rỗng, chữ thường hoặc chứa dấu gạch ngang phải trả 400. Trong S02, thử thêm vị không hợp lệ và thời gian 0, 1441 phút. Đối chiếu `VALIDATION_ERROR` và trường vi phạm. Đối chiếu kết quả lọc theo các cặp ID món–khẩu vị trong seed. Một món có thể thuộc nhiều vị.
+
 ### Dữ liệu và yêu cầu mẫu
 
 Các mẫu sau mô tả kỳ vọng để chạy QA, chưa phải kết quả nghiệm thu. Thay ID bằng bản ghi tương ứng trong môi trường thử. Kiểm tra cả HTTP, mã lỗi, nội dung phản hồi và dữ liệu sau từng thao tác.
@@ -52,7 +58,7 @@ Mục 10.10 đang đề xuất truy vấn quán theo `dish_id`, `lat`, `lng`, `r
 
 | ID | US | Mức | Điều kiện | Thao tác | Kết quả mong đợi |
 |---|---|---|---|---|---|
-| S01 | US2 | P0 | K, có danh mục | Mở Tìm món, đối chiếu danh mục API và chọn từng loại | 200, mã và tên đúng, chỉ có món thuộc loại chọn |
+| S01 | US2 | P0 | K, có danh mục | Mở Tìm món, đối chiếu danh mục API và chọn từng loại | 200, mã và thứ tự đúng, chỉ có món thuộc loại chọn. Kiểm tra các biên và mã lỗi trong phần KAN-297 |
 | S02 | US2 | P0 | X có đủ thuộc tính | Tìm tên không dấu kèm loại, khẩu vị, thời gian. Thay riêng từng tiêu chí | Đúng giao bốn tập, có X khi vừa đủ thời gian và loại X khi giảm dưới ngưỡng |
 | S03 | US2 | P0 | Có nhiều trang và bộ lọc rỗng | Đổi trang, xem chi tiết, quay lại, chọn tổ hợp không khớp | Giữ trang và bộ lọc khi quay lại, tìm mới về trang đầu, rỗng có hướng dẫn và không tự bỏ điều kiện |
 | S04 | US2 | P1 | K, A và B cùng trình duyệt | Tìm nhiều từ, lặp từ, tải lại, chọn từ cũ, đổi phiên và xóa | Danh sách gần đây không trùng, tách phiên theo tài khoản, xóa xong không trở lại khi tải lại |
