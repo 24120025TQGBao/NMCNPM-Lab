@@ -15,3 +15,25 @@ On an existing hosted database, use the matching incremental migrations after ch
 ```sh
 psql -X -v ON_ERROR_STOP=1 --file supabase/hosted/verify.sql
 ```
+
+## DB18 restaurant demo data
+
+For an existing database on the hosted baseline, apply
+`migrations/202612150001_db18_restaurants.sql` after DB15. This adds the
+restaurant hours, description, demo flag and provenance fields. The existing
+owner relationship, menu price constraints and row-level policies are reused.
+
+After the dish catalog is loaded, use an active profile dedicated to demo data
+as the restaurant owner.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -v db18_owner_id="$DB18_DEMO_OWNER_ID" \
+  --file supabase/hosted/seeds/db18_demo_restaurants.sql
+```
+
+The seed creates 12 fictional restaurants and 17 menu entries using existing
+active catalog dishes. Addresses are illustrative areas and the map pins are
+for the demo. The source fields identify the team's DB18 demo data and link to
+the Jira ticket. The license stays SQL `NULL` pending a decision on a license
+for the seed. Rerunning with the same owner keeps the original restaurant IDs,
+menu prices as edited, and any subsequent moderation state.
