@@ -41,6 +41,19 @@ Công cụ chỉ GET, từ chối chuyển hướng và chỉ cho HTTP ở loopb
 
 Ngày 16/12, kiểm tra script đạt 5/5. Chạy thử với frontend build FE25, backend cục bộ nền `44a2d6d` và dữ liệu Supabase thật đạt 12/12. Món 51 liên kết đúng công thức 49, bình luận bài 8 trả 200. Chưa xác nhận HTTPS production, đăng nhập, quán hoặc thao tác đăng bài.
 
+### Khi bản tích hợp đã có BE22 và DB18
+
+1. Bảo đối chiếu hai tệp `202612170001_ingredient_search_infix.sql` và `202612170001_restaurant_review_score.sql`. Hiện tệp tìm nguyên liệu thuộc thư mục migrations của nhánh search-ingredients, tệp điểm thuộc hosted/migrations của nhánh db. Nếu đưa vào cùng chuỗi có theo dõi phiên bản, phải giải quyết trùng số trước khi áp. Không tự đổi số của migration đã triển khai.
+2. Kiểm tra schema quán, cột `diem_danh_gia` và hai RPC `search_public_restaurants`, `get_public_restaurant`. Hiện SQL đọc quán của Châu ở `supabase/restaurants_read.sql` trên BE22. Chạy migration theo thư mục mặc định có thể bỏ sót tệp này. Xác nhận đã có quyền thực thi vai trò anon. Đối chiếu 12 quán demo và 17 mục thực đơn với Bảo.
+3. Chọn ID thật của một món đang được bán, ví dụ Phở bò trên bộ mẫu. Không lấy ID tự sinh trong môi trường thử cục bộ làm ID production. Từ gốc repo chạy thêm hai bước kiểm tra quán bằng lệnh sau.
+
+```powershell
+$dishId = Read-Host 'ID món đã có trong thực đơn'
+node scripts/do05-smoke.mjs $fe $be $dishId
+```
+
+Khi truyền ID món, yêu cầu 14/14. Kiểm tra danh sách quán có tọa độ và giá, sau đó xác nhận thực đơn ở chi tiết có cùng món với đúng giá. Nếu không truyền ID, script vẫn chỉ kiểm tra 12 bước cơ bản. Ngày 17/12, 7/7 bài kiểm tra công cụ đạt trên dữ liệu giả lập. Chưa xác nhận 14/14 trên production.
+
 ## Kiểm tra thủ công sau triển khai
 
 1. Dùng cửa sổ riêng tư trên máy tính và điện thoại thật, mở URL FE, kiểm tra HTTPS và không có lỗi CORS, tải JS hay nội dung HTTP xen lẫn. Xác nhận các request thực tế đi tới BE production.

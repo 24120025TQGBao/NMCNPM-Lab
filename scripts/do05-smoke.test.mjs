@@ -35,6 +35,31 @@ test('uses GET only and follows the returned dish ID', async () => {
   assert.ok(rows.every(r => r.ok))
 })
 
+test('restaurant smoke checks public coordinates, dish and price consistency', async () => {
+  for (const price of [52000, 54000]) {
+    const rows = await smoke(fe, be, (url, options) => {
+      const venue = { id: 7, status: 'ACTIVE', location: { lat: 10.78, lng: 106.69 }, price: 52000 }
+      if (url === be + '/api/restaurants?dish_id=39&limit=1') {
+        return Response.json({ data: [venue], meta: { total: 1 } }, { headers: cors })
+      }
+      if (url === be + '/api/restaurants/7') {
+        return Response.json({ data: { ...venue, menu: [{ dish: { id: 39 }, price }] } }, { headers: cors })
+      }
+      return respond(url, options)
+    }, 39)
+    assert.equal(rows.length, 14)
+    assert.equal(rows.filter(r => r.ok).length, price === 52000 ? 14 : 13)
+  }
+})
+
+test('rejects invalid dish IDs and fails an empty restaurant fixture', async () => {
+  await assert.rejects(smoke(fe, be, respond, 0))
+  const rows = await smoke(fe, be, (url, options) =>
+    url.includes('/restaurants?') ? Response.json({ data: [] }, { headers: cors }) : respond(url, options), 39)
+  assert.equal(rows.at(-1).ok, false)
+  assert.equal(rows.at(-1).reason, 'unexpected response')
+})
+
 test('requires the recipe to belong to the selected dish and checks public comments', async () => {
   const rows = await smoke(fe, be, (url, options) => {
     if (url.endsWith('/recipes/47')) {
