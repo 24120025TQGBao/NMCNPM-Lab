@@ -1,6 +1,6 @@
 # Hôm nay ăn gì? · Hướng dẫn sử dụng
 
-Bản rà soát Sprint 4. Ba ảnh dưới đây chụp từ bản chạy cục bộ FE25 trên nền main ngày 16/12/2026, với dữ liệu Supabase của nhóm. Các mục ghi “chờ xác nhận” mô tả quy trình dự kiến, cần đối chiếu giao diện bản bàn giao.
+Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE25 trên nền main ngày 16/12/2026, với dữ liệu Supabase của nhóm. Các mục ghi “chờ xác nhận” mô tả quy trình dự kiến, cần đối chiếu giao diện bản bàn giao.
 
 ## 1. Khách
 
@@ -35,7 +35,7 @@ Bản rà soát Sprint 4. Ba ảnh dưới đây chụp từ bản chạy cục 
 ### Xem cộng đồng và tìm quán
 
 - Mở **Cộng đồng**, chọn một bài công khai để đọc nội dung và bình luận. Liên kết đến bài đã ẩn hoặc bị xóa có thể không mở được.
-- **Ăn ngoài — chờ xác nhận.** Từ chi tiết món, chọn **Ăn ngoài** để tìm quán bán món đó. Cho phép dùng vị trí hoặc nhập vị trí thủ công. Chọn khoảng cách và mức giá, mở quán từ bản đồ hoặc danh sách. Đối chiếu địa chỉ, giờ mở cửa nếu có, thực đơn và đánh giá. Nếu bản đồ không tải được, tiếp tục từ danh sách. Các quán có nhãn demo chỉ phục vụ minh họa.
+- **Ăn ngoài — chờ xác nhận.** Từ chi tiết món, chọn **Ăn ngoài** để tìm quán bán món đó. Cho phép dùng vị trí hoặc nhập vị trí thủ công. Chọn khoảng cách và mức giá, mở quán từ bản đồ hoặc danh sách. Đối chiếu địa chỉ, giờ mở cửa nếu có, thực đơn và đánh giá. Nếu bản đồ không tải được, tiếp tục từ danh sách. Các quán có nhãn demo chỉ phục vụ minh họa. Ví dụ, Phở Mây Sớm có Phở bò giá 52.000 đồng và Phở bò viên giá 54.000 đồng. Kiểm tra giá tại đúng dòng món đã chọn.
 
 ## 2. Thành viên
 
@@ -52,11 +52,15 @@ Bản rà soát Sprint 4. Ba ảnh dưới đây chụp từ bản chạy cục 
 3. **Nháp, sửa và xóa — chờ xác nhận.** Khi soạn công thức, chọn **Lưu nháp**, mở `/me/drafts` để tiếp tục soạn hoặc đăng. Với bài của mình, mở chức năng sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
 4. **Đánh giá quán — chờ xác nhận.** Tìm và chọn đúng quán, chấm từ 1 đến 5 sao cho quán, nhập tiêu đề và nhận xét. Có thể ghi thêm món đã dùng và số tiền đã trả. Sau khi đăng, xem lại ở trang quán và tab **Quán ăn** trong Cộng đồng.
 
-## 3. Chủ quán · Chờ xác nhận
+## 3. Chủ quán · Chờ xác nhận luồng lưu và quản lý thực đơn
 
-1. Đăng nhập, chọn **Thêm quán**, nhập tên, địa chỉ và đánh dấu vị trí. Nếu có quán gần tên tương tự, hãy kiểm tra quán được gợi ý. Chỉ xác nhận thêm mới khi đó là quán khác. Quán trùng hệt tên và tọa độ sẽ bị từ chối.
+1. Sau khi đăng nhập, mở **Thêm quán ăn** tại `/restaurants/new`. Nhập tên, địa chỉ, giờ mở cửa và mô tả nếu có. Chọn vị trí trên bản đồ hoặc nhập vĩ độ và kinh độ. Kiểm tra lại hai tọa độ trước khi bấm **Thêm quán**. Nếu có quán gần tên tương tự, hãy kiểm tra quán được gợi ý. Chỉ xác nhận thêm mới khi đó là quán khác. Quán trùng hệt tên và tọa độ sẽ bị từ chối.
 2. Mở quán do mình tạo. Trong phần quản lý thực đơn, chọn món có sẵn trong danh mục, nhập giá rồi lưu. Mở lại chi tiết để kiểm tra món và giá đang hiển thị.
 3. Khi thay đổi thực đơn, chọn đúng món để sửa giá hoặc gỡ. Nếu không thấy phần quản lý, kiểm tra tài khoản đã tạo quán. Quyền quản lý chỉ áp dụng cho quán tương ứng. Khi quán bị ẩn, chủ quán vẫn thấy quán trong danh sách riêng nhưng không thể chỉnh sửa, cập nhật thực đơn hoặc xóa quán.
+
+![Form Thêm quán ăn với dữ liệu mẫu Phở Mây Sớm, nhập vĩ độ và kinh độ khi tắt bản đồ](assets/doc02/them-quan.png)
+
+*Hình 4. Form FE20 chụp ngày 17/12 từ component tại `4ad0447` với dữ liệu minh họa DB18, trước khi gửi. Có thể chọn Bật bản đồ để chuyển về chế độ chọn vị trí trực quan.*
 
 ## 4. Quản trị viên
 
@@ -76,6 +80,8 @@ KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Phần này sẽ
 | P1 không đưa vào bản cuối | Chưa có quyết định cắt. Cần đối chiếu lịch sử tìm kiếm, Khám phá ngoài sở thích và sửa/xóa bình luận |
 
 **Vấn đề cần theo dõi.** Theo dự thảo BE20 mục 10.13, Sprint 4 chưa hỗ trợ báo cáo trực tiếp một quán. Ca S46 ngày 16/12 đã tái hiện trên cơ sở dữ liệu thử cục bộ việc hàm đối sánh và gợi ý có lọc dị ứng vẫn trả công thức thuộc bài đã ẩn hoặc xóa. Cần kiểm tra lại trên bản bàn giao sau khi sửa.
+
+**Vị trí quán.** Khi thử form FE20 ngày 17/12, tọa độ bằng 0 có thể hiển thị sai trên bản đồ dù giá trị gửi đi đúng. Cần kiểm tra lại S20 sau khi tích hợp bản sửa.
 
 **Hướng phát triển.** Ưu tiên minh bạch nguồn dữ liệu quán và kiểm tra trải nghiệm khi bản đồ không khả dụng. Đưa các mục P1 còn lại vào kế hoạch sau khi PO chốt phạm vi.
 
