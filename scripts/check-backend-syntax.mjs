@@ -14,7 +14,8 @@ async function files(dir) {
   return result;
 }
 const targets = [path.join(root, 'backend/index.js'), path.join(root, 'backend/eslint.config.js'),
-  ...await files(path.join(root, 'backend/src')), ...await files(path.join(root, 'backend/tests'))];
+  ...await files(path.join(root, 'backend/src')), ...await files(path.join(root, 'backend/tests')),
+  ...await files(path.join(root, 'backend/scripts'))];
 for (const target of targets.sort()) {
   const result = spawnSync(process.execPath, ['--check', target], { encoding: 'utf8' });
   if (result.error || result.status !== 0) {
