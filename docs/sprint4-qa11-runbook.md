@@ -16,7 +16,53 @@ KAN-321 · Chờ đóng tính năng 21/12/2026 lúc 22:00 giờ Việt Nam. Hạ
 | FE18 3793453 | 11/11 ca BaseMap đạt | Component bản đồ riêng, chưa kiểm tra tích hợp FE19 và dữ liệu quán |
 | DO05 | 12/12 GET đạt trên ứng dụng cục bộ và dữ liệu Supabase thật. Đã kiểm tra 401, danh mục, chi tiết công thức, số đếm bài và bình luận | Chưa triển khai production |
 
-Mốc đối chiếu Sprint 4 là `integration/sprint4-main-20261215@3ed901e`, đã chứa thay đổi từ PR #55–59. Các kiểm tra trên thực hiện độc lập. Không cộng tổng giữa các nhánh hoặc điền sẵn PASS vào bảng chạy chính thức.
+## Đối chiếu ngày 17/12
+
+Remote `integration/sprint4-main-20261215` đã bị gỡ. Khi quét repo, các PR BE20–BE24 và FE18 hướng vào `integration/sprint4@b483a1a`, các PR #66–70 vẫn nhắm vào `main@44a2d6d`. Đề nghị PO xác nhận SHA tích hợp trước khi chạy chính thức. Không cộng kết quả từ các nhánh độc lập vào bảng sau freeze.
+
+| Phiên bản | Kết quả cục bộ | Phạm vi |
+|---|---|---|
+| BE22 29e9253 + DB18 402f143 | Nạp 2 lần, 12 quán và 17 mục thực đơn. 11/11 kiểm tra SQL, 19/19 yêu cầu GET qua Express đạt | Supertest dùng router thật và kết nối RPC qua PGlite với vai trò anon. Không xác nhận PostgREST hosted hoặc quyền ghi |
+| BE22 | 59/59 kiểm thử restaurants.test.js | Có kiểm tra 501 cho các thao tác ghi đang xây dựng, chưa đủ để kết luận BE21 hoàn tất |
+| FE20 4ad0447 | 12/12 kiểm thử gồm 11 ca BaseMap và 1 ca form. Chromium giữ dữ liệu, gửi lần lượt false và true khi xác nhận nghi trùng, xử lý thông báo trùng hệt | Chạy component với phản hồi giả lập, chưa tạo quán thật |
+| KAN-298 2359fb4 | 10/10 ca TC01–TC10 trên chuỗi migration đánh số | Kiểm tra SQL tìm theo từ giữa, dấu, tên đồng nghĩa, thứ tự và ký tự đặc biệt |
+| DO05 | 7/7 kiểm thử script, gồm đối chiếu món và giá trên quán mẫu | Chưa chạy luồng quán trên production |
+
+### Lỗi FE20 ở S20 · Tọa độ 0 hiển thị sai trên bản đồ
+
+Tại `4ad0447`, form gửi đúng tọa độ nhưng giá trị truyền cho marker trên bản đồ bị thay khi một tọa độ bằng 0. Đã kiểm tra component thật với BaseMap và API giả lập, đối chiếu đối số marker với payload gửi khi nhấn **Thêm quán**. Kết quả chưa có mã Bug Jira.
+
+| Nhập và gửi (vĩ độ, kinh độ) | Marker nhận | Kết quả |
+|---|---|---|
+| (10.78, 106.69) | (10.78, 106.69) | PASS |
+| (0, 106.69) | (10.7769, 106.69) | FAIL |
+| (10.78, 0) | (10.78, 106.7009) | FAIL |
+
+Để tái hiện, chép [bộ kiểm tra tọa độ](qa11-fixtures/RestaurantCoordinates.test.jsx) vào `frontend/src/features/restaurants/` trong bản thử FE20 riêng. Từ `frontend` chạy `npm ci` rồi `npm test -- src/features/restaurants src/components/map/BaseMap.test.jsx`.
+
+Đề xuất cho Hương trong `CreateRestaurantPage.jsx` là chỉ dùng tọa độ mặc định khi ô trống. Biểu thức `Number(form.lat) || 10.7769` thay cả số 0 hợp lệ. Đã thử trên bản sao tách rời và đạt 15/15 ca gồm 3 ca tọa độ, 1 ca form và 11 ca bản đồ. Chưa sửa nhánh FE20 của nhóm.
+
+```jsx
+const point = {
+  lat: form.lat === '' ? 10.7769 : Number(form.lat),
+  lng: form.lng === '' ? 106.7009 : Number(form.lng),
+}
+```
+
+### Tái lập trên máy thử
+
+Tạo hai checkout riêng của BE22 tại `29e9253` và search-ingredients tại `2359fb4` bên cạnh checkout QA11. Đặt tên lần lượt là `BE22` và `Search17`. Cần có commit `402f143` của nhánh db trong lịch sử Git cục bộ. Từ thư mục `backend` của QA11 chạy các lệnh sau.
+
+```powershell
+npm ci
+npm --prefix ../../BE22/backend ci
+node tests/qa11-restaurants-local.mjs ../../BE22
+node tests/qa11-ingredients-local.mjs ../../Search17
+```
+
+Bài thử quán dùng chín migration nền, hai tệp hosted DB18, `restaurants_read.sql` và seed của nhóm. Chủ quán và danh mục món là dữ liệu tạo trong bộ nhớ. Bài thử nguyên liệu chỉ lấy 10 ca KAN-298 từ script gốc, nạp trên nền mới và cho phép gán ID cố định vào cột identity của fixture. Không đặt khóa hosted và không ghi dữ liệu thật.
+
+**Điểm cần chốt cho S43.** Ba bài có điểm 5, 4 và 4 cùng một bài ẩn 1 sao cho average=4,3 và count=3. Thêm một bài công khai NULL điểm làm count tăng lên 4 trong khi average vẫn là 4,3. Đã xác nhận cách tính hiện tại, chờ PO thống nhất cách hiển thị và Linh đối chiếu tên cột với Bảo.
 
 ## Phát hiện trước khi đóng tính năng · S46
 
@@ -60,7 +106,7 @@ python -X utf8 -B -m unittest discover -s scripts -p test_qa11_report.py
 python -X utf8 -B scripts/qa11_report.py init $csv --plan $plan --build $sha
 ```
 
-Kế hoạch ngày 16/12 có 64 ca × 3 môi trường, tổng 192 lượt, gồm 180 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
+Kế hoạch ngày 17/12 có 64 ca × 3 môi trường, tổng 192 lượt, gồm 180 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
 
 | Cột | Cách điền |
 |---|---|
