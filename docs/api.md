@@ -324,7 +324,6 @@ Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của n
 - Đối sánh (Q4, PO chốt): BE10 chỉ trả món có công thức chứa **ít nhất một nguyên liệu người dùng chọn** (nguyên liệu tủ bếp cơ bản không tính); `match_percent` `null` thì `match_ratio = 0`.
 - Công thức: `incomplete = NOT du_thong_tin_huong_dan` (Q17, PO chốt).
 - BE12: duyệt tham số `pantry` (mặc định `true`) và tối đa 10 phần tử.
-- **Backlog Sprint 3:** `search_ingredients` tìm theo từ ở giữa tên (gõ `chua` ra `Cà chua`); hiện chỉ tìm theo tiền tố.
 - Công thức công khai (**PO chốt, Q3; ghi cho BE09**): `cong_thuc.trang_thai = 'ACTIVE'` **và** mọi bài đăng gắn với công thức (`bai_dang.ma_ct`) đều có `trang_thai = 'PUBLIC'` (bài `DRAFT`/`HIDDEN`/`DELETED` làm công thức không công khai). RLS của DB chỉ kiểm tra `ACTIVE`, nên **backend tự kiểm tra** điều kiện bài đăng. Công thức không có bài đăng nào gắn kèm thì chỉ cần `ACTIVE`. Áp dụng cho `GET /api/dishes/:id` (`recipes[]`), `GET /api/dishes/:id/recipes`, `GET /api/recipes/:id`.
 - BE12 `GET /api/ingredients/suggest-next`: **không dời Sprint 3 nữa, vẫn P1**; làm từ một lần gọi `match_dishes` (7.8). FE11 vẫn P1, tùy TV5.
 
@@ -399,7 +398,10 @@ Lỗi: `400` (tham số sai), `500`.
 
 ### 7.2. `GET /api/ingredients` — Tìm nguyên liệu (autocomplete)
 
-- Tìm **không phân biệt hoa thường, không phân biệt dấu** (`ca chua` → `Cà chua`) và **qua từ đồng nghĩa** (`hành xanh` → `Hành lá`). Dùng RPC `search_ingredients(p_search, p_limit)` của DB11 (migration `202611210002_ingredient_dictionary.sql`): so khớp **tiền tố** (prefix) trên tên đã chuẩn hóa không dấu của tên chuẩn và các từ đồng nghĩa (`nguyen_lieu_dong_nghia`), không tự bỏ dấu trong Node. Vì là tiền tố, `chua` không tìm ra `Cà chua`. RPC chỉ trả `ma_nl` và `ten_nl` (quan sát 22/11/2026), **không** có cờ gia vị: backend lấy `is_basic_pantry` bằng truy vấn thứ hai `nguyen_lieu.la_gia_vi_co_ban` theo các `ma_nl` trả về. RPC không từ chối chuỗi rỗng (trả nguyên liệu bất kỳ), nên backend tự kiểm tra `search` không rỗng trước khi gọi.
+- Tìm nguyên liệu **không phân biệt hoa thường, không phân biệt dấu** (`ca chua` → `Cà chua`) và hỗ trợ **tên đồng nghĩa** (`hanh xanh` → `Hành lá`). RPC `search_ingredients(p_search, p_limit)` hỗ trợ tìm kiếm chuỗi con trong tên chuẩn và tên đồng nghĩa (`chua` → `Cà chua`).
+- **Thứ tự ưu tiên:** khớp chính xác → khớp đầu tên → khớp giữa tên. Mỗi nguyên liệu chỉ xuất hiện một lần và được xếp theo mức khớp tốt nhất.
+- RPC chỉ trả `ma_nl`, `ten_nl`. Backend tiếp tục truy vấn `nguyen_lieu.la_gia_vi_co_ban` để lấy `is_basic_pantry`. Giới hạn RPC từ 1–100 kết quả; các ký tự `%`, `_`, `\` được xử lý như ký tự thông thường.
+- Thay đổi được triển khai trong migration `202612170001_ingredient_search_infix.sql`, không thay đổi API contract của `GET /api/ingredients`.
 - Kết quả trả về là nguyên liệu **chuẩn** (id và tên chuẩn), không lặp nguyên liệu khi khớp nhiều cách.
 - Chỉ trả nguyên liệu có trong từ điển hệ thống.
 - Cột trả về của RPC: `ma_nl`, `ten_nl` (đã xác nhận bằng SQL); thứ tự RPC giữ nguyên.
