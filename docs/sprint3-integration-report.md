@@ -1,5 +1,7 @@
 # Báo cáo tích hợp Sprint 3 — 10/12/2026
 
+> Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
+
 **Kết luận hiện tại: NO-GO cho migration hosted và merge.** Draft PR #49 giữ mở. Project `zccymzcmljwqurdgfvul` chỉ được đọc; chưa ghi history, áp migration, reset, tạo branch trả phí hoặc thay đổi dữ liệu chung. PO đã chấp thuận hướng kỹ thuật có điều kiện, chưa cấp quyền triển khai.
 
 ## Phần đã hoàn thành
