@@ -1,6 +1,6 @@
 # QA10 · Kế hoạch kiểm thử Sprint 4
 
-KAN-320 · Cập nhật 16/12/2026 trên main `44a2d6d` theo [dự thảo BE20 mục 10](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/e9844a7/docs/api.md). Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Chờ chốt mục 10.10–10.11 và PO duyệt kế hoạch. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
+KAN-320 · Cập nhật 17/12/2026 trên main `44a2d6d` theo [dự thảo BE20 mục 10](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/e9844a7/docs/api.md). Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Đã đối chiếu nhánh BE22 và DB18. Chờ chốt mục 10.10–10.11, điểm đánh giá và PO duyệt kế hoạch. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
 
 ## Cách chuẩn bị
 
@@ -52,7 +52,20 @@ Các mẫu sau mô tả kỳ vọng để chạy QA, chưa phải kết quả ng
 | S27–S30, S44–S46 | `PUT /api/posts/:id` dùng đủ nội dung bài theo kiểu lúc tạo, rồi `DELETE /api/posts/:id` | 200, có edited_at. Xóa mềm trả 204. Kiểm tra lại chi tiết và tương tác |
 | S31–S32, S47–S48 | `POST /api/drafts` với `{"data":{"title":"Bún chay"}}` rồi `GET /api/me/drafts` | 201 và 200, sắp theo lần sửa gần nhất. PUT thay toàn bộ data. POST đến `/api/drafts/:id/publish` không gửi body |
 
-Mục 10.10 đang đề xuất truy vấn quán theo `dish_id`, `lat`, `lng`, `radius_m`, `price_min`, `price_max`. Cần Châu xác nhận quy tắc phân trang, biên lọc và tìm bài. Mục 10.11 còn chờ Bảo xác nhận API lưu món và sở thích. Nếu thiếu đầu vào, ghi BLOCKED cho bước tương ứng. Với thao tác ghi luôn thử K, L và tài khoản thiếu hồ sơ, kỳ vọng lần lượt là 401, 403 FORBIDDEN và 409 PROFILE_NOT_FOUND.
+### Dữ liệu mẫu và biên kiểm tra quán
+
+Mục 10.10 còn ở dạng dự thảo. Các kỳ vọng S12–S18 và S43 dưới đây dựa trên [BE22](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/29e9253) và [DB18](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/402f143/supabase/hosted). Khi kiểm tra trên cơ sở dữ liệu khác, lấy ID Phở bò theo tên từ danh mục, đối chiếu các quán có mã mẫu DB18. Không giả định ID quán cố định.
+
+| Ca | Thao tác trên dữ liệu DB18 | Kỳ vọng |
+|---|---|---|
+| Dữ liệu (S12) | Nạp hai lần trên DB thử cùng chủ quán | Vẫn có 12 quán demo và 17 mục thực đơn theo mã mẫu. Có nhãn mẫu, giấy phép có thể NULL |
+| Phân trang (S13) | GET /api/restaurants theo dish_id của Phở bò, lat=10.78205, lng=106.69845, chuyển sang page=2 và limit=1 | Ba quán mẫu theo khoảng cách là DB18-01, DB18-06, DB18-11. Trang hai chỉ có DB18-06 khi DB chỉ chứa mẫu, meta.total vẫn bằng 3 |
+| Lọc kết hợp (S14) | Thêm radius_m=100, price_min=price_max=52000. Đổi cả hai giá thành 54000 | Chỉ còn DB18-01 ở 52.000 đồng. Giá 54.000 thuộc Phở bò viên, nên tìm Phở bò ở mức này trả 200, data rỗng và total=0 |
+| Dữ liệu sai (S16) | Thử thiếu một tọa độ, chỉ có bán kính, bán kính 0, giá dưới lớn hơn giá trên, giá ba số lẻ, dish_id=0, limit=51 hoặc page=0 | Mỗi yêu cầu trả 400. Trang 1–1.000.000, giới hạn 1–50. Vĩ độ trong ±90, kinh độ trong ±180 |
+| Chi tiết (S18) | GET /api/restaurants/:id, kiểm tra menu và owner. Chuyển quán mẫu sang HIDDEN trên DB thử | Giá đúng món, owner chỉ có id. Quán ẩn trả 404 và biến mất khỏi danh sách công khai |
+| Điểm (S43) | Với ba đánh giá công khai 5, 4, 4 và một bài ẩn 1 sao, thêm một REVIEW công khai không có điểm ở tầng DB | BE22 hiện trả average=4,3 và count=4. Không dùng kết quả này để bỏ yêu cầu nhập sao khi viết đánh giá mới |
+
+**Cần xác nhận với Linh, Bảo và PO.** Mục 10.6 của BE20 yêu cầu 1–5 sao nguyên khi tạo bài và ghi trường `so_sao`. DB18 và BE22 dùng `diem_danh_gia` cho phép NULL. Đề xuất giữ kiểm tra bắt buộc ở API tạo bài mới, mô tả riêng dữ liệu cũ chưa chấm sao và phân biệt số bài với số lượt có điểm. Cần Châu xác nhận contract cuối cho danh sách quán và tìm bài. Mục 10.11 còn chờ Bảo xác nhận API lưu món và sở thích. Nếu thiếu đầu vào, ghi BLOCKED cho bước tương ứng. Với thao tác ghi luôn thử K, L và tài khoản thiếu hồ sơ, kỳ vọng lần lượt là 401, 403 FORBIDDEN và 409 PROFILE_NOT_FOUND.
 
 ## Danh sách ca Sprint 4
 
@@ -77,7 +90,7 @@ Mục 10.10 đang đề xuất truy vấn quán theo `dish_id`, `lat`, `lng`, `r
 | S17 | US10 | P0 | Bản đồ bật | Kiểm tra ghi nguồn, tắt/bật, mô phỏng lỗi bản đồ, dùng phím hoặc chạm | Có © OpenStreetMap contributors, danh sách và chi tiết vẫn dùng được, không kẹt tiêu điểm |
 | S18 | US11 | P0 | R có đánh giá công khai và ẩn | Mở R, đối chiếu dữ liệu và mở ID không tồn tại | Địa chỉ, vị trí, giờ mở nếu có, thực đơn, giá, điểm và số đánh giá công khai đúng, ID thiếu trả 404 |
 | S19 | US12 | P0 | K ở danh sách | Chọn Thêm quán, kiểm tra API khi chưa đăng nhập, đăng nhập A rồi tạo quán hợp lệ | 401 cho khách, trở lại đúng luồng, A là chủ quán mới và thấy quán trên bản đồ |
-| S20 | US12 | P0 | A đang nhập quán | Lần lượt bỏ tên, địa chỉ, tọa độ rồi thử gửi | Chặn dữ liệu thiếu, API báo 400, giữ trường hợp lệ và không tạo quán |
+| S20 | US12 | P0 | A đang nhập quán | Bỏ lần lượt tên, địa chỉ hoặc tọa độ rồi thử gửi. Thử cặp (0, 106.69) và (10.78, 0), đối chiếu marker và payload | Dữ liệu thiếu bị chặn, API báo 400 và không tạo quán. Tọa độ 0 hợp lệ phải hiển thị và gửi đúng, không thay bằng vị trí mặc định |
 | S21 | US12 | P0 | R đang ACTIVE, tên sau chuẩn hóa giống một phần hoặc độ tương đồng trigram từ 0,5 | Thử cách 99, 100 và 101 m. Thử tên chứa nhau, dưới và đúng ngưỡng 0,5. Gửi lại ca nghi trùng với confirm_not_duplicate=true | Trong 100 m và đủ điều kiện tên trả 409 RESTAURANT_DUPLICATE_SUSPECTED kèm ứng viên. Giữ form, mở được quán gợi ý. Xác nhận cho phép tạo khi không trùng hệt. Ngoài bán kính hoặc tên không đạt cả hai tiêu chí thì không báo nghi trùng |
 | S22 | US13 | P0 | A sở hữu R | Thêm X vào thực đơn, đổi giá, kiểm tra từ K, xóa X | Dữ liệu và danh sách quán bán X cập nhật theo từng bước |
 | S23 | US13 | P0 | R có X | K, B và Q không sở hữu R thử quản lý X qua UI, API và kiểm tra RLS | Không hiện quyền chủ, K nhận 401, người không sở hữu nhận 403, dữ liệu giữ nguyên |
@@ -117,7 +130,7 @@ Mục 10.10 đang đề xuất truy vấn quán theo `dish_id`, `lat`, `lng`, `r
 | R04 | US9 | P0 | Có công thức hoạt động | Mở chi tiết từ danh sách | Đúng nguyên liệu, định lượng, bước nấu và thông tin đã có, không tự điền dữ liệu thiếu |
 | R05 | US14 | P0 | A đăng nhập | Đăng công thức có nguyên liệu chính, phụ và bước nấu | Bài công khai mở được, dữ liệu lưu đúng và không nhân đôi |
 | R06 | US16 | P0 | Bài công khai | Thích, đổi sang không thích, bỏ chọn, trả lời bình luận rồi chia sẻ | Bộ đếm đúng, trả lời đúng cha, mở link công khai không tăng lượt chia sẻ |
-| R07 | US17 | P0 | K tại tab Nguyên liệu | Chọn nguyên liệu, thử thêm trùng, đổi gia vị, ghim và sao chép danh sách thiếu | Không nhân đôi, kết quả cập nhật, giữ nguyên liệu ghim, danh sách thiếu đúng |
+| R07 | US17 | P0 | K tại tab Nguyên liệu | Tìm theo từ giữa tên và tên đồng nghĩa, thử thêm trùng, đổi gia vị, ghim và sao chép danh sách thiếu | Theo KAN-298, “chua” ưu tiên Chua rồi Chua me rồi Cà chua trên mẫu thử. “xanh” tìm được Hành lá qua Hành xanh. Không lặp ID. Kết quả cập nhật, giữ nguyên liệu ghim, danh sách thiếu đúng |
 | R08 | US18 | P0 | Bộ 15 ca QA07 và mẫu nhiều công thức | Tính tổng trọng số chính 2, phụ 1. So tỷ lệ, phần thiếu, quy tắc hòa và công thức thiếu dữ liệu | Khớp mẫu chuẩn theo D4, tách nhóm chưa đủ dữ liệu |
 | R09 | US19 | P0 | Mẫu có dị ứng rõ và chưa rõ | K chọn tạm, A dùng hồ sơ. So gợi ý, tìm món và đối sánh | Loại trường hợp xung đột theo contract, cảnh báo chưa rõ độc lập với thiếu dữ liệu |
 | R10 | US20 | P0 | Email thử mới | Đăng ký và xác minh theo cấu hình môi trường | Hướng dẫn xác minh hoặc vào ứng dụng đúng cấu hình, không tạo trùng |
