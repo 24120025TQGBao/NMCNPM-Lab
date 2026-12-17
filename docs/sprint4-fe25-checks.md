@@ -2,6 +2,12 @@
 
 KAN-314 · US2 và US5 · Kiểm tra ngày 16/12/2026 trên nền `44a2d6d`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
 
+## Hồi quy ngày 17/12
+
+Đối chiếu giao diện tìm món với FE20 `4ad0447` và cập nhật bố cục `fix/ui@75031a0` trong bản sao tách rời. Trước khi thêm ca mới, cả 553 kiểm thử frontend của bản kết hợp đều đạt. Sau khi thêm ca, hai bộ `SearchHistory` và `CatalogFlow` đạt 19/19 trên cả nhánh này lẫn bản kết hợp. Build bản kết hợp đạt. Không cộng các lượt chạy lặp vào tổng.
+
+Ca mới đổi lựa chọn dị ứng từ Trứng sang Sữa rồi dùng lại từ khóa cũ. Lệnh tìm giữ nhóm hiện tại và vị Cay. Lịch sử chỉ lưu từ khóa, không lưu mã nhóm dị ứng. Kiểm thử dùng API giả lập để kiểm tra đối số request. Vẫn cần Linh thử chéo trên bản tích hợp.
+
 ## Kết quả thực tế
 
 Trang `/search` đã có bộ lọc và lưu điều kiện trong URL. Thay đổi này bổ sung lịch sử P1 trong trình duyệt. Chọn tối đa 5 từ khóa đã gửi, mới nhất trước, chuẩn hóa Unicode và gộp các biến thể hoa thường. Khách và mỗi tài khoản có danh sách riêng trong cùng trình duyệt. Đây là dữ liệu cục bộ trên thiết bị dùng chung, nên xóa trước khi rời máy. Không ghi bộ lọc dị ứng. Chọn một từ chỉ điền lại ô tên, bấm **Tìm món** để áp dụng.

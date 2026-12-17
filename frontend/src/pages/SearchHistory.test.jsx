@@ -3,10 +3,14 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext } from '../features/auth/AuthContext'
+import { AllergyFilterContext, defaultAllergyFilter } from '../features/allergy/allergyFilterContext'
 import { dishes } from '../lib/api'
 import SearchPage from './SearchPage'
 
-vi.mock('../lib/api', () => ({ dishes: { search: vi.fn(), categories: vi.fn() } }))
+vi.mock('../lib/api', () => ({
+  dishes: { search: vi.fn(), categories: vi.fn() },
+  allergyGroups: { list: async () => [{ id: 7, name: 'Trứng' }, { id: 9, name: 'Sữa' }] },
+}))
 
 const page = (userId) => (
   <AuthContext.Provider value={{ user: userId ? { id: userId } : null }}>
@@ -89,6 +93,31 @@ it('keeps the clear button available when removing history fails', async () => {
   expect(within(history()).getByText('cơm')).toBeInTheDocument()
   await user.click(screen.getByText('Xóa lịch sử'))
   expect(history()).toBeNull()
+})
+
+it('reuses a term with the current allergy selection and never persists group IDs', async () => {
+  const user = userEvent.setup()
+  const filteredPage = id => (
+    <AllergyFilterContext.Provider value={{
+      ...defaultAllergyFilter, provided: true, mode: 'guest', groupIds: [id], filterKey: 'guest:' + id,
+    }}>
+      {page()}
+    </AllergyFilterContext.Provider>
+  )
+  const view = render(filteredPage(7))
+  await submit(user, 'phở')
+  await submit(user, 'cơm')
+  view.rerender(filteredPage(9))
+  await user.click(within(history()).getByText('phở'))
+  await user.click(box())
+  await user.keyboard('{Enter}')
+  await screen.findByText('Không tìm thấy món phù hợp')
+  expect(dishes.search).toHaveBeenLastCalledWith(expect.objectContaining({
+    search: 'phở', flavor: 'CAY', allergyGroupIds: [9],
+  }))
+  expect(JSON.parse(localStorage.getItem('dish-search:v1:guest'))).toEqual(['phở', 'cơm'])
+  await user.click(screen.getByText('Xóa lịch sử'))
+  expect(localStorage.getItem('dish-search:v1:guest')).toBeNull()
 })
 
 it('allows searching with damaged or unavailable storage', async () => {
