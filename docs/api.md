@@ -263,7 +263,7 @@ Hồ sơ cá nhân mở rộng và dị ứng/kiêng kỵ xem mục 8.1.
 | 22/11/2026 | 2.0 (nháp) | TV1 | Đối chiếu với migration DB10–DB12 trên nhánh `origin/db` (`23b78ef`): chốt trọng số 2:1 và ngưỡng `readiness`; quy tắc BE10 ánh xạ `COOK_NOW`/`INCOMPLETE`, luôn truyền `p_include_pantry`, lỗi `22023` → 400; BE12 trở lại P1 (làm từ `match_dishes`); mã tag API ↔ `tag.slug` kebab-case. |
 | 22/11/2026 | 2.0 (nháp) | TV1 | PO duyệt: Q15 (mã tag API in hoa ↔ slug kebab-case, hai chiều), Q16 (chỉ gợi ý món `ACTIVE` có ảnh và mô tả), Q4 (BE10 chỉ trả món có công thức chứa ≥ 1 nguyên liệu người dùng chọn, tủ bếp không tính), Q17 (`incomplete = NOT du_thong_tin_huong_dan`), Q3 (backend kiểm tra bài đăng gắn kèm phải `PUBLIC`), `flavor = null` ở Sprint 2, BE12 có `pantry` và tối đa 10 phần tử. Backlog Sprint 3: tìm nguyên liệu theo từ ở giữa tên. |
 | 23/11/2026 | 2.0 (nháp) | TV1 | Đóng Q14: `service_role` đã gọi được `match_dishes` và đọc được `thong_tin_cong_thuc` sau khi TV3 chạy GRANT. |
-
+| 16/12/2026 | Sprint 4 | TV4 | KAN-297: Bổ sung dữ liệu khẩu vị, cập nhật quyền SELECT, xác nhận API categories và bộ lọc kết hợp AND theo tên, loại món, khẩu vị, thời gian. Test tự động 10/10 pass. |
 ---
 
 ## 5. Ánh xạ JSON ↔ Database
@@ -306,7 +306,11 @@ Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của n
 - **Danh sách ID** trong CSV: số nguyên dương, loại trùng trước khi xử lý.
 - **Mã (code):** chữ in hoa, số và `_` (ví dụ `TROI_MUA`, `MAN`, `BAC`). Mã không nằm trong tập cho phép trả 400.
 - **Mã tag hoàn cảnh** (chip tab Gợi ý): `TROI_MUA`, `LUOI_NAU`, `CUOI_THANG`, `NAU_CHO_4`, `AN_NHE`. API **luôn dùng mã viết hoa**. Trong DB, `tag.slug` bắt buộc dạng chữ thường kebab-case (`CHECK slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`). **Đã chốt (PO 22/11/2026, Q15):** backend ánh xạ hai chiều, mã API = slug in hoa với `-` thành `_` (`troi-mua` ↔ `TROI_MUA`, `nau-cho-4` ↔ `NAU_CHO_4`), áp dụng cho cả `the` (vào) lẫn `tags[]` (ra). DA04 phải nạp slug theo đúng quy tắc này; bảng `tag` hiện còn rỗng.
-- **Mã khẩu vị:** `MAN`, `CAY`, `NGOT`, `CHUA`, `THANH` (theo frontend). `mon_an` không có cột khẩu vị, chưa biết lưu ở đâu nên `flavor` hiện luôn `null` (xem 7.9).
+- **Mã khẩu vị:** `MAN`, `CAY`, `NGOT`, `CHUA`, `THANH`.
+  Dữ liệu khẩu vị được lưu trong `thuoc_tinh_mon`
+  với `nhom_tt = 'KHAU_VI'`, liên kết với món ăn
+  thông qua `mon_an_thuoc_tinh`.
+
 - **Mã vùng miền:** DB (`mon_an.vung_mien`) lưu `BAC`, `TRUNG`, `NAM`, `KHAC`; `NULL` nghĩa là chưa phân loại. Bộ lọc `vung_mien` nhận cả bốn mã; frontend hiện chỉ có chip `BAC`/`TRUNG`/`NAM`.
 - Endpoint trả danh sách **không phân trang** (`suggestions`, `ingredients`, `dishes/match`) dùng envelope `{ "data": [ ] }`, không có `meta`. `GET /api/dishes` và `GET /api/dishes/:id/recipes` giữ phân trang mục 1.3.
 - **Thứ tự đăng ký route (backend):** `GET /api/dishes/match` phải đăng ký trước các route có `:id` cùng tiền tố, nếu không `match` bị hiểu là ID và trả 400.
@@ -320,7 +324,6 @@ Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của n
 - Đối sánh (Q4, PO chốt): BE10 chỉ trả món có công thức chứa **ít nhất một nguyên liệu người dùng chọn** (nguyên liệu tủ bếp cơ bản không tính); `match_percent` `null` thì `match_ratio = 0`.
 - Công thức: `incomplete = NOT du_thong_tin_huong_dan` (Q17, PO chốt).
 - BE12: duyệt tham số `pantry` (mặc định `true`) và tối đa 10 phần tử.
-- **Backlog Sprint 3:** `search_ingredients` tìm theo từ ở giữa tên (gõ `chua` ra `Cà chua`); hiện chỉ tìm theo tiền tố.
 - Công thức công khai (**PO chốt, Q3; ghi cho BE09**): `cong_thuc.trang_thai = 'ACTIVE'` **và** mọi bài đăng gắn với công thức (`bai_dang.ma_ct`) đều có `trang_thai = 'PUBLIC'` (bài `DRAFT`/`HIDDEN`/`DELETED` làm công thức không công khai). RLS của DB chỉ kiểm tra `ACTIVE`, nên **backend tự kiểm tra** điều kiện bài đăng. Công thức không có bài đăng nào gắn kèm thì chỉ cần `ACTIVE`. Áp dụng cho `GET /api/dishes/:id` (`recipes[]`), `GET /api/dishes/:id/recipes`, `GET /api/recipes/:id`.
 - BE12 `GET /api/ingredients/suggest-next`: **không dời Sprint 3 nữa, vẫn P1**; làm từ một lần gọi `match_dishes` (7.8). FE11 vẫn P1, tùy TV5.
 
@@ -395,7 +398,10 @@ Lỗi: `400` (tham số sai), `500`.
 
 ### 7.2. `GET /api/ingredients` — Tìm nguyên liệu (autocomplete)
 
-- Tìm **không phân biệt hoa thường, không phân biệt dấu** (`ca chua` → `Cà chua`) và **qua từ đồng nghĩa** (`hành xanh` → `Hành lá`). Dùng RPC `search_ingredients(p_search, p_limit)` của DB11 (migration `202611210002_ingredient_dictionary.sql`): so khớp **tiền tố** (prefix) trên tên đã chuẩn hóa không dấu của tên chuẩn và các từ đồng nghĩa (`nguyen_lieu_dong_nghia`), không tự bỏ dấu trong Node. Vì là tiền tố, `chua` không tìm ra `Cà chua`. RPC chỉ trả `ma_nl` và `ten_nl` (quan sát 22/11/2026), **không** có cờ gia vị: backend lấy `is_basic_pantry` bằng truy vấn thứ hai `nguyen_lieu.la_gia_vi_co_ban` theo các `ma_nl` trả về. RPC không từ chối chuỗi rỗng (trả nguyên liệu bất kỳ), nên backend tự kiểm tra `search` không rỗng trước khi gọi.
+- Tìm nguyên liệu **không phân biệt hoa thường, không phân biệt dấu** (`ca chua` → `Cà chua`) và hỗ trợ **tên đồng nghĩa** (`hanh xanh` → `Hành lá`). RPC `search_ingredients(p_search, p_limit)` hỗ trợ tìm kiếm chuỗi con trong tên chuẩn và tên đồng nghĩa (`chua` → `Cà chua`).
+- **Thứ tự ưu tiên:** khớp chính xác → khớp đầu tên → khớp giữa tên. Mỗi nguyên liệu chỉ xuất hiện một lần và được xếp theo mức khớp tốt nhất.
+- RPC chỉ trả `ma_nl`, `ten_nl`. Backend tiếp tục truy vấn `nguyen_lieu.la_gia_vi_co_ban` để lấy `is_basic_pantry`. Giới hạn RPC từ 1–100 kết quả; các ký tự `%`, `_`, `\` được xử lý như ký tự thông thường.
+- Thay đổi được triển khai trong migration `202612170001_ingredient_search_infix.sql`, không thay đổi API contract của `GET /api/ingredients`.
 - Kết quả trả về là nguyên liệu **chuẩn** (id và tên chuẩn), không lặp nguyên liệu khi khớp nhiều cách.
 - Chỉ trả nguyên liệu có trong từ điển hệ thống.
 - Cột trả về của RPC: `ma_nl`, `ten_nl` (đã xác nhận bằng SQL); thứ tự RPC giữ nguyên.
@@ -512,9 +518,9 @@ Giữ nguyên `search`, `ingredients`, `page`, `limit` và response như mục 2
 |---|---|---|
 | `search` | Không | **Nâng cấp:** không phân biệt hoa thường **và không phân biệt dấu** (`pho bo` tìm được `Phở bò`). SQL `supabase/search_public_dishes.sql` (RPC `search_public_dishes`) đã so khớp bằng `unaccent(lower(...))`; BE09 dùng lại hoặc mở rộng RPC để thêm bộ lọc `the`/`flavor`/`max_cook_time`. |
 | `the` | Không | CSV mã tag (mã API, ánh xạ sang `tag.slug` theo 7.0), điều kiện AND. Mã lạ → 400. |
-| `category` | Không | Một mã loại món gồm 1–100 ký tự thuộc `A–Z`, `0–9` hoặc `_`. |
 | `flavor` | Không | Một mã khẩu vị (`MAN`, `CAY`, `NGOT`, `CHUA`, `THANH`). Mã lạ → 400. |
 | `max_cook_time` | Không | Số nguyên 1–1440 (phút). Chỉ trả món có ít nhất một công thức `ACTIVE` với `thoi_gian_phut ≤` giá trị này (tương đương `MIN ≤` giá trị, và cùng nghĩa với `max_minutes` của RPC `search_dishes`); món chưa có thời gian bị loại khi dùng bộ lọc này. |
+| `category` | Không | Một mã loại món gồm 1–100 ký tự thuộc `A–Z`, `0–9` hoặc `_`. Lấy từ `GET /api/dishes/categories`, ví dụ `MON_MAN`, `MON_CHAY`, `MON_NUOC`. |
 
 Các bộ lọc kết hợp AND với nhau và với `search`, `ingredients`. Response mỗi phần tử như v1.0: `id`, `name`, `description`, `image_url`; `meta` có `total` đúng theo bộ lọc. Không có món: `200` + `"data": []`.
 
@@ -654,8 +660,40 @@ Trả tối đa 10 phần tử (PO duyệt). Không có gợi ý: `200` + `"data
 Lỗi: `400`, `500`.
 
 ---
+### 7.9. GET /api/dishes/categories — Danh sách loại món
 
-### 7.9. Ánh xạ JSON ↔ Database (Sprint 2)
+- Quyền: công khai, không cần đăng nhập.
+- Không yêu cầu query parameter.
+- Nguồn dữ liệu: `thuoc_tinh_mon`, nhóm `LOAI_MON`.
+- Mã loại món được chuẩn hóa thành chữ in hoa,
+  không dấu, các từ cách nhau bằng `_`.
+- Loại bỏ mã trùng, sắp xếp theo tên tiếng Việt.
+- Không phân trang.
+
+#### Response 200
+
+{
+  "data": [
+    { "code": "MON_MAN", "name": "Món mặn" },
+    { "code": "MON_CHAY", "name": "Món chay" }
+  ]
+}
+
+Lỗi: `500 INTERNAL_ERROR`.
+
+**Chưa chốt hoặc có lệch:**
+
+| Nội dung | Tình trạng |
+|---|---|
+| Slug thật của chip hoàn cảnh | Bảng `tag` và `mon_an_tag` **đang rỗng** (đọc 22/11/2026); fixture test của TV3 dùng `bua-sang`, `an-nhanh`. Lọc `the` không trả món nào cho đến khi DA04 nạp tag đúng quy tắc mã ↔ slug (đã chốt, Q15) |
+| `flavor`, lọc `flavor` | `mon_an` không có cột khẩu vị. Ứng viên chưa xác nhận: `thuoc_tinh_mon` (`nhom_tt`, `gia_tri`) qua `mon_an_thuoc_tinh`. **`flavor = null` trong Sprint 2** (PO chốt); nguồn dữ liệu xử lý ở Sprint 3 |
+| `servings` | Không có cột khẩu phần. PO chốt: luôn `null` ở Sprint 2, thêm cột ở Sprint 3 |
+| `incomplete` của công thức (7.5–7.7) | **Đã chốt (PO, Q17):** `NOT du_thong_tin_huong_dan`, với `du_thong_tin_huong_dan` = `trang_thai_thanh_phan = 'COMPLETE'` và có `thoi_gian_phut` và có ít nhất một bước (định nghĩa của view `thong_tin_cong_thuc`). View do migration chỉ cấp `SELECT` cho `anon`, `authenticated`; TV3 đã cấp thêm cho `service_role` trên Supabase (23/11/2026, đọc được), nên backend có thể đọc view hoặc tính cùng điều kiện trên bảng `cong_thuc` và `buoc_cong_thuc` |
+| Công thức công khai (7.5–7.7) | **Đã chốt (PO, Q3):** `cong_thuc.trang_thai = 'ACTIVE'` và mọi bài đăng gắn kèm (`bai_dang.ma_ct`) phải `PUBLIC`; DB chỉ kiểm tra `ACTIVE` (RLS) nên backend (BE09) tự kiểm tra bài đăng. Migration chưa thấy ràng buộc mỗi công thức chỉ có một bài đăng |
+| Quyền gọi `match_dishes` bằng `service_role` | **Đã đóng (Q14, 23/11/2026):** TV3 đã `GRANT SELECT ON public.han_che_nguyen_lieu TO service_role` trên Supabase; đã xác nhận `match_dishes` gọi được và view `thong_tin_cong_thuc` đọc được bằng `service_role`. Lệnh GRANT cần có trong migration (`supabase/migrations/202611230001_service_role_grants.sql`, nhánh `linh/db-grants`, chờ TV3 duyệt) để môi trường khác chạy lại được |
+
+
+### 7.10. Ánh xạ JSON ↔ Database (Sprint 2)
 
 Nguồn: migration DB10–DB12 trên `origin/db` (`23b78ef`), `docs/schema-notes.md` và SQL trong `supabase/`; snapshot Supabase 22/11/2026 chỉ dùng khi migration không nói ([schema-snapshot-2026-11-22.md](schema-snapshot-2026-11-22.md)).
 
@@ -677,13 +715,14 @@ Nguồn: migration DB10–DB12 trên `origin/db` (`23b78ef`), `docs/schema-notes
 | `match_ratio`, `missing`, `readiness`, `is_incomplete` | RPC `match_dishes`, ánh xạ ở 7.3: trọng số 2:1, ngưỡng 0 / ≤2 / còn lại, `COOK_NOW` → `READY` |
 | `cook_time_minutes` (món), lọc `max_cook_time` | PO chốt: `MIN(cong_thuc.thoi_gian_phut)` của công thức `ACTIVE`, `null` nếu không có; lọc cùng nghĩa với `search_dishes(max_minutes)` |
 | `suggest-next` | Không có RPC riêng; gom nhóm từ `match_dishes` (7.8) |
+| `category` | `thuoc_tinh_mon` với `nhom_tt = 'LOAI_MON'`, qua `mon_an_thuoc_tinh`. |
+| Lọc `flavor` | `thuoc_tinh_mon` với `nhom_tt = 'KHAU_VI'`, qua `mon_an_thuoc_tinh`. Một món có thể có nhiều khẩu vị. |
 
-**Chưa chốt hoặc có lệch:**
 
 | Nội dung | Tình trạng |
 |---|---|
 | Slug thật của chip hoàn cảnh | Bảng `tag` và `mon_an_tag` **đang rỗng** (đọc 22/11/2026); fixture test của TV3 dùng `bua-sang`, `an-nhanh`. Lọc `the` không trả món nào cho đến khi DA04 nạp tag đúng quy tắc mã ↔ slug (đã chốt, Q15) |
-| `flavor`, lọc `flavor` | `mon_an` không có cột khẩu vị. Ứng viên chưa xác nhận: `thuoc_tinh_mon` (`nhom_tt`, `gia_tri`) qua `mon_an_thuoc_tinh`. **`flavor = null` trong Sprint 2** (PO chốt); nguồn dữ liệu xử lý ở Sprint 3 |
+| Trường `flavor` trong response | Bộ lọc khẩu vị đã hoạt động từ Sprint 4 (KAN-297). Việc trả trường `flavor` trong response của các API gợi ý và chi tiết món chưa được xác minh trong task này. |
 | `servings` | Không có cột khẩu phần. PO chốt: luôn `null` ở Sprint 2, thêm cột ở Sprint 3 |
 | `incomplete` của công thức (7.5–7.7) | **Đã chốt (PO, Q17):** `NOT du_thong_tin_huong_dan`, với `du_thong_tin_huong_dan` = `trang_thai_thanh_phan = 'COMPLETE'` và có `thoi_gian_phut` và có ít nhất một bước (định nghĩa của view `thong_tin_cong_thuc`). View do migration chỉ cấp `SELECT` cho `anon`, `authenticated`; TV3 đã cấp thêm cho `service_role` trên Supabase (23/11/2026, đọc được), nên backend có thể đọc view hoặc tính cùng điều kiện trên bảng `cong_thuc` và `buoc_cong_thuc` |
 | Công thức công khai (7.5–7.7) | **Đã chốt (PO, Q3):** `cong_thuc.trang_thai = 'ACTIVE'` và mọi bài đăng gắn kèm (`bai_dang.ma_ct`) phải `PUBLIC`; DB chỉ kiểm tra `ACTIVE` (RLS) nên backend (BE09) tự kiểm tra bài đăng. Migration chưa thấy ràng buộc mỗi công thức chỉ có một bài đăng |
