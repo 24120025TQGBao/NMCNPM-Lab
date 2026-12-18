@@ -34,7 +34,7 @@ Các quyết định dưới đây giữ nguyên trigger và RLS. Riêng dòng 8
 - **Nguyên nhân.** Các RPC tương tác chỉ kiểm tra `bai_dang.trang_thai = 'PUBLIC'`, không xét `loai_bai` và không xét trạng thái quán.
 - **Hướng sửa gợi ý.** Với bài REVIEW, thêm điều kiện quán `ACTIVE` vào các RPC tương tác (lỗi `ERR_POST_NOT_FOUND`, đã ánh xạ thành `404`). Cần Bảo duyệt và đánh số SQL. BE23 không sửa các RPC này vì thuộc module tương tác, giống cách xử lý lỗi gợi ý bên dưới.
 - **Trạng thái.** Chưa sửa. Chuyển cho Châu, cùng nhóm với lỗi đối sánh và gợi ý dưới đây (đều là bài đã ẩn mà luồng khác vẫn dùng).
-- BE24 phần A đã bổ sung kiểm tra trong [createReport](../backend/src/services/moderation.service.js) để báo cáo nháp trả 404. Sửa REVIEW mới kiểm thử HTTP bằng mock, chờ DB18 thêm `bai_dang.so_sao`. Phần API nháp triển khai sau DB18.
+- BE24 phần A đã bổ sung kiểm tra trong [createReport](../backend/src/services/moderation.service.js) để báo cáo nháp trả 404. Sửa REVIEW mới kiểm thử HTTP bằng mock, chờ DB18 thêm `bai_dang.diem_danh_gia`. Phần API nháp triển khai sau DB18.
 
 ### BE24 phần A — Sửa công thức dùng chung
 
@@ -105,7 +105,7 @@ Với `PUBLIC`, `hidden_detail = false`. Với `HIDDEN` và `DELETED`, `hidden_d
 ## Phần đang chờ người khác
 
 - **Xóa mềm nháp (BE24) — đã chuyển cho Bảo qua DB18.** Theo mục 10.12 dòng 6 và 10.13 dòng 8, Bảo cần nới [CHECK bai_dang_target](../supabase/migrations/202612100001_hosted_baseline.sql#L1757) để RECIPE có `ma_ct IS NULL` được ở trạng thái DRAFT hoặc DELETED. PGlite đã xác nhận CHECK hiện tại trả `23514` khi xóa mềm nháp chưa có công thức dù đủ tiêu đề và nội dung. Chờ kiểm tra lại sau khi có migration DB18.
-- **Bảo (DB18)** — Phase 0 chưa thấy nhánh DB18 trên remote. Chờ các cột `quan_an.gio_mo_cua`, `mo_ta`, `la_du_lieu_mau`, `bai_dang.so_sao`, ràng buộc sao 1–5 và cách tính điểm từ REVIEW PUBLIC. Hàm `nearby_restaurants` (dòng 1312) mới lọc theo khoảng cách. Chờ `find_duplicate_restaurants` hỗ trợ so tên, trả khoảng cách, độ tương đồng và loại trừ chính quán đang sửa. [Fixture hiện tại](../supabase/tests/fixture.sql) chưa có cột DB18.
+- **Bảo (DB18)** — Phase 0 chưa thấy nhánh DB18 trên remote. Chờ các cột `quan_an.gio_mo_cua`, `mo_ta`, `la_du_lieu_mau`, `bai_dang.diem_danh_gia`, ràng buộc sao 1–5 và cách tính điểm từ REVIEW PUBLIC. Hàm `nearby_restaurants` (dòng 1312) mới lọc theo khoảng cách. Chờ `find_duplicate_restaurants` hỗ trợ so tên, trả khoảng cách, độ tương đồng và loại trừ chính quán đang sửa. [Fixture hiện tại](../supabase/tests/fixture.sql) chưa có cột DB18.
 - **Bảo (nháp và migration)** — Dòng 1 mục 10.13 vẫn cần nới NOT NULL và CHECK của `bai_dang.tieu_de`, `noi_dung` cho RECIPE DRAFT (dòng 58–70, 1751–1759). Backend không ghi tiêu đề giả. Bảo sẽ duyệt và đánh số SQL tạm của BE23, BE24 khi có.
 - **Châu và Bảo** — Bổ sung lần lượt mục 10.10 và 10.11. BE21 và BE22 dùng chung cấu trúc quán, thực đơn ở mục 10.0.
 - **Linh** — Phase 1 và 2 đã duyệt. Chờ xác nhận DB18 trước khi bắt đầu Phase 3.
