@@ -31,13 +31,6 @@ function expectValidation(response, field) {
   expect(response.body.error.details.map(detail => detail.field)).toContain(field);
 }
 
-function expectPending(response) {
-  expect(response.status).toBe(501);
-  expect(response.body).toEqual({
-    error: { code: 'NOT_IMPLEMENTED', message: 'Chức năng đang được phát triển' }
-  });
-}
-
 function expectError(response, status, code) {
   expect(response.status).toBe(status);
   expect(response.body.error.code).toBe(code);
@@ -153,11 +146,11 @@ describe('BE21 — quyền truy cập', () => {
     expect(db.queries('quan_an')).toHaveLength(0);
   });
 
-  it('cho khách đọc đánh giá, dùng client công khai và phân trang mặc định (BE23 làm tiếp)', async () => {
+  it('cho khách đọc đánh giá, dùng client công khai và phân trang mặc định (chi tiết ở reviews.test.js)', async () => {
     const client = {};
-    const list = vi.spyOn(restaurants, 'listRestaurantReviews');
+    const list = vi.spyOn(restaurants, 'listRestaurantReviews').mockResolvedValue({ data: [], meta: {}, summary: null });
     const response = await request(createApp({ restaurantsClient: client })).get(reviews);
-    expectPending(response);
+    expect(response.status).toBe(200);
     expect(list).toHaveBeenCalledWith(client, 12, { page: 1, limit: 20 });
     expect(getUser).not.toHaveBeenCalled();
     expect(supabase.createUserClient).not.toHaveBeenCalled();

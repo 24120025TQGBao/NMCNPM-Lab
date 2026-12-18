@@ -35,12 +35,15 @@ export const restaurantBodySchema = z.object({
   }).default(false)
 }, { required_error: 'Cần nhập thông tin quán', invalid_type_error: 'Thông tin quán phải là một đối tượng' });
 
+// Quy tắc giá dùng chung cho MenuItem.price và bài đánh giá price_paid (docs/api.md mục 10.0).
+export const priceField = z.number({ required_error: 'Cần nhập giá bán', invalid_type_error: 'Giá bán phải là số' })
+  .finite('Giá bán phải là số hữu hạn')
+  .min(0, 'Giá bán không được âm')
+  .lt(1e10, 'Giá bán phải nhỏ hơn 10 tỷ đồng')
+  .refine(value => Number(value.toFixed(2)) === value, 'Giá bán có tối đa 2 chữ số thập phân');
+
 export const menuPriceBodySchema = z.object({
-  price: z.number({ required_error: 'Cần nhập giá bán', invalid_type_error: 'Giá bán phải là số' })
-    .finite('Giá bán phải là số hữu hạn')
-    .min(0, 'Giá bán không được âm')
-    .lt(1e10, 'Giá bán phải nhỏ hơn 10 tỷ đồng')
-    .refine(value => Number(value.toFixed(2)) === value, 'Giá bán có tối đa 2 chữ số thập phân')
+  price: priceField
 }, { required_error: 'Cần nhập giá bán', invalid_type_error: 'Thông tin giá bán phải là một đối tượng' });
 
 export const myRestaurantsQuerySchema = paginationQuerySchema;

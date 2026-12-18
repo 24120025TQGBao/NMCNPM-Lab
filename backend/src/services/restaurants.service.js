@@ -259,7 +259,20 @@ export async function listMyRestaurants({ userId, accessToken }, { page, limit }
   };
 }
 
-// BE23 làm tiếp: GET /api/restaurants/:id/reviews.
-export function listRestaurantReviews() {
-  throw new AppError(501, 'NOT_IMPLEMENTED', 'Chức năng đang được phát triển');
+// Đánh giá công khai của một quán ACTIVE (docs/api.md mục 10.7). Điểm trung bình, số bài và
+// phân bố sao tính ngay trong RPC get_public_reviews. RPC trả null khi quán không ACTIVE.
+export async function listRestaurantReviews(client, id, { page, limit }) {
+  const { data, error } = await client.rpc('get_public_reviews', {
+    p_restaurant_id: id,
+    p_limit: limit,
+    p_offset: (page - 1) * limit
+  });
+  if (error) throw internalError('listRestaurantReviews', error);
+  if (!data) throw notFound();
+
+  return {
+    data: data.data ?? [],
+    meta: { page, limit, total: Number(data.total) },
+    summary: data.summary
+  };
 }
