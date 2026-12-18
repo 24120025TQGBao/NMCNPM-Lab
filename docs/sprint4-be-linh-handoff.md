@@ -25,7 +25,15 @@ Các quyết định dưới đây giữ nguyên trigger và RLS. Riêng dòng 8
 ### Việc còn lại ở backend
 
 - Mọi route ghi cần kiểm tra hồ sơ như [getCurrentProfile](../backend/src/services/me.service.js). Tài khoản LOCKED nhận 403, thiếu hồ sơ nhận `409 PROFILE_NOT_FOUND`.
-- BE23 cần lưu ý mục 10.6 yêu cầu `type` và `edited_at` cho cả hai loại bài. RPC chi tiết RECIPE hiện chưa trả `sua_luc`. Giữ nguyên RPC theo dòng 9 và ghi nhận phần còn thiếu khi triển khai.
+- BE23 (nhánh `linh/be23-reviews`) đã xử lý yêu cầu `type` và `edited_at` ở mục 10.6 mà không sửa RPC: danh sách và chi tiết RECIPE được backend gắn `type: "RECIPE"`; chi tiết RECIPE đọc thêm `bai_dang.sua_luc` để trả `edited_at` (lỗi đọc trả 500, bài không còn đọc được trả 404). Phản hồi tạo bài RECIPE (`POST /api/posts`) giữ nguyên, chưa có hai trường này.
+
+### Điểm 3 của BE23 — tương tác trên bài REVIEW của quán không ACTIVE — chuyển cho Châu
+
+- **Hiện tượng.** Bài REVIEW của quán `HIDDEN` hoặc `DELETED` không còn xuất hiện ở bảng tin, chi tiết bài và danh sách đánh giá (RPC mới lọc theo quán `ACTIVE`). Nhưng ai biết `id` bài vẫn gọi được `PUT /api/posts/:id/reaction`, `POST /api/posts/:id/comments` và `POST /api/posts/:id/share`.
+- **Đã tái hiện bằng PGlite** (baseline, DB18 tạm, `202612100004_like_dislike.sql`, `202612110001_post_comments_read_reply.sql`): quán `HIDDEN`, bài REVIEW `PUBLIC`, người dùng khác gọi `set_post_reaction(1, true)`, `create_post_comment(1, 'hi', null)` và `share_public_post(1)`. Cả ba thành công. Chưa kiểm tra `createReport` và chưa kiểm tra Supabase hosted.
+- **Nguyên nhân.** Các RPC tương tác chỉ kiểm tra `bai_dang.trang_thai = 'PUBLIC'`, không xét `loai_bai` và không xét trạng thái quán.
+- **Hướng sửa gợi ý.** Với bài REVIEW, thêm điều kiện quán `ACTIVE` vào các RPC tương tác (lỗi `ERR_POST_NOT_FOUND`, đã ánh xạ thành `404`). Cần Bảo duyệt và đánh số SQL. BE23 không sửa các RPC này vì thuộc module tương tác, giống cách xử lý lỗi gợi ý bên dưới.
+- **Trạng thái.** Chưa sửa. Chuyển cho Châu, cùng nhóm với lỗi đối sánh và gợi ý dưới đây (đều là bài đã ẩn mà luồng khác vẫn dùng).
 - BE24 phần A đã bổ sung kiểm tra trong [createReport](../backend/src/services/moderation.service.js) để báo cáo nháp trả 404. Sửa REVIEW mới kiểm thử HTTP bằng mock, chờ DB18 thêm `bai_dang.so_sao`. Phần API nháp triển khai sau DB18.
 
 ### BE24 phần A — Sửa công thức dùng chung
