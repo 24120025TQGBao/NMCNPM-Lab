@@ -1014,7 +1014,7 @@ Giữ nguyên quy ước mục 1: envelope `data`/`meta`, envelope lỗi mục 1
 }
 ```
 
-- `rating.average` làm tròn 1 chữ số thập phân, chỉ tính bài `REVIEW` đang `PUBLIC`. Chưa có đánh giá thì `{ "average": null, "count": 0 }`.
+- `rating.average` làm tròn 1 chữ số thập phân, chỉ tính bài `REVIEW` đang `PUBLIC` **có `diem_danh_gia`**; `rating.count` đếm đúng tập bài đó (bài không có điểm không tính vào cả hai). Backend tự tính (Sprint 4 chấp nhận được, chưa cần view/RPC). Chưa có đánh giá thì `{ "average": null, "count": 0 }`.
 - `is_demo` là `true` với quán demo do DB18 nạp; frontend hiện nhãn "Dữ liệu mẫu".
 - `owner` chỉ có `id` (frontend so với tài khoản đang đăng nhập để hiện nút quản lý). Không trả tên hay email chủ quán, vì RLS `nguoi_dung` không cho đọc hồ sơ người khác.
 
@@ -1139,7 +1139,7 @@ Thêm trường `type`. Không gửi `type` thì coi là `RECIPE` và giữ nguy
 | Trường | Bắt buộc | Quy tắc | Cột DB |
 |---|---|---|---|
 | `restaurant_id` | Có | Quán tồn tại và `ACTIVE` | `bai_dang.ma_quan` |
-| `rating` | Có | Số nguyên 1–5 | `bai_dang.so_sao` (**DB18 thêm**) |
+| `rating` | Có | Số nguyên 1–5 | `bai_dang.diem_danh_gia` (DB18 đã thêm 17/12) |
 | `title` | Có | 3–150 ký tự sau trim | `bai_dang.tieu_de` |
 | `content` | Có | 1–2000 ký tự sau trim | `bai_dang.noi_dung` |
 | `dish_id` | Không | Món `ACTIVE` trong danh mục (không bắt buộc có trong thực đơn quán) | `bai_dang.ma_mon_da_dung` |
@@ -1274,7 +1274,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 | `opening_hours`, `description`, `is_demo` | `quan_an.gio_mo_cua`, `mo_ta`, `la_du_lieu_mau` | **DB18 thêm**, đều nullable trừ `la_du_lieu_mau` (mặc định `false`) |
 | `MenuItem.price`, `updated_at` | `thuc_don.gia_ban`, `cap_nhat_luc` | Khóa `(ma_quan, ma_mon)` |
 | `post.type` | `bai_dang.loai_bai` | `RECIPE`/`REVIEW` |
-| `rating` | `bai_dang.so_sao` | **DB18 thêm** `smallint`, CHECK 1–5; bắt buộc khi `loai_bai = 'REVIEW'` và `trang_thai = 'PUBLIC'` |
+| `rating` | `bai_dang.diem_danh_gia` | DB18 đã thêm 17/12 (`202612170001_restaurant_review_score.sql`): `smallint`, CHECK 1–5 và chỉ cho `REVIEW`, **cho phép NULL**. Backend bắt buộc `rating` khi tạo/sửa REVIEW (400 nếu thiếu). |
 | `restaurant_id`, `dish_id` (review), `price_paid` | `bai_dang.ma_quan`, `ma_mon_da_dung`, `gia_da_tra` | Cột đã có |
 | `edited_at` | `bai_dang.sua_luc` | |
 | Draft `data`, `updated_at` | `ban_nhap_cong_thuc.du_lieu`, `sua_luc` | |
@@ -1285,7 +1285,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 3. Hàm kiểm tra nghi trùng (S4-D2): mở rộng từ `nearby_restaurants(latitude, longitude, radius_metres)` đã có (dòng 1312 baseline) thành `find_duplicate_restaurants(lat, lng, name, exclude_id)` trả thêm `similarity` và loại trừ chính quán đang sửa. **Giữ nguyên** index `quan_an_exact_unique` (chặn trùng hệt → `RESTAURANT_ALREADY_EXISTS`).
 4. RLS: mọi người đọc quán `ACTIVE`; chỉ `ma_chu_so_huu` sửa quán và `thuc_don` của quán mình; chủ quán đọc được quán `HIDDEN` của mình.
 5. Cách tính `rating` (view hoặc RPC), chỉ tính `REVIEW` + `PUBLIC`.
-6. Nới ràng buộc `tieu_de`/`noi_dung` của `bai_dang` cho `trang_thai = 'DRAFT'` (mục 10.13). Chỉ cần cho RECIPE; `guard_community_payload` giữ nguyên. **Thêm:** nới `bai_dang_target` để bài RECIPE không có `ma_ct` được ở trạng thái `DRAFT` **hoặc `DELETED`** (hiện chỉ cho `DRAFT`, nên xóa mềm nháp chưa có công thức bị lỗi `23514`, đã kiểm chứng bằng PGlite).
+6. Nới ràng buộc `tieu_de`/`noi_dung` của `bai_dang` cho `trang_thai = 'DRAFT'` (mục 10.13). Chỉ cần cho RECIPE; `guard_community_payload` giữ nguyên. **Thêm:** nới `bai_dang_target` để bài RECIPE không có `ma_ct` được ở trạng thái `DRAFT` **hoặc `DELETED`** (hiện chỉ cho `DRAFT`, nên xóa mềm nháp chưa có công thức bị lỗi `23514`; Codex đã kiểm chứng bằng PGlite).
 7. Duyệt và đánh số các RPC Linh viết trong file `PENDING_*.sql`: `get_public_reviews`, `get_public_review`, tạo bài REVIEW, sửa bài RECIPE, tạo/đăng/xóa nháp. Đã có sẵn và **không cần làm**: PK/FK `thuc_don`, trigger `cap_nhat_luc`, RLS chủ quán (đọc quán `HIDDEN` của mình, quản lý quán và thực đơn).
 
 ### 10.13. Các câu hỏi đã chốt (15/12, Bảo)
@@ -1296,7 +1296,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 | 2 | Có thêm đích báo cáo `RESTAURANT` không | **Không** trong Sprint 4. Cần ẩn quán thì Bảo chạy SQL đặt `trang_thai = 'HIDDEN'`. Ghi vào "vấn đề còn tồn tại" của báo cáo cuối. |
 | 3 | Ngưỡng nghi trùng | Xem S4-D2 (đã cập nhật theo kết quả thử của Bảo). |
 
-**Quyết định sau khi đối chiếu schema thật (15/12 chiều, Phase 0):** chọn hướng giữ ràng buộc DB có sẵn, sửa contract cho khớp.
+**Quyết định sau khi đối chiếu schema thật (15/12 chiều, Phase 0 của Codex):** chọn hướng giữ ràng buộc DB có sẵn, sửa contract cho khớp.
 
 | # | Phát hiện | Quyết định |
 |---|---|---|
@@ -1316,6 +1316,9 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 18/12/2026 | Linh (TV2) | BE23: `GET /api/restaurants/:id/reviews` trả thêm `summary { average, count, distribution }`; `meta.total` đếm mọi bài REVIEW PUBLIC (dùng phân trang), `summary.count` chỉ đếm bài có điểm. Bài RECIPE: backend tự gắn `type: "RECIPE"`; `edited_at` lấy từ `bai_dang.sua_luc` ở chi tiết bài (không sửa RPC `get_public_post`). |
+| 18/12/2026 | Linh (TV2) | `rating.count` chỉ đếm bài REVIEW PUBLIC có điểm, khớp với `average`. `find_duplicate_restaurants` (PENDING) trả thêm `is_exact` để phân biệt `RESTAURANT_ALREADY_EXISTS` với nghi trùng; cần `pg_trgm`. Thêm PENDING chặn chủ quán tự mở lại quán `HIDDEN` và ghi thực đơn quán `HIDDEN` ở tầng DB. |
+| 18/12/2026 | Linh (TV2) | Đổi tên cột `so_sao` thành `diem_danh_gia` theo migration DB18 của Bảo (cột nullable ở DB, backend bắt buộc `rating` cho REVIEW). JSON vẫn là `rating`. |
 | 15/12/2026 | Linh (TV2) | Thêm 10.13 mục 13–14: sửa RECIPE không tạo bản sao, công thức dùng chung trả `409 POST_NOT_EDITABLE`; ghi nhận lỗi gợi ý vẫn lấy công thức của bài đã ẩn/xóa. |
 | 15/12/2026 | Linh (TV2) | Sửa theo đối chiếu schema (10.13 mục 4–12): thêm `RESTAURANT_ALREADY_EXISTS`, `PAYLOAD_TOO_LARGE`; `HIDDEN` không sửa/xóa; RECIPE không đổi món; nháp chỉ RECIPE, xóa mềm, nháp người khác 404; REVIEW đọc qua RPC mới, bỏ `type=ALL`; `owner` chỉ còn `id`; quy tắc giá; kiểm tra hồ sơ ở route ghi. |
 | 15/12/2026 | Linh (TV2) | Chốt 10.13 theo trả lời của Bảo: nới ràng buộc nháp ở DB; không thêm báo cáo quán; S4-D2 đổi sang 100 m, tương đồng ≥ 0,5 hoặc tên chứa nhau (theo kết quả thử 6 cặp). |
