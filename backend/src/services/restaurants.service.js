@@ -46,8 +46,8 @@ function toRestaurant(row, rating = { average: null, count: 0 }) {
   };
 }
 
-// rating chỉ tính bài REVIEW đang PUBLIC. count là số bài; average là trung bình các bài
-// có chấm sao (diem_danh_gia cho phép NULL), null nếu chưa bài nào có sao.
+// rating tính trên một tập duy nhất: bài REVIEW, PUBLIC và có diem_danh_gia. count là số bài
+// trong tập đó, average là trung bình của chính các bài đó, nên count = 0 thì average = null.
 // Tính ở backend vì PostgREST trên Supabase không bật hàm gộp; Supabase giới hạn mặc định
 // 1000 dòng một lần đọc, chấp nhận được ở quy mô Sprint 4 (xem báo cáo Phase 3).
 async function loadRatings(db, ids) {
@@ -58,21 +58,19 @@ async function loadRatings(db, ids) {
     .select('ma_quan, diem_danh_gia')
     .in('ma_quan', ids)
     .eq('loai_bai', 'REVIEW')
-    .eq('trang_thai', 'PUBLIC');
+    .eq('trang_thai', 'PUBLIC')
+    .not('diem_danh_gia', 'is', null);
   if (error) throw internalError('loadRatings', error);
 
   const totals = new Map();
-  for (const row of data ?? []) {
-    const entry = totals.get(row.ma_quan) ?? { count: 0, scored: 0, sum: 0 };
+  for (const { ma_quan: id, diem_danh_gia: score } of data ?? []) {
+    const entry = totals.get(id) ?? { count: 0, sum: 0 };
     entry.count += 1;
-    if (row.diem_danh_gia != null) {
-      entry.scored += 1;
-      entry.sum += row.diem_danh_gia;
-    }
-    totals.set(row.ma_quan, entry);
+    entry.sum += score;
+    totals.set(id, entry);
   }
-  for (const [id, { count, scored, sum }] of totals) {
-    ratings.set(id, { average: scored > 0 ? round1(sum / scored) : null, count });
+  for (const [id, { count, sum }] of totals) {
+    ratings.set(id, { average: round1(sum / count), count });
   }
   return ratings;
 }

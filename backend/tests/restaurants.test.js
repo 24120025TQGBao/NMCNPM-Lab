@@ -392,6 +392,7 @@ describe('BE21 — sửa quán', () => {
     const response = await put({ address: 'Địa chỉ mới' });
     expect(response.status).toBe(200);
     expect(response.body.data.rating).toEqual({ average: 4.3, count: 3 });
+    expect(has(db.queries('bai_dang')[0], 'not', 'diem_danh_gia', 'is', null)).toBe(true);
     expect(db.rpcCalls('find_duplicate_restaurants')).toHaveLength(0);
     const update = db.queries('quan_an')[1];
     expect(update.ops[0]).toEqual(['update', [{
@@ -533,14 +534,14 @@ describe('BE21 — quán của tôi', () => {
       count: 31
     });
     db.queue('bai_dang', { data: [
-      { ma_quan: 12, diem_danh_gia: 5 }, { ma_quan: 12, diem_danh_gia: 4 }, { ma_quan: 12, diem_danh_gia: null }
+      { ma_quan: 12, diem_danh_gia: 5 }, { ma_quan: 12, diem_danh_gia: 4 }
     ] });
     const response = await request(app).get(mine).set(auth).query({ page: 2, limit: 20 });
     expect(response.status).toBe(200);
     expect(response.body.meta).toEqual({ page: 2, limit: 20, total: 31 });
     expect(response.body.data.map(item => [item.id, item.status, item.is_demo, item.rating])).toEqual([
       [13, 'HIDDEN', false, { average: null, count: 0 }],
-      [12, 'ACTIVE', true, { average: 4.5, count: 3 }]
+      [12, 'ACTIVE', true, { average: 4.5, count: 2 }]
     ]);
     const [list] = db.queries('quan_an');
     expect(has(list, 'eq', 'ma_chu_so_huu', userId)).toBe(true);
@@ -550,6 +551,8 @@ describe('BE21 — quán của tôi', () => {
     expect(has(reviews, 'in', 'ma_quan', [13, 12])).toBe(true);
     expect(has(reviews, 'eq', 'loai_bai', 'REVIEW')).toBe(true);
     expect(has(reviews, 'eq', 'trang_thai', 'PUBLIC')).toBe(true);
+    // count và average cùng một tập: bài chưa chấm sao bị loại ngay ở truy vấn.
+    expect(has(reviews, 'not', 'diem_danh_gia', 'is', null)).toBe(true);
   });
 
   it('chưa có quán thì không đọc đánh giá', async () => {
