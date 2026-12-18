@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import * as supabase from '../src/lib/supabase.js';
+import { postEditTime } from './helpers/edit-time.js';
 
 const userId = '44444444-4444-4444-4444-444444444444';
 const auth = { Authorization: 'Bearer valid-token' };
@@ -28,6 +29,7 @@ beforeEach(() => {
   userRpc = vi.fn();
   vi.spyOn(supabase, 'getAnonClient').mockReturnValue({
     rpc: anonRpc,
+    ...postEditTime(),
     auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: userId } }, error: null }) }
   });
   vi.spyOn(supabase, 'createUserClient').mockReturnValue({ rpc: userRpc });
@@ -201,8 +203,73 @@ describe('BE23 — GET /api/posts/:id trả cả bài REVIEW', () => {
   it('RECIPE vẫn đi đường cũ, không gọi get_public_review', async () => {
     anonRpc.mockResolvedValue({ data: { id: 5, title: 'Phở' }, error: null });
     const response = await request(app).get('/api/posts/5');
-    expect(response.body.data).toEqual({ id: 5, title: 'Phở' });
+    expect(response.body.data).toEqual({ id: 5, title: 'Phở', type: 'RECIPE', edited_at: null });
     expect(anonRpc.mock.calls.map(call => call[0])).toEqual(['get_public_post']);
+  });
+
+  describe('RECIPE trả type và edited_at (sua_luc)', () => {
+    const recipe = { id: 5, title: 'Phở', like_count: 1 };
+    const readWith = edit => {
+      const client = { rpc: anonRpc, ...postEditTime(edit) };
+      supabase.getAnonClient.mockReturnValue(client);
+      return client;
+    };
+
+    it('bài đã sửa trả edited_at là sua_luc', async () => {
+      anonRpc.mockResolvedValue({ data: recipe, error: null });
+      const client = readWith({ data: { sua_luc: '2026-12-17T08:00:00.000Z' }, error: null });
+      const response = await request(app).get('/api/posts/5');
+      expect(response.status).toBe(200);
+      expect(response.body.data).toEqual({ ...recipe, type: 'RECIPE', edited_at: '2026-12-17T08:00:00.000Z' });
+      expect(client.from).toHaveBeenCalledWith('bai_dang');
+      expect(client.editQuery.select).toHaveBeenCalledWith('sua_luc');
+      expect(client.editQuery.eq).toHaveBeenCalledWith('ma_bai', 5);
+    });
+
+    it('bài chưa sửa trả edited_at null', async () => {
+      anonRpc.mockResolvedValue({ data: recipe, error: null });
+      readWith({ data: { sua_luc: null }, error: null });
+      const response = await request(app).get('/api/posts/5');
+      expect(response.body.data.edited_at).toBeNull();
+    });
+
+    it('có token thì đọc sua_luc bằng client của người gọi', async () => {
+      userRpc.mockResolvedValue({ data: recipe, error: null });
+      const client = { rpc: userRpc, ...postEditTime({ data: { sua_luc: '2026-12-17T08:00:00.000Z' }, error: null }) };
+      supabase.createUserClient.mockReturnValue(client);
+      const response = await request(app).get('/api/posts/5').set(auth);
+      expect(response.body.data.edited_at).toBe('2026-12-17T08:00:00.000Z');
+      expect(client.from).toHaveBeenCalledWith('bai_dang');
+    });
+
+    it('lỗi đọc sua_luc trả 500, không trả edited_at null sai', async () => {
+      anonRpc.mockResolvedValue({ data: recipe, error: null });
+      readWith({ data: null, error: { code: 'XX000', message: 'secret' } });
+      const response = await request(app).get('/api/posts/5');
+      expect(response.status).toBe(500);
+      expect(JSON.stringify(response.body)).not.toContain('secret');
+    });
+
+    it('bài vừa bị ẩn hoặc xóa giữa hai lần đọc (không còn đọc được sua_luc) trả 404', async () => {
+      anonRpc.mockResolvedValue({ data: recipe, error: null });
+      readWith({ data: null, error: null });
+      expect((await request(app).get('/api/posts/5')).status).toBe(404);
+    });
+
+    it('bài REVIEW không đọc thêm sua_luc (RPC đã trả edited_at)', async () => {
+      anonRpc.mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({ data: created, error: null });
+      const client = readWith();
+      const response = await request(app).get('/api/posts/88');
+      expect(response.body.data).toEqual(created);
+      expect(client.from).not.toHaveBeenCalled();
+    });
+
+    it('danh sách RECIPE gắn type, danh sách REVIEW giữ nguyên', async () => {
+      anonRpc.mockResolvedValueOnce({ data: { total: 1, data: [{ id: 5 }] }, error: null });
+      expect((await request(app).get('/api/posts')).body.data).toEqual([{ id: 5, type: 'RECIPE' }]);
+      anonRpc.mockResolvedValueOnce({ data: { total: 1, data: [{ id: 88, type: 'REVIEW' }] }, error: null });
+      expect((await request(app).get('/api/posts?type=REVIEW')).body.data).toEqual([{ id: 88, type: 'REVIEW' }]);
+    });
   });
 
   it('không phải RECIPE thì thử get_public_review', async () => {

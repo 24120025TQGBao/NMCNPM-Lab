@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import * as supabaseLib from '../src/lib/supabase.js';
+import { postEditTime } from './helpers/edit-time.js';
 
 const USER_ID = '44444444-4444-4444-4444-444444444444';
 const ACCESS_TOKEN = 'valid-test-token';
@@ -69,6 +70,7 @@ describe('Sprint 1 backend API flow with mocked Supabase', () => {
           error: null
         })
       },
+      ...postEditTime(),
       rpc: vi.fn(async (name, args) => {
         if (name === 'get_public_posts') {
           return {

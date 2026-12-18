@@ -28,7 +28,8 @@ export async function listPosts({
   }
 
   return {
-    data: data.data ?? [],
+    // Bài RECIPE đọc từ RPC cũ (không sửa) nên backend tự gắn type; REVIEW đã có type từ RPC mới.
+    data: (data.data ?? []).map(post => (review ? post : { ...post, type: 'RECIPE' })),
     meta: {
       page,
       limit,
@@ -47,8 +48,23 @@ export async function getPostById(id, accessToken) {
   // RECIPE trước (đường cũ, nhiều bài nhất); không phải RECIPE thì thử bài đánh giá quán.
   // get_public_post không sửa nên không trả được bài REVIEW (docs/api.md mục 10.6).
   let { data, error } = await client.rpc('get_public_post', { p_id: id });
+  let recipe = !error && Boolean(data);
   if (!error && !data) {
     ({ data, error } = await client.rpc('get_public_review', { p_post_id: id }));
+  }
+
+  // get_public_post chưa trả sua_luc: đọc thêm để trả edited_at (mục 10.6, "mọi bài").
+  let editedAt = null;
+  if (!error && recipe) {
+    const edit = await client
+      .from('bai_dang')
+      .select('sua_luc')
+      .eq('ma_bai', id)
+      .maybeSingle();
+    error = edit.error;
+    // Không còn đọc được: bài vừa bị ẩn hoặc xóa giữa hai lần đọc, coi như không tồn tại.
+    if (!error && !edit.data) data = null;
+    editedAt = edit.data?.sua_luc ?? null;
   }
 
   if (error) {
@@ -69,7 +85,7 @@ export async function getPostById(id, accessToken) {
     );
   }
 
-  return data;
+  return recipe ? { ...data, type: 'RECIPE', edited_at: editedAt } : data;
 }
 
 // Lấy danh sách bình luận công khai.
