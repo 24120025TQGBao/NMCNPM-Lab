@@ -11,6 +11,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { PostCard } from '../posts/PostCard'
 import { useAuth } from '../auth/useAuth'
 import { vi } from '../../i18n/vi'
+import ReviewFeed from './ReviewFeed'
 
 // Bảng tin Cộng đồng (FE04): chỉ bài công thức. Tab, tìm kiếm, tương tác thuộc FE07.
 export default function CommunityPage() {
@@ -152,10 +153,7 @@ export default function CommunityPage() {
           {content}
         </div>
       ) : (
-        <div role="tabpanel" className="mx-auto max-w-2xl rounded-card border border-border bg-surface p-8">
-          <h2 className="text-2xl font-semibold text-jungle-green">Đánh giá quán ăn</h2>
-          <p className="mt-3 text-ink-muted">Bảng tin đánh giá quán sẽ hiển thị khi API bài đánh giá được triển khai. Hiện hệ thống chỉ cung cấp bài chia sẻ công thức.</p>
-        </div>
+        <div role="tabpanel"><ReviewFeed /></div>
       )}
     </>
   )
