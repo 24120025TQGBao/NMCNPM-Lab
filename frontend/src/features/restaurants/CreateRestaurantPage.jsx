@@ -37,7 +37,7 @@ export default function CreateRestaurantPage() {
         description: form.description.trim() || null,
         confirm_not_duplicate: confirmed,
       })
-      navigate(`/restaurants/${result.id}`)
+      navigate(`/me/restaurants/${result.id}/menu`)
     } catch (caught) {
       if (caught.code === 'RESTAURANT_DUPLICATE_SUSPECTED') {
         setCandidates(caught.candidates || [])
@@ -54,6 +54,7 @@ export default function CreateRestaurantPage() {
 
   return <div className="mx-auto max-w-3xl space-y-5">
     <h1 className="text-3xl font-semibold">Thêm quán ăn</h1>
+    <Button to="/me/restaurants" variant="secondary">Quán của tôi</Button>
     {error && <Alert tone="error">{error}</Alert>}
     {candidates.length > 0 && <div className="space-y-2"><p>Quán có thể bị trùng:</p>
       {candidates.map((item) => <Button key={item.id} variant="secondary" to={`/restaurants/${item.id}`}>{item.name} · {item.address}</Button>)}

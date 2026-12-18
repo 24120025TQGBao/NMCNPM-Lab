@@ -23,6 +23,8 @@ import { ROLE_ADMIN } from '../lib/config'
 import { vi } from '../i18n/vi'
 import HomePage from '../pages/HomePage'
 import CreateRestaurantPage from '../features/restaurants/CreateRestaurantPage'
+import MyRestaurantsPage from '../features/restaurants/MyRestaurantsPage'
+import ManageMenuPage from '../features/restaurants/ManageMenuPage'
 
 const f = vi.construction.features
 const wip = (name) => <UnderConstructionPage feature={name} />
@@ -60,6 +62,8 @@ export const router = createBrowserRouter([
         children: [
           { path: 'posts/new', element: <CreatePostPage /> },
           { path: 'restaurants/new', element: <CreateRestaurantPage /> },
+          { path: 'me/restaurants', element: <MyRestaurantsPage /> },
+          { path: 'me/restaurants/:id/menu', element: <ManageMenuPage /> },
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'posts/:id/edit', element: wip(f.editPost) },
           { path: 'me/drafts', element: wip(f.drafts) },

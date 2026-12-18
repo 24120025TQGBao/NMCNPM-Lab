@@ -23,4 +23,7 @@ export const restaurants = {
   mine({ page, limit, signal } = {}) {
     return get('/me/restaurants', { query: { page, limit }, auth: true, signal })
   },
+  detail(restaurantId, { signal } = {}) {
+    return get(`/restaurants/${id(restaurantId)}`, { signal }).then(unwrap)
+  },
 }
