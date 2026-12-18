@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
+const ADMIN = '33333333-3333-4333-8333-333333333333';
 const LAT = 10.7868;
 const LNG = 106.6915;
 // 0,0005 độ vĩ ≈ 55 m; 0,0015 độ ≈ 167 m.
@@ -23,11 +24,11 @@ async function as(role, id = OWNER) {
   await db.exec(`set role ${role}`);
 }
 
-async function seed(name, { dLat = 0, status = 'ACTIVE', lat = LAT + dLat, lng = LNG } = {}) {
+async function seed(name, { dLat = 0, status = 'ACTIVE', lat = LAT + dLat, lng = LNG, owner = OWNER } = {}) {
   const { rows } = await db.query(
     `insert into quan_an(ma_chu_so_huu, ten_quan, dia_chi, vi_do, kinh_do, trang_thai)
      values ($1, $2, 'Địa chỉ thử', $3, $4, $5) returning ma_quan`,
-    [OWNER, name, lat, lng, status]
+    [owner, name, lat, lng, status]
   );
   return rows[0].ma_quan;
 }
@@ -65,11 +66,13 @@ beforeAll(async () => {
   ]) {
     await db.exec(await file(name));
   }
-  await db.query('insert into auth.users(id) values ($1), ($2)', [OWNER, OTHER]);
+  await db.query('insert into auth.users(id) values ($1), ($2), ($3)', [OWNER, OTHER, ADMIN]);
   await db.query(
-    "insert into nguoi_dung(ma_nd, ten_hien_thi, vai_tro) values ($1, 'Owner', 'USER'), ($2, 'Other', 'USER')",
-    [OWNER, OTHER]
+    `insert into nguoi_dung(ma_nd, ten_hien_thi, vai_tro)
+     values ($1, 'Owner', 'USER'), ($2, 'Other', 'USER'), ($3, 'Admin', 'ADMIN')`,
+    [OWNER, OTHER, ADMIN]
   );
+  await db.exec("insert into mon_an(ten_mon) values ('Phở bò')");
 }, 60000);
 
 beforeEach(() => db.exec('begin'));
@@ -209,5 +212,104 @@ describe('DB18 tạm và quyền thao tác quán của thành viên', () => {
     await as('authenticated', OWNER);
     const done = await db.query("update quan_an set trang_thai = 'DELETED' where ma_quan = $1 returning trang_thai", [id]);
     expect(done.rows).toEqual([{ trang_thai: 'DELETED' }]);
+  });
+});
+
+// Lỗ hổng baseline: policy chỉ kiểm tra chủ sở hữu nên chủ quán tự bỏ ẩn quán và ghi thực đơn của quán không ACTIVE.
+describe('trigger chặn quán HIDDEN và thực đơn của quán không ACTIVE', () => {
+  const dropGuards = () => db.exec(`
+    drop trigger guard_hidden_restaurant_status on public.quan_an;
+    drop trigger guard_inactive_restaurant_menu on public.thuc_don;`);
+  const status = async id => (await db.query('select trang_thai from quan_an where ma_quan = $1', [id])).rows[0].trang_thai;
+  const restore = (id, to = 'ACTIVE') => db.query('update quan_an set trang_thai = $2 where ma_quan = $1', [id, to]);
+  const addMenu = id => db.query('insert into thuc_don(ma_quan, ma_mon, gia_ban) values ($1, 1, 65000)', [id]);
+
+  it('tái hiện lỗ hổng cũ khi chưa có trigger, rồi chứng minh trigger chặn', async () => {
+    const hidden = await seed('Quán bị ẩn', { status: 'HIDDEN' });
+    await db.exec('savepoint before_fix');
+    await dropGuards();
+    await as('authenticated');
+    expect((await restore(hidden)).rowCount).toBe(1);
+    expect(await status(hidden)).toBe('ACTIVE');
+    await db.exec('reset role');
+    await db.exec('rollback to savepoint before_fix');
+
+    await as('authenticated');
+    await rejects(() => restore(hidden), '42501');
+    expect(await status(hidden)).toBe('HIDDEN');
+  });
+
+  it('chủ quán HIDDEN không chuyển được sang ACTIVE hoặc DELETED', async () => {
+    const hidden = await seed('Quán bị ẩn', { status: 'HIDDEN' });
+    await as('authenticated');
+    await rejects(() => restore(hidden, 'ACTIVE'), '42501');
+    await rejects(() => restore(hidden, 'DELETED'), '42501');
+    expect(await status(hidden)).toBe('HIDDEN');
+  });
+
+  it('chủ quán ACTIVE vẫn sửa và xóa mềm quán của mình', async () => {
+    const shop = await seed('Quán tốt');
+    await as('authenticated');
+    expect((await db.query("update quan_an set mo_ta = 'Mới' where ma_quan = $1", [shop])).rowCount).toBe(1);
+    await restore(shop, 'DELETED');
+    expect(await status(shop)).toBe('DELETED');
+  });
+
+  it('tái hiện việc ghi thực đơn quán HIDDEN khi chưa có trigger, rồi chứng minh bị chặn', async () => {
+    const hidden = await seed('Quán bị ẩn', { status: 'HIDDEN' });
+    await db.exec('savepoint before_fix');
+    await dropGuards();
+    await as('authenticated');
+    expect((await addMenu(hidden)).rowCount).toBe(1);
+    await db.exec('reset role');
+    await db.exec('rollback to savepoint before_fix');
+
+    await as('authenticated');
+    await rejects(() => addMenu(hidden), '42501');
+  });
+
+  it.each(['HIDDEN', 'DELETED'])('chủ quán %s không thêm, sửa, xóa được thực đơn', async state => {
+    const shop = await seed('Quán không hoạt động');
+    await db.exec(`insert into thuc_don(ma_quan, ma_mon, gia_ban) values (${shop}, 1, 50000)`);
+    await db.query('update quan_an set trang_thai = $2 where ma_quan = $1', [shop, state]);
+    await as('authenticated');
+    await rejects(() => db.query('update thuc_don set gia_ban = 1 where ma_quan = $1', [shop]), '42501');
+    await rejects(() => db.query('delete from thuc_don where ma_quan = $1', [shop]), '42501');
+    await rejects(() => db.query('insert into thuc_don(ma_quan, ma_mon, gia_ban) values ($1, 1, 1)', [shop]), '42501');
+    await db.exec('reset role');
+    expect((await db.query('select gia_ban from thuc_don where ma_quan = $1', [shop])).rows).toEqual([{ gia_ban: '50000.00' }]);
+  });
+
+  it('chủ quán ACTIVE vẫn thêm, sửa, xóa thực đơn', async () => {
+    const shop = await seed('Quán tốt');
+    await as('authenticated');
+    await addMenu(shop);
+    expect((await db.query('update thuc_don set gia_ban = 70000 where ma_quan = $1', [shop])).rowCount).toBe(1);
+    expect((await db.query('delete from thuc_don where ma_quan = $1', [shop])).rowCount).toBe(1);
+  });
+
+  it('không chuyển được thực đơn sang quán không ACTIVE bằng cách đổi ma_quan', async () => {
+    const active = await seed('Quán tốt');
+    const hidden = await seed('Quán bị ẩn', { dLat: NEAR * 20, status: 'HIDDEN' });
+    await db.exec(`insert into thuc_don(ma_quan, ma_mon, gia_ban) values (${active}, 1, 1)`);
+    await as('authenticated');
+    await rejects(() => db.query('update thuc_don set ma_quan = $2 where ma_quan = $1', [active, hidden]), '42501');
+  });
+
+  it('admin vẫn đổi được trạng thái và ghi thực đơn của quán mình', async () => {
+    const hidden = await seed('Quán admin', { status: 'HIDDEN', owner: ADMIN });
+    await as('authenticated', ADMIN);
+    await addMenu(hidden);
+    await restore(hidden);
+    expect(await status(hidden)).toBe('ACTIVE');
+  });
+
+  it('người bảo trì kết nối trực tiếp (không qua anon/authenticated) vẫn bỏ ẩn được', async () => {
+    const hidden = await seed('Quán bị ẩn', { status: 'HIDDEN' });
+    await db.exec('reset role');
+    await restore(hidden);
+    expect(await status(hidden)).toBe('ACTIVE');
+    await restore(hidden, 'HIDDEN');
+    await addMenu(hidden);
   });
 });

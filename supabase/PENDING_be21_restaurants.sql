@@ -17,7 +17,10 @@
 --     CREATE EXTENSION bên dưới đặt vào schema extensions như unaccent.
 --  2. SECURITY INVOKER (mặc định): RLS của người gọi quyết định thấy quán nào.
 --     Chỉ quán ACTIVE được xét nên quán HIDDEN của người khác không lộ.
---  3. Chỉ cấp EXECUTE cho authenticated (khác nearby_restaurants còn cấp cho anon),
+--  3. Hai trigger cuối file vá lỗ hổng RLS: chủ quán HIDDEN tự bỏ ẩn quán và ghi thực đơn
+--     của quán không ACTIVE qua PostgREST (policy chỉ kiểm tra chủ sở hữu). Admin và
+--     service role/bảo trì trực tiếp vẫn đổi được.
+--  4. Chỉ cấp EXECUTE cho authenticated (khác nearby_restaurants còn cấp cho anon),
 --     vì chỉ luồng thêm/sửa quán của thành viên gọi hàm này.
 
 BEGIN;
@@ -89,6 +92,63 @@ REVOKE ALL ON FUNCTION public.find_duplicate_restaurants(double precision, doubl
   FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.find_duplicate_restaurants(double precision, double precision, text, bigint, double precision, real)
   TO authenticated;
+
+-- Người dùng thường không được đổi trang_thai của quán đang HIDDEN (admin ẩn quán thì chỉ
+-- admin hoặc người bảo trì bỏ ẩn được). Chủ quán vẫn xóa mềm quán ACTIVE của mình như cũ.
+-- Cùng mẫu nhận diện với guard_restaurant_demo_metadata (DB18): service role và kết nối
+-- trực tiếp không phải anon/authenticated thì được tin cậy.
+CREATE OR REPLACE FUNCTION app_private.guard_hidden_restaurant_status()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF current_user NOT IN ('anon', 'authenticated') OR app_private.is_admin() THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.trang_thai = 'HIDDEN' AND NEW.trang_thai IS DISTINCT FROM OLD.trang_thai THEN
+    RAISE EXCEPTION 'Only an admin can change the status of a hidden restaurant'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS guard_hidden_restaurant_status ON public.quan_an;
+CREATE TRIGGER guard_hidden_restaurant_status
+  BEFORE UPDATE ON public.quan_an
+  FOR EACH ROW EXECUTE FUNCTION app_private.guard_hidden_restaurant_status();
+
+-- Người dùng thường không được thêm, sửa hoặc xóa thực đơn của quán không ACTIVE
+-- (HIDDEN do admin ẩn, hoặc DELETED). Quán không đọc được cũng bị coi là không ACTIVE.
+CREATE OR REPLACE FUNCTION app_private.guard_inactive_restaurant_menu()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  shop bigint;
+BEGIN
+  IF current_user NOT IN ('anon', 'authenticated') OR app_private.is_admin() THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
+  FOR shop IN SELECT DISTINCT x FROM unnest(ARRAY[
+    CASE WHEN TG_OP <> 'INSERT' THEN OLD.ma_quan END,
+    CASE WHEN TG_OP <> 'DELETE' THEN NEW.ma_quan END
+  ]) AS x WHERE x IS NOT NULL LOOP
+    IF (SELECT q.trang_thai FROM public.quan_an q WHERE q.ma_quan = shop) IS DISTINCT FROM 'ACTIVE' THEN
+      RAISE EXCEPTION 'The menu of an inactive restaurant cannot be changed'
+        USING ERRCODE = '42501';
+    END IF;
+  END LOOP;
+  RETURN COALESCE(NEW, OLD);
+END;
+$$;
+
+DROP TRIGGER IF EXISTS guard_inactive_restaurant_menu ON public.thuc_don;
+CREATE TRIGGER guard_inactive_restaurant_menu
+  BEFORE INSERT OR UPDATE OR DELETE ON public.thuc_don
+  FOR EACH ROW EXECUTE FUNCTION app_private.guard_inactive_restaurant_menu();
 
 NOTIFY pgrst, 'reload schema';
 
