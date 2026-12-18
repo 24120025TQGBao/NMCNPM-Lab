@@ -23,6 +23,13 @@ For an existing database on the hosted baseline, apply
 restaurant hours, description, demo flag and provenance fields. The existing
 owner relationship, menu price constraints and row-level policies are reused.
 
+Apply `migrations/202612170002_restaurant_review_score.sql` after the DB18
+restaurant migration and before installing the restaurant read RPCs. Version
+`202612170001` is reserved for ingredient search in the combined sequence.
+If the review score migration already ran under its old version, verify
+`bai_dang.diem_danh_gia` and `bai_dang_review_score_check` and reconcile
+the migration history before combining the sequences. Do not rerun the SQL.
+
 After the dish catalog is loaded, use an active profile dedicated to demo data
 as the restaurant owner.
 

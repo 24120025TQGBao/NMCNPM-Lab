@@ -6,5 +6,5 @@
 \ir migrations/202612110001_post_comments_read_reply.sql
 \ir migrations/202612130001_categories_service_role_read.sql
 \ir migrations/202612150001_db18_restaurants.sql
-\ir migrations/202612170001_restaurant_review_score.sql
+\ir migrations/202612170002_restaurant_review_score.sql
 \ir verify.sql
