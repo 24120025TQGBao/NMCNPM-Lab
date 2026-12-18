@@ -14,7 +14,10 @@ export default function CreateRestaurantPage() {
   const [candidates, setCandidates] = useState([])
   const [busy, setBusy] = useState(false)
   const set = (key, value) => setForm((previous) => ({ ...previous, [key]: value }))
-  const point = { lat: Number(form.lat) || 10.7769, lng: Number(form.lng) || 106.7009 }
+  const point = {
+    lat: form.lat === '' ? 10.7769 : Number(form.lat),
+    lng: form.lng === '' ? 106.7009 : Number(form.lng),
+  }
 
   async function submit(event, confirmed = false) {
     event?.preventDefault()
