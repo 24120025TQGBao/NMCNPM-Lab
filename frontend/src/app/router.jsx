@@ -22,6 +22,7 @@ import { vi } from '../i18n/vi'
 import HomePage from '../pages/HomePage'
 import RestaurantListPage from '../features/restaurants/RestaurantListPage'
 import RestaurantDetailPage from '../features/restaurants/RestaurantDetailPage'
+import CreateReviewPage from '../features/restaurants/CreateReviewPage'
 
 const f = vi.construction.features
 const wip = (name) => <UnderConstructionPage feature={name} />
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: 'posts/new', element: <CreatePostPage /> },
+          { path: 'reviews/new', element: <CreateReviewPage /> },
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'posts/:id/edit', element: wip(f.editPost) },
           { path: 'me/drafts', element: wip(f.drafts) },

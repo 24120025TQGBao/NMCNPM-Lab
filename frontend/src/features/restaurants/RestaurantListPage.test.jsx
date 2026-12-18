@@ -6,10 +6,13 @@ import RestaurantListPage from './RestaurantListPage'
 import RestaurantDetailPage from './RestaurantDetailPage'
 
 vi.mock('../../components/map/BaseMap', () => ({ BaseMap: ({ markers }) => <output data-testid="markers">{JSON.stringify(markers)}</output> }))
-vi.mock('../../lib/api', () => ({ restaurantsRead: { list: vi.fn(), detail: vi.fn() } }))
-const { restaurantsRead } = await import('../../lib/api')
+vi.mock('../../lib/api', () => ({ restaurantsRead: { list: vi.fn(), detail: vi.fn() }, reviews: { byRestaurant: vi.fn() } }))
+const { restaurantsRead, reviews } = await import('../../lib/api')
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  reviews.byRestaurant.mockResolvedValue({ data: [], meta: { total: 0 } })
+})
 
 it('đọc quán theo món, hiện marker đúng và giữ bộ lọc khi quay lại', async () => {
   restaurantsRead.list.mockResolvedValue({ data: [{ id: 9, name: 'Quán A', address: '12 Đường A', location: { lat: 0, lng: 106.7 }, price: 40000, distance_m: 10 }], meta: { total: 1 } })

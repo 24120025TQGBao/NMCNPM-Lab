@@ -6,6 +6,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { CatalogError } from '../dishes/CatalogUI'
 import { useCatalogResource } from '../dishes/useCatalogResource'
 import { restaurantsRead } from '../../lib/api'
+import RestaurantReviews from './RestaurantReviews'
 
 export default function RestaurantDetailPage() {
   const { id } = useParams()
@@ -26,6 +27,8 @@ export default function RestaurantDetailPage() {
         {data.menu?.length ? <ul>{data.menu.map((item) => <li key={item.dish.id}>{item.dish.name} · {Number(item.price).toLocaleString('vi-VN')} ₫</li>)}</ul> : <p>Chưa có món trong thực đơn.</p>}
       </section>
       <p>Đánh giá: {data.rating?.count ? `${data.rating.average}/5 · ${data.rating.count} bài` : 'Chưa có đánh giá'}</p>
+      <Button to={`/reviews/new?restaurant_id=${data.id}&restaurant_name=${encodeURIComponent(data.name)}`}>Viết đánh giá</Button>
+      <RestaurantReviews restaurantId={data.id} />
     </>}
   </div>
 }
