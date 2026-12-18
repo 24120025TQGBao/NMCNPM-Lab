@@ -4,12 +4,13 @@ import { vi } from '../../i18n/vi'
 // status: mã HTTP (0 = không kết nối được). code: mã của contract (VALIDATION_ERROR...) hoặc mã nội bộ.
 // message: tiếng Việt, hiển thị được ngay. fields: { [tên trường]: thông báo } dựng từ details.
 export class ApiError extends Error {
-  constructor({ status, code, message, fields = {} }) {
+  constructor({ status, code, message, fields = {}, candidates = [] }) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.fields = fields
+    this.candidates = candidates
   }
 }
 
@@ -55,7 +56,7 @@ export function parseApiError(status, body) {
     // để không lộ thông điệp kỹ thuật của máy chủ.
     const message = status === 400 && typeof raw.message === 'string' && raw.message.trim()
       ? raw.message : messageForStatus(status)
-    return new ApiError({ status, code, message, fields })
+    return new ApiError({ status, code, message, fields, candidates: Array.isArray(raw.candidates) ? raw.candidates : [] })
   }
   return new ApiError({ status, code: CODE_BY_STATUS[status] ?? (status >= 500 ? 'INTERNAL_ERROR' : 'UNKNOWN_ERROR'), message: messageForStatus(status) })
 }
