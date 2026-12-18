@@ -1,0 +1,95 @@
+-- PENDING (BE21, Linh) — chờ Bảo duyệt và đánh số vào supabase/migrations/.
+-- Chưa chạy trên Supabase thật. Phụ thuộc DB18: không cần cột mới nào ngoài
+-- baseline (chỉ dùng quan_an.ten_quan, vi_do, kinh_do, trang_thai).
+--
+-- find_duplicate_restaurants: mở rộng từ nearby_restaurants (baseline dòng 1312).
+-- Quy tắc S4-D2 (docs/api.md mục 10.0):
+--   quán KHÁC đang ACTIVE, cách vị trí truyền vào <= p_radius_metres (mặc định 100 m)
+--   VÀ tên gần giống: sau khi chuẩn hóa (bỏ dấu, viết thường, gộp khoảng trắng)
+--   độ tương đồng trigram >= p_min_similarity (mặc định 0,5) HOẶC tên này chứa trọn tên kia.
+-- Bán kính và ngưỡng là tham số có mặc định để chỉnh được mà không sửa hàm.
+-- Hàm KHÔNG thay index quan_an_exact_unique: trùng hệt vẫn do index chặn
+-- (RESTAURANT_ALREADY_EXISTS). Cột is_exact chỉ để backend phân biệt hai mã lỗi
+-- khi người dùng chưa gửi confirm_not_duplicate.
+--
+-- Cần Bảo lưu ý:
+--  1. Dùng extension pg_trgm. Baseline mới có unaccent, chưa có pg_trgm; dòng
+--     CREATE EXTENSION bên dưới đặt vào schema extensions như unaccent.
+--  2. SECURITY INVOKER (mặc định): RLS của người gọi quyết định thấy quán nào.
+--     Chỉ quán ACTIVE được xét nên quán HIDDEN của người khác không lộ.
+--  3. Chỉ cấp EXECUTE cho authenticated (khác nearby_restaurants còn cấp cho anon),
+--     vì chỉ luồng thêm/sửa quán của thành viên gọi hàm này.
+
+BEGIN;
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
+
+CREATE OR REPLACE FUNCTION public.find_duplicate_restaurants(
+  p_lat double precision,
+  p_lng double precision,
+  p_name text,
+  p_exclude_id bigint DEFAULT NULL,
+  p_radius_metres double precision DEFAULT 100,
+  p_min_similarity real DEFAULT 0.5
+)
+ RETURNS TABLE(
+   ma_quan bigint,
+   ten_quan text,
+   dia_chi text,
+   distance_metres double precision,
+   similarity real,
+   is_exact boolean
+ )
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+DECLARE
+  needle text;
+BEGIN
+  IF p_lat IS NULL OR p_lng IS NULL OR p_lat NOT BETWEEN -90 AND 90
+    OR p_lng NOT BETWEEN -180 AND 180 OR p_radius_metres IS NULL OR p_radius_metres <= 0
+    OR p_radius_metres = 'Infinity'::float8
+    OR p_min_similarity IS NULL OR p_min_similarity < 0 OR p_min_similarity > 1 THEN
+    RAISE EXCEPTION 'Valid coordinates, a positive finite radius and a similarity from 0 to 1 required'
+      USING ERRCODE = '22023';
+  END IF;
+
+  needle := btrim(regexp_replace(lower(extensions.unaccent(coalesce(p_name, ''))), '\s+', ' ', 'g'));
+  IF needle = '' THEN
+    RAISE EXCEPTION 'Restaurant name required' USING ERRCODE = '22023';
+  END IF;
+
+  RETURN QUERY
+  SELECT q.ma_quan, q.ten_quan, q.dia_chi, d.metres, s.score,
+         (lower(btrim(q.ten_quan)) = lower(btrim(p_name))
+          AND q.vi_do = round(p_lat::numeric, 7) AND q.kinh_do = round(p_lng::numeric, 7))
+  FROM public.quan_an q
+  CROSS JOIN LATERAL (
+    SELECT 6371000*2*asin(sqrt(least(1::float8, power(sin(radians(q.vi_do::float8 - p_lat)/2), 2)
+      + cos(radians(p_lat))*cos(radians(q.vi_do::float8))*power(sin(radians(q.kinh_do::float8 - p_lng)/2), 2)))) AS metres
+  ) d
+  CROSS JOIN LATERAL (
+    SELECT btrim(regexp_replace(lower(extensions.unaccent(q.ten_quan)), '\s+', ' ', 'g')) AS norm
+  ) n
+  CROSS JOIN LATERAL (
+    SELECT extensions.similarity(n.norm, needle) AS score
+  ) s
+  WHERE q.trang_thai = 'ACTIVE'
+    AND q.ma_quan IS DISTINCT FROM p_exclude_id
+    AND d.metres <= p_radius_metres
+    AND n.norm <> ''
+    AND (s.score >= p_min_similarity
+         OR position(needle IN n.norm) > 0
+         OR position(n.norm IN needle) > 0)
+  ORDER BY d.metres, s.score DESC, q.ma_quan;
+END $function$;
+
+REVOKE ALL ON FUNCTION public.find_duplicate_restaurants(double precision, double precision, text, bigint, double precision, real)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.find_duplicate_restaurants(double precision, double precision, text, bigint, double precision, real)
+  TO authenticated;
+
+NOTIFY pgrst, 'reload schema';
+
+COMMIT;
