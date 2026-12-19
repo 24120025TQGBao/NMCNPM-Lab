@@ -28,7 +28,7 @@ Remote `integration/sprint4-main-20261215` đã bị gỡ. Khi quét repo, các 
 | KAN-298 2359fb4 | 10/10 ca TC01–TC10 trên chuỗi migration đánh số | Kiểm tra SQL tìm theo từ giữa, dấu, tên đồng nghĩa, thứ tự và ký tự đặc biệt |
 | DO05 | 7/7 kiểm thử script, gồm đối chiếu món và giá trên quán mẫu | Chưa chạy luồng quán trên production |
 
-### Lỗi FE20 ở S20 · Tọa độ 0 hiển thị sai trên bản đồ
+### S20 · Lỗi tọa độ 0 ở bản cũ, đã kiểm tra lại bản sửa ngày 19/12
 
 Tại `4ad0447`, form gửi đúng tọa độ nhưng giá trị truyền cho marker trên bản đồ bị thay khi một tọa độ bằng 0. Đã kiểm tra component thật với BaseMap và API giả lập, đối chiếu đối số marker với payload gửi khi nhấn **Thêm quán**. Kết quả chưa có mã Bug Jira.
 
@@ -40,18 +40,26 @@ Tại `4ad0447`, form gửi đúng tọa độ nhưng giá trị truyền cho ma
 
 Để tái hiện, chép [bộ kiểm tra tọa độ](qa11-fixtures/RestaurantCoordinates.test.jsx) vào `frontend/src/features/restaurants/` trong bản thử FE20 riêng. Từ `frontend` chạy `npm ci` rồi `npm test -- src/features/restaurants src/components/map/BaseMap.test.jsx`.
 
-Đề xuất cho Hương trong `CreateRestaurantPage.jsx` là chỉ dùng tọa độ mặc định khi ô trống. Biểu thức `Number(form.lat) || 10.7769` thay cả số 0 hợp lệ. Đã thử trên bản sao tách rời và đạt 15/15 ca gồm 3 ca tọa độ, 1 ca form và 11 ca bản đồ. Chưa sửa nhánh FE20 của nhóm.
+Hương sửa tại `030cd26`. Tại `d21e91f`, cả ba tọa độ đều đúng. Tổng 17/17 đạt, gồm 11 ca BaseMap, 2 ca tạo quán, 1 ca quản lý thực đơn và 3 ca độc lập. Cần chạy lại với API thật trên INT04.
 
-```jsx
-const point = {
-  lat: form.lat === '' ? 10.7769 : Number(form.lat),
-  lng: form.lng === '' ? 106.7009 : Number(form.lng),
-}
-```
+## Đối chiếu ngày 19/12
+
+Dùng [BE20 b9c0d6f](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/b9c0d6f/docs/api.md) và phản hồi [DB18](https://nmcnpm1661.atlassian.net/browse/KAN-279?focusedCommentId=10088). Các kết quả sau là kiểm tra riêng từng nhánh trước khi tích hợp.
+
+| Ca | Kết quả quan sát | Cần xử lý |
+|---|---|---|
+| S43 | DB18 nạp hai lần vẫn có 12 quán, 17 mục. Với bài công khai 4, 4, 5, NULL và bài ẩn 1 sao, BE21 và BE23 cho 4 bài công khai, 3 lượt chấm, trung bình 4,3. BE22 vẫn trả count=4 ở cả danh sách và chi tiết | Châu kiểm tra hai phép đếm ở BE22. Chỉ đếm điểm khác NULL, giữ tổng phân trang của BE23 là 4 |
+| S49 | BE22 lọc Phở bò và `  pHo    mAy SOM  ` với limit=1 cho tổng 3 thay vì 1. Tên không tồn tại cho tổng 12 thay vì 0. Cả q trắng và q=x trả 200 | Châu bổ sung lọc tên theo mục 10.10, trả 400 VALIDATION_ERROR tại q khi quá ngắn |
+| S50 | Khi quán HIDDEN hoặc DELETED, get_public_review trả NULL nhưng RPC cảm xúc, bình luận và chia sẻ đều nhận ghi. Đã hoàn tác sau mỗi phép thử | Châu và Bảo kiểm tra điều kiện quán ACTIVE theo 10.13 dòng 15. Cần ERR_POST_NOT_FOUND. Kiểm tra tiếp báo cáo và HTTP 404 trên bản tích hợp |
+| S46 | Chạy lại trên 9 migration của main, hai trạng thái ẩn và xóa vẫn sai như bảng bên dưới | Chờ sửa RPC đối sánh và gợi ý |
+| FE19/21 | `59f4b94` đạt 40/41 ca chọn lọc. `CatalogFlow.test.jsx` còn kiểm tra nút Quán ăn Sắp có đã bị thay bằng liên kết Ăn ngoài | Hương cập nhật kỳ vọng tại FE19. Bản thử đổi sang kiểm tra href `/restaurants?dish_id=101` và dùng SearchHistory của FE25 `b50da74` đạt 556/556, build đạt, có cảnh báo kích thước bundle |
+| BE21/23, BE24 | `c6ee57a` đạt 300/300 ca chọn lọc liên quan bài viết, quán, đánh giá và tương tác. `3244180` đạt 111/111 ca chọn lọc về chỉnh sửa và kiểm duyệt | Kiểm tra lại sau INT04 |
+
+Script quán đạt 11 kiểm tra SQL gốc và 24 kiểm tra HTTP qua hàm `get`. Ba RPC tương tác đều nhận ghi hợp lệ từ thành viên khác khi quán ACTIVE. Có 12 sai khác khi đối chiếu thêm dữ liệu trả về, hai yêu cầu q sai và quyền ghi, gồm 2 ở S43, 4 ở S49 và 6 ở S50. Script thoát 1 khi còn sai khác. Các lượt thử này không cộng vào báo cáo nghiệm thu.
 
 ### Tái lập trên máy thử
 
-Tạo hai checkout riêng của BE22 tại `29e9253` và search-ingredients tại `2359fb4` bên cạnh checkout QA11. Đặt tên lần lượt là `BE22` và `Search17`. Cần có commit `402f143` của nhánh db trong lịch sử Git cục bộ. Từ thư mục `backend` của QA11 chạy các lệnh sau.
+Tạo hai checkout riêng của BE22 tại `29e9253` và search-ingredients tại `2359fb4` bên cạnh checkout QA11. Đặt tên lần lượt là `BE22` và `Search17`. Cần có `49259f9` của db và `c6ee57a` của BE23 trong lịch sử Git cục bộ. Từ thư mục `backend` của QA11 chạy các lệnh sau.
 
 ```powershell
 npm ci
@@ -60,9 +68,7 @@ node tests/qa11-restaurants-local.mjs ../../BE22
 node tests/qa11-ingredients-local.mjs ../../Search17
 ```
 
-Bài thử quán dùng chín migration nền, hai tệp hosted DB18, `restaurants_read.sql` và seed của nhóm. Chủ quán và danh mục món là dữ liệu tạo trong bộ nhớ. Bài thử nguyên liệu chỉ lấy 10 ca KAN-298 từ script gốc, nạp trên nền mới và cho phép gán ID cố định vào cột identity của fixture. Không đặt khóa hosted và không ghi dữ liệu thật.
-
-**Điểm cần chốt cho S43.** Ba bài có điểm 5, 4 và 4 cùng một bài ẩn 1 sao cho average=4,3 và count=3. Thêm một bài công khai NULL điểm làm count tăng lên 4 trong khi average vẫn là 4,3. Đã xác nhận cách tính hiện tại, chờ PO thống nhất cách hiển thị và Linh đối chiếu tên cột với Bảo.
+Bài thử quán dùng chín migration nền, hai tệp hosted DB18, hai tệp PENDING của BE21 và BE23, `restaurants_read.sql` và seed của nhóm. Chủ quán và danh mục món là dữ liệu tạo trong bộ nhớ. Bài thử nguyên liệu chỉ lấy 10 ca KAN-298 từ script gốc, nạp trên nền mới và cho phép gán ID cố định vào cột identity của fixture. Không đặt khóa hosted và không ghi dữ liệu thật.
 
 ## Phát hiện trước khi đóng tính năng · S46
 
@@ -106,7 +112,7 @@ python -X utf8 -B -m unittest discover -s scripts -p test_qa11_report.py
 python -X utf8 -B scripts/qa11_report.py init $csv --plan $plan --build $sha
 ```
 
-Kế hoạch ngày 17/12 có 64 ca × 3 môi trường, tổng 192 lượt, gồm 180 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
+Kế hoạch ngày 19/12 có 66 ca × 3 môi trường, tổng 198 lượt, gồm 186 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
 
 | Cột | Cách điền |
 |---|---|
