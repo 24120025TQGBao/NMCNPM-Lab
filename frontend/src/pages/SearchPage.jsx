@@ -9,6 +9,7 @@ import { Spinner } from '../components/ui/Spinner'
 import { CatalogError, DishImage, Pagination } from '../features/dishes/CatalogUI'
 import { positivePage } from '../features/dishes/catalogNavigation'
 import { useCatalogResource } from '../features/dishes/useCatalogResource'
+import { SaveDishButton } from '../features/saved-dishes/SaveDishButton'
 
 const LIMIT = 12
 const flavors = [['MAN', 'Mặn'], ['CAY', 'Cay'], ['NGOT', 'Ngọt'], ['CHUA', 'Chua'], ['THANH', 'Thanh đạm']]
@@ -97,9 +98,9 @@ export default function SearchPage() {
             ) : (
               <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {result.data.data.map((dish) => (
-                  <li key={dish.id} className="min-w-0">
+                  <li key={dish.id} className="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-white text-ink shadow-card transition-shadow hover:shadow-md">
                     <Link to={`/dishes/${dish.id}`} state={{ searchReturnTo: `${location.pathname}${location.search}` }}
-                      className="block h-full overflow-hidden rounded-card border border-border bg-white text-ink no-underline shadow-card transition-shadow hover:shadow-md">
+                      className="block flex-1 text-ink no-underline">
                       <DishImage dish={dish} className="aspect-[16/10]" />
                       <div className="space-y-2 p-5">
                         <h2 className="break-words text-2xl font-semibold text-jungle-green">{dish.name}</h2>
@@ -107,6 +108,9 @@ export default function SearchPage() {
                         <span className="inline-block pt-2 font-semibold text-jungle-green">Xem món và công thức</span>
                       </div>
                     </Link>
+                    <div className="border-t border-border/60 px-5 py-3">
+                      <SaveDishButton dish={dish} size="compact" />
+                    </div>
                   </li>
                 ))}
               </ul>

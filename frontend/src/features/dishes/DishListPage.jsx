@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { dishes as dishesApi } from '../../lib/api'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
+import { SaveDishButton } from '../saved-dishes/SaveDishButton'
 import { vi } from '../../i18n/vi'
 
 // Giữ chức năng danh sách món hiện có (GET /api/dishes). FE09 sẽ mở rộng tìm kiếm.
@@ -43,9 +45,16 @@ export default function DishListPage() {
     content = (
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {dishes.map((dish) => (
-          <li key={dish.id} className="rounded-card border border-border bg-white p-5">
-            <h2 className="font-serif text-2xl leading-[30px] font-semibold">{dish.name}</h2>
-            <p className="mt-2 text-ink-muted">{dish.description || vi.dishes.noDescription}</p>
+          <li key={dish.id} className="flex flex-col justify-between rounded-card border border-border bg-white p-5">
+            <div>
+              <Link to={`/dishes/${dish.id}`} className="text-ink no-underline hover:text-jungle-green">
+                <h2 className="font-serif text-2xl leading-[30px] font-semibold">{dish.name}</h2>
+              </Link>
+              <p className="mt-2 text-ink-muted">{dish.description || vi.dishes.noDescription}</p>
+            </div>
+            <div className="mt-4 pt-3 border-t border-border/60">
+              <SaveDishButton dish={dish} size="compact" />
+            </div>
           </li>
         ))}
       </ul>

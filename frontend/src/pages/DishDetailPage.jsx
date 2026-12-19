@@ -7,6 +7,8 @@ import { Spinner } from '../components/ui/Spinner'
 import { CatalogError, DishImage, RecipeFacts } from '../features/dishes/CatalogUI'
 import { searchReturnPath } from '../features/dishes/catalogNavigation'
 import { useCatalogResource } from '../features/dishes/useCatalogResource'
+import { SaveDishButton } from '../features/saved-dishes/SaveDishButton'
+import { vi } from '../i18n/vi'
 
 export default function DishDetailPage() {
   const { id } = useParams()
@@ -23,7 +25,9 @@ export default function DishDetailPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <Button variant="secondary" to={searchReturnTo}>Quay lại tìm món</Button>
+      <Button variant="secondary" to={searchReturnTo}>
+        {searchReturnTo === '/saved' ? vi.savedDishes.backToSaved : 'Quay lại tìm món'}
+      </Button>
       {loading ? <Spinner label="Đang tải món ăn…" /> : error || !dish ? (
         <CatalogError message={error?.status === 404 || !error ? 'Món ăn không còn tồn tại hoặc không còn khả dụng.' : 'Không tải được món ăn. Vui lòng thử lại.'}
           retry={error?.status === 404 ? undefined : retry} />
@@ -36,6 +40,9 @@ export default function DishDetailPage() {
               <h1 className="break-words text-3xl font-semibold text-jungle-green sm:text-4xl">{dish.name}</h1>
               <p className="whitespace-pre-line break-words text-ink-muted">{dish.description || 'Chưa có mô tả món ăn.'}</p>
               <p>Thời gian nấu: {dish.cookTimeMinutes > 0 ? `${dish.cookTimeMinutes} phút` : 'Chưa có thông tin'}</p>
+              <div className="pt-2">
+                <SaveDishButton dish={dish} />
+              </div>
             </div>
           </div>
           <section aria-labelledby="cooking-method" className="space-y-4">

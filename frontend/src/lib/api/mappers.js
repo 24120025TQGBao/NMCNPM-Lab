@@ -34,6 +34,35 @@ export function mapDishList(body) {
   return { data, meta: mapMeta(Array.isArray(body) ? null : body?.meta, data.length) }
 }
 
+// Món đã lưu (FS01 / QĐ 1.6): hỗ trợ cả contract snake_case và cột RPC saved_dishes().
+export function mapSavedDish(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  const dishId = raw.dish_id ?? raw.ma_mon ?? raw.id ?? null
+  if (dishId == null) return null
+  const unavailable = raw.unavailable === true || raw.khong_con_kha_dung === true
+  return {
+    dishId,
+    name: unavailable ? null : (str(raw.name) ?? str(raw.ten_mon)),
+    imageUrl: unavailable ? null : (str(raw.image_url) ?? str(raw.hinh_anh)),
+    unavailable,
+  }
+}
+
+export function mapSavedDishList(body) {
+  const items = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : []
+  const seen = new Set()
+  const out = []
+  for (const raw of items) {
+    const item = mapSavedDish(raw)
+    if (!item) continue
+    const key = Number(item.dishId)
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(item)
+  }
+  return out
+}
+
 export function mapAuthor(raw) {
   if (!raw || typeof raw !== 'object') return null
   return { id: raw.id ?? null, displayName: str(raw.display_name) ?? '' }

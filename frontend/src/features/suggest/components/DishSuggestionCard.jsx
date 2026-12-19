@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Clock, Utensils, ImageOff, ChefHat } from 'lucide-react'
 import { CONTEXT_CHIPS, formatFlavor } from '../constants'
+import { SaveDishButton } from '../../saved-dishes/SaveDishButton'
 
 export default function DishSuggestionCard({ dish, isSkipped, onCook, titleRef }) {
   const location = useLocation()
@@ -90,17 +91,18 @@ export default function DishSuggestionCard({ dish, isSkipped, onCook, titleRef }
           </div>
         )}
 
-        {/* Nút hành động chính: Nấu món này */}
-        <div className="pt-2">
+        {/* Nút hành động chính: Nấu món này + Lưu món */}
+        <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
             to={`/dishes/${dish.id}`}
             state={{ searchReturnTo: `${location.pathname}${location.search}` }}
             onClick={onCook}
-            className="w-full inline-flex items-center justify-center rounded-control bg-jungle-green px-5 py-3 text-base font-semibold text-white shadow-sm hover:bg-opacity-90 transition-colors"
+            className="flex-1 inline-flex min-h-11 items-center justify-center rounded-control bg-jungle-green px-5 py-3 text-base font-semibold text-white shadow-sm hover:bg-opacity-90 transition-colors"
           >
             <ChefHat className="mr-2 h-5 w-5" />
             Nấu món này
           </Link>
+          <SaveDishButton dish={dish} />
         </div>
       </div>
     </article>
