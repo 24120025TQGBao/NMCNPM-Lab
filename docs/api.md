@@ -1014,7 +1014,7 @@ Giữ nguyên quy ước mục 1: envelope `data`/`meta`, envelope lỗi mục 1
 }
 ```
 
-- `rating.average` làm tròn 1 chữ số thập phân, chỉ tính bài `REVIEW` đang `PUBLIC` **có `diem_danh_gia`**; `rating.count` đếm đúng tập bài đó (bài không có điểm không tính vào cả hai). Backend tự tính (Sprint 4 chấp nhận được, chưa cần view/RPC). Chưa có đánh giá thì `{ "average": null, "count": 0 }`.
+- `rating.average` làm tròn 1 chữ số thập phân, chỉ tính bài `REVIEW` đang `PUBLIC` **có `diem_danh_gia`**; `rating.count` đếm đúng tập bài đó (bài không có điểm không tính vào cả hai). Backend lấy bằng RPC `get_restaurant_ratings(p_ids bigint[])` (một lần gọi cho cả trang, `PENDING_be21_restaurants.sql`, chờ Bảo duyệt); quán chưa có đánh giá không có dòng nào trong kết quả RPC. Chưa có đánh giá thì `{ "average": null, "count": 0 }`.
 - `is_demo` là `true` với quán demo do DB18 nạp; frontend hiện nhãn "Dữ liệu mẫu".
 - `owner` chỉ có `id` (frontend so với tài khoản đang đăng nhập để hiện nút quản lý). Không trả tên hay email chủ quán, vì RLS `nguoi_dung` không cho đọc hồ sơ người khác.
 
@@ -1249,7 +1249,8 @@ Nháp là `bai_dang` có `trang_thai = 'DRAFT'`, dữ liệu đang soạn lưu �
 
 Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 
-- `GET /api/restaurants` — quán `ACTIVE` theo `dish_id`, khoảng cách (`lat`, `lng`, `radius_m`), khoảng giá (`price_min`, `price_max`), phân trang; mỗi phần tử thêm `distance_m` (khi có tọa độ) và `price` của món đang lọc.
+- `GET /api/restaurants` — quán `ACTIVE` theo `dish_id`, khoảng cách (`lat`, `lng`, `radius_m`), khoảng giá (`price_min`, `price_max`), tên quán `q`, phân trang; mỗi phần tử thêm `distance_m` (khi có tọa độ) và `price` của món đang lọc.
+  - `q` (tùy chọn): tìm theo **tên quán, không phân biệt dấu và hoa thường** (chuẩn hóa như S4-D2: bỏ dấu, viết thường, gộp khoảng trắng). Sau khi `trim` phải có **tối thiểu 2 ký tự**, ngắn hơn hoặc rỗng → `400 VALIDATION_ERROR` (`details.field = "q"`). Kết hợp được với `dish_id` và các bộ lọc còn lại (điều kiện AND), có phân trang như mục 1.3; `meta.total` đếm theo tập đã lọc. Châu triển khai (BE22).
 - `GET /api/restaurants/:id` — `Restaurant` + `menu: [<MenuItem>]`.
 - Tìm kiếm bài đăng (mở rộng `GET /api/posts` với `q`, hay route riêng): Châu chọn, ghi rõ ở đây.
 - Lọc món theo loại món, khẩu vị, thời gian chế biến (bổ sung mục 7.4).
@@ -1274,7 +1275,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 | `opening_hours`, `description`, `is_demo` | `quan_an.gio_mo_cua`, `mo_ta`, `la_du_lieu_mau` | **DB18 thêm**, đều nullable trừ `la_du_lieu_mau` (mặc định `false`) |
 | `MenuItem.price`, `updated_at` | `thuc_don.gia_ban`, `cap_nhat_luc` | Khóa `(ma_quan, ma_mon)` |
 | `post.type` | `bai_dang.loai_bai` | `RECIPE`/`REVIEW` |
-| `rating` | `bai_dang.diem_danh_gia` | DB18 đã thêm 17/12 (`202612170001_restaurant_review_score.sql`): `smallint`, CHECK 1–5 và chỉ cho `REVIEW`, **cho phép NULL**. Backend bắt buộc `rating` khi tạo/sửa REVIEW (400 nếu thiếu). |
+| `rating` | `bai_dang.diem_danh_gia` | DB18 đã thêm 17/12 (`202612170002_restaurant_review_score.sql`, Bảo đổi từ `202612170001` vì trùng số với migration tìm nguyên liệu): `smallint`, CHECK 1–5 và chỉ cho `REVIEW`, **cho phép NULL**. Backend bắt buộc `rating` khi tạo/sửa REVIEW (400 nếu thiếu). |
 | `restaurant_id`, `dish_id` (review), `price_paid` | `bai_dang.ma_quan`, `ma_mon_da_dung`, `gia_da_tra` | Cột đã có |
 | `edited_at` | `bai_dang.sua_luc` | |
 | Draft `data`, `updated_at` | `ban_nhap_cong_thuc.du_lieu`, `sua_luc` | |
@@ -1284,7 +1285,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 2. ~~Ràng buộc `thuc_don`~~: đã có sẵn trong baseline, không cần làm.
 3. Hàm kiểm tra nghi trùng (S4-D2): mở rộng từ `nearby_restaurants(latitude, longitude, radius_metres)` đã có (dòng 1312 baseline) thành `find_duplicate_restaurants(lat, lng, name, exclude_id)` trả thêm `similarity` và loại trừ chính quán đang sửa. **Giữ nguyên** index `quan_an_exact_unique` (chặn trùng hệt → `RESTAURANT_ALREADY_EXISTS`).
 4. RLS: mọi người đọc quán `ACTIVE`; chỉ `ma_chu_so_huu` sửa quán và `thuc_don` của quán mình; chủ quán đọc được quán `HIDDEN` của mình.
-5. Cách tính `rating` (view hoặc RPC), chỉ tính `REVIEW` + `PUBLIC`.
+5. Cách tính `rating`: Linh đã viết RPC `get_restaurant_ratings(p_ids bigint[])` trong `PENDING_be21_restaurants.sql`, chỉ tính `REVIEW` + `PUBLIC` + có `diem_danh_gia`. Cần Bảo duyệt và đánh số (BE22 của Châu dùng lại cho trang đọc công khai).
 6. Nới ràng buộc `tieu_de`/`noi_dung` của `bai_dang` cho `trang_thai = 'DRAFT'` (mục 10.13). Chỉ cần cho RECIPE; `guard_community_payload` giữ nguyên. **Thêm:** nới `bai_dang_target` để bài RECIPE không có `ma_ct` được ở trạng thái `DRAFT` **hoặc `DELETED`** (hiện chỉ cho `DRAFT`, nên xóa mềm nháp chưa có công thức bị lỗi `23514`; Codex đã kiểm chứng bằng PGlite).
 7. Duyệt và đánh số các RPC Linh viết trong file `PENDING_*.sql`: `get_public_reviews`, `get_public_review`, tạo bài REVIEW, sửa bài RECIPE, tạo/đăng/xóa nháp. Đã có sẵn và **không cần làm**: PK/FK `thuc_don`, trigger `cap_nhat_luc`, RLS chủ quán (đọc quán `HIDDEN` của mình, quản lý quán và thực đơn).
 
@@ -1311,11 +1312,13 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 | 12 | `gia_da_tra`, `gia_ban` là `numeric(12,2)` | `>= 0`, `< 10^10`, tối đa 2 chữ số thập phân. |
 | 13 | Không có `UNIQUE` trên `bai_dang.ma_ct`; tạo bản sao công thức khi sửa sẽ làm bản sao lọt vào gợi ý/đối sánh | Không tạo bản sao. Công thức dùng chung → `409 POST_NOT_EDITABLE`. |
 | 14 | `match_dishes_v2` và gợi ý có lọc dị ứng không kiểm tra trạng thái bài liên kết: công thức của bài `HIDDEN`/`DELETED` vẫn được gợi ý (lỗi có sẵn từ Sprint 3, vi phạm QĐ 3.3) | Tạo bug riêng cho Châu (chủ module gợi ý), Bảo hỗ trợ SQL. Không sửa trong BE24. |
+| 15 | Bài REVIEW của quán `HIDDEN` hoặc `DELETED` không còn xuất hiện ở bảng tin, chi tiết và danh sách đánh giá, nhưng các RPC tương tác chỉ kiểm tra bài `PUBLIC` nên ai biết `id` bài vẫn thích, bình luận, chia sẻ được | Bài REVIEW của quán không `ACTIVE` coi như không còn xem được (cùng nguyên tắc `DELETED` → `404` ở 10.0): **cảm xúc, bình luận, chia sẻ và báo cáo** bài đó đều trả `404 NOT_FOUND`. Phần sửa thuộc các RPC tương tác của Châu (thêm điều kiện quán `ACTIVE` cho bài REVIEW, báo `ERR_POST_NOT_FOUND`), cần Bảo duyệt SQL. Không sửa trong BE23. |
 
 ### Lịch sử thay đổi Sprint 4
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 19/12/2026 | Linh (TV2) | Sửa theo review của Hương (18/12): 10.10 thêm tham số `q` cho `GET /api/restaurants` (tên không dấu, tối thiểu 2 ký tự, kết hợp `dish_id`, có phân trang; Châu triển khai). 10.13 thêm dòng 15: bài REVIEW của quán không `ACTIVE` coi như không còn xem được, cảm xúc, bình luận, chia sẻ và báo cáo trả `404 NOT_FOUND`; phần sửa thuộc RPC tương tác của Châu. Theo Bảo đổi tên migration số sao thành `202612170002` (db@49259f9) và cách tính `rating` chuyển sang RPC `get_restaurant_ratings` (10.0, 10.12). |
 | 18/12/2026 | Linh (TV2) | BE23: `GET /api/restaurants/:id/reviews` trả thêm `summary { average, count, distribution }`; `meta.total` đếm mọi bài REVIEW PUBLIC (dùng phân trang), `summary.count` chỉ đếm bài có điểm. Bài RECIPE: backend tự gắn `type: "RECIPE"`; `edited_at` lấy từ `bai_dang.sua_luc` ở chi tiết bài (không sửa RPC `get_public_post`). |
 | 18/12/2026 | Linh (TV2) | `rating.count` chỉ đếm bài REVIEW PUBLIC có điểm, khớp với `average`. `find_duplicate_restaurants` (PENDING) trả thêm `is_exact` để phân biệt `RESTAURANT_ALREADY_EXISTS` với nghi trùng; cần `pg_trgm`. Thêm PENDING chặn chủ quán tự mở lại quán `HIDDEN` và ghi thực đơn quán `HIDDEN` ở tầng DB. |
 | 18/12/2026 | Linh (TV2) | Đổi tên cột `so_sao` thành `diem_danh_gia` theo migration DB18 của Bảo (cột nullable ở DB, backend bắt buộc `rating` cho REVIEW). JSON vẫn là `rating`. |
