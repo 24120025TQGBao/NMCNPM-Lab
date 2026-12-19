@@ -2,6 +2,16 @@
 
 KAN-314 · US2 và US5 · Kiểm tra ngày 16/12/2026 trên nền `44a2d6d`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
 
+## Kiểm tra tìm món và liên kết Ăn ngoài ngày 19/12
+
+Trên FE21 `59f4b94` có FE19, 40/41 ca chọn lọc đạt. `CatalogFlow.test.jsx` dòng 71 vẫn chờ nút **Quán ăn · Sắp có**. Giao diện đã dùng liên kết **Ăn ngoài**. Khi tích hợp FE19, dùng kỳ vọng sau cho món 101 trong bài thử tìm không dấu kết hợp bộ lọc.
+
+```jsx
+expect(screen.getByRole('link', { name: 'Ăn ngoài' })).toHaveAttribute('href', '/restaurants?dish_id=101')
+```
+
+Tái lập trong checkout thử của FE21 bằng cách thay đúng kỳ vọng cũ, dùng `frontend/src/pages/SearchHistory.test.jsx` từ FE25 `b50da74`, chạy `npm ci`, `npm test` và `npm run build` trong frontend. Bản thử đạt 556/556, build thành công với cảnh báo bundle trên 500 kB. Chưa áp thay đổi test này vào main vì main chưa có FE19. Cần Hương đồng bộ test trên nhánh FE19 và Linh kiểm thử chéo trên bản tích hợp.
+
 ## Hồi quy ngày 17/12
 
 Đối chiếu giao diện tìm món với FE20 `4ad0447` và cập nhật bố cục `fix/ui@75031a0` trong bản sao tách rời. Trước khi thêm ca mới, cả 553 kiểm thử frontend của bản kết hợp đều đạt. Sau khi thêm ca, hai bộ `SearchHistory` và `CatalogFlow` đạt 19/19 trên cả nhánh này lẫn bản kết hợp. Build bản kết hợp đạt. Không cộng các lượt chạy lặp vào tổng.
