@@ -50,17 +50,25 @@ Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE
 1. Vào **Cộng đồng** và mở biểu mẫu đăng công thức. Chọn món, điền nội dung, nguyên liệu chính và phụ, định lượng và các bước nấu. Kiểm tra dữ liệu trước khi đăng.
 2. Mở một bài để bày tỏ cảm xúc, bình luận hoặc trả lời. Khi chia sẻ, người nhận có thể xem bài còn công khai. Nếu nội dung vi phạm, chọn báo cáo, nhập lý do và kiểm tra phản hồi trước khi gửi lại.
 3. **Nháp, sửa và xóa — chờ xác nhận.** Khi soạn công thức, chọn **Lưu nháp**, mở `/me/drafts` để tiếp tục soạn hoặc đăng. Với bài của mình, mở chức năng sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
-4. **Đánh giá quán — chờ xác nhận.** Tìm và chọn đúng quán, chấm từ 1 đến 5 sao cho quán, nhập tiêu đề và nhận xét. Có thể ghi thêm món đã dùng và số tiền đã trả. Sau khi đăng, xem lại ở trang quán và tab **Quán ăn** trong Cộng đồng.
+4. **Đánh giá quán.** Từ trang chi tiết quán, chọn **Viết đánh giá**. Kiểm tra tên quán đã chọn, nhập tiêu đề, nhận xét và chọn từ 1 đến 5 sao. Có thể chọn món đã dùng và nhập giá đã trả. Nhấn **Đăng đánh giá**. Nếu biểu mẫu báo chưa chọn quán, quay lại trang quán và mở lại từ đó.
 
-## 3. Chủ quán · Chờ xác nhận luồng lưu và quản lý thực đơn
+![Biểu mẫu viết đánh giá Phở Mây Sớm với 4 sao và giá đã trả 52.000 đồng](assets/doc02/danh-gia.png)
+
+*Hình 4. Biểu mẫu FE21 tại `59f4b94` với dữ liệu minh họa trước khi gửi. Ảnh chụp cục bộ, chưa xác nhận lưu qua API.*
+
+## 3. Chủ quán
 
 1. Sau khi đăng nhập, mở **Thêm quán ăn** tại `/restaurants/new`. Nhập tên, địa chỉ, giờ mở cửa và mô tả nếu có. Chọn vị trí trên bản đồ hoặc nhập vĩ độ và kinh độ. Kiểm tra lại hai tọa độ trước khi bấm **Thêm quán**. Nếu có quán gần tên tương tự, hãy kiểm tra quán được gợi ý. Chỉ xác nhận thêm mới khi đó là quán khác. Quán trùng hệt tên và tọa độ sẽ bị từ chối.
-2. Mở quán do mình tạo. Trong phần quản lý thực đơn, chọn món có sẵn trong danh mục, nhập giá rồi lưu. Mở lại chi tiết để kiểm tra món và giá đang hiển thị.
-3. Khi thay đổi thực đơn, chọn đúng món để sửa giá hoặc gỡ. Nếu không thấy phần quản lý, kiểm tra tài khoản đã tạo quán. Quyền quản lý chỉ áp dụng cho quán tương ứng. Khi quán bị ẩn, chủ quán vẫn thấy quán trong danh sách riêng nhưng không thể chỉnh sửa, cập nhật thực đơn hoặc xóa quán.
+2. Mở **Quán của tôi** tại `/me/restaurants`. Chọn **Quản lý thực đơn** của đúng quán. Nhập tên món trong **Tìm món ăn**, chọn món từ danh sách, nhập **Giá bán (₫)** và bấm **Lưu giá**.
+3. Để đổi giá, chọn **Sửa giá** cạnh món, sửa số tiền và bấm **Lưu giá**. Dùng **Xóa món** khi ngừng bán. Mở lại chi tiết quán để kiểm tra thực đơn. Nếu quán bị ẩn, danh sách riêng vẫn hiển thị quán và thông báo chưa thể sửa thực đơn.
 
 ![Form Thêm quán ăn với dữ liệu mẫu Phở Mây Sớm, nhập vĩ độ và kinh độ khi tắt bản đồ](assets/doc02/them-quan.png)
 
-*Hình 4. Form FE20 chụp ngày 17/12 từ component tại `4ad0447` với dữ liệu minh họa DB18, trước khi gửi. Có thể chọn Bật bản đồ để chuyển về chế độ chọn vị trí trực quan.*
+*Hình 5. Form FE20 chụp ngày 17/12 từ component tại `4ad0447` với dữ liệu minh họa DB18, trước khi gửi. Có thể chọn Bật bản đồ để chuyển về chế độ chọn vị trí trực quan.*
+
+![Chủ quán chọn Sửa giá cho Phở bò và nhập giá mới 55.000 đồng](assets/doc02/thuc-don.png)
+
+*Hình 6. Quản lý thực đơn FE20 tại `d21e91f`. Giá cũ là 52.000 đồng, ô nhập chứa giá mới trước khi lưu. Ảnh chụp cục bộ với dữ liệu minh họa.*
 
 ## 4. Quản trị viên
 
@@ -81,7 +89,7 @@ KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Phần này sẽ
 
 **Vấn đề cần theo dõi.** Theo dự thảo BE20 mục 10.13, Sprint 4 chưa hỗ trợ báo cáo trực tiếp một quán. Ca S46 ngày 16/12 đã tái hiện trên cơ sở dữ liệu thử cục bộ việc hàm đối sánh và gợi ý có lọc dị ứng vẫn trả công thức thuộc bài đã ẩn hoặc xóa. Cần kiểm tra lại trên bản bàn giao sau khi sửa.
 
-**Vị trí quán.** Khi thử form FE20 ngày 17/12, tọa độ bằng 0 có thể hiển thị sai trên bản đồ dù giá trị gửi đi đúng. Cần kiểm tra lại S20 sau khi tích hợp bản sửa.
+**Vị trí quán.** FE20 tại `d21e91f` đã hiển thị đúng tọa độ bằng 0 trong cả ba tình huống kiểm thử thành phần. Chờ kiểm tra lại cùng API thật trên bản bàn giao.
 
 **Hướng phát triển.** Ưu tiên minh bạch nguồn dữ liệu quán và kiểm tra trải nghiệm khi bản đồ không khả dụng. Đưa các mục P1 còn lại vào kế hoạch sau khi PO chốt phạm vi.
 
