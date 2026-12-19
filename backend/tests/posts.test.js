@@ -3,6 +3,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import * as supabaseLib from '../src/lib/supabase.js';
 import { hasPrimaryIngredient } from '../src/utils/primaryIngredient.js';
+import { postEditTime } from './helpers/edit-time.js';
 
 const AUTH = { Authorization: 'Bearer valid-token' };
 const missingPrimaryError = {
@@ -505,7 +506,7 @@ describe('GET /api/posts và GET /api/posts/:id (BE04)', () => {
     const rpc = vi.fn().mockResolvedValue(result);
 
     vi.spyOn(supabaseLib, 'getAnonClient')
-      .mockReturnValue({ rpc });
+      .mockReturnValue({ rpc, ...postEditTime() });
 
     const userClientSpy = vi.spyOn(
       supabaseLib,
@@ -532,8 +533,9 @@ describe('GET /api/posts và GET /api/posts/:id (BE04)', () => {
 
       expect(res.status).toBe(200);
 
+      // get_public_post(s) không sửa nên backend tự gắn type: RECIPE.
       expect(res.body).toEqual({
-        data: listResult.data,
+        data: listResult.data.map(post => ({ ...post, type: 'RECIPE' })),
         meta: { page: 1, limit: 20, total: 2 }
       });
 
@@ -600,7 +602,8 @@ describe('GET /api/posts và GET /api/posts/:id (BE04)', () => {
           'id',
           'like_count',
           'share_count',
-          'title'
+          'title',
+          'type'
         ]);
 
         expect(Object.keys(post.author).sort()).toEqual([
@@ -661,7 +664,9 @@ describe('GET /api/posts và GET /api/posts/:id (BE04)', () => {
       const res = await request(app).get('/api/posts/51');
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ data: publicPost });
+      expect(res.body).toEqual({
+        data: { ...publicPost, type: 'RECIPE', edited_at: null }
+      });
 
       expect(rpc).toHaveBeenCalledWith(
         'get_public_post',

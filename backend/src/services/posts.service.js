@@ -2,17 +2,19 @@ import { getAnonClient, createUserClient } from '../lib/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { primaryIngredientRequiredError } from '../utils/primaryIngredient.js';
 
-// Danh sách bài viết công khai.
+// Danh sách bài viết công khai. type = REVIEW lấy bài đánh giá của mọi quán ACTIVE
+// (RPC get_public_reviews, p_restaurant_id NULL); mặc định RECIPE giữ đường cũ.
 export async function listPosts({
   page = 1,
-  limit = 20
+  limit = 20,
+  type = 'RECIPE'
 }) {
+  const review = type === 'REVIEW';
   const { data, error } = await getAnonClient().rpc(
-    'get_public_posts',
-    {
-      p_page: page,
-      p_limit: limit
-    }
+    review ? 'get_public_reviews' : 'get_public_posts',
+    review
+      ? { p_restaurant_id: null, p_limit: limit, p_offset: (page - 1) * limit }
+      : { p_page: page, p_limit: limit }
   );
 
   if (error || !data) {
@@ -26,7 +28,8 @@ export async function listPosts({
   }
 
   return {
-    data: data.data ?? [],
+    // Bài RECIPE đọc từ RPC cũ (không sửa) nên backend tự gắn type; REVIEW đã có type từ RPC mới.
+    data: (data.data ?? []).map(post => (review ? post : { ...post, type: 'RECIPE' })),
     meta: {
       page,
       limit,
@@ -42,12 +45,27 @@ export async function getPostById(id, accessToken) {
     ? createUserClient(accessToken)
     : getAnonClient();
 
-  const { data, error } = await client.rpc(
-    'get_public_post',
-    {
-      p_id: id
-    }
-  );
+  // RECIPE trước (đường cũ, nhiều bài nhất); không phải RECIPE thì thử bài đánh giá quán.
+  // get_public_post không sửa nên không trả được bài REVIEW (docs/api.md mục 10.6).
+  let { data, error } = await client.rpc('get_public_post', { p_id: id });
+  let recipe = !error && Boolean(data);
+  if (!error && !data) {
+    ({ data, error } = await client.rpc('get_public_review', { p_post_id: id }));
+  }
+
+  // get_public_post chưa trả sua_luc: đọc thêm để trả edited_at (mục 10.6, "mọi bài").
+  let editedAt = null;
+  if (!error && recipe) {
+    const edit = await client
+      .from('bai_dang')
+      .select('sua_luc')
+      .eq('ma_bai', id)
+      .maybeSingle();
+    error = edit.error;
+    // Không còn đọc được: bài vừa bị ẩn hoặc xóa giữa hai lần đọc, coi như không tồn tại.
+    if (!error && !edit.data) data = null;
+    editedAt = edit.data?.sua_luc ?? null;
+  }
 
   if (error) {
     console.error('[POSTS SERVICE ERROR - getPostById]', error);
@@ -67,7 +85,7 @@ export async function getPostById(id, accessToken) {
     );
   }
 
-  return data;
+  return recipe ? { ...data, type: 'RECIPE', edited_at: editedAt } : data;
 }
 
 // Lấy danh sách bình luận công khai.
@@ -116,7 +134,7 @@ export async function listPostComments({
   };
 }
 
-// Ánh xạ mã lỗi do hàm RPC create_post_with_recipe ném ra sang lỗi theo contract
+// Ánh xạ mã lỗi do các hàm RPC create_post_with_recipe và create_review_post ném ra sang lỗi theo contract
 const RPC_ERRORS = {
   ERR_UNAUTHORIZED: () => new AppError(401, 'UNAUTHORIZED', 'Bạn cần đăng nhập để thực hiện thao tác này'),
   ERR_FORBIDDEN: () => new AppError(403, 'FORBIDDEN', 'Tài khoản không có quyền đăng bài'),
@@ -128,6 +146,14 @@ const RPC_ERRORS = {
   ERR_DISH_NOT_FOUND: () =>
     new AppError(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', [
       { field: 'dish_id', message: 'Món ăn không tồn tại' }
+    ]),
+  ERR_RESTAURANT_NOT_FOUND: () =>
+    new AppError(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', [
+      { field: 'restaurant_id', message: 'Quán không tồn tại hoặc không còn hoạt động' }
+    ]),
+  ERR_RATING_INVALID: () =>
+    new AppError(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', [
+      { field: 'rating', message: 'Số sao (rating) phải là số nguyên từ 1 đến 5' }
     ]),
   ERR_INGREDIENT_NOT_FOUND: () =>
     new AppError(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', [
@@ -156,6 +182,28 @@ export async function createPost({ accessToken, input }) {
     if (key) throw RPC_ERRORS[key]();
     console.error('[POSTS SERVICE ERROR - createPost]', error.code);
     throw new AppError(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống khi lưu bài viết');
+  }
+
+  return data;
+}
+
+// Tạo bài đánh giá quán (docs/api.md mục 10.6). Người đăng lấy từ token; RPC kiểm tra quán
+// và món còn ACTIVE, rating 1–5, rồi ghi bài REVIEW PUBLIC trong một câu lệnh.
+export async function createReview({ accessToken, input }) {
+  const { data, error } = await createUserClient(accessToken).rpc('create_review_post', {
+    p_restaurant_id: input.restaurant_id,
+    p_rating: input.rating,
+    p_title: input.title,
+    p_content: input.content,
+    p_dish_id: input.dish_id ?? null,
+    p_price_paid: input.price_paid ?? null
+  });
+
+  if (error) {
+    const key = Object.keys(RPC_ERRORS).find(k => error.message?.includes(k));
+    if (key) throw RPC_ERRORS[key]();
+    console.error('[POSTS SERVICE ERROR - createReview]', error.code);
+    throw new AppError(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống khi lưu bài đánh giá');
   }
 
   return data;
