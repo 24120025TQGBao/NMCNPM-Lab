@@ -28,13 +28,15 @@ export async function createReport({ userId, accessToken }, { target_type, targe
   const { table, idColumn } = reportTargets[target_type];
   const notFoundMessage = 'Không tìm thấy nội dung để báo cáo';
   const { data: target, error: targetError } = await client.from(table)
-    .select(idColumn)
+    .select(`${idColumn}, trang_thai`)
     .eq(idColumn, target_id)
     .neq('trang_thai', 'DELETED')
     .maybeSingle();
 
   if (targetError) throwDatabaseError(targetError, notFoundMessage);
-  if (!target) throw new AppError(404, 'NOT_FOUND', notFoundMessage);
+  if (!target || target.trang_thai === 'DRAFT') {
+    throw new AppError(404, 'NOT_FOUND', notFoundMessage);
+  }
 
   const { data, error } = await client.from('bao_cao')
     .insert({ ma_nguoi_bao_cao: userId, [idColumn]: target_id, ly_do: reason })

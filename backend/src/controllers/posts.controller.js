@@ -69,6 +69,18 @@ export async function createPostHandler(req, res, next) {
   }
 }
 
+export async function updatePostHandler(req, res) {
+  const { id } = postIdParamSchema.parse(req.params);
+  const data = await postsService.updatePost(req.auth, id, req.body);
+  res.json({ data });
+}
+
+export async function deletePostHandler(req, res) {
+  const { id } = postIdParamSchema.parse(req.params);
+  await postsService.deletePost(req.auth, id);
+  res.status(204).end();
+}
+
 // PUT /api/posts/:id/reaction
 export async function setReactionHandler(req, res, next) {
   try {

@@ -9,6 +9,12 @@ function formatPath(path) {
 }
 
 export function errorHandler(err, _req, res, _next) {
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'Dung lượng yêu cầu vượt quá 100 KB' }
+    });
+  }
+
   // Lỗi JSON body không đúng cú pháp từ express.json()
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
