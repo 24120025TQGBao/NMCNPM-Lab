@@ -38,7 +38,12 @@ test('uses GET only and follows the returned dish ID', async () => {
 test('restaurant smoke checks public coordinates, dish and price consistency', async () => {
   for (const price of [52000, 54000]) {
     const rows = await smoke(fe, be, (url, options) => {
-      const venue = { id: 7, status: 'ACTIVE', location: { lat: 10.78, lng: 106.69 }, price: 52000 }
+      const venue = { id: 7, status: 'ACTIVE', location: { lat: 10.78, lng: 106.69 }, price: 52000,
+        rating: { average: null, count: 0 } }
+      if (url.endsWith('/7/reviews?limit=1')) {
+        return Response.json({ data: [], meta: { total: 0 }, summary: { ...venue.rating,
+          distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } } }, { headers: cors })
+      }
       if (url === be + '/api/restaurants?dish_id=39&limit=1') {
         return Response.json({ data: [venue], meta: { total: 1 } }, { headers: cors })
       }
@@ -47,8 +52,34 @@ test('restaurant smoke checks public coordinates, dish and price consistency', a
       }
       return respond(url, options)
     }, 39)
-    assert.equal(rows.length, 14)
-    assert.equal(rows.filter(r => r.ok).length, price === 52000 ? 14 : 13)
+    assert.equal(rows.length, 15)
+    assert.equal(rows.filter(r => r.ok).length, price === 52000 ? 15 : 14)
+  }
+})
+
+test('checks list, detail, scored count and histogram independently of review total', async () => {
+  for (const fault of ['none', 'list', 'detail', 'distribution', 'average', 'total']) {
+    const rows = await smoke(fe, be, (url, options) => {
+      const average = fault === 'average' ? 4.5 : 4.3
+      const rating = { average, count: 3 }
+      const venue = { id: 7, status: 'ACTIVE', location: { lat: 0, lng: 106 }, price: 52000, rating }
+      if (url.endsWith('/7/reviews?limit=1')) {
+        return Response.json({ data: [{ id: 1, rating: null }], meta: { total: fault === 'total' ? 2 : 4 },
+          summary: { ...rating, distribution: { 1: 0, 2: 0, 3: 0, 4: 2, 5: fault === 'distribution' ? 0 : 1 } },
+        }, { headers: cors })
+      }
+      if (url.includes('/restaurants?')) {
+        if (fault === 'list') venue.rating.count = 4
+        return Response.json({ data: [venue], meta: { total: 1 } }, { headers: cors })
+      }
+      if (url.endsWith('/restaurants/7')) {
+        if (fault === 'detail') venue.rating.count = 4
+        return Response.json({ data: { ...venue, menu: [{ dish: { id: 39 }, price: 52000 }] } }, { headers: cors })
+      }
+      return respond(url, options)
+    }, 39)
+    assert.equal(rows.length, 15)
+    assert.equal(rows.every(r => r.ok), fault === 'none', fault)
   }
 })
 

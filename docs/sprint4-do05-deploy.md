@@ -41,18 +41,20 @@ Công cụ chỉ GET, từ chối chuyển hướng và chỉ cho HTTP ở loopb
 
 Ngày 16/12, kiểm tra script đạt 5/5. Chạy thử với frontend build FE25, backend cục bộ nền `44a2d6d` và dữ liệu Supabase thật đạt 12/12. Món 51 liên kết đúng công thức 49, bình luận bài 8 trả 200. Chưa xác nhận HTTPS production, đăng nhập, quán hoặc thao tác đăng bài.
 
-### Khi bản tích hợp đã có BE22 và DB18
+### Khi bản tích hợp đã có DB18 và BE21–23
 
-1. Bảo đối chiếu hai tệp `202612170001_ingredient_search_infix.sql` và `202612170001_restaurant_review_score.sql`. Hiện tệp tìm nguyên liệu thuộc thư mục migrations của nhánh search-ingredients, tệp điểm thuộc hosted/migrations của nhánh db. Nếu đưa vào cùng chuỗi có theo dõi phiên bản, phải giải quyết trùng số trước khi áp. Không tự đổi số của migration đã triển khai.
-2. Kiểm tra schema quán, cột `diem_danh_gia` và hai RPC `search_public_restaurants`, `get_public_restaurant`. Hiện SQL đọc quán của Châu ở `supabase/restaurants_read.sql` trên BE22. Chạy migration theo thư mục mặc định có thể bỏ sót tệp này. Xác nhận đã có quyền thực thi vai trò anon. Đối chiếu 12 quán demo và 17 mục thực đơn với Bảo.
-3. Chọn ID thật của một món đang được bán, ví dụ Phở bò trên bộ mẫu. Không lấy ID tự sinh trong môi trường thử cục bộ làm ID production. Từ gốc repo chạy thêm hai bước kiểm tra quán bằng lệnh sau.
+1. DB18 `49259f9` đã tách `202612170002_restaurant_review_score.sql` khỏi `202612170001_ingredient_search_infix.sql` của nhánh tìm nguyên liệu. Đối chiếu lịch sử migration của môi trường với `hosted/apply.sql` và README cùng Bảo. Không chạy lặp bản sao DB18 từ các nhánh backend hoặc tự đổi phiên bản đã áp.
+2. Kiểm tra schema quán, cột `diem_danh_gia` và hai RPC `search_public_restaurants`, `get_public_restaurant`. Hiện SQL đọc quán của Châu ở `supabase/restaurants_read.sql` trên BE22. Chạy migration theo thư mục mặc định có thể bỏ sót tệp này. Cần Linh và Bảo xác nhận đã duyệt, đánh số và tích hợp `PENDING_be21_restaurants.sql`, `PENDING_be23_reviews.sql` từ `c6ee57a` trước khi phát hành. Kiểm tra quyền đọc của anon cho cả `get_restaurant_ratings` và `get_public_reviews`. Đối chiếu 12 quán demo và 17 mục thực đơn với Bảo.
+3. Chọn ID thật của một món đang được bán, ví dụ Phở bò trên bộ mẫu. Không lấy ID tự sinh trong môi trường thử cục bộ làm ID production. Từ gốc repo chạy thêm ba bước kiểm tra quán và đánh giá bằng lệnh sau.
 
 ```powershell
 $dishId = Read-Host 'ID món đã có trong thực đơn'
 node scripts/do05-smoke.mjs $fe $be $dishId
 ```
 
-Khi truyền ID món, yêu cầu 14/14. Kiểm tra danh sách quán có tọa độ và giá, sau đó xác nhận thực đơn ở chi tiết có cùng món với đúng giá. Nếu không truyền ID, script vẫn chỉ kiểm tra 12 bước cơ bản. Ngày 17/12, 7/7 bài kiểm tra công cụ đạt trên dữ liệu giả lập. Chưa xác nhận 14/14 trên production.
+Khi truyền ID món, yêu cầu 15/15. Kiểm tra tọa độ, giá món và điểm của quán đầu tiên giữa danh sách, chi tiết và `GET /api/restaurants/:id/reviews?limit=1`. Tổng số bài có thể lớn hơn số bài có điểm. Đối chiếu số lượt và trung bình một chữ số thập phân với phân bố sao. Nếu có bài mới giữa các lần đọc, chạy lại trên dữ liệu ổn định trước khi ghi lỗi. Không truyền ID thì chỉ chạy 12 bước cơ bản.
+
+Ngày 19/12, `node --test scripts/do05-smoke.test.mjs` đạt 8/8 với phản hồi giả lập, bao gồm bài không có sao và trường hợp lệch số liệu. Cần PO cung cấp URL đã triển khai và ID món sau khi QA11 xác nhận S43 để chạy nghiệm thu 15 bước.
 
 ## Kiểm tra thủ công sau triển khai
 

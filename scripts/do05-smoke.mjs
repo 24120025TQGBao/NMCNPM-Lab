@@ -12,6 +12,20 @@ function origin(value) {
 
 const hasId = row => Number.isSafeInteger(row?.id) && row.id > 0
 
+function reviewsMatch(body, rating) {
+  const { data, meta, summary } = body
+  if (!Number.isSafeInteger(meta?.total) || meta.total < 0 ||
+      !Array.isArray(data) || data.length !== Math.min(1, meta.total) ||
+      !Number.isSafeInteger(summary?.count) || summary.count < 0 || summary.count > meta.total ||
+      rating?.count !== summary.count || rating.average !== summary.average) return false
+  // Public legacy reviews may have no score. Pagination still counts them.
+  const bins = [1, 2, 3, 4, 5].map(star => summary.distribution?.[star])
+  if (!bins.every(n => Number.isSafeInteger(n) && n >= 0) ||
+      bins.reduce((sum, n) => sum + n, 0) !== summary.count) return false
+  const sum = bins.reduce((acc, n, index) => acc + n * (index + 1), 0)
+  return summary.average === (summary.count ? Math.round(sum * 10 / summary.count) / 10 : null)
+}
+
 export async function smoke(frontend, backend, request = fetch, dishId) {
   if (dishId !== undefined && (!Number.isSafeInteger(dishId) || dishId < 1 || dishId >= 1e15)) {
     throw new Error('Invalid restaurant dish ID')
@@ -91,7 +105,9 @@ export async function smoke(frontend, backend, request = fetch, dishId) {
       const venue = list.data[0]
       await check('/api/restaurants/' + venue.id, b =>
         b.data?.id === venue.id && b.data.status === 'ACTIVE' && Array.isArray(b.data.menu) &&
-        b.data.menu.some(item => item.dish?.id === dishId && item.price === venue.price))
+        b.data.menu.some(item => item.dish?.id === dishId && item.price === venue.price) &&
+        b.data.rating?.count === venue.rating?.count && b.data.rating?.average === venue.rating?.average)
+      await check('/api/restaurants/' + venue.id + '/reviews?limit=1', b => reviewsMatch(b, venue.rating))
     }
   }
   return results
