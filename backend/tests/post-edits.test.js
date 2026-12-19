@@ -171,10 +171,11 @@ describe('PUT REVIEW theo contract 10.6', () => {
     expect(restaurant.eq).toHaveBeenCalledWith('trang_thai', 'ACTIVE');
     expect(dish.eq).toHaveBeenCalledWith('trang_thai', 'ACTIVE');
     expect(post.update).toHaveBeenCalledWith({
-      tieu_de: review.title, noi_dung: review.content, ma_quan: 9, so_sao: 4,
+      tieu_de: review.title, noi_dung: review.content, ma_quan: 9, diem_danh_gia: 4,
       ma_mon_da_dung: 17, gia_da_tra: 45000.25
     });
     expect(write.select).toHaveBeenCalledWith(expect.stringContaining('edited_at:sua_luc'));
+    expect(write.select).toHaveBeenCalledWith(expect.stringContaining('rating:diem_danh_gia'));
     expect(rpc).not.toHaveBeenCalled();
   });
 

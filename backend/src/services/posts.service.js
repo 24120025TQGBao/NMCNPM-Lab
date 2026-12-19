@@ -238,10 +238,10 @@ async function updateReview(client, userId, id, input) {
     noi_dung: input.content,
     ma_quan: input.restaurant_id,
     ma_mon_da_dung: input.dish_id ?? null,
-    so_sao: input.rating,
+    diem_danh_gia: input.rating,
     gia_da_tra: input.price_paid ?? null
   }, `
-    id:ma_bai, type:loai_bai, title:tieu_de, content:noi_dung, rating:so_sao,
+    id:ma_bai, type:loai_bai, title:tieu_de, content:noi_dung, rating:diem_danh_gia,
     price_paid:gia_da_tra, created_at:tao_luc, edited_at:sua_luc,
     restaurant:quan_an(id:ma_quan,name:ten_quan), dish:mon_an(id:ma_mon,name:ten_mon),
     author:nguoi_dung(id:ma_nd,display_name:ten_hien_thi)

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
-import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 const owner = '11111111-1111-4111-8111-111111111111';
 const other = '22222222-2222-4222-8222-222222222222';
@@ -38,6 +38,9 @@ beforeAll(async () => {
     '202612100004_like_dislike.sql',
     '20261210131208_secure_post_recipe_rpc.sql',
     '202612110001_post_comments_read_reply.sql',
+    // Hai migration DB18 của Bảo (db@49259f9), đang là commit tạm: cần cột bai_dang.diem_danh_gia.
+    '202612150001_db18_restaurants.sql',
+    '202612170002_restaurant_review_score.sql',
     'PENDING_be24_post_edit_drafts.sql'
   ]) {
     await db.exec(await sql('migrations/' + file));
@@ -157,4 +160,82 @@ it('soft deletion affects one public row once and hides it from reads and intera
     await expect(value(action)).rejects.toThrow('ERR_POST_NOT_FOUND');
     await db.exec('ROLLBACK TO interaction');
   }
+});
+
+describe('sửa bài REVIEW trên schema thật', () => {
+  // Sequence không quay lại khi ROLLBACK, nên id quán và bài lấy từ RETURNING chứ không đoán số.
+  let REVIEW;
+  let shops;
+  let reviewInput;
+
+  beforeEach(async () => {
+    await identity('', 'postgres');
+    shops = (await db.query(`
+      INSERT INTO quan_an(ma_chu_so_huu, ten_quan, dia_chi, vi_do, kinh_do)
+        VALUES ('${owner}', 'Quán cũ', 'Địa chỉ 1', 10.1, 106.1), ('${owner}', 'Quán mới', 'Địa chỉ 2', 10.2, 106.2)
+        RETURNING ma_quan`)).rows.map(row => row.ma_quan);
+    REVIEW = (await db.query(`
+      INSERT INTO bai_dang(ma_tac_gia, loai_bai, ma_quan, ma_mon_da_dung, tieu_de, noi_dung, diem_danh_gia, gia_da_tra, trang_thai)
+        VALUES ('${owner}', 'REVIEW', $1, 1, 'Cũ', 'Nội dung cũ', 2, 30000, 'PUBLIC') RETURNING ma_bai`, [shops[0]])).rows[0].ma_bai;
+    reviewInput = { title: 'Phở ngon', content: 'Nước dùng đậm.', restaurant: shops[1], dish: 2, rating: 4, price: 45000.25 };
+    await identity(owner);
+  });
+
+  // Cùng cột, điều kiện và alias với updateReview trong posts.service.js (PostgREST dịch thành câu này).
+  const update = (input = reviewInput, id = REVIEW) => db.query(
+    `UPDATE bai_dang SET tieu_de = $1, noi_dung = $2, ma_quan = $3, ma_mon_da_dung = $4,
+       diem_danh_gia = $5, gia_da_tra = $6
+     WHERE ma_bai = $7 AND ma_tac_gia = auth.uid() AND loai_bai = 'REVIEW' AND trang_thai = 'PUBLIC'
+     RETURNING ma_bai AS id, loai_bai AS type, tieu_de AS title, noi_dung AS content,
+       diem_danh_gia AS rating, gia_da_tra AS price_paid, sua_luc AS edited_at`,
+    [input.title, input.content, input.restaurant, input.dish ?? null, input.rating, input.price ?? null, id]
+  );
+
+  it('ghi diem_danh_gia, đổi quán, món, giá và đóng dấu sua_luc', async () => {
+    const { rows } = await update();
+    expect(rows).toEqual([{
+      id: REVIEW, type: 'REVIEW', title: 'Phở ngon', content: 'Nước dùng đậm.', rating: 4,
+      price_paid: '45000.25', edited_at: expect.any(Date)
+    }]);
+    await identity('', 'postgres');
+    expect(await value('(SELECT ma_quan FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBe(shops[1]);
+    expect(await value('(SELECT ma_mon_da_dung FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBe(2);
+  });
+
+  it('thay thế toàn bộ: bỏ món và giá thì thành NULL, điểm đổi được và không đụng bài RECIPE', async () => {
+    const { rows } = await update({ ...reviewInput, dish: null, price: null, rating: 1 });
+    expect(rows[0]).toMatchObject({ rating: 1, price_paid: null });
+    await identity('', 'postgres');
+    expect(await value('(SELECT ma_mon_da_dung FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBeNull();
+    expect(await value("(SELECT tieu_de FROM bai_dang WHERE ma_bai = 1)")).toBe('Tên cũ');
+  });
+
+  it.each([0, 6, -1])('CHECK bai_dang_review_score_check từ chối điểm %i', async rating => {
+    await expect(update({ ...reviewInput, rating })).rejects.toMatchObject({
+      code: '23514', constraint: 'bai_dang_review_score_check'
+    });
+  });
+
+  it('cột so_sao cũ không còn trong schema', async () => {
+    await expect(db.query('UPDATE bai_dang SET so_sao = 3 WHERE ma_bai = $1', [REVIEW])).rejects.toMatchObject({ code: '42703' });
+  });
+
+  it('người khác, bài không PUBLIC và bài RECIPE không khớp điều kiện nên không dòng nào bị ghi', async () => {
+    await identity(other);
+    expect((await update()).rows).toEqual([]);
+    await identity('', 'postgres');
+    await db.query("UPDATE bai_dang SET trang_thai = 'HIDDEN' WHERE ma_bai = $1", [REVIEW]);
+    await identity(owner);
+    expect((await update()).rows).toEqual([]);
+    expect((await update(reviewInput, 1)).rows).toEqual([]);
+    await identity('', 'postgres');
+    expect(await value('(SELECT diem_danh_gia FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBe(2);
+  });
+
+  it('không cho người khác ghi qua RLS dù gửi ma_tac_gia khác', async () => {
+    await identity(other);
+    const { rows } = await db.query(
+      'UPDATE bai_dang SET diem_danh_gia = 5 WHERE ma_bai = $1 RETURNING ma_bai', [REVIEW]);
+    expect(rows).toEqual([]);
+  });
 });
