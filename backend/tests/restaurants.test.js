@@ -388,11 +388,12 @@ describe('BE21 — sửa quán', () => {
 
   it('không đổi tên và vị trí thì không kiểm tra nghi trùng; thay thế toàn bộ, trường tùy chọn thiếu thành null', async () => {
     db.queue('quan_an', { data: row({ gio_mo_cua: 'cũ', mo_ta: 'cũ' }) }, { data: row({ ten_quan: ' Phở Hòa ' }) });
-    db.queue('bai_dang', { data: [{ ma_quan: 12, diem_danh_gia: 5 }, { ma_quan: 12, diem_danh_gia: 4 }, { ma_quan: 12, diem_danh_gia: 4 }] });
+    db.queue('rpc:get_restaurant_ratings', { data: [{ ma_quan: 12, average_rating: '4.3', rating_count: 3 }] });
     const response = await put({ address: 'Địa chỉ mới' });
     expect(response.status).toBe(200);
     expect(response.body.data.rating).toEqual({ average: 4.3, count: 3 });
-    expect(has(db.queries('bai_dang')[0], 'not', 'diem_danh_gia', 'is', null)).toBe(true);
+    expect(db.rpcCalls('get_restaurant_ratings')[0].args).toEqual({ p_ids: [12] });
+    expect(db.queries('bai_dang')).toHaveLength(0);
     expect(db.rpcCalls('find_duplicate_restaurants')).toHaveLength(0);
     const update = db.queries('quan_an')[1];
     expect(update.ops[0]).toEqual(['update', [{
@@ -417,7 +418,7 @@ describe('BE21 — sửa quán', () => {
 
   it('đổi tên có confirm_not_duplicate thì lưu mà không hỏi RPC', async () => {
     db.queue('quan_an', { data: row() }, { data: row({ ten_quan: 'Phở Hòa 2' }) });
-    db.queue('bai_dang', { data: [] });
+    db.queue('rpc:get_restaurant_ratings', { data: [] });
     const response = await put({ name: 'Phở Hòa 2', confirm_not_duplicate: true });
     expect(response.status).toBe(200);
     expect(db.rpcCalls('find_duplicate_restaurants')).toHaveLength(0);
@@ -533,9 +534,7 @@ describe('BE21 — quán của tôi', () => {
       data: [row({ ma_quan: 13, trang_thai: 'HIDDEN' }), row({ ma_quan: 12, la_du_lieu_mau: true })],
       count: 31
     });
-    db.queue('bai_dang', { data: [
-      { ma_quan: 12, diem_danh_gia: 5 }, { ma_quan: 12, diem_danh_gia: 4 }
-    ] });
+    db.queue('rpc:get_restaurant_ratings', { data: [{ ma_quan: 12, average_rating: 4.5, rating_count: 2 }] });
     const response = await request(app).get(mine).set(auth).query({ page: 2, limit: 20 });
     expect(response.status).toBe(200);
     expect(response.body.meta).toEqual({ page: 2, limit: 20, total: 31 });
@@ -547,25 +546,22 @@ describe('BE21 — quán của tôi', () => {
     expect(has(list, 'eq', 'ma_chu_so_huu', userId)).toBe(true);
     expect(has(list, 'in', 'trang_thai', ['ACTIVE', 'HIDDEN'])).toBe(true);
     expect(has(list, 'range', 20, 39)).toBe(true);
-    const [reviews] = db.queries('bai_dang');
-    expect(has(reviews, 'in', 'ma_quan', [13, 12])).toBe(true);
-    expect(has(reviews, 'eq', 'loai_bai', 'REVIEW')).toBe(true);
-    expect(has(reviews, 'eq', 'trang_thai', 'PUBLIC')).toBe(true);
-    // count và average cùng một tập: bài chưa chấm sao bị loại ngay ở truy vấn.
-    expect(has(reviews, 'not', 'diem_danh_gia', 'is', null)).toBe(true);
+    // Một lần gọi RPC cho cả trang; tập tính (REVIEW, PUBLIC, có điểm) nằm trong SQL, test PGlite phủ.
+    expect(db.rpcCalls('get_restaurant_ratings').map(call => call.args)).toEqual([{ p_ids: [13, 12] }]);
+    expect(db.queries('bai_dang')).toHaveLength(0);
   });
 
   it('chưa có quán thì không đọc đánh giá', async () => {
     db.queue('quan_an', { data: [], count: 0 });
     const response = await request(app).get(mine).set(auth);
     expect(response.body).toEqual({ data: [], meta: { page: 1, limit: 20, total: 0 } });
-    expect(db.queries('bai_dang')).toHaveLength(0);
+    expect(db.rpcCalls('get_restaurant_ratings')).toHaveLength(0);
   });
 
   it('lỗi đọc đánh giá trả 500', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     db.queue('quan_an', { data: [row()], count: 1 });
-    db.queue('bai_dang', { error: { code: 'XX000' } });
+    db.queue('rpc:get_restaurant_ratings', { error: { code: 'XX000' } });
     expectError(await request(app).get(mine).set(auth), 500, 'INTERNAL_ERROR');
   });
 });

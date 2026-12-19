@@ -22,6 +22,14 @@
 --     service role/bảo trì trực tiếp vẫn đổi được.
 --  4. Chỉ cấp EXECUTE cho authenticated (khác nearby_restaurants còn cấp cho anon),
 --     vì chỉ luồng thêm/sửa quán của thành viên gọi hàm này.
+--  5. get_restaurant_ratings(p_ids bigint[]): điểm trung bình và số bài chấm sao của nhiều
+--     quán trong một lần gọi (thay cho việc backend kéo từng dòng bài REVIEW về tự cộng, vướng
+--     giới hạn 1000 dòng của PostgREST). Tập tính là bài REVIEW, PUBLIC và có diem_danh_gia, nên
+--     count và average cùng một tập. Quán chưa có bài nào thì không có dòng (backend trả
+--     average null, count 0). SECURITY INVOKER: bài PUBLIC ai cũng đọc được qua RLS nên cấp
+--     EXECUTE cho cả anon để BE22 (đọc công khai) dùng lại; filter PUBLIC viết tường minh để
+--     admin hay chủ bài gọi cũng không thấy bài DELETED/DRAFT lọt vào điểm.
+--     Cần DB18 (cột bai_dang.diem_danh_gia, migration 202612170002).
 
 BEGIN;
 
@@ -92,6 +100,31 @@ REVOKE ALL ON FUNCTION public.find_duplicate_restaurants(double precision, doubl
   FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.find_duplicate_restaurants(double precision, double precision, text, bigint, double precision, real)
   TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_restaurant_ratings(p_ids bigint[])
+ RETURNS TABLE(
+   ma_quan bigint,
+   average_rating numeric,
+   rating_count bigint
+ )
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+  SELECT b.ma_quan, round(avg(b.diem_danh_gia), 1), count(*)
+  FROM public.bai_dang b
+  WHERE b.ma_quan = ANY (p_ids)
+    AND b.loai_bai = 'REVIEW'
+    AND b.trang_thai = 'PUBLIC'
+    AND b.diem_danh_gia IS NOT NULL
+  GROUP BY b.ma_quan
+  ORDER BY b.ma_quan;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_restaurant_ratings(bigint[])
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_restaurant_ratings(bigint[])
+  TO anon, authenticated;
 
 -- Người dùng thường không được đổi trang_thai của quán đang HIDDEN (admin ẩn quán thì chỉ
 -- admin hoặc người bảo trì bỏ ẩn được). Chủ quán vẫn xóa mềm quán ACTIVE của mình như cũ.

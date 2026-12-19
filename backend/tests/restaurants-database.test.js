@@ -1,4 +1,4 @@
-// BE21 trên PostgreSQL thật (PGlite): baseline + hai migration DB18 tạm + hàm PENDING.
+// BE21 trên PostgreSQL thật (PGlite): baseline + hai migration DB18 tạm (db@49259f9) + hàm PENDING.
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
@@ -61,7 +61,7 @@ beforeAll(async () => {
   for (const name of [
     'migrations/202612100001_hosted_baseline.sql',
     'migrations/202612150001_db18_restaurants.sql',
-    'migrations/202612170001_restaurant_review_score.sql',
+    'migrations/202612170002_restaurant_review_score.sql',
     'PENDING_be21_restaurants.sql'
   ]) {
     await db.exec(await file(name));
@@ -169,6 +169,82 @@ describe('find_duplicate_restaurants', () => {
     await seed('Phở Hòa', { dLat: NEAR, status: 'HIDDEN' });
     await as('authenticated', OTHER);
     expect(await find('Phở Hòa')).toEqual([]);
+  });
+});
+
+async function review(shop, score, { status = 'PUBLIC', type = 'REVIEW', author = OWNER } = {}) {
+  await db.query(
+    `insert into bai_dang(ma_tac_gia, loai_bai, ma_quan, tieu_de, noi_dung, trang_thai, diem_danh_gia)
+     values ($1, $2, $3, 'T', 'N', $4, $5)`, [author, type, shop, status, score]);
+}
+
+async function ratings(ids) {
+  const { rows } = await db.query('select * from public.get_restaurant_ratings($1::bigint[])', [ids]);
+  return rows.map(r => ({ id: r.ma_quan, average: Number(r.average_rating), count: Number(r.rating_count) }));
+}
+
+describe('get_restaurant_ratings', () => {
+  it('tính average và count trên cùng một tập: REVIEW, PUBLIC, có diem_danh_gia', async () => {
+    const shop = await seed('Quán chấm sao');
+    for (const score of [5, 4, 4]) await review(shop, score);
+    await review(shop, null); // bài PUBLIC chưa chấm sao: không vào cả average lẫn count
+    await review(shop, 1, { status: 'DELETED' });
+    await review(shop, 1, { status: 'HIDDEN' });
+    await review(shop, 1, { status: 'DRAFT' });
+    expect(await ratings([shop])).toEqual([{ id: shop, average: 4.3, count: 3 }]);
+  });
+
+  it('chỉ có bài chưa chấm sao hoặc không PUBLIC thì quán không có dòng', async () => {
+    const shop = await seed('Quán chưa có sao');
+    await review(shop, null);
+    await review(shop, 5, { status: 'DELETED' });
+    expect(await ratings([shop])).toEqual([]);
+  });
+
+  it('một lần gọi cho nhiều quán, không trộn điểm giữa các quán, bỏ id lạ và id lặp', async () => {
+    const a = await seed('Quán A', { dLat: 0 });
+    const b = await seed('Quán B', { dLat: NEAR });
+    const c = await seed('Quán C', { dLat: -NEAR });
+    await review(a, 5);
+    await review(a, 4);
+    await review(b, 2);
+    await review(c, 3);
+    expect(await ratings([b, a, a, 99999])).toEqual([
+      { id: a, average: 4.5, count: 2 },
+      { id: b, average: 2, count: 1 }
+    ]);
+  });
+
+  it('làm tròn 1 chữ số thập phân, .25 làm tròn lên', async () => {
+    const shop = await seed('Quán làm tròn');
+    for (const score of [4, 5, 4, 4]) await review(shop, score);
+    expect(await ratings([shop])).toEqual([{ id: shop, average: 4.3, count: 4 }]);
+  });
+
+  it('mảng rỗng hoặc NULL trả về không dòng nào', async () => {
+    expect(await ratings([])).toEqual([]);
+    expect(await ratings(null)).toEqual([]);
+  });
+
+  it('anon và thành viên gọi được, thấy cùng kết quả; service_role không được cấp', async () => {
+    const shop = await seed('Quán công khai');
+    await review(shop, 4);
+    await review(shop, 5, { status: 'DELETED' });
+    for (const role of ['anon', 'authenticated']) {
+      await as(role, OTHER);
+      expect(await ratings([shop])).toEqual([{ id: shop, average: 4, count: 1 }]);
+    }
+    await as('service_role');
+    await rejects(() => ratings([shop]), '42501');
+  });
+
+  it('admin gọi cũng không tính bài DELETED/DRAFT dù RLS cho admin đọc', async () => {
+    const shop = await seed('Quán admin xem');
+    await review(shop, 3);
+    await review(shop, 5, { status: 'DELETED' });
+    await review(shop, 5, { status: 'DRAFT' });
+    await as('authenticated', ADMIN);
+    expect(await ratings([shop])).toEqual([{ id: shop, average: 3, count: 1 }]);
   });
 });
 

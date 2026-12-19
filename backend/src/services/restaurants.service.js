@@ -27,7 +27,6 @@ function writeError(scope, error) {
   return internalError(scope, error);
 }
 
-const round1 = value => Math.round(value * 10) / 10;
 const round7 = value => Number(value.toFixed(7));
 
 function toRestaurant(row, rating = { average: null, count: 0 }) {
@@ -47,30 +46,17 @@ function toRestaurant(row, rating = { average: null, count: 0 }) {
 }
 
 // rating tính trên một tập duy nhất: bài REVIEW, PUBLIC và có diem_danh_gia. count là số bài
-// trong tập đó, average là trung bình của chính các bài đó, nên count = 0 thì average = null.
-// Tính ở backend vì PostgREST trên Supabase không bật hàm gộp; Supabase giới hạn mặc định
-// 1000 dòng một lần đọc, chấp nhận được ở quy mô Sprint 4 (xem báo cáo Phase 3).
+// trong tập đó, average là trung bình (làm tròn 1 chữ số) của chính các bài đó, nên count = 0 thì
+// average = null. Tính trong RPC get_restaurant_ratings (supabase/PENDING_be21_restaurants.sql),
+// quán chưa có bài nào không có dòng trả về.
 async function loadRatings(db, ids) {
   const ratings = new Map();
   if (ids.length === 0) return ratings;
-  const { data, error } = await db
-    .from('bai_dang')
-    .select('ma_quan, diem_danh_gia')
-    .in('ma_quan', ids)
-    .eq('loai_bai', 'REVIEW')
-    .eq('trang_thai', 'PUBLIC')
-    .not('diem_danh_gia', 'is', null);
+  const { data, error } = await db.rpc('get_restaurant_ratings', { p_ids: ids });
   if (error) throw internalError('loadRatings', error);
 
-  const totals = new Map();
-  for (const { ma_quan: id, diem_danh_gia: score } of data ?? []) {
-    const entry = totals.get(id) ?? { count: 0, sum: 0 };
-    entry.count += 1;
-    entry.sum += score;
-    totals.set(id, entry);
-  }
-  for (const [id, { count, sum }] of totals) {
-    ratings.set(id, { average: round1(sum / count), count });
+  for (const row of data ?? []) {
+    ratings.set(row.ma_quan, { average: Number(row.average_rating), count: Number(row.rating_count) });
   }
   return ratings;
 }
