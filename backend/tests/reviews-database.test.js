@@ -67,7 +67,7 @@ beforeAll(async () => {
   for (const name of [
     'migrations/202612100001_hosted_baseline.sql',
     'migrations/202612150001_db18_restaurants.sql',
-    'migrations/202612170001_restaurant_review_score.sql',
+    'migrations/202612170002_restaurant_review_score.sql',
     'migrations/202612100004_like_dislike.sql',
     'PENDING_be23_reviews.sql'
   ]) await db.exec(await file(name));

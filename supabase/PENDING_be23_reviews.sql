@@ -1,6 +1,6 @@
 -- PENDING (BE23, Linh) — chờ Bảo duyệt và đánh số vào supabase/migrations/.
 -- Chưa chạy trên Supabase thật. Phụ thuộc DB18: cột bai_dang.diem_danh_gia
--- (migration 202612170001_restaurant_review_score.sql, smallint, cho phép NULL, 1–5, chỉ REVIEW).
+-- (migration 202612170002_restaurant_review_score.sql, smallint, cho phép NULL, 1–5, chỉ REVIEW).
 --
 -- Ba RPC cho bài đánh giá quán (docs/api.md mục 10.6, 10.7, 10.12):
 --   create_review_post   tạo bài REVIEW PUBLIC (ghi, authenticated)
