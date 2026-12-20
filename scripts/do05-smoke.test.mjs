@@ -23,7 +23,7 @@ function respond(url, options) {
     '/api/dishes/33': { data: { id: 33 } },
     '/api/dishes/33/recipes': { data: [{ id: 47 }] },
     '/api/recipes/47': { data: { id: 47, dish_id: 33, ingredients: [] } },
-    '/api/posts': { data: [{ id: 12, like_count: 0, dislike_count: 0, comment_count: 0, share_count: 0 }] },
+    '/api/posts': { data: [{ id: 12, like_count: 0, comment_count: 0, share_count: 0 }] },
     '/api/posts/12/comments': { data: [] },
   }
   return Response.json(data[path], { headers: cors, status: path === '/api/me' ? 401 : 200 })
@@ -33,6 +33,16 @@ test('uses GET only and follows the returned dish ID', async () => {
   const rows = await smoke(fe, be, respond)
   assert.equal(rows.length, 12)
   assert.ok(rows.every(r => r.ok))
+})
+
+test('like-only feed still requires all three public counters', async () => {
+  for (const missing of ['like_count', 'comment_count', 'share_count']) {
+    const post = { id: 12, like_count: 0, comment_count: 0, share_count: 0 }
+    delete post[missing]
+    const rows = await smoke(fe, be, (url, options) => url.endsWith('/posts')
+      ? Response.json({ data: [post] }, { headers: cors }) : respond(url, options))
+    assert.deepEqual(rows.filter(r => !r.ok).map(r => r.path), ['/api/posts'])
+  }
 })
 
 test('restaurant smoke checks public coordinates, dish and price consistency', async () => {

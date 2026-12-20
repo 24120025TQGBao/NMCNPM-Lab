@@ -43,8 +43,8 @@ Ngày 16/12, kiểm tra script đạt 5/5. Chạy thử với frontend build FE2
 
 ### Khi bản tích hợp đã có DB18 và BE21–23
 
-1. DB18 `49259f9` đã tách `202612170002_restaurant_review_score.sql` khỏi `202612170001_ingredient_search_infix.sql` của nhánh tìm nguyên liệu. Đối chiếu lịch sử migration của môi trường với `hosted/apply.sql` và README cùng Bảo. Không chạy lặp bản sao DB18 từ các nhánh backend hoặc tự đổi phiên bản đã áp.
-2. Kiểm tra schema quán, cột `diem_danh_gia` và hai RPC `search_public_restaurants`, `get_public_restaurant`. Hiện SQL đọc quán của Châu ở `supabase/restaurants_read.sql` trên BE22. Chạy migration theo thư mục mặc định có thể bỏ sót tệp này. Cần Linh và Bảo xác nhận đã duyệt, đánh số và tích hợp `PENDING_be21_restaurants.sql`, `PENDING_be23_reviews.sql` từ `c6ee57a` trước khi phát hành. Kiểm tra quyền đọc của anon cho cả `get_restaurant_ratings` và `get_public_reviews`. Đối chiếu 12 quán demo và 17 mục thực đơn với Bảo.
+1. Dùng `db@575e375` làm mốc đối chiếu. Nhánh này có 14 tệp đánh số trong `supabase/migrations`, gồm DB18, `202612180001_be22_restaurants_read.sql`, `202612200001_draft_post_constraints.sql` và `20261220104123_post_reactions_like_only.sql`. Không áp trùng bản cũ từ hosted. Kiểm tra riêng migration `202612170001_ingredient_search_infix.sql` của KAN-298 và `search_public_posts.sql` của BE25 vì chưa có trong 14 tệp này.
+2. **Chặn triển khai luồng đánh giá.** QA11 nạp `PENDING_be23_reviews.sql` tại `c6ee57a` sau 14 migration gặp 42703 do cột `cam_xuc.loai_cam_xuc` đã bị bỏ. Cần Linh và Bảo sửa theo main, duyệt và tích hợp SQL BE21, BE23. Kiểm tra đọc danh sách, chi tiết, điểm và đánh giá bằng vai trò anon. Đối chiếu 12 quán demo, 17 mục thực đơn và kiểm thử lại S46, S50 trước khi bàn giao.
 3. Chọn ID thật của một món đang được bán, ví dụ Phở bò trên bộ mẫu. Không lấy ID tự sinh trong môi trường thử cục bộ làm ID production. Từ gốc repo chạy thêm ba bước kiểm tra quán và đánh giá bằng lệnh sau.
 
 ```powershell
@@ -54,7 +54,9 @@ node scripts/do05-smoke.mjs $fe $be $dishId
 
 Khi truyền ID món, yêu cầu 15/15. Kiểm tra tọa độ, giá món và điểm của quán đầu tiên giữa danh sách, chi tiết và `GET /api/restaurants/:id/reviews?limit=1`. Tổng số bài có thể lớn hơn số bài có điểm. Đối chiếu số lượt và trung bình một chữ số thập phân với phân bố sao. Nếu có bài mới giữa các lần đọc, chạy lại trên dữ liệu ổn định trước khi ghi lỗi. Không truyền ID thì chỉ chạy 12 bước cơ bản.
 
-Ngày 19/12, `node --test scripts/do05-smoke.test.mjs` đạt 8/8 với phản hồi giả lập, bao gồm bài không có sao và trường hợp lệch số liệu. Cần PO cung cấp URL đã triển khai và ID món sau khi QA11 xác nhận S43 để chạy nghiệm thu 15 bước.
+Ngày 20/12, `node --test scripts/do05-smoke.test.mjs` đạt 9/9. Theo main `5304db6`, bài viết trả like_count, comment_count và share_count. Không còn yêu cầu dislike_count. Bản build FE25 và backend main chạy cục bộ với Supabase thật đạt 12/12 GET, kể cả 401 khi thiếu phiên. Chờ PO cung cấp URL đã triển khai và ID món có bán sau INT04 để nghiệm thu 15 bước.
+
+Sau khi đổi khóa Supabase, người có quyền triển khai kiểm tra lại biến môi trường phía backend đúng dự án, triển khai lại backend và chạy smoke test. Không đưa khóa đặc quyền vào biến frontend, log hoặc bằng chứng QA.
 
 ## Kiểm tra thủ công sau triển khai
 

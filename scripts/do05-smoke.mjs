@@ -89,7 +89,7 @@ export async function smoke(frontend, backend, request = fetch, dishId) {
     }
   }
   const posts = await check('/api/posts', b => Array.isArray(b.data) && hasId(b.data[0]) && b.data.every(p =>
-    ['like_count', 'dislike_count', 'comment_count', 'share_count'].every(k =>
+    ['like_count', 'comment_count', 'share_count'].every(k =>
       Number.isInteger(p[k]) && p[k] >= 0)))
   if (posts) {
     await check('/api/posts/' + posts.data[0].id + '/comments', b => Array.isArray(b.data))
