@@ -748,7 +748,7 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | `GET /api/admin/reports`, `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Đã triển khai trong BE16 |
 | `POST /api/posts` và `ingredients[].role` | Đã có. BE15 kiểm tra ít nhất một `PRIMARY` ở backend và RPC |
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
-| `PUT /api/posts/:id/reaction` | Chưa triển khai (mục 8.7) |
+| `PUT /api/posts/:id/reaction` | Thích/bỏ thích (mục 8.7) |
 | `GET /api/dishes` và `GET /api/dishes/search` | Đã nối lọc và cảnh báo dị ứng trên nhánh tích hợp; chưa áp migration lên DB chung |
 | `GET /api/allergy-groups` | Đã triển khai trên nhánh PO03; chưa kiểm chứng trên database dự án |
 | Lọc dị ứng trên suggestions, dishes/match, dishes và dishes/search | Đã tích hợp trong PR #49; QA trên DB chung còn chờ migration |
@@ -757,7 +757,7 @@ Các endpoint dùng envelope lỗi ở mục 1.2. Backend validate body, query v
 
 ### 8.1. Hồ sơ và dị ứng/kiêng kỵ (KAN-264)
 
-**Hồ sơ cá nhân — đã triển khai.** API hồ sơ dùng đường dẫn riêng cho dữ liệu chỉnh sửa được và ghi chú ăn uống. `GET /api/me` tiếp tục trả cấu trúc ở mục 2.6.
+**Hồ sơ cá nhân — đã triển khai.** API hồ sơ dùng đường dẫn riêng cho thông tin có thể chỉnh sửa. `GET /api/me` tiếp tục trả cấu trúc ở mục 2.6.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
@@ -769,12 +769,11 @@ Ví dụ `Profile` dùng trong body PUT và trong `data` của response:
 ```json
 {
   "display_name": "Minh",
-  "avatar_url": null,
-  "dietary_notes": "Ưu tiên món ít cay"
+  "avatar_url": null
 }
 ```
 
-PUT yêu cầu đủ ba trường và cập nhật cùng một giao dịch. `display_name` là chuỗi còn nội dung sau trim, `avatar_url` là URL HTTP(S) hoặc `null`, `dietary_notes` là chuỗi 1–2000 ký tự sau trim hoặc `null`. `null` xóa giá trị tương ứng. Hai trường đầu ánh xạ sang `nguoi_dung.ten_hien_thi` và `anh_dai_dien`. Ghi chú lưu ở `ho_so_an_uong.ghi_chu_an_uong`. Backend bỏ qua `user_id` trong body và lấy danh tính từ JWT. Các trường ngoài cấu trúc còn lại, gồm vai trò và trạng thái tài khoản, trả `400`. Thiếu hàng tài khoản hoặc hồ sơ ăn uống trả `409 PROFILE_NOT_FOUND`. Chỉ chủ hồ sơ có tài khoản `ACTIVE` được đọc và sửa qua các route này.
+PUT yêu cầu đủ hai trường. `display_name` là chuỗi còn nội dung sau trim và lưu ở `nguoi_dung.ten_hien_thi`. `avatar_url` là URL HTTP(S) hoặc `null` để xóa ảnh đại diện và lưu ở `nguoi_dung.anh_dai_dien`. Backend bỏ qua `user_id` trong body và lấy danh tính từ JWT. Các trường ngoài contract trả `400`. Thiếu tài khoản trả `409 PROFILE_NOT_FOUND`. Chỉ chủ tài khoản `ACTIVE` được đọc và sửa hồ sơ qua các route này.
 
 **Dị ứng/kiêng kỵ — đã triển khai.**
 
@@ -813,7 +812,7 @@ Response GET và PUT thêm `name` trong mỗi phần tử `ingredient_restrictio
 | Đọc/sửa hồ sơ và dị ứng của mình, đăng bài, bình luận, gửi báo cáo | `401` | Có | Có |
 | Xử lý báo cáo, khóa/mở khóa tài khoản | `401` | `403` | Có |
 
-Middleware `requireAuth` **đã có** để xác minh token. Kiểm tra tài khoản `ACTIVE` đã có trong luồng `GET /api/me` và RPC đăng bài. Middleware `requireAdmin` đã được gắn vào hai route quản trị ở mục 8.3. Route bảo vệ phải kiểm tra trạng thái hiện hành và quyền ở backend. PostgreSQL kiểm tra tiếp bằng RLS, trigger và các hàm `app_private.active_user()`, `app_private.is_admin()` theo danh tính từ JWT. Truy vấn cần RLS theo người dùng phải chạy dưới JWT đó. Admin chỉ được đọc/sửa hồ sơ ăn uống của chính mình. Tài khoản `LOCKED` bị từ chối thao tác cần quyền thành viên hoặc quản trị.
+Middleware `requireAuth` **đã có** để xác minh token. Kiểm tra tài khoản `ACTIVE` đã có trong luồng `GET /api/me` và RPC đăng bài. Middleware `requireAdmin` đã được gắn vào hai route quản trị ở mục 8.3. Route bảo vệ phải kiểm tra trạng thái hiện hành và quyền ở backend. PostgreSQL kiểm tra tiếp bằng RLS, trigger và các hàm `app_private.active_user()`, `app_private.is_admin()` theo danh tính từ JWT. Truy vấn cần RLS theo người dùng phải chạy dưới JWT đó. Các route hồ sơ và hạn chế ăn uống chỉ thao tác trên dữ liệu của chủ JWT, kể cả khi chủ JWT là admin. Tài khoản `LOCKED` bị từ chối thao tác cần quyền thành viên hoặc quản trị.
 
 ### 8.3. Báo cáo và kiểm duyệt (KAN-266)
 
@@ -933,15 +932,13 @@ Production chỉ gọi API thật. Mock ở `suggestionsApi.js`, `dishMatchApi.j
 
 ### 8.7. Phản ứng bài viết (US 16)
 
-Route đã có trên nhánh tích hợp Sprint 3. SQL Like/Dislike là migration chính thức [`202612100004_like_dislike.sql`](../supabase/migrations/202612100004_like_dislike.sql), đã kiểm thử local nhưng chưa áp dụng lên Supabase chung. Schema mục tiêu có `cam_xuc.loai_cam_xuc` nhận `LIKE` hoặc `DISLIKE`; RPC boolean cũ tiếp tục hoạt động trong giai đoạn chuyển tiếp.
+API dùng contract Like-only của BE19. Migration [trở về Like-only](../supabase/migrations/20261220104123_post_reactions_like_only.sql) chỉ chạy khi `cam_xuc` trống. Sau migration, mỗi hàng là một lượt thích và khóa chính là `(ma_nd, ma_bai)`.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
-| `PUT /api/posts/:id/reaction` | Bearer token của thành viên `ACTIVE`, `:id` là mã bài. Body `{ "value": "like" }`, `"dislike"` hoặc `null` | `200`, `{ "data": { "my_reaction": "like", "like_count": 12, "dislike_count": 1 } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (bài không công khai hoặc không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
+| `PUT /api/posts/:id/reaction` | Bearer token của thành viên `ACTIVE`, `:id` là mã bài. Body `{ "value": "like" }` hoặc `{ "value": null }` | `200`, `{ "data": { "my_reaction": "like", "like_count": 12 } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (bài không công khai hoặc không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 
-Mỗi người có tối đa một phản ứng cho mỗi bài. Gửi `like` hoặc `dislike` để đặt hoặc đổi, gửi `null` để bỏ phản ứng. Gửi lại đúng giá trị đang có vẫn trả `200` với số đếm hiện tại. `my_reaction` là `null` khi không còn phản ứng. Người thực hiện lấy từ token, backend bỏ qua `user_id` trong body. Số đếm chỉ tính phản ứng trên bài công khai.
-
-Giả định chưa được TV3 xác nhận: ràng buộc một người một phản ứng cho mỗi bài ở bảng `cam_xuc`.
+Mỗi người có tối đa một phản ứng cho mỗi bài. Gửi `like` để thích hoặc `null` để bỏ thích. Gửi lại đúng giá trị đang có vẫn trả `200` với số đếm hiện tại. `my_reaction` là `null` khi không còn phản ứng. Người thực hiện lấy từ token, backend bỏ qua `user_id` trong body. Số đếm chỉ tính phản ứng trên bài công khai.
 
 ---
 
