@@ -1,6 +1,19 @@
 # FE25 · Tìm món theo nhiều tiêu chí
 
-KAN-314 · US2 và US5 · Kiểm tra ngày 16/12/2026 trên nền `44a2d6d`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
+KAN-314 · US2 và US5 · Cập nhật 20/12/2026 trên nền `5304db6`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
+
+## Khám phá món mới ngày 20/12
+
+BE26 `fd99135` có `GET /api/suggestions/explore`. Nút **Khám phá món mới** trong tab **Khám phá** chỉ hiện khi phiên thành viên đã sẵn sàng. Mỗi lần bấm lấy một món có loại hoặc khẩu vị ngoài sở thích từ BE26. Gửi xác thực, vùng miền, hoàn cảnh và toàn bộ ID đã xem trong phiên gợi ý. Dùng lại lịch sử thẻ, nút quay lại và cảnh báo dị ứng. Gợi ý thường vẫn gọi `/api/suggestions`.
+
+Năm ca trong `src/features/suggest/ExploreDish.test.jsx` đạt, bao gồm khách, lịch sử và cảnh báo, chưa lưu sở thích, kết quả rỗng và đăng nhập lại. Bộ frontend trên nhánh đạt 546/546. Build và lint thành công, còn cảnh báo lint và kích thước bundle. Bộ kiểm tra SQL lọc món đạt 7/7. Đã chạy lại `fe25-catalog-readonly.mjs` với dữ liệu Supabase của nhóm bằng GET.
+
+### Kiểm thử chéo trên INT04
+
+1. Mở **Gợi ý món → Khám phá** khi chưa đăng nhập. Kiểm tra khách vẫn xem được gợi ý thông thường và chưa có nút **Khám phá món mới**.
+2. Đăng nhập với tài khoản thử chưa lưu sở thích. Bấm nút mới. Khi BE26 trả 400 yêu cầu sở thích, theo liên kết tới `/me/profile`. Chọn loại món và khẩu vị, lưu rồi quay lại. Lưu một nhóm dị ứng thử riêng.
+3. Chọn hoàn cảnh, bấm **Khám phá món mới** liên tiếp. Đối chiếu `exclude`, `the` và `vung_mien` trong Network. Không sao chép token vào báo cáo. So thuộc tính món với sở thích đã lưu. Mỗi món có ít nhất một thuộc tính loại hoặc khẩu vị nằm ngoài lựa chọn, không có nguyên liệu xung đột đã biết. Dữ liệu chưa rõ phải hiện cảnh báo.
+4. Kiểm tra **Trước đó**, **Gợi ý khác** và khi hết món. Không tự nới bộ lọc. Đổi tài khoản và xác minh lịch sử gợi ý không chuyển sang tài khoản mới.
 
 ## Kiểm tra tìm món và liên kết Ăn ngoài ngày 19/12
 
@@ -66,4 +79,4 @@ Hàm `search_catalog_dishes` trong `202612100001_hosted_baseline.sql` so nhóm s
 ## Chưa nghiệm thu
 
 - Dữ liệu KAN-297 đã đủ để kiểm tra tổ hợp dương và âm. Đã có contract trên nhánh Châu. Chờ tích hợp và kiểm thử chéo của Linh.
-- Khám phá món ngoài sở thích cần FS02, BE26 và quyết định giữ P1. Tab **Khám phá** hiện tại trong Gợi ý món chưa chứng minh US5. Không tự đặt đường dẫn API hoặc nới bộ lọc để có kết quả.
+- Khám phá ngoài sở thích đã nối BE26. Cần PO xác nhận giữ P1, nhóm tích hợp xử lý xung đột tham số giữa FS02 và BE26 trong `suggestions.service.js`, sau đó Linh kiểm thử chéo bằng phiên thật.

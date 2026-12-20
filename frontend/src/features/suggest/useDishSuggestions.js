@@ -13,6 +13,7 @@ export function useDishSuggestions() {
   const fetchRef = useRef(null) // bản mới nhất của fetchNewDish, dùng để chạy lại sau khi đăng nhập lại
   useEffect(() => { filterKeyRef.current = filterKey })
 
+  const [exploreNotice, setExploreNotice] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [isExhausted, setIsExhausted] = useState(false)
@@ -24,13 +25,14 @@ export function useDishSuggestions() {
   // freshSession = true: phiên mới (đổi chip, vùng miền, xóa chọn, bắt đầu lại).
   // Khi đó KHÔNG dùng history cũ từ closure để exclude (QĐ 1.1, FR-15).
   const fetchNewDish = useCallback(
-    async ({ random = false, customChips, customRegion, freshSession = false, afterRelogin = false } = {}) => {
+    async ({ explore = false, random = false, customChips, customRegion, freshSession = false, afterRelogin = false } = {}) => {
       const currentChips = customChips !== undefined ? customChips : chips
       const currentRegion = customRegion !== undefined ? customRegion : region
       const baseHistory = freshSession ? [] : history
-      if (!ready) return
+      if (!ready || (explore && !authenticated)) return
       const keyAtStart = filterKeyRef.current
 
+      setExploreNotice(null)
       setLoading(true)
       setError(null)
       const currentReqId = ++requestIdRef.current
@@ -39,6 +41,7 @@ export function useDishSuggestions() {
         const exclude = baseHistory.map((d) => d.id)
         const dishes = await getSuggestions({
           exclude,
+          explore,
           the: currentChips,
           random,
           limit: 1,
@@ -51,6 +54,11 @@ export function useDishSuggestions() {
         // Bộ lọc dị ứng đã đổi trong lúc chờ: bỏ kết quả cũ (vòng tự gọi lại sẽ lấy theo bộ lọc mới).
         if (filterKeyRef.current !== keyAtStart) return
 
+        // A single exploration shares the session but never exhausts regular suggestions.
+        if (explore && (!dishes?.length || exclude.includes(dishes[0].id))) {
+          setExploreNotice('empty')
+          return
+        }
         if (!dishes || dishes.length === 0) {
           setIsExhausted(true)
         } else {
@@ -65,11 +73,21 @@ export function useDishSuggestions() {
         }
       } catch (err) {
         if (currentReqId === requestIdRef.current && filterKeyRef.current === keyAtStart) {
-          setError(err?.message || 'Không thể tải gợi ý món ăn')
+          if (explore) {
+            const missingPreferences = err?.status === 400 && err.code === 'VALIDATION_ERROR' &&
+              /lưu sở thích/i.test(err.message)
+            setExploreNotice(missingPreferences ? 'preferences' : 'failed')
+          } else {
+            setError(err?.message || 'Không thể tải gợi ý món ăn')
+          }
           // 401 (token hết hạn): mở ReloginDialog, đăng nhập xong thì chạy lại đúng một lần.
           // Nếu lần chạy lại vẫn 401 thì chỉ hiện lỗi, không mở lại hộp thoại và không tự thử nữa.
           if (err?.status === 401 && authenticated && !afterRelogin) {
-            requestRelogin(() => fetchRef.current({ random, customChips, customRegion, freshSession, afterRelogin: true }))
+            requestRelogin(() => {
+              if (filterKeyRef.current === keyAtStart) {
+                return fetchRef.current({ explore, random, customChips, customRegion, freshSession, afterRelogin: true })
+              }
+            })
           }
         }
       } finally {
@@ -175,6 +193,9 @@ export function useDishSuggestions() {
 
   return {
     currentDish,
+    canExplore: authenticated && ready,
+    exploreNotice,
+    exploreDish: () => !loading && fetchNewDish({ explore: true }),
     isCurrentSkipped,
     chips,
     region,

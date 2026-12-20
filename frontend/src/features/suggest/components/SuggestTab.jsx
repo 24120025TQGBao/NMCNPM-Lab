@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, Dices, Search, SkipForward } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Dices, Search, SkipForward, Compass } from 'lucide-react'
 import { useDishSuggestions } from '../useDishSuggestions'
 import ContextChips from './ContextChips'
 import DishSuggestionCard from './DishSuggestionCard'
@@ -9,6 +9,9 @@ import { Button } from '../../../components/ui/Button'
 export default function SuggestTab() {
   const {
     currentDish,
+    canExplore,
+    exploreNotice,
+    exploreDish,
     isCurrentSkipped,
     chips,
     region,
@@ -55,6 +58,24 @@ export default function SuggestTab() {
         onClearAll={clearChips}
         disabled={loading}
       />
+
+      {canExplore && (
+        <div className="mt-4 rounded-card border border-border bg-surface p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-foreground">Thử món có loại hoặc khẩu vị khác với sở thích đã lưu.</p>
+            <Button variant="secondary" disabled={loading} onClick={exploreDish}>
+              <Compass size={18} aria-hidden="true" /> Khám phá món mới
+            </Button>
+          </div>
+          <div role="status" className="text-sm text-jungle-green">
+            {exploreNotice === 'preferences' && (
+              <p className="mt-3">Bạn cần <Button to="/me/profile" variant="ghost">Lưu sở thích</Button> trong hồ sơ để khám phá món mới.</p>
+            )}
+            {exploreNotice === 'empty' && <p className="mt-3">Chưa có món mới phù hợp ngoài sở thích với các lựa chọn hiện tại.</p>}
+            {exploreNotice === 'failed' && <p className="mt-3">Chưa tải được món mới. Hãy bấm Khám phá món mới để thử lại.</p>}
+          </div>
+        </div>
+      )}
 
       {/* Vùng hiển thị trạng thái chính */}
       <div className="min-h-[460px] flex flex-col justify-center py-2" aria-live="polite">
