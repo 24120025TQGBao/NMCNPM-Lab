@@ -8,21 +8,36 @@ import ProfilePage from './ProfilePage'
 
 vi.mock('../../lib/api', async (orig) => ({
   ...(await orig()),
-  me: { getProfile: vi.fn(), updateProfile: vi.fn(), getAllergies: vi.fn(), updateAllergies: vi.fn() },
+  me: {
+    getProfile: vi.fn(),
+    updateProfile: vi.fn(),
+    getAllergies: vi.fn(),
+    updateAllergies: vi.fn(),
+    getPreferences: vi.fn(),
+    updatePreferences: vi.fn(),
+  },
   allergyGroups: { list: vi.fn() },
+  dishAttributes: { list: vi.fn() },
   ingredients: { search: vi.fn() },
 }))
-const { me, allergyGroups, ingredients } = await import('../../lib/api')
+const { me, allergyGroups, dishAttributes, ingredients } = await import('../../lib/api')
 
 const GROUPS = [
   { id: 1, slug: 'hai-san', name: 'Hải sản' },
   { id: 2, slug: 'dau-phong', name: 'Đậu phộng' },
   { id: 3, slug: 'sua', name: 'Sữa' },
 ]
+const ATTRIBUTES = [
+  { id: 10, group: 'CATEGORY', name: 'Món nước' },
+  { id: 11, group: 'CATEGORY', name: 'Món khô' },
+  { id: 20, group: 'FLAVOR', name: 'Cay' },
+  { id: 21, group: 'FLAVOR', name: 'Thanh' },
+]
 const INGREDIENTS = [{ id: 7, name: 'Tôm', isBasicPantry: false }, { id: 8, name: 'Cà chua', isBasicPantry: false }]
 const norm = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const PROFILE = { displayName: 'Minh', avatarUrl: null, dietaryNotes: 'Ít cay' }
 const EMPTY_ALLERGIES = { allergyGroupIds: [], ingredientRestrictions: [] }
+const EMPTY_PREFERENCES = { attributeIds: [], attributes: [] }
 const apiError = (status, body = null) => parseApiError(status, body)
 const refreshProfile = vi.fn()
 
@@ -37,6 +52,7 @@ function renderPage(authValue = { status: 'member', isAuthenticated: true, refre
 }
 
 const infoSection = () => screen.getByRole('region', { name: 'Thông tin cá nhân' })
+const preferencesSection = () => screen.getByRole('region', { name: 'Sở thích ăn uống' })
 const allergySection = () => screen.getByRole('region', { name: 'Dị ứng và kiêng kỵ' })
 const nameField = () => within(infoSection()).getByLabelText('Tên hiển thị')
 
@@ -44,7 +60,9 @@ beforeEach(() => {
   vi.clearAllMocks()
   me.getProfile.mockResolvedValue(PROFILE)
   me.getAllergies.mockResolvedValue(EMPTY_ALLERGIES)
+  me.getPreferences.mockResolvedValue(EMPTY_PREFERENCES)
   allergyGroups.list.mockResolvedValue(GROUPS)
+  dishAttributes.list.mockResolvedValue(ATTRIBUTES)
   refreshProfile.mockResolvedValue(undefined)
   ingredients.search.mockImplementation(async (q) => INGREDIENTS.filter((i) => norm(i.name).startsWith(norm(q))))
 })
@@ -91,9 +109,10 @@ describe('ProfilePage loading', () => {
 
   it('shows the PROFILE_NOT_FOUND message on 409', async () => {
     me.getProfile.mockRejectedValue(apiError(409, { error: { code: 'PROFILE_NOT_FOUND', message: '' } }))
+    me.getPreferences.mockRejectedValue(apiError(409, { error: { code: 'PROFILE_NOT_FOUND', message: '' } }))
     me.getAllergies.mockRejectedValue(apiError(409, { error: { code: 'PROFILE_NOT_FOUND', message: '' } }))
     renderPage()
-    expect((await screen.findAllByText(/chưa có hồ sơ người dùng/)).length).toBe(2)
+    expect((await screen.findAllByText(/chưa có hồ sơ người dùng/)).length).toBe(3)
   })
 
   it('sends a guest to /login?redirectTo=/me/profile without calling the API', async () => {
@@ -105,6 +124,7 @@ describe('ProfilePage loading', () => {
 
   it('sends the member to login on a 401 from the API', async () => {
     me.getProfile.mockRejectedValue(apiError(401, { error: { code: 'UNAUTHORIZED', message: '' } }))
+    me.getPreferences.mockRejectedValue(apiError(401, { error: { code: 'UNAUTHORIZED', message: '' } }))
     me.getAllergies.mockRejectedValue(apiError(401, { error: { code: 'UNAUTHORIZED', message: '' } }))
     const router = renderPage()
     expect(await screen.findByText('trang đăng nhập')).toBeInTheDocument()
@@ -399,5 +419,107 @@ describe('ProfilePage allergies', () => {
     expect(await screen.findByText(/Máy chủ đang gặp sự cố/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(await screen.findByRole('button', { name: 'Hải sản' })).toBeInTheDocument()
+  })
+})
+
+describe('ProfilePage preferences', () => {
+  async function ready() {
+    renderPage()
+    await screen.findByRole('button', { name: 'Món nước' })
+  }
+  const save = (user) => user.click(within(preferencesSection()).getByRole('button', { name: 'Lưu sở thích' }))
+
+  it('shows category and flavor options, toggles selections, saves, and reloads accurately', async () => {
+    const user = userEvent.setup()
+    let stored = EMPTY_PREFERENCES
+    me.getPreferences.mockImplementation(async () => stored)
+    me.updatePreferences.mockImplementation(async ({ attributeIds }) => {
+      const sorted = [...attributeIds].sort((a, b) => a - b)
+      stored = {
+        attributeIds: sorted,
+        attributes: sorted.map((id) => ATTRIBUTES.find((item) => item.id === id)).filter(Boolean),
+      }
+      return stored
+    })
+
+    await ready()
+    const section = preferencesSection()
+    await user.click(within(section).getByRole('button', { name: 'Món nước' }))
+    await user.click(within(section).getByRole('button', { name: 'Cay' }))
+    expect(within(section).getByRole('button', { name: 'Món nước' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(section).getByRole('button', { name: 'Cay' })).toHaveAttribute('aria-pressed', 'true')
+
+    await save(user)
+    await within(section).findByText('Đã lưu')
+    expect(me.updatePreferences).toHaveBeenCalledWith({ attributeIds: [10, 20] })
+
+    cleanup()
+    renderPage()
+    expect(await screen.findByRole('button', { name: 'Món nước' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Cay' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Món khô' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('allows clearing all selected preferences and saving an empty list', async () => {
+    const user = userEvent.setup()
+    me.getPreferences.mockResolvedValue({
+      attributeIds: [10, 20],
+      attributes: [ATTRIBUTES[0], ATTRIBUTES[2]],
+    })
+    me.updatePreferences.mockResolvedValue(EMPTY_PREFERENCES)
+
+    await ready()
+    const section = preferencesSection()
+    await user.click(within(section).getByRole('button', { name: 'Bỏ chọn tất cả' }))
+    expect(within(section).getByRole('button', { name: 'Món nước' })).toHaveAttribute('aria-pressed', 'false')
+    await save(user)
+    await within(section).findByText('Đã lưu')
+    expect(me.updatePreferences).toHaveBeenCalledWith({ attributeIds: [] })
+  })
+
+  it('keeps saved canonical preference names and still allows saving when the attribute catalog fails to load', async () => {
+    const user = userEvent.setup()
+    dishAttributes.list.mockRejectedValueOnce(apiError(500)).mockResolvedValueOnce(ATTRIBUTES)
+    me.getPreferences.mockResolvedValue({
+      attributeIds: [10],
+      attributes: [{ id: 10, group: 'CATEGORY', name: 'Món nước' }],
+    })
+    me.updatePreferences.mockResolvedValue({
+      attributeIds: [10],
+      attributes: [{ id: 10, group: 'CATEGORY', name: 'Món nước' }],
+    })
+
+    renderPage()
+    expect(await screen.findByText(/Chưa tải được danh mục loại món và khẩu vị/)).toBeInTheDocument()
+    const section = preferencesSection()
+    expect(within(section).getByRole('button', { name: 'Món nước' })).toHaveAttribute('aria-pressed', 'true')
+
+    await save(user)
+    await within(section).findByText('Đã lưu')
+    expect(me.updatePreferences).toHaveBeenCalledWith({ attributeIds: [10] })
+
+    await user.click(within(section).getByRole('button', { name: 'Thử lại' }))
+    expect(await within(section).findByRole('button', { name: 'Cay' })).toBeInTheDocument()
+  })
+
+  it('keeps the selection and shows error messages on 400 or 500', async () => {
+    const user = userEvent.setup()
+    me.updatePreferences.mockRejectedValueOnce(apiError(400, {
+      error: { code: 'VALIDATION_ERROR', message: 'Dữ liệu không hợp lệ', details: [{ field: 'attribute_ids', message: 'Mã thuộc tính không tồn tại' }] },
+    }))
+    await ready()
+    const section = preferencesSection()
+    await user.click(within(section).getByRole('button', { name: 'Thanh' }))
+    await save(user)
+    expect(await within(section).findByRole('alert')).toHaveTextContent('Mã thuộc tính không tồn tại')
+    expect(within(section).getByRole('button', { name: 'Thanh' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('shows a retryable error when loading saved preferences fails', async () => {
+    me.getPreferences.mockRejectedValueOnce(apiError(500)).mockResolvedValueOnce(EMPTY_PREFERENCES)
+    renderPage()
+    expect(await screen.findByText(/Máy chủ đang gặp sự cố/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+    expect(await screen.findByRole('button', { name: 'Món nước' })).toBeInTheDocument()
   })
 })

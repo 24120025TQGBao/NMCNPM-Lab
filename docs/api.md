@@ -950,6 +950,7 @@ Giả định chưa được TV3 xác nhận: ràng buộc một người một 
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 20/12/2026 | Bảo (FS02) | Bổ sung mục 10.11 cho FS02: `GET /api/dish-attributes`, `GET`/`PUT /api/me/preferences` (bảng `so_thich_nguoi_dung`, có RLS) và quy tắc ưu tiên thứ tự theo sở thích cho `GET /api/suggestions` khi đã đăng nhập (khách giữ nguyên). |
 | 09/12/2026 | PO03 | Chốt D1–D5: API thật production; báo cáo cùng đích; tác giả đích; lọc dị ứng trên bốn route; danh mục nhóm qua API và tên nguyên liệu. Đánh dấu rõ phần chưa triển khai. |
 | 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-267 bổ sung contract phản ứng bài viết (mục 8.7, chưa triển khai). |
 | 07/12/2026 | Nguyễn Lưu Hương (TV1) | KAN-266 thêm `GET /api/admin/reports` cho admin xem danh sách báo cáo (có lọc `status`, phân trang). |
@@ -1254,11 +1255,43 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 - Tìm kiếm bài đăng (mở rộng `GET /api/posts` với `q`, hay route riêng): Châu chọn, ghi rõ ở đây.
 - Lọc món theo loại món, khẩu vị, thời gian chế biến (bổ sung mục 7.4).
 
-### 10.11. Phần của Bảo (FS01–FS03) — chờ điền
+### 10.11. Phần của Bảo (FS01–FS03)
 
-- Lưu món yêu thích: `GET /api/me/favorites`, `PUT`/`DELETE /api/me/favorites/:dishId`.
-- Sở thích ăn uống: `GET`/`PUT /api/me/preferences`.
-- Upload ảnh/video (P1).
+- Lưu món yêu thích (FS01): `GET /api/me/saved-dishes`, `PUT`/`DELETE /api/me/saved-dishes/:dishId`.
+- Upload ảnh/video (FS03, P1): chờ điền.
+
+#### FS02 — Sở thích ăn uống và ưu tiên gợi ý (US4, QĐ 1.3)
+
+**Danh mục thuộc tính chọn sở thích (công khai):**
+
+- `GET /api/dish-attributes` — không yêu cầu đăng nhập; đọc `public.thuoc_tinh_mon` (`ma_tt`, `nhom_tt`, `gia_tri`) qua anon client và chỉ trả hai nhóm thuộc tính hỗ trợ:
+  - `CATEGORY` (chuẩn hóa `nhom_tt` thuộc `LOAI_MON`, `LOAI`, `CATEGORY`, `TYPE`).
+  - `FLAVOR` (chuẩn hóa `nhom_tt` thuộc `KHAU_VI`, `KHAUVI`, `FLAVOR`, `TASTE`).
+- Response `200 OK`: `{ "data": [{ "id": 1, "group": "CATEGORY", "name": "Món nước" }, { "id": 4, "group": "FLAVOR", "name": "Cay" }] }`. Lỗi: `500 INTERNAL_ERROR`.
+
+**Xem và cập nhật sở thích của tôi (yêu cầu đăng nhập `ACTIVE`, có RLS):**
+
+| Endpoint | Request | Thành công | Lỗi |
+|---|---|---|---|
+| `GET /api/me/preferences` | Bearer token | `200`, `{ "data": Preferences }` | `401 UNAUTHORIZED`, `403 FORBIDDEN`, `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
+| `PUT /api/me/preferences` | Bearer token và `{ "attribute_ids": [1, 4] }` | `200`, `{ "data": Preferences }` sau khi lưu | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
+
+Ví dụ `Preferences`:
+```json
+{
+  "attribute_ids": [1, 4],
+  "attributes": [
+    { "id": 1, "group": "CATEGORY", "name": "Món nước" },
+    { "id": 4, "group": "FLAVOR", "name": "Cay" }
+  ]
+}
+```
+
+- Mọi thao tác đọc/ghi trên `public.so_thich_nguoi_dung` chạy bằng user client (`createUserClient(accessToken)`) theo JWT của người gọi nên tuân thủ trực tiếp RLS (`ma_nd = auth.uid()` và `app_private.active_user()`). Quản trị viên cũng không đọc hay sửa được sở thích của người khác.
+- `PUT` thay thế toàn bộ danh sách sở thích của chính người gọi (`[]` để xóa hết); bỏ qua `user_id` nếu client gửi kèm; từ chối (`400 VALIDATION_ERROR`) khi trùng ID, sai kiểu, có trường lạ, hoặc chứa ID không tồn tại / không thuộc nhóm `CATEGORY`/`FLAVOR` (không làm mất sở thích đã lưu trước đó).
+- **Ưu tiên gợi ý (`GET /api/suggestions`):**
+  - **Khách (chưa đăng nhập):** giữ nguyên hoàn toàn hành vi cũ, không truy vấn `so_thich_nguoi_dung` hay `mon_an_thuoc_tinh`.
+  - **Thành viên đã đăng nhập:** sau khi áp dụng toàn bộ bộ lọc hiện có (`the`, `vung_mien`, `exclude`, lọc dị ứng), backend đếm số thuộc tính khớp giữa `mon_an_thuoc_tinh` và `so_thich_nguoi_dung` của người gọi và ưu tiên món có số thuộc tính khớp cao hơn lên trước (khi `random=false`: sắp theo số khớp giảm dần rồi `ma_mon` tăng dần; khi `random=true`: xáo trộn trong từng bậc số khớp từ cao đến thấp). Món không khớp sở thích không bị loại khỏi danh sách mà xếp sau các món khớp. Nếu người dùng chưa lưu sở thích thì giữ nguyên thứ tự mặc định.
 
 ---
 
@@ -1316,6 +1349,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 20/12/2026 | Bảo (FS02) | Bổ sung mục 10.11 cho FS02: `GET /api/dish-attributes`, `GET`/`PUT /api/me/preferences` (bảng `so_thich_nguoi_dung`, có RLS) và quy tắc ưu tiên thứ tự theo sở thích cho `GET /api/suggestions` khi đã đăng nhập (khách giữ nguyên). |
 | 18/12/2026 | Linh (TV2) | BE23: `GET /api/restaurants/:id/reviews` trả thêm `summary { average, count, distribution }`; `meta.total` đếm mọi bài REVIEW PUBLIC (dùng phân trang), `summary.count` chỉ đếm bài có điểm. Bài RECIPE: backend tự gắn `type: "RECIPE"`; `edited_at` lấy từ `bai_dang.sua_luc` ở chi tiết bài (không sửa RPC `get_public_post`). |
 | 18/12/2026 | Linh (TV2) | `rating.count` chỉ đếm bài REVIEW PUBLIC có điểm, khớp với `average`. `find_duplicate_restaurants` (PENDING) trả thêm `is_exact` để phân biệt `RESTAURANT_ALREADY_EXISTS` với nghi trùng; cần `pg_trgm`. Thêm PENDING chặn chủ quán tự mở lại quán `HIDDEN` và ghi thực đơn quán `HIDDEN` ở tầng DB. |
 | 18/12/2026 | Linh (TV2) | Đổi tên cột `so_sao` thành `diem_danh_gia` theo migration DB18 của Bảo (cột nullable ở DB, backend bắt buộc `rating` cho REVIEW). JSON vẫn là `rating`. |

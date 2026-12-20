@@ -235,6 +235,86 @@ export function createSuggestionsService(
     return times;
   }
 
+  // Đếm số thuộc tính sở thích khớp của từng món (chỉ dùng cho thành viên đã đăng nhập).
+  async function loadPreferenceMatchCounts(dishIds, userId) {
+    const prefRows = await query(
+      'so_thich_nguoi_dung',
+      client
+        .from('so_thich_nguoi_dung')
+        .select('ma_tt')
+        .eq('ma_nd', userId)
+    );
+
+    const prefIds = [
+      ...new Set(
+        prefRows
+          .map(row => Number(row.ma_tt))
+          .filter(id => Number.isSafeInteger(id) && id > 0)
+      )
+    ];
+
+    if (prefIds.length === 0) {
+      return new Map();
+    }
+
+    const links = await query(
+      'mon_an_thuoc_tinh',
+      client
+        .from('mon_an_thuoc_tinh')
+        .select('ma_mon, ma_tt')
+        .in('ma_mon', dishIds)
+        .in('ma_tt', prefIds)
+    );
+
+    const matchedByDish = new Map();
+
+    for (const row of links) {
+      const dishId = Number(row.ma_mon);
+      const attrId = Number(row.ma_tt);
+      if (!matchedByDish.has(dishId)) {
+        matchedByDish.set(dishId, new Set());
+      }
+      matchedByDish.get(dishId).add(attrId);
+    }
+
+    const counts = new Map();
+    for (const [dishId, attrSet] of matchedByDish) {
+      counts.set(dishId, attrSet.size);
+    }
+
+    return counts;
+  }
+
+  function orderEligibleDishes(eligible, preferenceScores, useRandom) {
+    if (preferenceScores.size === 0) {
+      return useRandom
+        ? shuffle(eligible, random)
+        : [...eligible].sort((a, b) => a.ma_mon - b.ma_mon);
+    }
+
+    if (useRandom) {
+      // Gom món theo số thuộc tính khớp giảm dần và xáo trộn trong từng nhóm.
+      const tiers = new Map();
+      for (const dish of eligible) {
+        const score = preferenceScores.get(Number(dish.ma_mon)) ?? 0;
+        if (!tiers.has(score)) {
+          tiers.set(score, []);
+        }
+        tiers.get(score).push(dish);
+      }
+
+      const sortedScores = [...tiers.keys()].sort((a, b) => b - a);
+      return sortedScores.flatMap(score => shuffle(tiers.get(score), random));
+    }
+
+    return [...eligible].sort((a, b) => {
+      const scoreDiff =
+        (preferenceScores.get(Number(b.ma_mon)) ?? 0) -
+        (preferenceScores.get(Number(a.ma_mon)) ?? 0);
+      return scoreDiff !== 0 ? scoreDiff : a.ma_mon - b.ma_mon;
+    });
+  }
+
   return {
 
     async getSuggestions({
@@ -244,7 +324,9 @@ export function createSuggestionsService(
       limit,
       vung_mien: region,
       allergy_group_ids = [],
-      filterAllergies = false
+      filterAllergies = false,
+      userId = null,
+      prioritizePreferences = false
     }) {
 
       // 1. Lọc món theo tất cả tag được chọn.
@@ -317,12 +399,21 @@ export function createSuggestionsService(
         return [];
       }
 
-      // 7. Random hoặc sắp xếp theo ID.
-      const ordered = useRandom
-        ? shuffle(eligible, random)
-        : [...eligible].sort(
-            (a, b) => a.ma_mon - b.ma_mon
-          );
+      // 7. Ưu tiên theo sở thích đã lưu (chỉ khi đã đăng nhập), rồi random hoặc sắp xếp theo ID.
+      let preferenceScores = new Map();
+
+      if (prioritizePreferences && userId) {
+        preferenceScores = await loadPreferenceMatchCounts(
+          eligible.map(dish => dish.ma_mon),
+          userId
+        );
+      }
+
+      const ordered = orderEligibleDishes(
+        eligible,
+        preferenceScores,
+        useRandom
+      );
 
       // 8. Giới hạn số lượng món trả về.
       const picked = ordered.slice(0, limit);

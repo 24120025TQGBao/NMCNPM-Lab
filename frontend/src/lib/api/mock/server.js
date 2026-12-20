@@ -2,7 +2,7 @@
 // import.meta.env.DEV và VITE_USE_MOCK === 'true'. Trả { status, body } đúng hình dạng contract thật
 // ({ data, meta } | { error: { code, message, details } }, snake_case) và đi qua cùng đường chuẩn hóa lỗi
 // như phản hồi thật. Dữ liệu mất khi tải lại trang.
-import { ALLERGY_GROUPS, CATEGORIES, COMMENTS, DISHES, INGREDIENTS, POSTS, RECIPES, REACTIONS, REPORTS } from './seed'
+import { ALLERGY_GROUPS, CATEGORIES, COMMENTS, DISHES, DISH_ATTRIBUTES, INGREDIENTS, POSTS, RECIPES, REACTIONS, REPORTS } from './seed'
 
 const options = { latencyMs: 300 }
 let state = freshState()
@@ -18,6 +18,7 @@ function freshState() {
     reportedBy: new Set(), // `${userId}|${targetType}|${targetId}` để trả 409 khi báo cáo trùng
     profiles: {}, // userId -> { display_name, avatar_url, dietary_notes }
     allergies: {}, // userId -> { allergy_group_ids, ingredient_restrictions }
+    preferences: {}, // userId -> number[] (attribute_ids)
     userStatus: {}, // userId -> 'LOCKED' | 'ACTIVE' (mặc định ACTIVE)
     nextId: 1000,
   }
@@ -159,6 +160,13 @@ const profileOf = (userId, session) => (state.profiles[userId] ??= {
   display_name: session?.displayName || 'Thành viên', avatar_url: null, dietary_notes: null,
 })
 const allergiesOf = (userId) => (state.allergies[userId] ??= { allergy_group_ids: [], ingredient_restrictions: [] })
+const preferencesOf = (userId) => {
+  const ids = [...(state.preferences[userId] ?? [])].sort((a, b) => a - b)
+  const attributes = ids
+    .map((id) => DISH_ATTRIBUTES.find((item) => item.id === id))
+    .filter(Boolean)
+  return { attribute_ids: attributes.map((item) => item.id), attributes }
+}
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const sameIds = (ids) => new Set(ids).size === ids.length
 const isHttpUrl = (v) => {
@@ -200,6 +208,16 @@ function validateAllergiesBody(body) {
   } else if (!sameIds(rows.map((r) => r.ingredient_id))) {
     details.push({ field: 'ingredient_restrictions', message: 'Danh sách không được chứa mã trùng lặp' })
   }
+  return details
+}
+
+function validatePreferencesBody(body) {
+  if (!isPlainObject(body)) return [{ field: 'body', message: 'Body phải là một đối tượng' }]
+  const details = unknownFields(body, ['attribute_ids']).map((field) => ({ field, message: 'Có trường ngoài cấu trúc sở thích ăn uống' }))
+  const ids = body.attribute_ids
+  if (!Array.isArray(ids) || !ids.every(isPositiveInt)) details.push({ field: 'attribute_ids', message: 'Phải là mảng mã nguyên dương (gửi [] để xóa)' })
+  else if (!sameIds(ids)) details.push({ field: 'attribute_ids', message: 'Danh sách sở thích không được chứa mã trùng lặp' })
+  else if (ids.some((id) => !DISH_ATTRIBUTES.some((a) => a.id === id))) details.push({ field: 'attribute_ids', message: 'Có thuộc tính sở thích không tồn tại' })
   return details
 }
 
@@ -383,6 +401,18 @@ const routes = [
   }],
   // Công khai. Dữ liệu giả vì backend chưa có endpoint này.
   ['GET', '/allergy-groups', () => ok(clone(ALLERGY_GROUPS))],
+  ['GET', '/dish-attributes', () => ok(clone(DISH_ATTRIBUTES))],
+  ['GET', '/me/preferences', ({ session, userId }) => {
+    if (!session) return unauthorized()
+    return ok(clone(preferencesOf(userId)))
+  }],
+  ['PUT', '/me/preferences', ({ body, session, userId }) => {
+    if (!session) return unauthorized()
+    const details = validatePreferencesBody(body)
+    if (details.length) return invalidAll(details)
+    state.preferences[userId] = [...body.attribute_ids].sort((a, b) => a - b)
+    return ok(clone(preferencesOf(userId)))
+  }],
 
   // Contract 8.7: một cảm xúc mỗi người và bài viết.
   ['PUT', '/posts/:id/reaction', ({ params, body, session, userId }) => {

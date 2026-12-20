@@ -3,7 +3,9 @@ import { createMeController } from '../controllers/me.controller.js';
 import { getServiceRoleClient } from '../lib/supabase.js';
 import { requireAuth } from '../middleware/auth.js';
 import { replaceAllergiesSchema, updateProfileSchema } from '../schemas/profile.schema.js';
+import { replacePreferencesSchema } from '../schemas/preferences.schema.js';
 import { getOwnAllergies, getOwnProfile, replaceOwnAllergies, updateOwnProfile } from '../services/profile.service.js';
+import { getOwnPreferences, replaceOwnPreferences } from '../services/preferences.service.js';
 
 const serviceRoleProfileClient = {
   from(table) {
@@ -32,6 +34,15 @@ export function createMeRouter(profileClient = serviceRoleProfileClient) {
   router.put('/allergies', requireAuth, async (req, res) => {
     const input = replaceAllergiesSchema.parse(req.body);
     res.json({ data: await replaceOwnAllergies(req.auth, input) });
+  });
+
+  router.get('/preferences', requireAuth, async (req, res) => {
+    res.json({ data: await getOwnPreferences(req.auth) });
+  });
+
+  router.put('/preferences', requireAuth, async (req, res) => {
+    const input = replacePreferencesSchema.parse(req.body);
+    res.json({ data: await replaceOwnPreferences(req.auth, input) });
   });
 
   return router;

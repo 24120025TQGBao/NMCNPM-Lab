@@ -211,6 +211,30 @@ export function mapAllergyGroup(raw) {
   return { id: positiveInt(raw?.id), slug: str(raw?.slug) ?? '', name: str(raw?.name) ?? '' }
 }
 
+// GET /api/dish-attributes: { id, group: 'CATEGORY' | 'FLAVOR', name }.
+export function mapDishAttribute(raw) {
+  const group = raw?.group === 'CATEGORY' || raw?.group === 'FLAVOR' ? raw.group : null
+  return { id: positiveInt(raw?.id), group, name: str(raw?.name) ?? '' }
+}
+
+// Sở thích ăn uống (FS02): { attribute_ids, attributes }.
+export function mapPreferences(raw) {
+  const attributeIds = Array.isArray(raw?.attribute_ids)
+    ? raw.attribute_ids.map(positiveInt).filter((id) => id !== null)
+    : []
+  const attributes = (Array.isArray(raw?.attributes) ? raw.attributes : [])
+    .map(mapDishAttribute)
+    .filter((item) => item.id !== null && item.group !== null && item.name)
+  return { attributeIds, attributes }
+}
+
+// PUT /api/me/preferences: thay thế toàn bộ danh sách mã thuộc tính. Không gửi user_id.
+export function toPreferencesBody({ attributeIds = [] }) {
+  return {
+    attribute_ids: attributeIds,
+  }
+}
+
 // Kết quả PUT /admin/reports/:id/resolution và PUT /admin/users/:id/status: { id, status }.
 export function mapModerationResult(raw) {
   return { id: raw?.id ?? null, status: str(raw?.status) }

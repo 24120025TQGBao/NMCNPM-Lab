@@ -139,6 +139,18 @@ export const ALLERGY_GROUPS = [
   { id: 5, slug: 'gluten', name: 'Gluten (dữ liệu giả)' },
 ]
 
+// DỮ LIỆU GIẢ cho GET /dish-attributes (FS02): loại món và khẩu vị mẫu.
+export const DISH_ATTRIBUTES = [
+  { id: 1, group: 'CATEGORY', name: 'Món nước' },
+  { id: 2, group: 'CATEGORY', name: 'Món khô' },
+  { id: 3, group: 'CATEGORY', name: 'Món nướng' },
+  { id: 4, group: 'FLAVOR', name: 'Cay' },
+  { id: 5, group: 'FLAVOR', name: 'Mặn' },
+  { id: 6, group: 'FLAVOR', name: 'Ngọt' },
+  { id: 7, group: 'FLAVOR', name: 'Chua' },
+  { id: 8, group: 'FLAVOR', name: 'Thanh' },
+]
+
 // Báo cáo ban đầu (cho màn hình quản trị): bài bị ẩn đã được xử lý, một bình luận đang chờ.
 // Báo cáo ban đầu (cho màn hình quản trị), đúng shape contract 8.3 (không có excerpt/report_count).
 // Dữ liệu giả: bài 8 đã bị ẩn và báo cáo đã xử lý; hai báo cáo đang chờ; một báo cáo đã bỏ qua.

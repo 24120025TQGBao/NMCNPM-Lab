@@ -372,6 +372,26 @@ describe('profile and allergies routes (contract 8.1)', () => {
       expect(r.body.error.details.map((d) => d.field)).toContain(field)
     }
   })
+
+  it('serves /dish-attributes publicly and isolates /me/preferences per user', async () => {
+    expect((await call('GET', '/me/preferences')).status).toBe(401)
+    expect((await call('PUT', '/me/preferences', { body: { attribute_ids: [] } })).status).toBe(401)
+
+    const attrs = await call('GET', '/dish-attributes')
+    expect(attrs.status).toBe(200)
+    expect(attrs.body.data.some((item) => item.group === 'CATEGORY')).toBe(true)
+    expect(attrs.body.data.some((item) => item.group === 'FLAVOR')).toBe(true)
+
+    const saved = await put('/me/preferences', { attribute_ids: [4, 1], user_id: 'other-user' }, alice)
+    expect(saved.status).toBe(200)
+    expect(saved.body.data.attribute_ids).toEqual([1, 4])
+    expect((await call('GET', '/me/preferences', { session: alice })).body.data.attribute_ids).toEqual([1, 4])
+    expect((await call('GET', '/me/preferences', { session: bob })).body.data.attribute_ids).toEqual([])
+
+    expect((await put('/me/preferences', { attribute_ids: [1, 1] }, alice)).status).toBe(400)
+    expect((await put('/me/preferences', { attribute_ids: [999] }, alice)).status).toBe(400)
+    expect((await put('/me/preferences', { attribute_ids: [], extra: 1 }, alice)).status).toBe(400)
+  })
 })
 
 describe('GET /ingredients (contract 7.2)', () => {
