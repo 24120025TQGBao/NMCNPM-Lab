@@ -11,6 +11,8 @@ import AdminReportsPage from '../features/admin/AdminReportsPage'
 import CommunityPage from '../features/community/CommunityPage'
 import PostDetailPage from '../features/posts/PostDetailPage'
 import CreatePostPage from '../features/posts/CreatePostPage'
+import EditPostPage from '../features/posts/EditPostPage'
+import DraftsPage from '../features/posts/DraftsPage'
 import DishListPage from '../features/dishes/DishListPage'
 import SuggestPage from '../pages/SuggestPage'
 import SearchPage from '../pages/SearchPage'
@@ -48,8 +50,8 @@ export const router = createBrowserRouter([
         children: [
           { path: 'posts/new', element: <CreatePostPage /> },
           { path: 'me/profile', element: <ProfilePage /> },
-          { path: 'posts/:id/edit', element: wip(f.editPost) },
-          { path: 'me/drafts', element: wip(f.drafts) },
+          { path: 'posts/:id/edit', element: <EditPostPage /> },
+          { path: 'me/drafts', element: <DraftsPage /> },
           { path: 'saved', element: wip(f.saved) },
         ],
       },

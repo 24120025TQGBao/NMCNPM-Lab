@@ -100,23 +100,76 @@ describe('create post', () => {
     expect(detail.body.data.ingredients).toHaveLength(2)
   })
 
-  it('keeps drafts out of the feed and visible only to the owner', async () => {
-    const draft = await call('POST', '/posts', { session: alice, body: { ...validBody, status: 'DRAFT' } })
-    const id = draft.body.data.id
+  it('keeps drafts out of the feed, visible only to the owner, and publishes valid drafts (contract 10.9)', async () => {
+    const partial = await call('POST', '/drafts', { session: alice, body: { data: { title: 'Nháp chưa đủ' } } })
+    expect(partial.status).toBe(201)
+    const id = partial.body.data.id
+    expect(partial.body.data).toMatchObject({ id, type: 'RECIPE', data: { title: 'Nháp chưa đủ' } })
     expect((await call('GET', '/posts', { query: {} })).body.data.some((p) => p.id === id)).toBe(false)
-    expect((await call('GET', `/posts/${id}`, { session: bob })).status).toBe(404)
-    expect((await call('GET', `/posts/${id}`, { session: alice })).status).toBe(200)
-    expect((await call('GET', '/me/drafts', { session: alice })).body.data.map((p) => p.id)).toEqual([id])
+    // Nháp của người khác trả 404, không phải 403 (contract 10.9).
+    expect((await call('GET', `/drafts/${id}`, { session: bob })).status).toBe(404)
+    expect((await call('PUT', `/drafts/${id}`, { session: bob, body: { data: { title: 'Hack' } } })).status).toBe(404)
+    expect((await call('DELETE', `/drafts/${id}`, { session: bob })).status).toBe(404)
+    expect((await call('POST', `/drafts/${id}/publish`, { session: bob })).status).toBe(404)
+    expect((await call('GET', '/me/drafts', { session: alice })).body.data.map((d) => d.id)).toEqual([id])
     expect((await call('GET', '/me/drafts', { session: bob })).body.data).toEqual([])
+    // Đăng nháp thiếu trường -> 400 và giữ nguyên nháp.
+    expect((await call('POST', `/drafts/${id}/publish`, { session: alice })).status).toBe(400)
+    expect((await call('GET', `/drafts/${id}`, { session: alice })).status).toBe(200)
+    // Cập nhật đủ trường rồi đăng -> 201 và bỏ khỏi danh sách nháp.
+    const readyData = {
+      ...validBody,
+      ingredients: [{ name: 'xương bò', quantity: 1, unit: 'kg', role: 'PRIMARY' }],
+    }
+    expect((await call('PUT', `/drafts/${id}`, { session: alice, body: { data: readyData } })).status).toBe(200)
+    const published = await call('POST', `/drafts/${id}/publish`, { session: alice })
+    expect(published.status).toBe(201)
+    expect(published.body.data.title).toBe(readyData.title)
+    expect((await call('GET', '/me/drafts', { session: alice })).body.data).toEqual([])
+    expect((await call('GET', `/posts/${published.body.data.id}`)).status).toBe(200)
   })
 
-  it('lets only the author edit or delete', async () => {
-    const id = (await call('POST', '/posts', { session: alice, body: validBody })).body.data.id
-    expect((await call('PATCH', `/posts/${id}`, { session: bob, body: { title: 'Hack' } })).status).toBe(403)
+  it('lets only the author edit via PUT (keeping counts) or soft-delete via DELETE (contract 10.8)', async () => {
+    const bodyWithPrimary = {
+      ...validBody,
+      ingredients: [{ name: 'xương bò', quantity: 1, unit: 'kg', role: 'PRIMARY' }, { name: 'muối', quantity: null, unit: null, role: 'SECONDARY' }],
+    }
+    const id = (await call('POST', '/posts', { session: alice, body: bodyWithPrimary })).body.data.id
+    await call('PUT', `/posts/${id}/reaction`, { session: bob, body: { value: 'like' } })
+    await call('POST', `/posts/${id}/comments`, { session: bob, body: { content: 'Ngon quá' } })
+
+    const notOwnerEdit = await call('PUT', `/posts/${id}`, { session: bob, body: { ...bodyWithPrimary, title: 'Hack' } })
+    expect(notOwnerEdit.status).toBe(403)
+    expect(notOwnerEdit.body.error.code).toBe('NOT_POST_OWNER')
     expect((await call('DELETE', `/posts/${id}`, { session: bob })).status).toBe(403)
-    expect((await call('PATCH', `/posts/${id}`, { session: alice, body: { title: 'Tiêu đề mới' } })).body.data.title).toBe('Tiêu đề mới')
+    // Không đổi được dish_id khi sửa bài RECIPE.
+    const dishChanged = await call('PUT', `/posts/${id}`, { session: alice, body: { ...bodyWithPrimary, dish_id: 101 } })
+    expect(dishChanged.status).toBe(400)
+    expect(dishChanged.body.error.details[0].field).toBe('dish_id')
+
+    const edited = await call('PUT', `/posts/${id}`, { session: alice, body: { ...bodyWithPrimary, title: 'Tiêu đề mới' } })
+    expect(edited.status).toBe(200)
+    expect(edited.body.data.title).toBe('Tiêu đề mới')
+    expect(edited.body.data.edited_at).toBeTruthy()
+    expect(edited.body.data.like_count).toBe(1)
+    expect(edited.body.data.comment_count).toBe(1)
+
     expect((await call('DELETE', `/posts/${id}`, { session: alice })).status).toBe(204)
     expect((await call('GET', `/posts/${id}`)).status).toBe(404)
+    expect((await call('GET', '/posts', { query: { limit: 50 } })).body.data.some((p) => p.id === id)).toBe(false)
+    expect((await call('PUT', `/posts/${id}/reaction`, { session: bob, body: { value: 'like' } })).status).toBe(404)
+  })
+
+  it('rejects editing or deleting a hidden post for its owner with 409 POST_NOT_EDITABLE', async () => {
+    const owner = { authenticated: true, userId: '00000000-0000-4000-8000-000000000204', displayName: 'Thảo' }
+    const hiddenEdit = await call('PUT', '/posts/8', {
+      session: owner,
+      body: { dish_id: 101, title: 'Sửa bài ẩn', ingredients: [{ name: 'nước', role: 'PRIMARY' }], steps: [{ content: 'Bước' }] },
+    })
+    expect(hiddenEdit.status).toBe(409)
+    expect(hiddenEdit.body.error.code).toBe('POST_NOT_EDITABLE')
+    expect((await call('DELETE', '/posts/8', { session: owner })).status).toBe(409)
+    expect((await call('DELETE', '/posts/8', { session: alice })).status).toBe(404)
   })
 })
 

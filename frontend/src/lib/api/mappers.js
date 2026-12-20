@@ -70,6 +70,7 @@ function mapPostBase(raw) {
     content: str(raw?.content) ?? '',
     createdAt: str(raw?.created_at),
     updatedAt: str(raw?.updated_at),
+    editedAt: str(raw?.edited_at),
     dish: raw?.dish ? { id: raw.dish.id ?? null, name: str(raw.dish.name) ?? '' } : null,
     author: mapAuthor(raw?.author),
     status: str(raw?.status) ?? 'PUBLISHED',
@@ -79,9 +80,12 @@ function mapPostBase(raw) {
     shareCount: optCount(raw?.share_count),
     // 'like' | 'dislike' | null (chưa thả) | undefined (response không có my_reaction nên chưa biết).
     myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : raw?.my_reaction === null ? null : undefined,
-    // Chỉ bài đánh giá quán (giả định):
+    // Chỉ bài đánh giá quán (BE23 / contract 10.6):
+    rating: num(raw?.rating),
+    pricePaid: num(raw?.price_paid),
     restaurant: raw?.restaurant
       ? {
+        id: raw.restaurant.id ?? null,
         name: str(raw.restaurant.name) ?? '',
         address: str(raw.restaurant.address) ?? '',
         priceRange: str(raw.restaurant.price_range),
@@ -263,4 +267,65 @@ export function toCreatePostBody(input) {
   if (input.content) body.content = input.content // backend nhánh BE04 nhận `content` (chưa có trong api.md)
   if (input.status) body.status = input.status // giả định: 'DRAFT' | 'PUBLISHED'
   return body
+}
+
+// Contract 10.9: Bản nháp RECIPE { id, type: "RECIPE", data: { ... }, updated_at }.
+export function mapDraftData(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { dishId: null, dishName: null, title: '', content: '', ingredients: [], steps: [] }
+  }
+  return {
+    dishId: raw.dish_id ?? null,
+    dishName: str(raw.dish?.name) ?? str(raw.dish_name),
+    title: str(raw.title) ?? '',
+    content: str(raw.content) ?? '',
+    ingredients: Array.isArray(raw.ingredients) ? raw.ingredients.map(mapIngredient) : [],
+    steps: Array.isArray(raw.steps) ? raw.steps.map(mapStep) : [],
+  }
+}
+
+export function mapDraft(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  return {
+    id: raw.id ?? null,
+    type: str(raw.type) ?? 'RECIPE',
+    data: mapDraftData(raw.data),
+    updatedAt: str(raw.updated_at),
+  }
+}
+
+export function mapDraftPage(body) {
+  const items = Array.isArray(body?.data) ? body.data : []
+  return { data: items.map(mapDraft).filter(Boolean), meta: mapMeta(body?.meta, items.length) }
+}
+
+// Contract 10.9: Body { data: { ... } } với một phần body RECIPE; được phép thiếu trường.
+export function toDraftBody(input) {
+  const data = {}
+  const dishId = toIntegerId(input?.dishId)
+  if (dishId !== null && dishId !== undefined && dishId !== '') data.dish_id = dishId
+  if (typeof input?.title === 'string' && input.title.trim()) data.title = input.title.trim()
+  if (typeof input?.content === 'string' && input.content.trim()) data.content = input.content.trim()
+
+  const ingredients = (input?.ingredients ?? [])
+    .filter((i) => i && (i.ingredientId || (typeof i.name === 'string' && i.name.trim()) || i.quantity != null || (typeof i.unit === 'string' && i.unit.trim()) || i.toTaste || i.role === 'PRIMARY'))
+    .map((i) => {
+      const row = {
+        quantity: i.toTaste ? null : (typeof i.quantity === 'number' && Number.isFinite(i.quantity) && i.quantity > 0 ? i.quantity : null),
+        unit: typeof i.unit === 'string' && i.unit.trim() ? i.unit.trim() : null,
+        role: i.role === 'PRIMARY' ? 'PRIMARY' : 'SECONDARY',
+      }
+      if (i.ingredientId) row.ingredient_id = toIntegerId(i.ingredientId)
+      if (typeof i.name === 'string' && i.name.trim()) row.name = i.name.trim()
+      return row
+    })
+  data.ingredients = ingredients
+
+  const steps = (input?.steps ?? [])
+    .map((s) => (typeof s === 'string' ? s : s?.content ?? '').trim())
+    .filter(Boolean)
+    .map((content) => ({ content }))
+  data.steps = steps
+
+  return { data }
 }

@@ -6,6 +6,7 @@ const variants = {
   primary: 'bg-jungle-green text-white hover:bg-[#033d0b]',
   accent: 'bg-lemon-gold text-ink hover:bg-[#cfab1d]',
   secondary: 'bg-white text-ink border border-border hover:bg-surface',
+  danger: 'bg-danger-fg text-white hover:bg-[#731e0b]',
 }
 
 export function Button({ variant = 'primary', to, className = '', ...props }) {

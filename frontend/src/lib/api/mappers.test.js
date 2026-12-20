@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapAllergies, mapAllergyGroup, mapComment, mapDish, mapDishList, mapIngredientOption, mapModerationResult, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, mapReactionResult, mapReport, mapShareResult, toAllergiesBody, toCreatePostBody, toProfileBody } from './mappers'
+import { mapAllergies, mapAllergyGroup, mapComment, mapDish, mapDishList, mapDraft, mapDraftPage, mapIngredientOption, mapModerationResult, mapPostDetail, mapPostPage, mapPostSummary, mapProfile, mapReactionResult, mapReport, mapShareResult, toAllergiesBody, toCreatePostBody, toDraftBody, toProfileBody } from './mappers'
 
 describe('mapDish', () => {
   it('maps the DB-column shape returned by main', () => {
@@ -221,5 +221,70 @@ describe('interaction mappers (BE19 / contract 8.5, 8.7)', () => {
   it('maps a share result', () => {
     expect(mapShareResult({ share_count: 2, share_url: 'http://x/posts/1' })).toEqual({ shareCount: 2, shareUrl: 'http://x/posts/1' })
     expect(mapShareResult(null)).toEqual({ shareCount: null, shareUrl: null })
+  })
+})
+
+describe('draft mappers and edited_at (BE24 / contract 10.8, 10.9)', () => {
+  it('maps edited_at on post detail', () => {
+    const p = mapPostDetail({ ...rawPost, edited_at: '2026-12-16T05:00:00.000Z' })
+    expect(p.editedAt).toBe('2026-12-16T05:00:00.000Z')
+  })
+
+  it('maps a draft and draft page', () => {
+    const raw = {
+      id: 95,
+      type: 'RECIPE',
+      data: {
+        dish_id: 17,
+        title: 'Phở bò nháp',
+        ingredients: [{ name: 'Xương bò', quantity: 1, unit: 'kg', role: 'PRIMARY' }],
+        steps: [{ content: 'Ninh xương' }],
+      },
+      updated_at: '2026-12-16T05:00:00.000Z',
+    }
+    const mapped = mapDraft(raw)
+    expect(mapped).toEqual({
+      id: 95,
+      type: 'RECIPE',
+      updatedAt: '2026-12-16T05:00:00.000Z',
+      data: {
+        dishId: 17,
+        dishName: null,
+        title: 'Phở bò nháp',
+        content: '',
+        ingredients: [{ ingredientId: null, name: 'Xương bò', quantity: 1, unit: 'kg', toTaste: false, role: 'PRIMARY' }],
+        steps: [{ order: 1, content: 'Ninh xương' }],
+      },
+    })
+    expect(mapDraftPage({ data: [raw], meta: { page: 1, limit: 20, total: 1 } }).data).toHaveLength(1)
+    expect(mapDraft(null)).toBeNull()
+  })
+
+  it('builds a partial { data } body for drafts, omitting unset fields and blank rows', () => {
+    expect(toDraftBody({
+      dishId: null,
+      title: '  Nháp phở  ',
+      content: '',
+      ingredients: [{ name: '', quantity: null, unit: null, toTaste: false, role: 'SECONDARY' }],
+      steps: [{ content: '   ' }],
+    })).toEqual({
+      data: { title: 'Nháp phở', ingredients: [], steps: [] },
+    })
+
+    expect(toDraftBody({
+      dishId: '17',
+      title: 'Phở bò',
+      content: 'Ngon',
+      ingredients: [{ name: 'Xương bò', quantity: 1.5, unit: 'kg', toTaste: false, role: 'PRIMARY' }],
+      steps: [{ content: 'Ninh xương' }],
+    })).toEqual({
+      data: {
+        dish_id: 17,
+        title: 'Phở bò',
+        content: 'Ngon',
+        ingredients: [{ name: 'Xương bò', quantity: 1.5, unit: 'kg', role: 'PRIMARY' }],
+        steps: [{ content: 'Ninh xương' }],
+      },
+    })
   })
 })

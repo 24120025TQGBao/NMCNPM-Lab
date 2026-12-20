@@ -8,7 +8,7 @@ import PostDetailPage from './PostDetailPage'
 
 vi.mock('../../lib/api', async (orig) => ({
   ...(await orig()),
-  posts: { get: vi.fn() },
+  posts: { get: vi.fn(), remove: vi.fn() },
   comments: { list: vi.fn(), create: vi.fn() },
   reactions: { set: vi.fn() },
   shares: { create: vi.fn() },
@@ -49,6 +49,7 @@ function renderAt(path = '/posts/7') {
 
 beforeEach(() => {
   posts.get.mockReset()
+  posts.remove.mockReset()
   comments.list.mockReset()
   comments.list.mockResolvedValue({ data: [], meta: { page: 1, limit: 50, total: 0 } })
 })
@@ -139,5 +140,77 @@ describe('PostDetailPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Máy chủ lỗi')
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Phở bò nhà làm' })).toBeInTheDocument()
+  })
+
+  it('shows edit and delete buttons only to the post author, not to guests or other members', async () => {
+    posts.get.mockResolvedValue(detail)
+    const changeActor = renderWithActor({ status: 'guest', isAuthenticated: false, user: null })
+    await screen.findByRole('heading', { level: 1, name: 'Phở bò nhà làm' })
+    expect(screen.queryByRole('link', { name: 'Sửa bài' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Xóa bài' })).not.toBeInTheDocument()
+
+    changeActor(member('other-user'))
+    await screen.findByRole('heading', { level: 1, name: 'Phở bò nhà làm' })
+    expect(screen.queryByRole('link', { name: 'Sửa bài' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Xóa bài' })).not.toBeInTheDocument()
+
+    changeActor(member('u1'))
+    const editLink = await screen.findByRole('link', { name: 'Sửa bài' })
+    expect(editLink).toHaveAttribute('href', '/posts/7/edit')
+    expect(screen.getByRole('button', { name: 'Xóa bài' })).toBeInTheDocument()
+  })
+
+  it('confirms before deleting, navigates to feed on success, and keeps content on failure', async () => {
+    const user = userEvent.setup()
+    posts.get.mockResolvedValue(detail)
+    const router = createMemoryRouter(
+      [
+        { path: '/community', element: <p>bảng tin</p> },
+        { path: '/posts/:id', element: <PostDetailPage /> },
+      ],
+      { initialEntries: ['/posts/7'] },
+    )
+    render(
+      <AuthContext.Provider value={member('u1')}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>,
+    )
+
+    // Hủy hộp thoại -> không gọi xóa.
+    await user.click(await screen.findByRole('button', { name: 'Xóa bài' }))
+    const dialog = screen.getByRole('dialog', { name: 'Xóa bài viết?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+    expect(posts.remove).not.toHaveBeenCalled()
+
+    // Xóa thất bại -> báo lỗi và giữ nguyên nội dung bài viết.
+    posts.remove.mockRejectedValueOnce(new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'Lỗi máy chủ' }))
+    await user.click(screen.getByRole('button', { name: 'Xóa bài' }))
+    const failDialog = screen.getByRole('dialog', { name: 'Xóa bài viết?' })
+    await user.click(within(failDialog).getByRole('button', { name: 'Xóa bài' }))
+    expect(await within(failDialog).findByRole('alert')).toHaveTextContent('Lỗi máy chủ')
+    expect(screen.getByRole('heading', { level: 1, name: 'Phở bò nhà làm' })).toBeInTheDocument()
+
+    // Xóa thành công -> chuyển về bảng tin với cờ deleted.
+    posts.remove.mockResolvedValueOnce()
+    await user.click(within(failDialog).getByRole('button', { name: 'Xóa bài' }))
+    expect(await screen.findByText('bảng tin')).toBeInTheDocument()
+    expect(posts.remove).toHaveBeenCalledWith(7)
+    expect(router.state.location.state).toEqual({ deleted: true })
+  })
+
+  it('shows updated banner and edited timestamp while preserving reaction and comment counts', async () => {
+    posts.get.mockResolvedValue({ ...detail, editedAt: '2026-12-16T05:00:00Z', likeCount: 4 })
+    const router = createMemoryRouter(
+      [{ path: '/posts/:id', element: <PostDetailPage /> }],
+      { initialEntries: [{ pathname: '/posts/7', state: { updated: true } }] },
+    )
+    render(
+      <AuthContext.Provider value={member('u1')}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>,
+    )
+    expect(await screen.findByText('Đã cập nhật bài viết.')).toBeInTheDocument()
+    expect(screen.getByText(/Đã chỉnh sửa/)).toBeInTheDocument()
+    expect(screen.getByLabelText('4 lượt thích')).toBeInTheDocument()
   })
 })

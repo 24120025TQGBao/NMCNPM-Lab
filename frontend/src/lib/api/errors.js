@@ -19,6 +19,7 @@ const CODE_BY_STATUS = {
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
   409: 'CONFLICT',
+  413: 'PAYLOAD_TOO_LARGE',
 }
 
 function messageForStatus(status) {
@@ -27,6 +28,7 @@ function messageForStatus(status) {
   if (status === 403) return vi.errors.forbidden
   if (status === 404) return vi.errors.notFound
   if (status === 409) return vi.errors.conflict
+  if (status === 413) return vi.errors.payloadTooLarge
   if (status >= 500) return vi.errors.server
   return vi.errors.api(status)
 }

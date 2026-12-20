@@ -139,9 +139,11 @@ export default function CommunityPage() {
     )
   }
 
+  const deleted = location.state?.deleted === true
   return (
     <>
       <PageHeader title={vi.community.title} subtitle={vi.community.subtitle} />
+      {deleted && <Alert tone="success" className="mb-6">{vi.post.deleted}</Alert>}
       <div role="tablist" aria-label="Loại bài cộng đồng" className="mb-6 flex border-b border-border">
         <button type="button" role="tab" aria-selected={activeTab === 'RECIPE'} onClick={() => setActiveTab('RECIPE')} className={`min-h-12 border-b-2 px-5 font-semibold ${activeTab === 'RECIPE' ? 'border-lemon-gold text-jungle-green' : 'border-transparent text-ink-muted'}`}>Tự nấu</button>
         <button type="button" role="tab" aria-selected={activeTab === 'REVIEW'} onClick={() => setActiveTab('REVIEW')} className={`min-h-12 border-b-2 px-5 font-semibold ${activeTab === 'REVIEW' ? 'border-lemon-gold text-jungle-green' : 'border-transparent text-ink-muted'}`}>Quán ăn</button>

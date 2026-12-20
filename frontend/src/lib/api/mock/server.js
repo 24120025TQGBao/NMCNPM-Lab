@@ -11,6 +11,7 @@ let failNextStatus = null
 function freshState() {
   return {
     posts: structuredClone(POSTS),
+    drafts: [],
     comments: structuredClone(COMMENTS),
     reports: structuredClone(REPORTS),
     reactions: structuredClone(REACTIONS),
@@ -54,6 +55,7 @@ const FAILURES = {
   403: forbidden,
   404: () => notFound(),
   409: () => fail(409, 'CONFLICT', 'Xung đột dữ liệu (giả lập)'),
+  413: () => fail(413, 'PAYLOAD_TOO_LARGE', 'Dữ liệu vượt quá dung lượng cho phép (giả lập)'),
   500: () => fail(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống'),
 }
 
@@ -118,6 +120,7 @@ function postSummary(post, userId) {
     title: post.title,
     content: post.content,
     created_at: post.created_at,
+    edited_at: post.edited_at ?? null,
     status: post.status ?? 'PUBLISHED',
     dish: dishRef(post.dish_id),
     author: post.author,
@@ -146,12 +149,29 @@ function commentOut(c) {
   return { id: c.id, post_id: c.post_id, parent_id: c.parent_id ?? null, author: c.author, content: c.content, created_at: c.created_at, edited_at: c.edited_at }
 }
 
-// Bài người dùng thấy được: đã đăng, chưa bị ẩn; bản nháp chỉ chủ bài thấy.
-function findVisiblePost(id, userId) {
+// Bài người dùng thấy được: đã đăng, chưa bị ẩn và chưa bị xóa mềm.
+function findVisiblePost(id) {
   const post = state.posts.find((p) => p.id === id)
-  if (!post || post.hidden) return null
-  if ((post.status ?? 'PUBLISHED') === 'DRAFT' && post.author.id !== userId) return null
+  if (!post || post.hidden || post.deleted || post.status === 'DRAFT') return null
   return post
+}
+
+function draftOut(draft) {
+  return { id: draft.id, type: draft.type, data: clone(draft.data), updated_at: draft.updated_at }
+}
+
+function findOwnedDraft(id, userId) {
+  return state.drafts.find((d) => d.id === id && !d.deleted && d.author_id === userId) ?? null
+}
+
+function validateDraftBody(body) {
+  if (!isPlainObject(body) || !isPlainObject(body.data)) {
+    return [{ field: 'data', message: 'Dữ liệu bản nháp phải là một đối tượng' }]
+  }
+  if (body.data.type !== undefined && body.data.type !== 'RECIPE') {
+    return [{ field: 'data.type', message: 'Chỉ hỗ trợ lưu nháp bài công thức (RECIPE)' }]
+  }
+  return []
 }
 
 // ----- Hồ sơ và dị ứng (contract 8.1; kiểm tra giống backend/src/schemas/profile.schema.js) -----
@@ -287,13 +307,13 @@ const routes = [
     const type = query?.type ?? 'RECIPE'
     const q = (query?.q ?? '').trim().toLowerCase()
     const items = state.posts
-      .filter((p) => !p.hidden && (p.status ?? 'PUBLISHED') === 'PUBLISHED' && p.type === type)
+      .filter((p) => !p.hidden && !p.deleted && (p.status ?? 'PUBLISHED') === 'PUBLISHED' && p.type === type)
       .filter((p) => !q || p.title.toLowerCase().includes(q) || dishRef(p.dish_id).name.toLowerCase().includes(q))
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
     return paginate(items, query, (p) => (p.type === 'RECIPE' ? contractListItem(p) : postSummary(p, userId)))
   }],
   ['GET', '/posts/:id', ({ params, userId }) => {
-    const post = findVisiblePost(params.id, userId)
+    const post = findVisiblePost(params.id)
     return post ? ok(postDetail(post, userId)) : notFound('Không tìm thấy bài viết')
   }],
   ['POST', '/posts', ({ body, session, userId }) => {
@@ -301,38 +321,105 @@ const routes = [
     const details = validatePost(body)
     if (details.length) return invalidAll(details)
     const post = {
-      id: newId(), type: 'RECIPE', created_at: nowIso(),
+      id: newId(), type: 'RECIPE', created_at: nowIso(), edited_at: null,
       author: { id: userId, display_name: session.displayName || 'Bạn' },
       ...postFields(body),
     }
     state.posts.push(post)
     return created(postDetail(post, userId))
   }],
-  ['PATCH', '/posts/:id', ({ params, body, session, userId }) => {
+  // BE24 / contract 10.8: PUT /api/posts/:id (sửa bài, giữ nguyên cảm xúc/bình luận, không đổi dish_id).
+  ['PUT', '/posts/:id', ({ params, body, session, userId }) => {
     if (!session) return unauthorized()
     const post = state.posts.find((p) => p.id === params.id)
-    if (!post || post.hidden) return notFound('Không tìm thấy bài viết')
-    if (post.author.id !== userId) return forbidden()
-    const merged = { dish_id: post.dish_id, title: post.title, content: post.content, ingredients: post.ingredients, steps: post.steps, status: post.status, ...body }
-    const details = validatePost(merged)
+    if (!post || post.deleted || post.status === 'DRAFT') return notFound('Không tìm thấy bài viết')
+    if (post.hidden) {
+      return post.author.id === userId
+        ? fail(409, 'POST_NOT_EDITABLE', 'Bài viết đang bị ẩn, không thể chỉnh sửa')
+        : notFound('Không tìm thấy bài viết')
+    }
+    if (post.author.id !== userId) return fail(403, 'NOT_POST_OWNER', 'Bạn không phải tác giả bài viết này')
+    const details = validatePost(body)
     if (details.length) return invalidAll(details)
-    Object.assign(post, postFields(merged), { updated_at: nowIso() })
+    if (!body.ingredients.some((i) => i.role === 'PRIMARY')) {
+      return invalid('ingredients', 'Công thức phải có ít nhất một nguyên liệu chính')
+    }
+    if (body.dish_id !== post.dish_id) {
+      return invalid('dish_id', 'Không thể đổi món ăn khi sửa bài công thức')
+    }
+    Object.assign(post, postFields(body), { edited_at: nowIso() })
     return ok(postDetail(post, userId))
   }],
+  // BE24 / contract 10.8: DELETE /api/posts/:id (xóa mềm, trả 204).
   ['DELETE', '/posts/:id', ({ params, session, userId }) => {
     if (!session) return unauthorized()
     const post = state.posts.find((p) => p.id === params.id)
-    if (!post || post.hidden) return notFound('Không tìm thấy bài viết')
-    if (post.author.id !== userId) return forbidden()
-    state.posts = state.posts.filter((p) => p.id !== post.id)
+    if (!post || post.deleted || post.status === 'DRAFT') return notFound('Không tìm thấy bài viết')
+    if (post.hidden) {
+      return post.author.id === userId
+        ? fail(409, 'POST_NOT_EDITABLE', 'Bài viết đang bị ẩn, không thể xóa')
+        : notFound('Không tìm thấy bài viết')
+    }
+    if (post.author.id !== userId) return fail(403, 'NOT_POST_OWNER', 'Bạn không phải tác giả bài viết này')
+    post.deleted = true
     return noContent()
   }],
+  // BE24 / contract 10.9: bản nháp RECIPE.
   ['GET', '/me/drafts', ({ query, session, userId }) => {
     if (!session) return unauthorized()
-    const items = state.posts
-      .filter((p) => !p.hidden && p.status === 'DRAFT' && p.author.id === userId)
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    return paginate(items, query, (p) => postSummary(p, userId))
+    const items = state.drafts
+      .filter((d) => !d.deleted && d.author_id === userId)
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at) || b.id - a.id)
+    return paginate(items, query, draftOut)
+  }],
+  ['POST', '/drafts', ({ body, session, userId }) => {
+    if (!session) return unauthorized()
+    const details = validateDraftBody(body)
+    if (details.length) return invalidAll(details)
+    const draft = { id: newId(), type: 'RECIPE', author_id: userId, data: clone(body.data), updated_at: nowIso(), deleted: false }
+    state.drafts.push(draft)
+    return created(draftOut(draft))
+  }],
+  ['GET', '/drafts/:id', ({ params, session, userId }) => {
+    if (!session) return unauthorized()
+    const draft = findOwnedDraft(params.id, userId)
+    return draft ? ok(draftOut(draft)) : notFound('Không tìm thấy bản nháp')
+  }],
+  ['PUT', '/drafts/:id', ({ params, body, session, userId }) => {
+    if (!session) return unauthorized()
+    const draft = findOwnedDraft(params.id, userId)
+    if (!draft) return notFound('Không tìm thấy bản nháp')
+    const details = validateDraftBody(body)
+    if (details.length) return invalidAll(details)
+    draft.data = clone(body.data)
+    draft.updated_at = nowIso()
+    return ok(draftOut(draft))
+  }],
+  ['DELETE', '/drafts/:id', ({ params, session, userId }) => {
+    if (!session) return unauthorized()
+    const draft = findOwnedDraft(params.id, userId)
+    if (!draft) return notFound('Không tìm thấy bản nháp')
+    draft.deleted = true
+    return noContent()
+  }],
+  ['POST', '/drafts/:id/publish', ({ params, session, userId }) => {
+    if (!session) return unauthorized()
+    const draft = findOwnedDraft(params.id, userId)
+    if (!draft) return notFound('Không tìm thấy bản nháp')
+    const details = validatePost(draft.data)
+    if (details.length) return invalidAll(details)
+    if (!draft.data.ingredients.some((i) => i.role === 'PRIMARY')) {
+      return invalid('ingredients', 'Công thức phải có ít nhất một nguyên liệu chính')
+    }
+    const post = {
+      id: newId(), type: 'RECIPE', created_at: nowIso(), edited_at: null,
+      author: { id: userId, display_name: session.displayName || 'Bạn' },
+      ...postFields(draft.data),
+      status: 'PUBLISHED',
+    }
+    state.posts.push(post)
+    draft.deleted = true
+    return created(postDetail(post, userId))
   }],
 
   ['GET', '/me/profile', ({ session, userId }) => {
@@ -440,8 +527,8 @@ const routes = [
     if (!isPositiveInt(body?.target_id)) return invalid('target_id', 'target_id phải là số nguyên dương')
     if (blank(body?.reason)) return invalid('reason', 'Phải chọn lý do báo cáo')
     const exists = targetType === 'POST'
-      ? state.posts.some((p) => p.id === body.target_id)
-      : state.comments.some((c) => c.id === body.target_id)
+      ? Boolean(findVisiblePost(body.target_id))
+      : state.comments.some((c) => c.id === body.target_id && !c.hidden)
     if (!exists) return notFound('Không tìm thấy nội dung bị báo cáo')
     const key = `${userId}|${targetType}|${body.target_id}`
     if (state.reportedBy.has(key)) return fail(409, 'REPORT_ALREADY_EXISTS', 'Bạn đã báo cáo nội dung này')
