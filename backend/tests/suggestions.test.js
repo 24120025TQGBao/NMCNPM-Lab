@@ -592,4 +592,17 @@ describe('GET /api/suggestions', () => {
       expect(JSON.stringify(response.body)).not.toMatch(/permission|42501|cong_thuc/);
     });
   });
+
+  describe('GET /api/suggestions/explore', () => {
+  it('returns 401 for guests', async () => {
+    const { app } = appWith();
+
+    const response = await request(app)
+      .get('/api/suggestions/explore');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code)
+      .toBe('UNAUTHORIZED');
+  });
+});
 });
