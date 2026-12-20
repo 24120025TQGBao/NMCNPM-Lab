@@ -1,7 +1,7 @@
 -- Disposable empty database only. Includes existing DB15 integration regression.
 \set ON_ERROR_STOP on
 \ir db15_remaining.sql
-\ir ../migrations/202611290001_schema_v2_security.sql
+\ir ../legacy-migrations/202611290001_schema_v2_security.sql
 BEGIN;
 CREATE FUNCTION public.test_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; END $$;

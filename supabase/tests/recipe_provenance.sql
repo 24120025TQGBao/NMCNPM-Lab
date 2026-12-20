@@ -1,15 +1,16 @@
 -- psql only; EMPTY DISPOSABLE database as superuser. Never run on hosted data.
 \set ON_ERROR_STOP on
 \ir fixture.sql
-\ir ../migrations/202611110001_integrity.sql
-\ir ../migrations/202611110002_access.sql
-\ir ../migrations/202611110003_moderation.sql
-\ir ../migrations/202611110004_queries.sql
-\ir ../migrations/202611210001_discovery_metadata.sql
-\ir ../migrations/202611210002_ingredient_dictionary.sql
-\ir ../migrations/202611220001_dish_matching.sql
-\ir ../migrations/202611220002_service_role_recipe_read.sql
-\ir ../migrations/202611280001_raw_crawler_data.sql
+\ir ../legacy-migrations/202611110001_integrity.sql
+\ir ../legacy-migrations/202611110002_access.sql
+\ir ../legacy-migrations/202611110003_moderation.sql
+\ir ../legacy-migrations/202611110004_queries.sql
+\ir ../legacy-migrations/202611210001_discovery_metadata.sql
+\ir ../legacy-migrations/202611210002_ingredient_dictionary.sql
+\ir ../legacy-migrations/202611220001_dish_matching.sql
+\ir ../legacy-migrations/202611220003_be09_catalog_read.sql
+\ir ../legacy-migrations/202611230001_service_role_grants.sql
+\ir ../legacy-migrations/202611280001_raw_crawler_data.sql
 
 INSERT INTO public.mon_an(ma_mon,ten_mon,trang_thai) VALUES
  (90001,'Legacy active dish','ACTIVE'), (90002,'Legacy hidden dish','HIDDEN');
@@ -26,7 +27,7 @@ CREATE TEMP TABLE before_db15a AS
  UNION ALL SELECT 'ct_nguyen_lieu',to_jsonb(i) FROM public.ct_nguyen_lieu i
  UNION ALL SELECT 'buoc_cong_thuc',to_jsonb(b) FROM public.buoc_cong_thuc b;
 
-\ir ../migrations/202611280002_recipe_provenance.sql
+\ir ../legacy-migrations/202611280002_recipe_provenance.sql
 
 BEGIN;
 CREATE FUNCTION public.test_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$

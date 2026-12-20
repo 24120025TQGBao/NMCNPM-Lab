@@ -19,7 +19,7 @@ INSERT INTO app_private.du_lieu_tho(nguon,url_nguon,loai_noi_dung,noi_dung_tho,g
         ('fixture','https://example.test/api','JSON',E'{ "b": 2, "a": 1 }\n',NULL);
 RESET ROLE;
 -- Rerunning must preserve snapshots and reset ACLs without losing worker access.
-\ir ../migrations/202611280001_raw_crawler_data.sql
+\ir ../legacy-migrations/202611280001_raw_crawler_data.sql
 
 BEGIN;
 CREATE FUNCTION public.test_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$
