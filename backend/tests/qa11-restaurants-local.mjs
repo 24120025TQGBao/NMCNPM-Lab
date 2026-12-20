@@ -2,7 +2,7 @@
 // No hosted database or HTTP endpoint. Supertest -> Express -> PGlite as anon.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import request from 'supertest'
@@ -12,11 +12,12 @@ import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
 
 if (!process.argv[2]) throw Error('Expected path to the BE22 checkout')
 const be = resolve(process.argv[2])
-const dbVersion = '49259f9'
+const dbVersion = '575e375'
 const reviewsVersion = 'c6ee57a'
+const searchSql = execFileSync('git', ['show', '4d1c0ef:supabase/search_public_posts.sql'], { encoding: 'utf8' })
 const pending = name => execFileSync('git', ['show', reviewsVersion + ':supabase/' + name],
   { encoding: 'utf8' })
-const dbFile = path => execFileSync('git', ['show', dbVersion + ':supabase/hosted/' + path],
+const dbFile = path => execFileSync('git', ['show', dbVersion + ':supabase/' + path],
   { encoding: 'utf8' })
 const sql = path => readFileSync(join(be, 'supabase', path), 'utf8')
 process.env.NODE_ENV = 'test'
@@ -31,14 +32,26 @@ const seed = dbFile('seeds/db18_demo_restaurants.sql')
 async function setup() {
   await db.exec(sql('tests/fixture.sql').split('CREATE TABLE public.bai_dang')[0])
   await db.exec('GRANT USAGE ON SCHEMA auth TO anon, authenticated')
-  for (const file of readdirSync(join(be, 'supabase/migrations')).sort()) {
-    if (/^\d+_.*\.sql$/.test(file)) await db.exec(sql('migrations/' + file))
-  }
-  await db.exec(dbFile('migrations/202612150001_db18_restaurants.sql'))
-  await db.exec(dbFile('migrations/202612170002_restaurant_review_score.sql'))
+  const versions = execFileSync('git', ['ls-tree', '--full-tree', '--name-only', dbVersion + ':supabase/migrations'],
+    { encoding: 'utf8' }).split(/\r?\n/).filter(file => /^\d+_.*\.sql$/.test(file)).sort()
+  assert.ok(versions.includes('202612180001_be22_restaurants_read.sql'))
+  for (const file of versions) await db.exec(dbFile('migrations/' + file))
+  console.log('DB migrations:', versions.length, versions.at(-1))
+  // Pending BE21 and BE23 RPCs are applied only to this disposable database.
   await db.exec(pending('PENDING_be21_restaurants.sql'))
-  await db.exec(pending('PENDING_be23_reviews.sql'))
-  await db.exec(sql('restaurants_read.sql'))
+  await db.exec(searchSql)
+  let reviewsReady = false
+  await db.exec('BEGIN')
+  try {
+    await db.exec(pending('PENDING_be23_reviews.sql'))
+    await db.exec('COMMIT')
+    reviewsReady = true
+  } catch (error) {
+    await db.exec('ROLLBACK')
+    if (error.code !== '42703') throw error
+    failures++
+    console.log('FAIL BE23 migration:', error.code, error.message)
+  }
   for (const user of [owner, reader]) {
     await db.query('INSERT INTO auth.users(id) VALUES ($1)', [user])
     await db.query("INSERT INTO nguoi_dung(ma_nd,ten_hien_thi) VALUES ($1,'QA')", [user])
@@ -61,7 +74,7 @@ async function setup() {
     await db.query(`INSERT INTO bai_dang(ma_tac_gia,loai_bai,ma_quan,tieu_de,noi_dung,trang_thai,diem_danh_gia)
       VALUES ($1,'REVIEW',$2,'Quán mẫu','Ghi nhận của QA',$3,$4)`, [owner, sample.venue, status, value])
   }
-  return sample
+  return { ...sample, reviewsReady }
 }
 
 const restaurantsClient = {
@@ -95,7 +108,7 @@ async function get(query, status = 200, path = '') {
 }
 
 try {
-  const { venue, dish } = await setup()
+  const { venue, dish, reviewsReady } = await setup()
   await db.exec(sql('tests/restaurant_read_test.sql'), { onNotice: n => notices.push(n.message) })
   const passed = notices.filter(n => n.startsWith('PASS ')).length
   console.log('BE22 SQL assertions:', passed)
@@ -130,16 +143,17 @@ try {
   await db.exec('SET ROLE anon')
   const mixed = await get({}, 200, '/' + venue)
   const { rows: [ratings] } = await db.query(`
-    SELECT average_rating::float8 AS average, rating_count::int AS count,
-      public.get_public_reviews($1, 2, 0) AS reviews
+    SELECT average_rating::float8 AS average, rating_count::int AS count
     FROM public.get_restaurant_ratings(ARRAY[$1::bigint])
   `, [venue])
   assert.deepEqual([ratings.average, ratings.count], [4.3, 3])
-  assert.equal(ratings.reviews.total, 4)
-  assert.deepEqual(ratings.reviews.summary, {
-    average: 4.3, count: 3, distribution: { 1: 0, 2: 0, 3: 0, 4: 2, 5: 1 },
-  })
-  console.log('BE21 / BE23 rating PASS, total=4, count=3, average=4.3')
+  if (reviewsReady) {
+    const { rows: [{ reviews }] } = await db.query('SELECT public.get_public_reviews($1, 2, 0) AS reviews', [venue])
+    assert.equal(reviews.total, 4)
+    assert.deepEqual(reviews.summary, {
+      average: 4.3, count: 3, distribution: { 1: 0, 2: 0, 3: 0, 4: 2, 5: 1 },
+    })
+  } else console.log('BLOCKED BE23 review list and detail. Continuing with BE22 and interaction RPCs.')
   await get({}, 404, '/999999')
   for (const invalid of [{ lat: 10 }, { lng: 100 }, { radius_m: 100 }, { ...q, radius_m: 0 },
     { price_min: 5, price_max: 4 }, { price_min: 1.001 }, { dish_id: 0 }, { limit: 51 }, { page: 0 }]) {
@@ -170,12 +184,27 @@ try {
       await get({}, 404, '/' + venue)
       assert.equal((await get(q)).meta.total, 2)
     }
+    await db.exec('SET LOCAL ROLE anon')
+    const searchReview = async (page, term = 'PHO MAY SOM') => {
+      const { rows } = await db.query("SELECT public.search_public_posts($1,'REVIEW',$2,2) AS result", [term, page])
+      return rows[0].result
+    }
+    const first = await searchReview(1)
+    checkContract('S33 ' + status + ' search count', first.total, status === 'ACTIVE' ? 4 : 0)
+    if (status === 'ACTIVE') {
+      const second = await searchReview(2)
+      const ids = [...first.data, ...second.data].map(item => item.id)
+      checkContract('S34 distinct pages', [first.data.length, second.data.length, new Set(ids).size], [2, 2, 4])
+      checkContract('S34 no matches', (await searchReview(1, 'zzzz-no-post')).total, 0)
+    } else checkContract('S33 ' + status + ' no review content', first.data, [])
     await db.query("SELECT set_config('request.jwt.claim.sub',$1,true)", [reader])
     await db.exec("SET LOCAL ROLE authenticated")
-    const { rows: [review] } = await db.query('SELECT public.get_public_review($1) AS item', [post.ma_bai])
-    assert.equal(review.item !== null, status === 'ACTIVE')
+    if (reviewsReady) {
+      const { rows: [review] } = await db.query('SELECT public.get_public_review($1) AS item', [post.ma_bai])
+      assert.equal(review.item !== null, status === 'ACTIVE')
+    }
     for (const [action, expression] of [
-      ['reaction', "set_post_reaction($1,'like'::text)"],
+      ['reaction', "set_post_reaction($1,true)"],
       ['comment', "create_post_comment($1,'QA',NULL::bigint)"],
       ['share', 'share_public_post($1)'],
     ]) {

@@ -2,6 +2,25 @@
 
 KAN-321 · Chờ đóng tính năng 21/12/2026 lúc 22:00 giờ Việt Nam. Hạn báo cáo 22/12 trước Sprint Review. Kết quả bên dưới chỉ phục vụ chuẩn bị.
 
+## Kết quả mới nhất ngày 20/12
+
+Nền `main@5304db6` đã chuyển sang thích hoặc bỏ thích và đổi contract hồ sơ. `integration/sprint4@b483a1a` chưa phải bản chốt. Kết quả dưới đây chỉ dùng để đối chiếu trước khi đóng tính năng. Những mục theo ngày cũ ở dưới giữ lại để truy vết.
+
+| Hạng mục | Kết quả cục bộ | Việc tiếp theo |
+|---|---|---|
+| BE22 `06167f1`, DB `575e375` | 71/71 test chọn lọc. Trên 14 migration, nạp seed hai lần vẫn có 12 quán và 17 mục. Đạt 11 kiểm tra SQL gốc và 24 kiểm tra HTTP thông thường. S43 danh sách và chi tiết đều cho 3 lượt, trung bình 4,3 dù có thêm bài NULL. S49 đúng cả tên, phân trang, không khớp và hai đầu vào sai | Châu đã sửa hai lỗi trên BE22. Chạy lại sau INT04 và kiểm tra thống kê BE23 |
+| BE23 `c6ee57a` | **FAIL** khi nạp `PENDING_be23_reviews.sql` trên DB mới. SQLSTATE 42703, `cx.loai_cam_xuc` không còn tồn tại sau `20261220104123_post_reactions_like_only.sql`. Đã hoàn tác phần nạp lỗi. Chưa thể kiểm tra danh sách và chi tiết riêng của BE23 | Linh, Bảo rà các dòng 88, 128–134 và biểu diễn my_reaction theo main. Kiểm tra lại trên bộ migration sạch trước khi đánh số |
+| S50 | RPC thích, bình luận và chia sẻ nhận ghi khi quán ACTIVE. Cả 6 thao tác trên HIDDEN và DELETED vẫn nhận ghi. Tất cả được hoàn tác trên DB trong bộ nhớ | Châu và Bảo chặn tương tác khi quán không ACTIVE. Cần kiểm tra thêm báo cáo và HTTP 404 |
+| S46 | Trên 10 migration của main, PUBLIC đúng, HIDDEN và DELETED vẫn lọt vào đối sánh và gợi ý dù đã bị chặn ở chi tiết | Chờ sửa RPC rồi chạy lại |
+| S33–34 · BE25 `4d1c0ef` | 44/44 kiểm thử chọn lọc. RPC tìm đánh giá trả 4 bài công khai trên hai trang, không lặp, không trả bài khi quán bị ẩn hoặc xóa | Kiểm tra tìm bài trên giao diện tích hợp. Chưa kết luận về quyền sửa và xóa bình luận |
+| FS01 `47304fd`, FS02 `90a99e4`, FE22 `55474e4` | FS01 đạt 28/28 backend và 12/12 frontend. FS02 đạt 32/32 backend và 40/40 frontend. FE22 đạt 16/16 về nháp và sửa bài | Các bộ test chạy trên từng nhánh. Đối chiếu thay đổi hồ sơ của main khi ghép FS02 |
+| S07 · BE26 `fd99135` | 63/63 test gợi ý của nhánh. Thêm 4/4 ca thành viên dùng router và service thật, Auth và dữ liệu giả lập. FE25 đạt 5/5 ca giao diện Khám phá mới | Chờ xác nhận P1, kiểm thử chéo và kiểm tra với tài khoản thật |
+| KAN-298 | 10/10 ca SQL tìm nguyên liệu đạt trên bộ thử | Xác minh migration tìm nguyên liệu được đưa vào INT04 |
+
+**Ghép thử FS02 và BE26.** Hai nhánh cùng thay danh sách tham số `getSuggestions` trong `backend/src/services/suggestions.service.js`. Trên bản sao, giữ cả `explore = false`, `userId = null` và `prioritizePreferences = false`. Ghép phần controller, thêm route BE26, giữ cờ ưu tiên của FS02 cho gợi ý thường và cờ explore cho nhánh khám phá. Ba tệp `suggestions.test.js`, `suggestions-preferences.test.js` và `qa11-explore.test.js` đạt 75/75. Đây là lượt thử có các ca trùng với kiểm tra từng nhánh. Chưa sửa nhánh của thành viên hoặc INT04.
+
+Để tái lập S07, chép [bộ thử thành viên](qa11-fixtures/qa11-explore.test.js) vào `backend/tests` của checkout BE26 dùng riêng cho QA. Chạy `npm ci` rồi `npx vitest run tests/qa11-explore.test.js` trong backend. Bộ thử cấp danh sách món đủ điều kiện giả lập từ RPC, chưa xác nhận nội dung lọc dị ứng thực tế của DB hoặc RLS.
+
 ## Kiểm tra sớm ngày 16/12
 
 | Bản kiểm tra | Đã chạy | Giới hạn |
@@ -57,9 +76,9 @@ Dùng [BE20 b9c0d6f](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/b9c0d6f/d
 
 Script quán đạt 11 kiểm tra SQL gốc và 24 kiểm tra HTTP qua hàm `get`. Ba RPC tương tác đều nhận ghi hợp lệ từ thành viên khác khi quán ACTIVE. Có 12 sai khác khi đối chiếu thêm dữ liệu trả về, hai yêu cầu q sai và quyền ghi, gồm 2 ở S43, 4 ở S49 và 6 ở S50. Script thoát 1 khi còn sai khác. Các lượt thử này không cộng vào báo cáo nghiệm thu.
 
-### Tái lập trên máy thử
+### Tái lập với các phiên bản ngày 20/12
 
-Tạo hai checkout riêng của BE22 tại `29e9253` và search-ingredients tại `2359fb4` bên cạnh checkout QA11. Đặt tên lần lượt là `BE22` và `Search17`. Cần có `49259f9` của db và `c6ee57a` của BE23 trong lịch sử Git cục bộ. Từ thư mục `backend` của QA11 chạy các lệnh sau.
+Tạo hai checkout riêng của BE22 tại `06167f1` và search-ingredients tại `2359fb4` bên cạnh checkout QA11. Đặt tên lần lượt là `BE22` và `Search17`. Cần có `575e375` của db, `4d1c0ef` của BE25 và `c6ee57a` của BE23 trong lịch sử Git cục bộ. Từ thư mục `backend` của QA11 chạy các lệnh sau.
 
 ```powershell
 npm ci
@@ -68,7 +87,7 @@ node tests/qa11-restaurants-local.mjs ../../BE22
 node tests/qa11-ingredients-local.mjs ../../Search17
 ```
 
-Bài thử quán dùng chín migration nền, hai tệp hosted DB18, hai tệp PENDING của BE21 và BE23, `restaurants_read.sql` và seed của nhóm. Chủ quán và danh mục món là dữ liệu tạo trong bộ nhớ. Bài thử nguyên liệu chỉ lấy 10 ca KAN-298 từ script gốc, nạp trên nền mới và cho phép gán ID cố định vào cột identity của fixture. Không đặt khóa hosted và không ghi dữ liệu thật.
+Bài thử quán nạp toàn bộ migration đánh số từ nhánh db đã ghim, SQL BE21, BE25 và thử nạp BE23 trong giao dịch riêng. Với các phiên bản này, script trả mã 1 với 7 sai khác (1 lỗi SQL BE23 và 6 phép thử S50). Chủ quán và danh mục món là dữ liệu tạo trong bộ nhớ. Bài thử nguyên liệu chỉ lấy 10 ca KAN-298 từ script gốc, nạp trên nền mới và cho phép gán ID cố định vào cột identity của fixture. Không đặt khóa hosted và không ghi dữ liệu thật.
 
 ## Phát hiện trước khi đóng tính năng · S46
 
@@ -112,7 +131,7 @@ python -X utf8 -B -m unittest discover -s scripts -p test_qa11_report.py
 python -X utf8 -B scripts/qa11_report.py init $csv --plan $plan --build $sha
 ```
 
-Kế hoạch ngày 19/12 có 66 ca × 3 môi trường, tổng 198 lượt, gồm 186 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
+Kế hoạch ngày 20/12 có 66 ca × 3 môi trường, tổng 198 lượt, gồm 186 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
 
 | Cột | Cách điền |
 |---|---|
