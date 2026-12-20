@@ -8,22 +8,19 @@ const { shares } = await import('./shares')
 
 beforeEach(() => { get.mockReset(); post.mockReset(); put.mockReset() })
 
-describe('reactions service (like | dislike | null)', () => {
-  it('PUTs { value: "like" } and maps { my_reaction, like_count } even without dislike_count', async () => {
+describe('reactions service (like | null)', () => {
+  it('PUTs { value: "like" } and maps { my_reaction, like_count }', async () => {
     put.mockResolvedValue({ data: { my_reaction: 'like', like_count: 3 } })
-    expect(await reactions.set(7, 'like')).toEqual({ myReaction: 'like', likeCount: 3, dislikeCount: null })
+    expect(await reactions.set(7, 'like')).toEqual({ myReaction: 'like', likeCount: 3 })
     expect(put).toHaveBeenCalledWith('/posts/7/reaction', { value: 'like' }, expect.objectContaining({ auth: true, mockable: true }))
   })
   it('PUTs { value: null } to un-like', async () => {
     put.mockResolvedValue({ data: { my_reaction: null, like_count: 2 } })
-    expect(await reactions.set(7, null)).toEqual({ myReaction: null, likeCount: 2, dislikeCount: null })
+    expect(await reactions.set(7, null)).toEqual({ myReaction: null, likeCount: 2 })
     expect(put).toHaveBeenCalledWith('/posts/7/reaction', { value: null }, expect.any(Object))
   })
-  it('PUTs dislike and rejects other values', async () => {
-    put.mockResolvedValue({ data: { my_reaction: 'dislike', like_count: 2, dislike_count: 1 } })
-    expect(await reactions.set(7, 'dislike')).toEqual({ myReaction: 'dislike', likeCount: 2, dislikeCount: 1 })
-    expect(put).toHaveBeenCalledWith('/posts/7/reaction', { value: 'dislike' }, expect.any(Object))
-    put.mockClear()
+  it('rejects Dislike and missing values', async () => {
+    await expect(reactions.set(7, 'dislike')).rejects.toThrow(TypeError)
     await expect(reactions.set(7, undefined)).rejects.toThrow(TypeError)
     expect(put).not.toHaveBeenCalled()
   })

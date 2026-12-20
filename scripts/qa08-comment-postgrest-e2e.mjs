@@ -231,8 +231,8 @@ try {
     const r=await call(gatewayBase,`/rest/v1/binh_luan?select=ma_bl,parent_id,noi_dung&ma_bai=eq.${posts[0].ma_bai}`,{token:anonKey})
     assert.equal(r.status,200);assert.ok(!r.data.some(c=>c.ma_bl===root.id));assert.ok(r.data.some(c=>c.ma_bl===reply.id))
   })
-  await check('cross-user-private-profile-rls', ['C60'], async () => {
-    const r=await call(gatewayBase,`/rest/v1/ho_so_an_uong?select=ma_nd&ma_nd=eq.${users.B.id}`,{token:users.A.token})
+  await check('cross-user-account-rls', ['C60'], async () => {
+    const r=await call(gatewayBase,`/rest/v1/nguoi_dung?select=ma_nd&ma_nd=eq.${users.B.id}`,{token:users.A.token})
     assert.equal(r.status,200);assert.deepEqual(r.data,[])
   })
   await check('like-dislike-counts-not-overwritten', ['C60'], async () => {

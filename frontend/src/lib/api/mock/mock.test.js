@@ -123,20 +123,20 @@ describe('create post', () => {
 describe('reactions, comments, reports', () => {
   const postId = 1
 
-  it('likes, dislikes and clears one reaction with separate counts', async () => {
+  it('likes, clears and rejects Dislike', async () => {
     const before = (await call('GET', `/posts/${postId}`, { session: alice })).body.data
     expect(before).toMatchObject({ my_reaction: null })
     expect(before).toHaveProperty('share_count')
     const liked = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
-    expect(liked.body.data).toEqual({ my_reaction: 'like', like_count: before.like_count + 1, dislike_count: before.dislike_count })
+    expect(liked.body.data).toEqual({ my_reaction: 'like', like_count: before.like_count + 1 })
     const again = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
     expect(again.body.data.like_count).toBe(before.like_count + 1) // đặt lại đúng giá trị: số đếm không đổi
     expect((await call('GET', `/posts/${postId}`, { session: alice })).body.data).toMatchObject({ my_reaction: 'like', like_count: before.like_count + 1 })
     expect((await call('GET', `/posts/${postId}`)).body.data.my_reaction).toBeNull() // khách
     const cleared = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: null } })
-    expect(cleared.body.data).toEqual({ my_reaction: null, like_count: before.like_count, dislike_count: before.dislike_count })
+    expect(cleared.body.data).toEqual({ my_reaction: null, like_count: before.like_count })
     const disliked = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'dislike' } })
-    expect(disliked.body.data).toEqual({ my_reaction: 'dislike', like_count: before.like_count, dislike_count: before.dislike_count + 1 })
+    expect(disliked.status).toBe(400)
     expect((await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'love' } })).status).toBe(400)
     expect((await call('PUT', `/posts/${postId}/reaction`, { body: { value: 'like' } })).status).toBe(401)
     expect((await call('PUT', '/posts/999999/reaction', { session: alice, body: { value: 'like' } })).status).toBe(404)
@@ -304,7 +304,7 @@ describe('recipes and failure simulation', () => {
 
 describe('profile and allergies routes (contract 8.1)', () => {
   const put = (path, body, session = alice) => call('PUT', path, { session, body })
-  const profile = { display_name: 'Minh', avatar_url: null, dietary_notes: 'Ít cay' }
+  const profile = { display_name: 'Minh', avatar_url: null }
 
   it('requires login except for the allergy group list', async () => {
     for (const path of ['/me/profile', '/me/allergies']) {
@@ -318,28 +318,26 @@ describe('profile and allergies routes (contract 8.1)', () => {
   })
 
   it('saves a profile and reads it back per user, ignoring user_id', async () => {
-    expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual({ display_name: 'Alice', avatar_url: null, dietary_notes: null })
+    expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual({ display_name: 'Alice', avatar_url: null })
     const saved = await put('/me/profile', { ...profile, display_name: '  Minh ', user_id: 'x' })
     expect(saved.body.data).toEqual(profile)
     expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual(profile)
     expect((await call('GET', '/me/profile', { session: bob })).body.data.display_name).toBe('Bob')
   })
 
-  it('requires all three profile fields and validates each', async () => {
+  it('requires both profile fields and validates each', async () => {
     const bad = async (body, field) => {
       const r = await put('/me/profile', body)
       expect(r.status).toBe(400)
       expect(r.body.error.details.map((d) => d.field)).toContain(field)
     }
-    await bad({ display_name: 'A', avatar_url: null }, 'dietary_notes')
-    await bad({ display_name: 'A', dietary_notes: null }, 'avatar_url')
-    await bad({ avatar_url: null, dietary_notes: null }, 'display_name')
+    await bad({ display_name: 'A' }, 'avatar_url')
+    await bad({ avatar_url: null }, 'display_name')
     await bad({ ...profile, display_name: '  ' }, 'display_name')
     await bad({ ...profile, avatar_url: 'ftp://x.test/a.png' }, 'avatar_url')
-    await bad({ ...profile, dietary_notes: 'x'.repeat(2001) }, 'dietary_notes')
-    await bad({ ...profile, dietary_notes: '   ' }, 'dietary_notes')
+    await bad({ ...profile, dietary_notes: 'Legacy note' }, 'dietary_notes')
     await bad({ ...profile, vai_tro: 'ADMIN' }, 'vai_tro')
-    expect((await put('/me/profile', { ...profile, dietary_notes: 'x'.repeat(2000), avatar_url: 'https://x.test/a.png' })).status).toBe(200)
+    expect((await put('/me/profile', { ...profile, avatar_url: 'https://x.test/a.png' })).status).toBe(200)
   })
 
   it('replaces allergies as a whole and returns ids ascending', async () => {
