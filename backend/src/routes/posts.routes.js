@@ -8,7 +8,9 @@ import {
   getCommentsHandler,
   createCommentHandler,
   sharePostHandler,
-  searchPostsHandler
+  searchPostsHandler,
+  updateCommentHandler,
+deleteCommentHandler
 } from '../controllers/posts.controller.js';
 
 import {
@@ -70,3 +72,16 @@ postsRouter.post(
 );
 
 
+// Sửa bình luận của mình.
+postsRouter.put(
+  '/:id/comments/:commentId',
+  requireAuth,
+  updateCommentHandler
+);
+
+// Xóa bình luận của mình.
+postsRouter.delete(
+  '/:id/comments/:commentId',
+  requireAuth,
+  deleteCommentHandler
+);

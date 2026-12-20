@@ -8,7 +8,9 @@ import {
   createPostSchema,
   setReactionSchema,
   createCommentSchema,
-  searchPostsQuerySchema
+  searchPostsQuerySchema,
+  commentIdParamSchema,
+  updateCommentSchema,
 } from '../schemas/posts.schema.js';
 
 
@@ -167,13 +169,63 @@ export async function sharePostHandler(req, res, next) {
   }
 }
 
-
+// GET /api/posts/search
 export async function searchPostsHandler(req, res, next) {
   try {
     const query = searchPostsQuerySchema.parse(req.query);
     const result = await postsService.searchPosts(query);
 
     return res.status(200).json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// PUT /api/posts/:id/comments/:commentId
+export async function updateCommentHandler(req, res, next) {
+  try {
+    const { id, commentId } =
+      commentIdParamSchema.parse(req.params);
+
+    const { content } =
+      updateCommentSchema.parse(req.body);
+
+    const { accessToken } = req.auth;
+
+    const result = await postsService.updatePostComment({
+      accessToken,
+      postId: id,
+      commentId,
+      content
+    });
+
+    return res.status(200).json({
+      data: result
+    });
+
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// DELETE /api/posts/:id/comments/:commentId
+export async function deleteCommentHandler(req, res, next) {
+  try {
+    const { id, commentId } =
+      commentIdParamSchema.parse(req.params);
+
+    const { accessToken } = req.auth;
+
+    const result = await postsService.deletePostComment({
+      accessToken,
+      postId: id,
+      commentId
+    });
+
+    return res.status(200).json({
+      data: result
+    });
+
   } catch (err) {
     return next(err);
   }
