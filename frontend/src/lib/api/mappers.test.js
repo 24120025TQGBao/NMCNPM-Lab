@@ -105,19 +105,19 @@ describe('toCreatePostBody', () => {
 
 describe('profile mappers (contract 8.1)', () => {
   it('maps a profile between snake_case and camelCase', () => {
-    expect(mapProfile({ display_name: 'Minh', avatar_url: null, dietary_notes: 'Ít cay' }))
-      .toEqual({ displayName: 'Minh', avatarUrl: null, dietaryNotes: 'Ít cay' })
-    expect(mapProfile(null)).toEqual({ displayName: '', avatarUrl: null, dietaryNotes: null })
+    expect(mapProfile({ display_name: 'Minh', avatar_url: null }))
+      .toEqual({ displayName: 'Minh', avatarUrl: null })
+    expect(mapProfile(null)).toEqual({ displayName: '', avatarUrl: null })
   })
-  it('always sends all three fields, turning blank avatar and notes into null and trimming', () => {
-    expect(toProfileBody({ displayName: '  Minh  ', avatarUrl: '   ', dietaryNotes: '' }))
-      .toEqual({ display_name: 'Minh', avatar_url: null, dietary_notes: null })
-    expect(toProfileBody({ displayName: 'Minh', avatarUrl: ' https://x.test/a.png ', dietaryNotes: ' Ít cay ' }))
-      .toEqual({ display_name: 'Minh', avatar_url: 'https://x.test/a.png', dietary_notes: 'Ít cay' })
+  it('always sends both fields, turning a blank avatar into null and trimming', () => {
+    expect(toProfileBody({ displayName: '  Minh  ', avatarUrl: '   ' }))
+      .toEqual({ display_name: 'Minh', avatar_url: null })
+    expect(toProfileBody({ displayName: 'Minh', avatarUrl: ' https://x.test/a.png ' }))
+      .toEqual({ display_name: 'Minh', avatar_url: 'https://x.test/a.png' })
   })
   it('never sends user_id', () => {
     const body = toProfileBody({ displayName: 'a', userId: 'x', user_id: 'y' })
-    expect(Object.keys(body).sort()).toEqual(['avatar_url', 'dietary_notes', 'display_name'])
+    expect(Object.keys(body).sort()).toEqual(['avatar_url', 'display_name'])
     expect(Object.keys(toAllergiesBody({ user_id: 'z' })).sort()).toEqual(['allergy_group_ids', 'ingredient_restrictions'])
   })
 })

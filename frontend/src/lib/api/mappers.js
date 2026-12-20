@@ -166,22 +166,20 @@ export function mapIngredientOption(raw) {
   }
 }
 
-// Hồ sơ (contract 8.1): { display_name, avatar_url, dietary_notes }.
+// Hồ sơ (contract 8.1): { display_name, avatar_url }.
 export function mapProfile(raw) {
   return {
     displayName: str(raw?.display_name) ?? '',
     avatarUrl: str(raw?.avatar_url),
-    dietaryNotes: str(raw?.dietary_notes),
   }
 }
 
-// Luôn gửi đủ ba trường; chuỗi rỗng (sau trim) thành null cho ảnh và ghi chú. Không có user_id.
-export function toProfileBody({ displayName, avatarUrl, dietaryNotes }) {
+// Gửi đủ hai trường; chuỗi rỗng (sau trim) thành null cho ảnh. Không có user_id.
+export function toProfileBody({ displayName, avatarUrl }) {
   const nullable = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null)
   return {
     display_name: typeof displayName === 'string' ? displayName.trim() : '',
     avatar_url: nullable(avatarUrl),
-    dietary_notes: nullable(dietaryNotes),
   }
 }
 
