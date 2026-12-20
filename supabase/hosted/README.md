@@ -44,3 +44,11 @@ for the demo. The source fields identify the team's DB18 demo data and link to
 the Jira ticket. The license stays SQL `NULL` pending a decision on a license
 for the seed. Rerunning with the same owner keeps the original restaurant IDs,
 menu prices as edited, and any subsequent moderation state.
+
+## Draft post constraints (DB18 / BE24)
+
+Apply `migrations/202612200001_draft_post_constraints.sql` to relax `NOT NULL`
+and non-blank checks on `bai_dang.tieu_de` and `bai_dang.noi_dung` for `DRAFT`
+rows (and soft-deleted drafts without a recipe/restaurant target) and allow
+soft-deleting `RECIPE` drafts whose `ma_ct` is `NULL` (`bai_dang_target`).
+`PUBLIC` and `HIDDEN` posts still enforce non-blank title/content and target.

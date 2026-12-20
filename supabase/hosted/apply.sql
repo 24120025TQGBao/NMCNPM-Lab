@@ -7,4 +7,5 @@
 \ir migrations/202612130001_categories_service_role_read.sql
 \ir migrations/202612150001_db18_restaurants.sql
 \ir migrations/202612170002_restaurant_review_score.sql
+\ir migrations/202612200001_draft_post_constraints.sql
 \ir verify.sql
