@@ -43,18 +43,33 @@ Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE
 
 - Mở biểu tượng tài khoản, chọn **Đăng ký** nếu chưa có tài khoản. Làm theo hướng dẫn xác minh nếu được yêu cầu, sau đó đăng nhập. Đăng xuất khi dùng xong trên máy chung.
 - Mở hồ sơ (`/me/profile`). Lưu thay đổi thông tin cá nhân và nhóm dị ứng ở từng phần riêng. Tải lại trang để kiểm tra lựa chọn đã lưu.
-- **Món đã lưu và sở thích — chờ xác nhận.** Chọn lưu trên thẻ món hoặc trang chi tiết. Mở `/saved` để xem hoặc bỏ lưu, kể cả mục “Không còn tồn tại”. Chọn loại món và khẩu vị trong hồ sơ để ưu tiên gợi ý. Chế độ tìm món ngoài sở thích còn tùy phạm vi bản phát hành.
+- **Món đã lưu.** Chọn **Lưu món** trên thẻ hoặc trang chi tiết. Mở `/saved` để xem lại. Dùng **Bỏ lưu** để gỡ món khỏi danh sách, kể cả mục “Không còn tồn tại”.
+- **Sở thích ăn uống.** Trong hồ sơ, chọn loại món và khẩu vị rồi bấm **Lưu sở thích**. Muốn xóa các lựa chọn, bấm **Bỏ chọn tất cả** rồi lưu lại. Đặt nhóm dị ứng ở phần riêng.
+
+![Chọn Món nước và Thanh trong Sở thích ăn uống](assets/doc02/so-thich.png)
+
+*Hình 4. Phần chọn sở thích trên FS02 tại `90a99e4`, chụp cục bộ với dữ liệu minh họa.*
+
+### Thử món ngoài sở thích
+
+1. Sau khi lưu sở thích, mở **Gợi ý món → Khám phá**. Chọn hoàn cảnh hoặc vùng miền nếu muốn.
+2. Bấm **Khám phá món mới** để tìm một món có loại hoặc khẩu vị khác với sở thích của bạn. Đọc kỹ cảnh báo nếu món thiếu dữ liệu về dị ứng.
+3. Nếu chưa có món phù hợp, bạn có thể giữ nguyên thẻ đang xem hoặc tự đổi lựa chọn. Dùng **Trước đó** để xem lại món đã gợi ý.
+
+![Khám phá món mới khi đang chọn Trời mưa và không còn kết quả phù hợp](assets/doc02/kham-pha.png)
+
+*Hình 5. FE25 giữ lựa chọn Trời mưa khi tìm món mới. Ảnh chụp giao diện cục bộ với phản hồi rỗng minh họa.*
 
 ### Chia sẻ và phản hồi
 
 1. Vào **Cộng đồng** và mở biểu mẫu đăng công thức. Chọn món, điền nội dung, nguyên liệu chính và phụ, định lượng và các bước nấu. Kiểm tra dữ liệu trước khi đăng.
-2. Mở một bài để bày tỏ cảm xúc, bình luận hoặc trả lời. Khi chia sẻ, người nhận có thể xem bài còn công khai. Nếu nội dung vi phạm, chọn báo cáo, nhập lý do và kiểm tra phản hồi trước khi gửi lại.
-3. **Nháp, sửa và xóa — chờ xác nhận.** Khi soạn công thức, chọn **Lưu nháp**, mở `/me/drafts` để tiếp tục soạn hoặc đăng. Với bài của mình, mở chức năng sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
+2. Mở một bài để thích hoặc bỏ thích, bình luận hoặc trả lời. Khi chia sẻ, người nhận có thể xem bài còn công khai. Nếu nội dung vi phạm, chọn báo cáo, nhập lý do và kiểm tra phản hồi trước khi gửi lại.
+3. **Nháp, sửa và xóa.** Khi soạn công thức, chọn **Lưu nháp**. Trong **Bản nháp của tôi** (`/me/drafts`), chọn **Mở để sửa**, **Đăng bài** hoặc **Xóa nháp**. Với bài đã đăng của mình, mở chức năng chỉnh sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
 4. **Đánh giá quán.** Từ trang chi tiết quán, chọn **Viết đánh giá**. Kiểm tra tên quán đã chọn, nhập tiêu đề, nhận xét và chọn từ 1 đến 5 sao. Có thể chọn món đã dùng và nhập giá đã trả. Nhấn **Đăng đánh giá**. Nếu biểu mẫu báo chưa chọn quán, quay lại trang quán và mở lại từ đó.
 
 ![Biểu mẫu viết đánh giá Phở Mây Sớm với 4 sao và giá đã trả 52.000 đồng](assets/doc02/danh-gia.png)
 
-*Hình 4. Biểu mẫu FE21 tại `59f4b94` với dữ liệu minh họa trước khi gửi. Ảnh chụp cục bộ, chưa xác nhận lưu qua API.*
+*Hình 6. Biểu mẫu FE21 tại `59f4b94` với dữ liệu minh họa trước khi gửi. Ảnh chụp cục bộ, chưa xác nhận lưu qua API.*
 
 ## 3. Chủ quán
 
@@ -64,11 +79,11 @@ Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE
 
 ![Form Thêm quán ăn với dữ liệu mẫu Phở Mây Sớm, nhập vĩ độ và kinh độ khi tắt bản đồ](assets/doc02/them-quan.png)
 
-*Hình 5. Form FE20 chụp ngày 17/12 từ component tại `4ad0447` với dữ liệu minh họa DB18, trước khi gửi. Có thể chọn Bật bản đồ để chuyển về chế độ chọn vị trí trực quan.*
+*Hình 7. Form FE20 chụp ngày 17/12 từ component tại `4ad0447` với dữ liệu minh họa DB18, trước khi gửi. Có thể chọn Bật bản đồ để chuyển về chế độ chọn vị trí trực quan.*
 
 ![Chủ quán chọn Sửa giá cho Phở bò và nhập giá mới 55.000 đồng](assets/doc02/thuc-don.png)
 
-*Hình 6. Quản lý thực đơn FE20 tại `d21e91f`. Giá cũ là 52.000 đồng, ô nhập chứa giá mới trước khi lưu. Ảnh chụp cục bộ với dữ liệu minh họa.*
+*Hình 8. Quản lý thực đơn FE20 tại `d21e91f`. Giá cũ là 52.000 đồng, ô nhập chứa giá mới trước khi lưu. Ảnh chụp cục bộ với dữ liệu minh họa.*
 
 ## 4. Quản trị viên
 
@@ -96,5 +111,5 @@ KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Phần này sẽ
 ### Các bước hoàn thiện của nhóm
 
 1. Hiền đối chiếu nhãn và đường dẫn theo bản nghiệm thu, thay hình nếu giao diện thay đổi, bỏ các mục không phát hành khỏi hướng dẫn sử dụng và ghi lý do ở bảng tổng hợp.
-2. Dùng tài khoản thử để chụp hồ sơ, bài viết, bản đồ, thực đơn của chủ quán và màn hình xử lý báo cáo. Ẩn email, địa chỉ cá nhân, thông tin sức khỏe và định danh riêng tư trước khi đưa vào repo.
+2. Dùng tài khoản thử để chụp hồ sơ, bài viết, bản đồ, kết quả Khám phá và thực đơn đã lưu của chủ quán và màn hình xử lý báo cáo. Ẩn email, địa chỉ cá nhân, thông tin sức khỏe và định danh riêng tư trước khi đưa vào repo.
 3. Gắn bản QA11, điền số liệu và vấn đề còn tồn tại. Nhờ người phụ trách từng luồng thử lại theo tài liệu. Cả nhóm xác nhận phiên bản đã rà soát trước Review.
