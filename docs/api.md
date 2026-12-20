@@ -748,7 +748,7 @@ Contract chỉ chốt khi các thành viên sau xác nhận dùng được và c
 | `GET /api/admin/reports`, `POST /api/reports`, `PUT /api/admin/reports/:id/resolution`, `PUT /api/admin/users/:id/status` | Đã triển khai trong BE16 |
 | `POST /api/posts` và `ingredients[].role` | Đã có. BE15 kiểm tra ít nhất một `PRIMARY` ở backend và RPC |
 | `GET`, `POST /api/posts/:id/comments` | Chưa triển khai |
-| `PUT /api/posts/:id/reaction` | Chưa triển khai (mục 8.7) |
+| `PUT /api/posts/:id/reaction` | Thích/bỏ thích (mục 8.7) |
 | `GET /api/dishes` và `GET /api/dishes/search` | Đã nối lọc và cảnh báo dị ứng trên nhánh tích hợp; chưa áp migration lên DB chung |
 | `GET /api/allergy-groups` | Đã triển khai trên nhánh PO03; chưa kiểm chứng trên database dự án |
 | Lọc dị ứng trên suggestions, dishes/match, dishes và dishes/search | Đã tích hợp trong PR #49; QA trên DB chung còn chờ migration |
@@ -933,15 +933,13 @@ Production chỉ gọi API thật. Mock ở `suggestionsApi.js`, `dishMatchApi.j
 
 ### 8.7. Phản ứng bài viết (US 16)
 
-Route đã có trên nhánh tích hợp Sprint 3. SQL Like/Dislike là migration chính thức [`202612100004_like_dislike.sql`](../supabase/migrations/202612100004_like_dislike.sql), đã kiểm thử local nhưng chưa áp dụng lên Supabase chung. Schema mục tiêu có `cam_xuc.loai_cam_xuc` nhận `LIKE` hoặc `DISLIKE`; RPC boolean cũ tiếp tục hoạt động trong giai đoạn chuyển tiếp.
+API dùng contract Like-only của BE19. Migration [trở về Like-only](../supabase/migrations/20261220104123_post_reactions_like_only.sql) chỉ chạy khi `cam_xuc` trống. Sau migration, mỗi hàng là một lượt thích và khóa chính là `(ma_nd, ma_bai)`.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
-| `PUT /api/posts/:id/reaction` | Bearer token của thành viên `ACTIVE`, `:id` là mã bài. Body `{ "value": "like" }`, `"dislike"` hoặc `null` | `200`, `{ "data": { "my_reaction": "like", "like_count": 12, "dislike_count": 1 } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (bài không công khai hoặc không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
+| `PUT /api/posts/:id/reaction` | Bearer token của thành viên `ACTIVE`, `:id` là mã bài. Body `{ "value": "like" }` hoặc `{ "value": null }` | `200`, `{ "data": { "my_reaction": "like", "like_count": 12 } }` | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (bài không công khai hoặc không tồn tại), `409 PROFILE_NOT_FOUND`, `500 INTERNAL_ERROR` |
 
-Mỗi người có tối đa một phản ứng cho mỗi bài. Gửi `like` hoặc `dislike` để đặt hoặc đổi, gửi `null` để bỏ phản ứng. Gửi lại đúng giá trị đang có vẫn trả `200` với số đếm hiện tại. `my_reaction` là `null` khi không còn phản ứng. Người thực hiện lấy từ token, backend bỏ qua `user_id` trong body. Số đếm chỉ tính phản ứng trên bài công khai.
-
-Giả định chưa được TV3 xác nhận: ràng buộc một người một phản ứng cho mỗi bài ở bảng `cam_xuc`.
+Mỗi người có tối đa một phản ứng cho mỗi bài. Gửi `like` để thích hoặc `null` để bỏ thích. Gửi lại đúng giá trị đang có vẫn trả `200` với số đếm hiện tại. `my_reaction` là `null` khi không còn phản ứng. Người thực hiện lấy từ token, backend bỏ qua `user_id` trong body. Số đếm chỉ tính phản ứng trên bài công khai.
 
 ---
 
