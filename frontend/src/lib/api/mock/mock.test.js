@@ -123,20 +123,20 @@ describe('create post', () => {
 describe('reactions, comments, reports', () => {
   const postId = 1
 
-  it('likes, dislikes and clears one reaction with separate counts', async () => {
+  it('likes, clears and rejects Dislike', async () => {
     const before = (await call('GET', `/posts/${postId}`, { session: alice })).body.data
     expect(before).toMatchObject({ my_reaction: null })
     expect(before).toHaveProperty('share_count')
     const liked = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
-    expect(liked.body.data).toEqual({ my_reaction: 'like', like_count: before.like_count + 1, dislike_count: before.dislike_count })
+    expect(liked.body.data).toEqual({ my_reaction: 'like', like_count: before.like_count + 1 })
     const again = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'like' } })
     expect(again.body.data.like_count).toBe(before.like_count + 1) // đặt lại đúng giá trị: số đếm không đổi
     expect((await call('GET', `/posts/${postId}`, { session: alice })).body.data).toMatchObject({ my_reaction: 'like', like_count: before.like_count + 1 })
     expect((await call('GET', `/posts/${postId}`)).body.data.my_reaction).toBeNull() // khách
     const cleared = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: null } })
-    expect(cleared.body.data).toEqual({ my_reaction: null, like_count: before.like_count, dislike_count: before.dislike_count })
+    expect(cleared.body.data).toEqual({ my_reaction: null, like_count: before.like_count })
     const disliked = await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'dislike' } })
-    expect(disliked.body.data).toEqual({ my_reaction: 'dislike', like_count: before.like_count, dislike_count: before.dislike_count + 1 })
+    expect(disliked.status).toBe(400)
     expect((await call('PUT', `/posts/${postId}/reaction`, { session: alice, body: { value: 'love' } })).status).toBe(400)
     expect((await call('PUT', `/posts/${postId}/reaction`, { body: { value: 'like' } })).status).toBe(401)
     expect((await call('PUT', '/posts/999999/reaction', { session: alice, body: { value: 'like' } })).status).toBe(404)

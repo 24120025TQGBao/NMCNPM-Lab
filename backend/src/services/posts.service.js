@@ -251,7 +251,7 @@ async function callInteractionRpc(
   return data;
 }
 
-// Đặt, đổi hoặc bỏ cảm xúc trên bài viết.
+// Thích hoặc bỏ thích bài viết.
 export async function setPostReaction({
   accessToken,
   postId,
@@ -262,7 +262,7 @@ export async function setPostReaction({
     'set_post_reaction',
     {
       p_post_id: postId,
-      p_value: value
+      p_liked: value === 'like'
     }
   );
 }

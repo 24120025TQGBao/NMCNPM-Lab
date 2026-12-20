@@ -104,7 +104,6 @@ function reactionCounts(postId, userId) {
   const map = state.reactions[postId] ?? {}
   return {
     like_count: Object.values(map).filter((v) => v === 'like').length,
-    dislike_count: Object.values(map).filter((v) => v === 'dislike').length,
     my_reaction: userId ? (map[userId] ?? null) : null,
   }
 }
@@ -126,7 +125,6 @@ function postSummary(post, userId) {
     comment_count: visibleComments(post.id).length,
     share_count: state.shares[post.id] ?? 0,
     like_count: reactionCounts(post.id, userId).like_count,
-    dislike_count: reactionCounts(post.id, userId).dislike_count,
     my_reaction: userId ? reactionCounts(post.id, userId).my_reaction : null,
   }
   if (post.restaurant) out.restaurant = post.restaurant
@@ -390,12 +388,11 @@ const routes = [
     const post = findVisiblePost(params.id, userId)
     if (!post) return notFound('Không tìm thấy bài viết')
     const value = body?.value
-    if (value !== null && value !== 'like' && value !== 'dislike') return invalid('value', 'Giá trị phải là like, dislike hoặc null')
+    if (value !== null && value !== 'like') return invalid('value', 'Giá trị phải là like hoặc null')
     const map = (state.reactions[post.id] ??= {})
     if (value === null) delete map[userId]
     else map[userId] = value
-    const { like_count, dislike_count, my_reaction } = reactionCounts(post.id, userId)
-    return ok({ my_reaction, like_count, dislike_count })
+    return ok(reactionCounts(post.id, userId))
   }],
 
   // Contract 8.5. Công khai, danh sách phẳng cũ trước, cha bị ẩn thì con vẫn giữ parent_id của cha.

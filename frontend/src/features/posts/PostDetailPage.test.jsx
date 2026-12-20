@@ -55,28 +55,27 @@ beforeEach(() => {
 
 describe('PostDetailPage', () => {
   it('waits for Auth initialization before fetching actor-specific detail', async () => {
-    posts.get.mockResolvedValue({ ...detail, myReaction: 'dislike' })
+    posts.get.mockResolvedValue({ ...detail, myReaction: 'like' })
     const changeActor = renderWithActor({ status: 'loading' })
     expect(posts.get).not.toHaveBeenCalled()
     changeActor(member('a'))
-    await waitFor(() => expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'true'))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true'))
     expect(posts.get).toHaveBeenCalledTimes(1)
   })
 
   it('refetches and resets reactions across account changes and sign-out on the same route', async () => {
     let resolveB
-    posts.get.mockResolvedValueOnce({ ...detail, myReaction: 'dislike' })
+    posts.get.mockResolvedValueOnce({ ...detail, myReaction: 'like' })
       .mockReturnValueOnce(new Promise(resolve => { resolveB = resolve }))
       .mockResolvedValueOnce({ ...detail, myReaction: null })
     const changeActor = renderWithActor(member('a'))
-    await waitFor(() => expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'true'))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true'))
     changeActor(member('b'))
-    expect(screen.queryByRole('button', { name: /^Không thích/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Thích/ })).not.toBeInTheDocument()
     await act(async () => resolveB({ ...detail, myReaction: 'like' }))
     await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true'))
     changeActor({ status: 'guest', user: null })
     await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'false'))
-    expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'false')
     expect(posts.get).toHaveBeenCalledTimes(3)
   })
 
@@ -87,9 +86,8 @@ describe('PostDetailPage', () => {
     const changeActor = renderWithActor(member('a'))
     changeActor(member('b'))
     await waitFor(() => expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true'))
-    await act(async () => resolveA({ ...detail, myReaction: 'dislike' }))
+    await act(async () => resolveA({ ...detail, myReaction: null }))
     expect(screen.getByRole('button', { name: /^Thích/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /^Không thích/ })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('shows loading then the post', async () => {

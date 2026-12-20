@@ -133,8 +133,6 @@ export const vi = {
       groupLabel: 'Tương tác với bài viết',
       like: 'Thích',
       likeCount: (n) => `${n} lượt thích`,
-      dislike: 'Không thích',
-      dislikeCount: (n) => `${n} lượt không thích`,
       commentCount: (n) => `${n} bình luận`,
       copyLink: 'Sao chép liên kết',
       copied: 'Đã sao chép liên kết',
