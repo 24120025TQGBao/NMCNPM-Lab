@@ -35,7 +35,6 @@ function renderIt(post = basePost, authValue = member) {
   )
 }
 const likeButton = () => screen.getByRole('button', { name: /^Thích/ })
-const dislikeButton = () => screen.getByRole('button', { name: /^Không thích/ })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -55,14 +54,14 @@ describe('like button', () => {
     expect(likeButton()).toHaveAttribute('aria-pressed', 'true') // lạc quan, chưa có phản hồi
     expect(likeButton()).toHaveTextContent('4')
     expect(likeButton()).toBeDisabled()
-    pending.resolve({ myReaction: 'like', likeCount: 9, dislikeCount: null })
+    pending.resolve({ myReaction: 'like', likeCount: 9 })
     await waitFor(() => expect(likeButton()).toHaveTextContent('9'))
     expect(likeButton()).toBeEnabled()
   })
 
   it('un-likes by clicking again and sends null', async () => {
     const user = userEvent.setup()
-    reactions.set.mockResolvedValue({ myReaction: null, likeCount: 2, dislikeCount: null })
+    reactions.set.mockResolvedValue({ myReaction: null, likeCount: 2 })
     renderIt({ ...basePost, myReaction: 'like' })
     expect(likeButton()).toHaveAttribute('aria-pressed', 'true')
     await user.click(likeButton())
@@ -129,7 +128,7 @@ describe('like button', () => {
 
   it('works when the page has no reaction state yet: sends like and then shows the server count', async () => {
     const user = userEvent.setup()
-    reactions.set.mockResolvedValue({ myReaction: 'like', likeCount: 12, dislikeCount: null })
+    reactions.set.mockResolvedValue({ myReaction: 'like', likeCount: 12 })
     renderIt({ ...basePost, likeCount: null, myReaction: undefined })
     await user.click(likeButton())
     expect(reactions.set).toHaveBeenCalledWith(7, 'like')
@@ -145,20 +144,10 @@ describe('like button', () => {
     expect(reactions.set).toHaveBeenCalledTimes(1)
   })
 
-  it('switches from like to dislike and clears dislike', async () => {
-    const user = userEvent.setup()
-    reactions.set.mockResolvedValueOnce({ myReaction: 'dislike', likeCount: 2, dislikeCount: 1 })
-      .mockResolvedValueOnce({ myReaction: null, likeCount: 2, dislikeCount: 0 })
-    renderIt({ ...basePost, myReaction: 'like', dislikeCount: 0 })
-    await user.click(dislikeButton())
-    expect(reactions.set).toHaveBeenCalledWith(7, 'dislike')
-    await waitFor(() => expect(dislikeButton()).toHaveAttribute('aria-pressed', 'true'))
-    expect(likeButton()).toHaveTextContent('2')
-    expect(dislikeButton()).toHaveTextContent('1')
-    await user.click(dislikeButton())
-    expect(reactions.set).toHaveBeenCalledWith(7, null)
-    await waitFor(() => expect(dislikeButton()).toHaveAttribute('aria-pressed', 'false'))
-    expect(dislikeButton()).toHaveTextContent('0')
+  it('offers Like as the only reaction', () => {
+    renderIt()
+    expect(likeButton()).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Không thích/ })).not.toBeInTheDocument()
   })
 })
 
