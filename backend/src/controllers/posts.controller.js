@@ -7,8 +7,10 @@ import {
   postIdParamSchema,
   createPostSchema,
   setReactionSchema,
-  createCommentSchema
+  createCommentSchema,
+  searchPostsQuerySchema
 } from '../schemas/posts.schema.js';
+
 
 // GET /api/posts
 export async function getPostsHandler(req, res, next) {
@@ -160,6 +162,18 @@ export async function sharePostHandler(req, res, next) {
       data: result
     });
 
+  } catch (err) {
+    return next(err);
+  }
+}
+
+
+export async function searchPostsHandler(req, res, next) {
+  try {
+    const query = searchPostsQuerySchema.parse(req.query);
+    const result = await postsService.searchPosts(query);
+
+    return res.status(200).json(result);
   } catch (err) {
     return next(err);
   }

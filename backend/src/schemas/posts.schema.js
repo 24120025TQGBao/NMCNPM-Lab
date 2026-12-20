@@ -185,3 +185,11 @@ export const createCommentSchema = z.object({
     .nullable()
     .optional()
 });
+
+export const searchPostsQuerySchema =
+  paginationQuerySchema.extend({
+    q: z.string().trim().min(2).max(150),
+
+    type: z.enum(['RECIPE', 'REVIEW'])
+      .default('RECIPE')
+  });

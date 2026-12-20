@@ -7,7 +7,8 @@ import {
   setReactionHandler,
   getCommentsHandler,
   createCommentHandler,
-  sharePostHandler
+  sharePostHandler,
+  searchPostsHandler
 } from '../controllers/posts.controller.js';
 
 import {
@@ -22,7 +23,10 @@ postsRouter.get(
   '/',
   getPostsHandler
 );
-
+postsRouter.get(
+  '/search', 
+  searchPostsHandler
+);
 // Xem chi tiết bài công khai.
 // Token không bắt buộc.
 postsRouter.get(
@@ -64,3 +68,5 @@ postsRouter.post(
   requireAuth,
   sharePostHandler
 );
+
+

@@ -312,3 +312,40 @@ export async function sharePost({
     share_url: shareUrl
   };
 }
+
+
+export async function searchPosts({
+  q,
+  type,
+  page,
+  limit
+}) {
+  const { data, error } = await getAnonClient().rpc(
+    'search_public_posts',
+    {
+      p_q: q,
+      p_type: type,
+      p_page: page,
+      p_limit: limit
+    }
+  );
+
+  if (error || !data) {
+    console.error('[POST SEARCH ERROR]', error);
+
+    throw new AppError(
+      500,
+      'INTERNAL_ERROR',
+      'Đã xảy ra lỗi khi tìm kiếm bài viết'
+    );
+  }
+
+  return {
+    data: data.data ?? [],
+    meta: {
+      page,
+      limit,
+      total: Number(data.total)
+    }
+  };
+}
