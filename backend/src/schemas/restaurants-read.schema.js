@@ -39,6 +39,13 @@ export const restaurantsReadQuerySchema =
   paginationQuerySchema.extend({
     dish_id: dishIdQuery.optional(),
 
+    q: z.string({
+      invalid_type_error: 'Từ khóa tìm kiếm phải là chuỗi'
+    })
+      .trim()
+      .min(2, 'Từ khóa tìm kiếm phải có ít nhất 2 ký tự')
+      .optional(),
+
     lat: numberQuery('Vĩ độ', -90, 90).optional(),
     lng: numberQuery('Kinh độ', -180, 180).optional(),
 

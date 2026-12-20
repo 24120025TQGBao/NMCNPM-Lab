@@ -2,6 +2,7 @@ BEGIN;
 
 CREATE OR REPLACE FUNCTION public.search_public_restaurants(
     p_dish_id bigint DEFAULT NULL,
+    p_q text DEFAULT NULL,
     p_lat double precision DEFAULT NULL,
     p_lng double precision DEFAULT NULL,
     p_radius_m double precision DEFAULT NULL,
@@ -37,6 +38,16 @@ BEGIN
             USING ERRCODE = '22023';
     END IF;
 
+    -- Validate restaurant search query
+
+    IF p_q IS NOT NULL
+        AND char_length(
+            public.normalize_ingredient_name(p_q)
+        ) < 2
+    THEN
+        RAISE EXCEPTION 'Invalid restaurant search query'
+            USING ERRCODE = '22023';
+    END IF;
 
     -- 3. Validate coordinates
 
@@ -206,6 +217,13 @@ BEGIN
             -- Only public restaurants
 
             WHERE q.trang_thai = 'ACTIVE'
+                AND (
+                    p_q IS NULL
+                    OR strpos(
+                        public.normalize_ingredient_name(q.ten_quan),
+                        public.normalize_ingredient_name(p_q)
+                    ) > 0
+                )
 
                 AND (
                     (
@@ -333,7 +351,7 @@ BEGIN
         CROSS JOIN LATERAL (
             SELECT
                 round(avg(b.diem_danh_gia::numeric), 1) AS average,
-                count(*) AS review_count
+                count(b.diem_danh_gia) AS review_count
 
             FROM public.bai_dang b
 
@@ -350,6 +368,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.search_public_restaurants(
     bigint,
+    text,
     double precision,
     double precision,
     double precision,
@@ -362,6 +381,7 @@ REVOKE ALL ON FUNCTION public.search_public_restaurants(
 
 GRANT EXECUTE ON FUNCTION public.search_public_restaurants(
     bigint,
+    text,
     double precision,
     double precision,
     double precision,
@@ -415,7 +435,7 @@ AS $function$
     CROSS JOIN LATERAL (
         SELECT
             round(avg(b.diem_danh_gia::numeric), 1) AS average,
-            count(*) AS review_count
+            count(b.diem_danh_gia) AS review_count
 
         FROM public.bai_dang b
 

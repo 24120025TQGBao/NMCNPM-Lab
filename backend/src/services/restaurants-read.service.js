@@ -29,6 +29,7 @@ export function createRestaurantsReadService(client) {
         'search_public_restaurants',
         {
           p_dish_id: query.dish_id ?? null,
+          p_q: query.q ?? null,
           p_lat: query.lat ?? null,
           p_lng: query.lng ?? null,
           p_radius_m: query.radius_m ?? null,
