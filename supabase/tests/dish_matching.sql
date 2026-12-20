@@ -3,7 +3,7 @@
 \ir fixture.sql
 \ir ../apply.sql
 -- Prove rerunnable installation.
-\ir ../migrations/202611220001_dish_matching.sql
+\ir ../legacy-migrations/202611220001_dish_matching.sql
 CREATE FUNCTION pg_temp.assert_ok(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; END $$;
 BEGIN;

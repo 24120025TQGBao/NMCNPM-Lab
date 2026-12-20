@@ -1,7 +1,7 @@
 import { get } from '../lib/api/client'
 import { mapPurchaseSuggestions } from './adapters'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK_API !== 'false'
+const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === 'true'
 
 export async function suggestNextIngredients({ ingredients, pantry = true, signal } = {}) {
   if (USE_MOCK) {
