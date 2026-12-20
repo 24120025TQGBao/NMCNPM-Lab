@@ -1,6 +1,6 @@
 # QA10 · Kế hoạch kiểm thử Sprint 4
 
-KAN-320 · Cập nhật 19/12/2026 trên main `44a2d6d` theo [dự thảo BE20 mục 10](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/b9c0d6f/docs/api.md). Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Đã đối chiếu nhánh BE22 và DB18. Chờ xác nhận các phần còn dự thảo và PO duyệt 66 ca, gồm 50 ca Sprint 4 và 16 ca hồi quy. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
+KAN-320 · Cập nhật 20/12/2026 trên main `5304db6` theo [dự thảo BE20 mục 10](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/b9c0d6f/docs/api.md). Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Đã đối chiếu nhánh BE22 và DB18. Chờ xác nhận các phần còn dự thảo và PO duyệt 66 ca, gồm 50 ca Sprint 4 và 16 ca hồi quy. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
 
 ## Cách chuẩn bị
 
@@ -52,9 +52,20 @@ Các mẫu sau mô tả kỳ vọng để chạy QA, chưa phải kết quả ng
 | S27–S30, S44–S46 | `PUT /api/posts/:id` dùng đủ nội dung bài theo kiểu lúc tạo, rồi `DELETE /api/posts/:id` | 200, có edited_at. Xóa mềm trả 204. Kiểm tra lại chi tiết và tương tác |
 | S31–S32, S47–S48 | `POST /api/drafts` với `{"data":{"title":"Bún chay"}}` rồi `GET /api/me/drafts` | 201 và 200, sắp theo lần sửa gần nhất. PUT thay toàn bộ data. POST đến `/api/drafts/:id/publish` không gửi body |
 
+### Đầu vào cập nhật ngày 20/12
+
+Các ví dụ dùng ID đọc từ dữ liệu thử. Đối chiếu các thay đổi sau khi ghép nhánh, nhất là thứ tự gợi ý và việc lọc hồ sơ.
+
+| Phạm vi | Thao tác | Kỳ vọng |
+|---|---|---|
+| S05–06 · FS02 `90a99e4` | GET `/api/dish-attributes` rồi GET và PUT `/api/me/preferences` với `{"attribute_ids":[1,4]}`. Thử ID trùng, ID lạ, danh sách rỗng và hai tài khoản | PUT thay toàn bộ, danh sách rỗng xóa hết. ID sai trả 400, không mất lựa chọn cũ. Gợi ý thông thường của thành viên ưu tiên số thuộc tính khớp sau khi lọc |
+| S07 · BE26 `fd99135` | GET `/api/suggestions/explore?exclude=12,17&the=TROI_MUA&limit=1` với phiên thành viên. Thử khách, chưa lưu sở thích, món vừa khớp vừa khác, món gây dị ứng, dữ liệu chưa rõ và khi hết món | Khách 401. Chưa lưu trả 400 và có đường dẫn hồ sơ. Loại món đã xem, loại xung đột dị ứng, giữ cảnh báo chưa rõ. Ít nhất một loại hoặc khẩu vị ngoài sở thích. Không tự bỏ điều kiện khi hết món |
+| S08–10 · FS01 `47304fd` | GET `/api/me/saved-dishes`, PUT và DELETE `/api/me/saved-dishes/:dishId` hai lần | Lưu mới 201, lưu lại 200, xóa 204 kể cả lần sau. Không lưu mới món đã ẩn hoặc xóa (404). Món gỡ vẫn bỏ lưu được |
+| S33–34 · BE25 `4d1c0ef` | GET `/api/posts/search?q=pho&type=REVIEW&page=1&limit=2`. Thử không gửi type, q dài 1, 2, 150, 151 ký tự sau trim và quán ẩn | Mặc định RECIPE. Chỉ nhận 2–150 ký tự, sai trả 400. Không lẫn loại bài hoặc trả đánh giá của quán ẩn |
+
 ### Dữ liệu mẫu và biên kiểm tra quán
 
-Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo BE20, đối chiếu với [BE22](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/29e9253) và [DB18](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/49259f9/supabase/hosted). Khi kiểm tra trên cơ sở dữ liệu khác, lấy ID Phở bò theo tên từ danh mục, đối chiếu các quán có mã mẫu DB18. Không giả định ID quán cố định.
+Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo BE20, đối chiếu với [BE22](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/06167f1) và [DB18](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/575e375/supabase). Khi kiểm tra trên cơ sở dữ liệu khác, lấy ID Phở bò theo tên từ danh mục, đối chiếu các quán có mã mẫu DB18. Không giả định ID quán cố định.
 
 | Ca | Thao tác trên dữ liệu DB18 | Kỳ vọng |
 |---|---|---|
@@ -65,7 +76,7 @@ Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo 
 | Chi tiết (S18) | GET /api/restaurants/:id, kiểm tra menu và owner. Chuyển quán mẫu sang HIDDEN trên DB thử | Giá đúng món, owner chỉ có id. Quán ẩn trả 404 và biến mất khỏi danh sách công khai |
 | Điểm (S43) | Với ba đánh giá công khai 5, 4, 4 và một bài ẩn 1 sao, thêm một REVIEW công khai không có điểm ở tầng DB | meta.total=4, rating.count=summary.count=3, average=4,3. Phân bố từ 1 đến 5 sao là 0, 0, 0, 2, 1. Kiểm tra cả danh sách và chi tiết quán |
 
-**Quy tắc tính điểm.** Theo [DB18, phản hồi của Bảo](https://nmcnpm1661.atlassian.net/browse/KAN-279?focusedCommentId=10088) và BE20 mục 10.6–10.7, DB cho phép `diem_danh_gia` NULL với dữ liệu cũ. Khi tạo hoặc sửa REVIEW, API yêu cầu `rating` nguyên 1–5. Chỉ đếm bài công khai có điểm khi tính sao. Tổng phân trang tính cả bài công khai không có điểm. Cần Châu xác nhận contract cuối cho danh sách quán và tìm bài. Mục 10.11 còn chờ Bảo xác nhận API lưu món và sở thích. Nếu thiếu đầu vào, ghi BLOCKED cho bước tương ứng. Với thao tác ghi luôn thử K, L và tài khoản thiếu hồ sơ, kỳ vọng lần lượt là 401, 403 FORBIDDEN và 409 PROFILE_NOT_FOUND.
+**Quy tắc tính điểm.** Theo [DB18, phản hồi của Bảo](https://nmcnpm1661.atlassian.net/browse/KAN-279?focusedCommentId=10088) và BE20 mục 10.6–10.7, DB cho phép `diem_danh_gia` NULL với dữ liệu cũ. Khi tạo hoặc sửa REVIEW, API yêu cầu `rating` nguyên 1–5. Chỉ đếm bài công khai có điểm khi tính sao. Tổng phân trang tính cả bài công khai không có điểm. Đối chiếu lại các nhánh thành phần với INT04 trước khi nghiệm thu. Nếu thiếu đầu vào, ghi BLOCKED cho bước tương ứng. Với thao tác ghi luôn thử K, L và tài khoản thiếu hồ sơ, kỳ vọng lần lượt là 401, 403 FORBIDDEN và 409 PROFILE_NOT_FOUND.
 
 ## Danh sách ca Sprint 4
 
@@ -131,13 +142,13 @@ Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo 
 | R03 | US8 | P0 | X có nhiều công thức | Mở danh sách công thức của X | Chỉ công thức công khai đúng món, phân biệt được từng công thức |
 | R04 | US9 | P0 | Có công thức hoạt động | Mở chi tiết từ danh sách | Đúng nguyên liệu, định lượng, bước nấu và thông tin đã có, không tự điền dữ liệu thiếu |
 | R05 | US14 | P0 | A đăng nhập | Đăng công thức có nguyên liệu chính, phụ và bước nấu | Bài công khai mở được, dữ liệu lưu đúng và không nhân đôi |
-| R06 | US16 | P0 | Bài công khai | Thích, đổi sang không thích, bỏ chọn, trả lời bình luận rồi chia sẻ | Bộ đếm đúng, trả lời đúng cha, mở link công khai không tăng lượt chia sẻ |
+| R06 | US16 | P0 | Bài công khai | Gửi like, bỏ thích bằng null, thử dislike rồi trả lời bình luận và chia sẻ | Like và null trả 200, dislike trả 400 và không đổi bộ đếm, trả lời đúng cha, mở link công khai không tăng lượt chia sẻ |
 | R07 | US17 | P0 | K tại tab Nguyên liệu | Tìm theo từ giữa tên và tên đồng nghĩa, thử thêm trùng, đổi gia vị, ghim và sao chép danh sách thiếu | Theo KAN-298, “chua” ưu tiên Chua rồi Chua me rồi Cà chua trên mẫu thử. “xanh” tìm được Hành lá qua Hành xanh. Không lặp ID. Kết quả cập nhật, giữ nguyên liệu ghim, danh sách thiếu đúng |
 | R08 | US18 | P0 | Bộ 15 ca QA07 và mẫu nhiều công thức | Tính tổng trọng số chính 2, phụ 1. So tỷ lệ, phần thiếu, quy tắc hòa và công thức thiếu dữ liệu | Khớp mẫu chuẩn theo D4, tách nhóm chưa đủ dữ liệu |
 | R09 | US19 | P0 | Mẫu có dị ứng rõ và chưa rõ | K chọn tạm, A dùng hồ sơ. So gợi ý, tìm món và đối sánh | Loại trường hợp xung đột theo contract, cảnh báo chưa rõ độc lập với thiếu dữ liệu |
 | R10 | US20 | P0 | Email thử mới | Đăng ký và xác minh theo cấu hình môi trường | Hướng dẫn xác minh hoặc vào ứng dụng đúng cấu hình, không tạo trùng |
 | R11 | US21 | P0 | A đã xác minh | Thử sai, đúng mật khẩu rồi đăng xuất và tải lại /api/me | Có thông báo khi sai, phiên hợp lệ khi đúng, sau đăng xuất trả 401 |
-| R12 | US22 | P0 | A có hồ sơ | Đổi tên và nhóm dị ứng, tải lại rồi đổi sang B | A lưu đúng, B không nhận lựa chọn riêng của A |
+| R12 | US22 | P0 | A có hồ sơ | Sửa display_name và avatar_url, thử thêm trường lạ, lưu nhóm dị ứng riêng, tải lại rồi đổi sang B | Từ chối trường lạ với 400. A lưu đúng, B không nhận lựa chọn riêng của A |
 | R13 | US23 | P0 | Bài công khai của B | A báo cáo không lý do, có lý do rồi gửi lại | Kiểm tra lý do, ghi nhận một báo cáo, báo trùng rõ |
 | R14 | US24 | P0 | Nhiều báo cáo cùng bài | B thử quản trị, Q xử lý ẩn và kiểm tra liên kết công khai | B nhận 403, xử lý đồng bộ các báo cáo liên quan, có lý do và bài không còn công khai |
 | R15 | US25 | P0 | Q và L trên DB thử | Q thử tự khóa, khóa L, kiểm tra thao tác của L rồi mở khóa | Chặn tự khóa, L nhận 403 khi bị khóa, khôi phục quyền sau mở khóa |
