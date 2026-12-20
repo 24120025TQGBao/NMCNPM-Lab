@@ -25,6 +25,7 @@ INSERT INTO han_che_nguyen_lieu VALUES
 INSERT INTO nguyen_lieu_dong_nghia(ten_goi,ma_nl) VALUES ('Hành thử',10);
 CREATE TEMP TABLE after_first_run AS SELECT to_jsonb(i) AS data FROM ct_nguyen_lieu i;
 \ir ../legacy-migrations/202611210002_ingredient_dictionary.sql
+\ir ../migrations/202612170001_ingredient_search_infix.sql
 BEGIN;
 CREATE FUNCTION public.test_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; END $$;
@@ -73,5 +74,114 @@ INSERT INTO nguyen_lieu_dong_nghia(ten_goi,ma_nl) VALUES ('Hành admin',10);
 RESET ROLE;
 SELECT test_assert((SELECT count(*)=2 FROM bai_dang),'failed post rolled back');
 SELECT test_assert((SELECT count(*)=5 FROM cong_thuc),'failed recipe rolled back');
+
+
+-- TC01: Tim theo tu giua ten dong nghia.
+-- "Hanh xanh" la ten dong nghia cua Hanh la (ID 10).
+SELECT test_assert(
+    EXISTS (
+        SELECT 1
+        FROM search_ingredients('xanh')
+        WHERE ma_nl = 10
+    ),
+    'KAN-298 TC01: infix synonym search'
+);
+
+-- TC02: Tim theo ten dong nghia day du van hoat dong.
+SELECT test_assert(
+    EXISTS (
+        SELECT 1
+        FROM search_ingredients('hanh xanh')
+        WHERE ma_nl = 10
+    ),
+    'KAN-298 TC02: existing synonym search'
+);
+
+-- TC03: Mot nguyen lieu khong xuat hien nhieu lan.
+SELECT test_assert(
+    (
+        SELECT count(*)
+        FROM search_ingredients('hanh')
+        WHERE ma_nl = 10
+    ) = 1,
+    'KAN-298 TC03: no duplicate ingredients'
+);
+
+-- Tao du lieu rieng de kiem tra thu tu xep hang.
+-- Cac ID 901-903 khong trung voi fixture hien tai.
+INSERT INTO nguyen_lieu(ma_nl, ten_nl, la_gia_vi_co_ban)
+VALUES
+    (901, 'Cà chua', false),
+    (902, 'Chua', false),
+    (903, 'Chua me', false);
+
+-- TC04: "chua" tim duoc "Ca chua" (khop giua ten).
+SELECT test_assert(
+    EXISTS (
+        SELECT 1
+        FROM search_ingredients('chua')
+        WHERE ma_nl = 901
+    ),
+    'KAN-298 TC04: canonical infix search'
+);
+
+-- TC05: "ca chua" van tim duoc "Ca chua".
+SELECT test_assert(
+    EXISTS (
+        SELECT 1
+        FROM search_ingredients('ca chua')
+        WHERE ma_nl = 901
+    ),
+    'KAN-298 TC05: unaccented search'
+);
+
+-- TC06: Khong phan biet chu hoa va dau tieng Viet.
+SELECT test_assert(
+    EXISTS (
+        SELECT 1
+        FROM search_ingredients('CÀ CHUA')
+        WHERE ma_nl = 901
+    ),
+    'KAN-298 TC06: case and accent insensitive'
+);
+
+-- TC07: Kiem tra thu tu:
+-- Exact (902) -> Prefix (903) -> Infix (901).
+SELECT test_assert(
+    (
+        SELECT array_agg(r.ma_nl ORDER BY r.ordinality)
+        FROM search_ingredients('chua', 100)
+            WITH ORDINALITY AS r(ma_nl, ten_nl, ordinality)
+        WHERE r.ma_nl IN (901, 902, 903)
+    ) = ARRAY[902, 903, 901]::bigint[],
+    'KAN-298 TC07: exact prefix infix ranking'
+);
+
+-- TC08: LIMIT duoc ap dung sau khi sap xep.
+SELECT test_assert(
+    (
+        SELECT ma_nl
+        FROM search_ingredients('chua', 1)
+    ) = 902,
+    'KAN-298 TC08: ranking before limit'
+);
+
+-- TC09: Tu khoa khong ton tai tra ve rong.
+SELECT test_assert(
+    NOT EXISTS (
+        SELECT 1
+        FROM search_ingredients('zzzzkan298')
+    ),
+    'KAN-298 TC09: no matches'
+);
+
+-- TC10: Ky tu wildcard duoc xem la ky tu thuong.
+SELECT test_assert(
+    NOT EXISTS (SELECT 1 FROM search_ingredients('%'))
+    AND NOT EXISTS (SELECT 1 FROM search_ingredients('_'))
+    AND NOT EXISTS (SELECT 1 FROM search_ingredients(E'\\')),
+    'KAN-298 TC10: literal wildcards'
+);
+
 SELECT 'ingredient dictionary PASS' AS result;
 ROLLBACK;

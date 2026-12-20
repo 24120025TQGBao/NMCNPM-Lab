@@ -85,7 +85,7 @@ Migration [`202611210002_ingredient_dictionary.sql`](../supabase/legacy-migratio
 | Contract | Kết quả |
 |---|---|
 | `resolve_ingredient(p_name text)` | ID chuẩn hoặc NULL; so khớp chính xác sau chuẩn hóa và tra alias |
-| `search_ingredients(p_search text='', p_limit integer=20)` | Các dòng `{ma_nl, ten_nl}` duy nhất, tìm theo tiền tố tên/alias, giới hạn 1–100; hỗ trợ index `text_pattern_ops` |
+| `search_ingredients(p_search text='', p_limit integer=20)` | Trả các dòng `{ma_nl, ten_nl}` duy nhất; tìm chuỗi con trong tên chuẩn và tên đồng nghĩa, không phân biệt dấu/hoa thường; ưu tiên khớp chính xác → đầu tên → giữa tên; giới hạn 1–100; `%`, `_`, `\` là ký tự thường|
 | `create_post_with_recipe(...)` | Giữ contract Sprint 1; tên có dấu/không dấu/alias đã biết dùng lại ID chuẩn; tên mới được đăng ký; trùng sau quy đổi trả `ERR_INGREDIENT_DUPLICATE` và rollback bài |
 
 Ví dụ `resolve_ingredient('hanh xanh')`, `resolve_ingredient('Hành hoa')`, `resolve_ingredient('hanh la')` trả cùng ID “Hành lá”. BE11 dùng resolver khi đầu vào là tên, rồi truyền **ID chuẩn** cho `match_recipes`; RPC này vẫn nhận mảng ID. `search_ingredients` là RPC cho autocomplete, chưa có HTTP endpoint BE11 trong thay đổi này. Client cần tải lại danh mục/cache ID sau triển khai vì ID của các bản ghi bị gộp sẽ hết hiệu lực.
