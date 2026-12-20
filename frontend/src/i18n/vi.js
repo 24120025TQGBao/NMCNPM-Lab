@@ -277,15 +277,12 @@ export const vi = {
       displayName: 'Tên hiển thị',
       avatarUrl: 'Địa chỉ ảnh đại diện',
       avatarHint: 'Bắt buộc bắt đầu bằng http:// hoặc https://. Để trống nếu không dùng ảnh.',
-      dietaryNotes: 'Ghi chú ăn uống',
-      dietaryHint: (used, max) => `Không bắt buộc. ${used}/${max} ký tự.`,
       save: 'Lưu thông tin',
     },
     validation: {
       nameRequired: 'Nhập tên hiển thị.',
       nameTooLong: (n) => `Tên hiển thị tối đa ${n} ký tự.`,
       avatarInvalid: 'Địa chỉ ảnh phải là URL dùng http:// hoặc https://.',
-      notesTooLong: (n) => `Ghi chú ăn uống tối đa ${n} ký tự.`,
     },
     allergies: {
       title: 'Dị ứng và kiêng kỵ',

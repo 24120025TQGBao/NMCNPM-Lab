@@ -304,7 +304,7 @@ describe('recipes and failure simulation', () => {
 
 describe('profile and allergies routes (contract 8.1)', () => {
   const put = (path, body, session = alice) => call('PUT', path, { session, body })
-  const profile = { display_name: 'Minh', avatar_url: null, dietary_notes: 'Ít cay' }
+  const profile = { display_name: 'Minh', avatar_url: null }
 
   it('requires login except for the allergy group list', async () => {
     for (const path of ['/me/profile', '/me/allergies']) {
@@ -318,28 +318,26 @@ describe('profile and allergies routes (contract 8.1)', () => {
   })
 
   it('saves a profile and reads it back per user, ignoring user_id', async () => {
-    expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual({ display_name: 'Alice', avatar_url: null, dietary_notes: null })
+    expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual({ display_name: 'Alice', avatar_url: null })
     const saved = await put('/me/profile', { ...profile, display_name: '  Minh ', user_id: 'x' })
     expect(saved.body.data).toEqual(profile)
     expect((await call('GET', '/me/profile', { session: alice })).body.data).toEqual(profile)
     expect((await call('GET', '/me/profile', { session: bob })).body.data.display_name).toBe('Bob')
   })
 
-  it('requires all three profile fields and validates each', async () => {
+  it('requires both profile fields and validates each', async () => {
     const bad = async (body, field) => {
       const r = await put('/me/profile', body)
       expect(r.status).toBe(400)
       expect(r.body.error.details.map((d) => d.field)).toContain(field)
     }
-    await bad({ display_name: 'A', avatar_url: null }, 'dietary_notes')
-    await bad({ display_name: 'A', dietary_notes: null }, 'avatar_url')
-    await bad({ avatar_url: null, dietary_notes: null }, 'display_name')
+    await bad({ display_name: 'A' }, 'avatar_url')
+    await bad({ avatar_url: null }, 'display_name')
     await bad({ ...profile, display_name: '  ' }, 'display_name')
     await bad({ ...profile, avatar_url: 'ftp://x.test/a.png' }, 'avatar_url')
-    await bad({ ...profile, dietary_notes: 'x'.repeat(2001) }, 'dietary_notes')
-    await bad({ ...profile, dietary_notes: '   ' }, 'dietary_notes')
+    await bad({ ...profile, dietary_notes: 'Legacy note' }, 'dietary_notes')
     await bad({ ...profile, vai_tro: 'ADMIN' }, 'vai_tro')
-    expect((await put('/me/profile', { ...profile, dietary_notes: 'x'.repeat(2000), avatar_url: 'https://x.test/a.png' })).status).toBe(200)
+    expect((await put('/me/profile', { ...profile, avatar_url: 'https://x.test/a.png' })).status).toBe(200)
   })
 
   it('replaces allergies as a whole and returns ids ascending', async () => {

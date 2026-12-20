@@ -72,19 +72,19 @@ try {
   const invalid = await api('rpc/get_own_allergies', { method: 'POST', body: {}, jwt: 'invalid.jwt.token' });
   assert.equal(invalid.status, 401, JSON.stringify(invalid.body));
 
-  const own = await api(`ho_so_an_uong?select=ma_nd&ma_nd=eq.${owner}`, { jwt: ownerJwt });
+  const own = await api(`nguoi_dung?select=ma_nd&ma_nd=eq.${owner}`, { jwt: ownerJwt });
   assert.equal(own.status, 200, JSON.stringify(own.body));
   assert.equal(own.body.length, 1);
-  const crossRead = await api(`ho_so_an_uong?select=ma_nd&ma_nd=eq.${other}`, { jwt: ownerJwt });
+  const crossRead = await api(`nguoi_dung?select=ma_nd&ma_nd=eq.${other}`, { jwt: ownerJwt });
   assert.deepEqual(crossRead, { status: 200, body: [] });
-  const crossWrite = await api(`ho_so_an_uong?ma_nd=eq.${other}&select=ma_nd`, {
-    jwt: ownerJwt, method: 'PATCH', body: { ghi_chu_an_uong: 'forbidden' },
+  const crossWrite = await api(`nguoi_dung?ma_nd=eq.${other}&select=ma_nd`, {
+    jwt: ownerJwt, method: 'PATCH', body: { ten_hien_thi: 'forbidden' },
     prefer: 'return=representation'
   });
   assert.deepEqual(crossWrite, { status: 200, body: [] });
 
   const updated = await api('rpc/update_own_profile', { jwt: ownerJwt, method: 'POST', body: {
-    p_display_name: 'S3 copy owner', p_avatar_url: null, p_dietary_notes: 'Copy only'
+    p_display_name: 'S3 copy owner', p_avatar_url: null
   } });
   assert.equal(updated.status, 204, JSON.stringify(updated.body));
   const ids = sql('SELECT (SELECT min(ma_nhom) FROM public.nhom_di_ung)::text || \',\' || (SELECT min(ma_nl) FROM public.nguyen_lieu)::text')

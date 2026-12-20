@@ -757,7 +757,7 @@ Các endpoint dùng envelope lỗi ở mục 1.2. Backend validate body, query v
 
 ### 8.1. Hồ sơ và dị ứng/kiêng kỵ (KAN-264)
 
-**Hồ sơ cá nhân — đã triển khai.** API hồ sơ dùng đường dẫn riêng cho dữ liệu chỉnh sửa được và ghi chú ăn uống. `GET /api/me` tiếp tục trả cấu trúc ở mục 2.6.
+**Hồ sơ cá nhân — đã triển khai.** API hồ sơ dùng đường dẫn riêng cho thông tin có thể chỉnh sửa. `GET /api/me` tiếp tục trả cấu trúc ở mục 2.6.
 
 | Endpoint | Request | Thành công | Lỗi |
 |---|---|---|---|
@@ -769,12 +769,11 @@ Ví dụ `Profile` dùng trong body PUT và trong `data` của response:
 ```json
 {
   "display_name": "Minh",
-  "avatar_url": null,
-  "dietary_notes": "Ưu tiên món ít cay"
+  "avatar_url": null
 }
 ```
 
-PUT yêu cầu đủ ba trường và cập nhật cùng một giao dịch. `display_name` là chuỗi còn nội dung sau trim, `avatar_url` là URL HTTP(S) hoặc `null`, `dietary_notes` là chuỗi 1–2000 ký tự sau trim hoặc `null`. `null` xóa giá trị tương ứng. Hai trường đầu ánh xạ sang `nguoi_dung.ten_hien_thi` và `anh_dai_dien`. Ghi chú lưu ở `ho_so_an_uong.ghi_chu_an_uong`. Backend bỏ qua `user_id` trong body và lấy danh tính từ JWT. Các trường ngoài cấu trúc còn lại, gồm vai trò và trạng thái tài khoản, trả `400`. Thiếu hàng tài khoản hoặc hồ sơ ăn uống trả `409 PROFILE_NOT_FOUND`. Chỉ chủ hồ sơ có tài khoản `ACTIVE` được đọc và sửa qua các route này.
+PUT yêu cầu đủ hai trường. `display_name` là chuỗi còn nội dung sau trim và lưu ở `nguoi_dung.ten_hien_thi`. `avatar_url` là URL HTTP(S) hoặc `null` để xóa ảnh đại diện và lưu ở `nguoi_dung.anh_dai_dien`. Backend bỏ qua `user_id` trong body và lấy danh tính từ JWT. Các trường ngoài contract trả `400`. Thiếu tài khoản trả `409 PROFILE_NOT_FOUND`. Chỉ chủ tài khoản `ACTIVE` được đọc và sửa hồ sơ qua các route này.
 
 **Dị ứng/kiêng kỵ — đã triển khai.**
 
@@ -813,7 +812,7 @@ Response GET và PUT thêm `name` trong mỗi phần tử `ingredient_restrictio
 | Đọc/sửa hồ sơ và dị ứng của mình, đăng bài, bình luận, gửi báo cáo | `401` | Có | Có |
 | Xử lý báo cáo, khóa/mở khóa tài khoản | `401` | `403` | Có |
 
-Middleware `requireAuth` **đã có** để xác minh token. Kiểm tra tài khoản `ACTIVE` đã có trong luồng `GET /api/me` và RPC đăng bài. Middleware `requireAdmin` đã được gắn vào hai route quản trị ở mục 8.3. Route bảo vệ phải kiểm tra trạng thái hiện hành và quyền ở backend. PostgreSQL kiểm tra tiếp bằng RLS, trigger và các hàm `app_private.active_user()`, `app_private.is_admin()` theo danh tính từ JWT. Truy vấn cần RLS theo người dùng phải chạy dưới JWT đó. Admin chỉ được đọc/sửa hồ sơ ăn uống của chính mình. Tài khoản `LOCKED` bị từ chối thao tác cần quyền thành viên hoặc quản trị.
+Middleware `requireAuth` **đã có** để xác minh token. Kiểm tra tài khoản `ACTIVE` đã có trong luồng `GET /api/me` và RPC đăng bài. Middleware `requireAdmin` đã được gắn vào hai route quản trị ở mục 8.3. Route bảo vệ phải kiểm tra trạng thái hiện hành và quyền ở backend. PostgreSQL kiểm tra tiếp bằng RLS, trigger và các hàm `app_private.active_user()`, `app_private.is_admin()` theo danh tính từ JWT. Truy vấn cần RLS theo người dùng phải chạy dưới JWT đó. Các route hồ sơ và hạn chế ăn uống chỉ thao tác trên dữ liệu của chủ JWT, kể cả khi chủ JWT là admin. Tài khoản `LOCKED` bị từ chối thao tác cần quyền thành viên hoặc quản trị.
 
 ### 8.3. Báo cáo và kiểm duyệt (KAN-266)
 
