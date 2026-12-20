@@ -7,7 +7,9 @@ import {
   setReactionHandler,
   getCommentsHandler,
   createCommentHandler,
-  sharePostHandler
+  sharePostHandler,
+  updateCommentHandler,
+deleteCommentHandler
 } from '../controllers/posts.controller.js';
 
 import {
@@ -63,4 +65,17 @@ postsRouter.post(
   '/:id/share',
   requireAuth,
   sharePostHandler
+);
+// Sửa bình luận của mình.
+postsRouter.put(
+  '/:id/comments/:commentId',
+  requireAuth,
+  updateCommentHandler
+);
+
+// Xóa bình luận của mình.
+postsRouter.delete(
+  '/:id/comments/:commentId',
+  requireAuth,
+  deleteCommentHandler
 );

@@ -7,7 +7,9 @@ import {
   postIdParamSchema,
   createPostSchema,
   setReactionSchema,
-  createCommentSchema
+  createCommentSchema,
+  commentIdParamSchema,
+  updateCommentSchema,
 } from '../schemas/posts.schema.js';
 
 // GET /api/posts
@@ -154,6 +156,56 @@ export async function sharePostHandler(req, res, next) {
     const result = await postsService.sharePost({
       accessToken,
       postId: id
+    });
+
+    return res.status(200).json({
+      data: result
+    });
+
+  } catch (err) {
+    return next(err);
+  }
+}
+// PUT /api/posts/:id/comments/:commentId
+export async function updateCommentHandler(req, res, next) {
+  try {
+    const { id, commentId } =
+      commentIdParamSchema.parse(req.params);
+
+    const { content } =
+      updateCommentSchema.parse(req.body);
+
+    const { accessToken } = req.auth;
+
+    const result = await postsService.updatePostComment({
+      accessToken,
+      postId: id,
+      commentId,
+      content
+    });
+
+    return res.status(200).json({
+      data: result
+    });
+
+  } catch (err) {
+    return next(err);
+  }
+}
+
+
+// DELETE /api/posts/:id/comments/:commentId
+export async function deleteCommentHandler(req, res, next) {
+  try {
+    const { id, commentId } =
+      commentIdParamSchema.parse(req.params);
+
+    const { accessToken } = req.auth;
+
+    const result = await postsService.deletePostComment({
+      accessToken,
+      postId: id,
+      commentId
     });
 
     return res.status(200).json({

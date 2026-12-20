@@ -185,3 +185,21 @@ export const createCommentSchema = z.object({
     .nullable()
     .optional()
 });
+
+
+// Validate ID bài đăng và ID bình luận.
+export const commentIdParamSchema = postIdParamSchema.extend({
+  commentId: z
+    .string()
+    .regex(/^[1-9]\d{0,14}$/, {
+      message: 'ID bình luận phải là số nguyên dương'
+    })
+    .transform(Number)
+});
+
+// Validate nội dung sửa bình luận.
+export const updateCommentSchema = z.object({
+  content: textField('Nội dung bình luận', {
+    max: 2000
+  })
+});
