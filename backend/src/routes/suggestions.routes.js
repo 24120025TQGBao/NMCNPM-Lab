@@ -5,7 +5,8 @@ import {
 } from '../controllers/suggestions.controller.js';
 
 import {
-  optionalAuth
+  optionalAuth,
+  requireAuth
 } from '../middleware/auth.js';
 
 export function createSuggestionsRouter(
@@ -21,6 +22,12 @@ export function createSuggestionsRouter(
     '/',
     optionalAuth,
     controller.getSuggestions
+  );
+
+  router.get(
+    '/explore',
+    requireAuth,
+    controller.exploreSuggestions
   );
 
   return router;
