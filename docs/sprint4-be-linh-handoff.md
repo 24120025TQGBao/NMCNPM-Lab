@@ -34,7 +34,7 @@ Các quyết định dưới đây giữ nguyên trigger và RLS. Riêng dòng 8
 - **Nguyên nhân.** Các RPC tương tác chỉ kiểm tra `bai_dang.trang_thai = 'PUBLIC'`, không xét `loai_bai` và không xét trạng thái quán.
 - **Hướng sửa gợi ý.** Với bài REVIEW, thêm điều kiện quán `ACTIVE` vào các RPC tương tác (lỗi `ERR_POST_NOT_FOUND`, đã ánh xạ thành `404`). Cần Bảo duyệt và đánh số SQL. BE23 không sửa các RPC này vì thuộc module tương tác, giống cách xử lý lỗi gợi ý bên dưới.
 - **Trạng thái.** Chưa sửa. Chuyển cho Châu, cùng nhóm với lỗi đối sánh và gợi ý dưới đây (đều là bài đã ẩn mà luồng khác vẫn dùng).
-- BE24 phần A đã bổ sung kiểm tra trong [createReport](../backend/src/services/moderation.service.js) để báo cáo nháp trả 404. Sửa REVIEW mới kiểm thử HTTP bằng mock, chờ DB18 thêm `bai_dang.diem_danh_gia`. Phần API nháp triển khai sau DB18.
+- BE24 phần A đã bổ sung kiểm tra trong [createReport](../backend/src/services/moderation.service.js) để báo cáo nháp trả 404. Sửa REVIEW mới kiểm thử HTTP bằng mock, chờ DB18 thêm `bai_dang.diem_danh_gia`. Phần API nháp: xem BE24 phần B bên dưới.
 
 ### BE24 phần A — Sửa công thức dùng chung
 
@@ -42,6 +42,19 @@ Các quyết định dưới đây giữ nguyên trigger và RLS. Riêng dòng 8
 - Dữ liệu kiểm thử có [hai bài PUBLIC cùng tác giả](../backend/tests/qa08-comment-rpc-migration.test.js#L32) và [hai bài PUBLIC khác tác giả cùng một bài HIDDEN](../backend/tests/post-interactions-database.test.js#L171) dùng chung công thức. Chưa kiểm tra số lượng trên Supabase hosted.
 - **Phương án A** áp dụng cho `PUT /api/posts/:id`. RPC `update_post_with_recipe` khóa bài và công thức. Khi chỉ bài này tham chiếu công thức, tác giả bài đồng thời là người tạo công thức được sửa trực tiếp trong một giao dịch. Giữ nguyên `ma_ct`, nguồn và trạng thái dữ liệu. Không tạo bản sao để đưa vào gợi ý, đối sánh hay danh mục công thức.
 - Nếu có bài khác trỏ cùng `ma_ct`, kể cả `HIDDEN`, `DELETED` hoặc `DRAFT`, RPC báo `ERR_RECIPE_SHARED` trước khi ghi. API trả `409 POST_NOT_EDITABLE` với thông báo “Công thức này đang được bài viết khác sử dụng, không sửa được”. Tất cả bài vẫn trỏ tới công thức gốc. Tên, nguyên liệu và bước nấu giữ nguyên. Quy tắc này chỉ áp dụng khi sửa.
+
+### BE24 phần B — API bản nháp (xong, đã duyệt 21/12/2026)
+
+Nhánh `linh/be24-post-edit-drafts`, theo mục 10.9. Gồm `POST /api/drafts`, `GET`, `PUT`, `DELETE /api/drafts/:id`, `POST /api/drafts/:id/publish` và `GET /api/me/drafts`. Chỉ nháp RECIPE; nháp của người khác, bài đã đăng, đã xóa và bài REVIEW đều trả 404.
+
+- **Migration.** Commit `[DB18 tạm]` sao chép nguyên văn `202612200001_draft_post_constraints.sql` từ `db@6840cf1` vào `supabase/migrations/`. Bỏ commit này khi DB18 vào nhánh tích hợp. Sáu RPC mới (`get_recipe_draft`, `list_recipe_drafts`, `create_recipe_draft`, `update_recipe_draft`, `delete_recipe_draft`, `publish_recipe_draft`) nằm trong `PENDING_be24_post_edit_drafts.sql`, chờ Bảo duyệt và đánh số.
+- **Đăng nháp.** `publish_recipe_draft` kiểm tra lại `du_lieu` đã khóa theo quy tắc của `POST /api/posts`, tạo bài qua `create_post_with_recipe`, rồi xóa mềm nháp trong một giao dịch. Bài đăng là dòng mới với id khác id nháp, vì `guard_write` cấm đổi `tao_luc` (đã ghi vào mục 10.9).
+- **Kiểm thử.** `backend/tests/drafts-database.test.js` chạy HTTP, service và RPC trên schema thật cộng migration DB18 bằng PGlite (69 test). Có ca xóa mềm nháp chưa có `ma_ct` (không có migration thì `bai_dang_target` chặn, có thì qua), nháp không vào bảng tin, chi tiết, bình luận, cảm xúc, chia sẻ, không báo cáo được nháp, đăng nháp thiếu trường trả 400.
+
+**Hai giới hạn đã biết** (không sửa trong BE24, cần Bảo nếu muốn xử lý):
+
+1. **DB chưa chặn báo cáo nháp.** `bao_cao` không có ràng buộc hay trigger kiểm tra trạng thái bài. Chỉ [createReport](../backend/src/services/moderation.service.js) chặn (404). Ai gọi PostgREST thẳng vào `bao_cao` vẫn báo cáo được nháp của chính mình; nháp của người khác không thấy được nên không có `ma_bai` hợp lệ để báo cáo qua RLS. Muốn chặn ở DB cần thêm trigger hoặc kiểm tra trong `validate_relations`.
+2. **Tác giả ghi thẳng `ban_nhap_cong_thuc` được.** Policy `db15_draft_allow` cho tác giả ghi `du_lieu` qua PostgREST, bỏ qua kiểm tra kiểu và làm sạch HTML ở backend. Khi đăng, RPC kiểm tra lại dữ liệu nên dữ liệu sai vẫn bị chặn (ERR_VALIDATION), nhưng việc strip HTML chỉ có ở đường API. `create_post_with_recipe` cũng không strip HTML khi gọi thẳng.
 
 ### Lỗi có sẵn trong đối sánh và gợi ý — đã chuyển cho Châu
 
@@ -104,9 +117,9 @@ Với `PUBLIC`, `hidden_detail = false`. Với `HIDDEN` và `DELETED`, `hidden_d
 
 ## Phần đang chờ người khác
 
-- **Xóa mềm nháp (BE24) — đã chuyển cho Bảo qua DB18.** Theo mục 10.12 dòng 6 và 10.13 dòng 8, Bảo cần nới [CHECK bai_dang_target](../supabase/migrations/202612100001_hosted_baseline.sql#L1757) để RECIPE có `ma_ct IS NULL` được ở trạng thái DRAFT hoặc DELETED. PGlite đã xác nhận CHECK hiện tại trả `23514` khi xóa mềm nháp chưa có công thức dù đủ tiêu đề và nội dung. Chờ kiểm tra lại sau khi có migration DB18.
+- **Xóa mềm nháp (BE24) — đã chuyển cho Bảo qua DB18.** Theo mục 10.12 dòng 6 và 10.13 dòng 8, Bảo cần nới [CHECK bai_dang_target](../supabase/migrations/202612100001_hosted_baseline.sql#L1757) để RECIPE có `ma_ct IS NULL` được ở trạng thái DRAFT hoặc DELETED. PGlite đã xác nhận CHECK hiện tại trả `23514` khi xóa mềm nháp chưa có công thức dù đủ tiêu đề và nội dung. Đã kiểm tra lại với migration `db@6840cf1` (commit `[DB18 tạm]` ở nhánh BE24 phần B): xóa mềm qua; bỏ migration thì `bai_dang_target` chặn. Còn chờ Bảo đưa migration vào nhánh tích hợp.
 - **Bảo (DB18)** — Phase 0 chưa thấy nhánh DB18 trên remote. Chờ các cột `quan_an.gio_mo_cua`, `mo_ta`, `la_du_lieu_mau`, `bai_dang.diem_danh_gia`, ràng buộc sao 1–5 và cách tính điểm từ REVIEW PUBLIC. Hàm `nearby_restaurants` (dòng 1312) mới lọc theo khoảng cách. Chờ `find_duplicate_restaurants` hỗ trợ so tên, trả khoảng cách, độ tương đồng và loại trừ chính quán đang sửa. [Fixture hiện tại](../supabase/tests/fixture.sql) chưa có cột DB18.
-- **Bảo (nháp và migration)** — Dòng 1 mục 10.13 vẫn cần nới NOT NULL và CHECK của `bai_dang.tieu_de`, `noi_dung` cho RECIPE DRAFT (dòng 58–70, 1751–1759). Backend không ghi tiêu đề giả. Bảo sẽ duyệt và đánh số SQL tạm của BE23, BE24 khi có.
+- **Bảo (nháp và migration)** — Dòng 1 mục 10.13 (nới NOT NULL và CHECK của `bai_dang.tieu_de`, `noi_dung` cho RECIPE DRAFT) đã có ở `db@6840cf1`, chờ vào nhánh tích hợp. Backend không ghi tiêu đề giả. Bảo sẽ duyệt và đánh số SQL tạm của BE23, BE24 khi có.
 - **Châu và Bảo** — Bổ sung lần lượt mục 10.10 và 10.11. BE21 và BE22 dùng chung cấu trúc quán, thực đơn ở mục 10.0.
 - **Linh** — Phase 1 và 2 đã duyệt. Chờ xác nhận DB18 trước khi bắt đầu Phase 3.
 
@@ -123,5 +136,6 @@ Theo [INT04](sprint3-closeout-2026-12-15.md#int04-và-các-nhánh), các nhánh 
 | 0 · Đo nền | `linh/sprint4-be-phase0` | Đạt | 474/474, 24 tệp | 10/10 | 484 đạt, 0 lỗi, 0 bỏ qua |
 | 1 · BE20 | `linh/be20-contract` | Đạt | 474/474, 24 tệp | 10/10 | 484 đạt, 0 lỗi, 0 bỏ qua |
 | 5A · BE24 | `linh/be24-post-edit-drafts` | Đạt | 545/545, 26 tệp | 10/10 | 555 đạt, 0 lỗi, 0 bỏ qua |
+| 5B · BE24 | `linh/be24-post-edit-drafts` | Đạt | 622/622, 27 tệp | 10/10 | 632 đạt, 0 lỗi, 0 bỏ qua |
 
 Phase 0 chạy `npm ci` rồi `npm run lint && npm test` trong `backend/` của bản sao sạch, với Node.js 22.23.4, npm 10.9.9 và fixture SQL cục bộ. Mỗi lần chạy đều gồm 53 test `posts.test.js` và 12 test `post-interactions-database.test.js`. npm báo 5 lỗ hổng phụ thuộc (1 trung bình, 1 cao, 3 nghiêm trọng). Giữ nguyên lockfile để so sánh các Phase tiếp theo.

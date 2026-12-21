@@ -1227,7 +1227,7 @@ Nháp là `bai_dang` có `trang_thai = 'DRAFT'`, dữ liệu đang soạn lưu �
 | `GET /api/drafts/:id` | Tác giả | `200`, `{ "data": <Draft> }` |
 | `PUT /api/drafts/:id` | Tác giả. Body `{ "data": { ... } }` (thay thế toàn bộ `data`) | `200`, `{ "data": <Draft> }` |
 | `DELETE /api/drafts/:id` | Tác giả | `204`. Xóa mềm: `trang_thai = DELETED` (trigger `guard_write` và RLS cấm xóa cứng `bai_dang`). Nháp đã xóa không còn trong danh sách |
-| `POST /api/drafts/:id/publish` | Tác giả. Không body | `201`, cấu trúc như `POST /api/posts`. Validate đầy đủ như lúc đăng; thiếu trường thì `400` và nháp giữ nguyên |
+| `POST /api/drafts/:id/publish` | Tác giả. Không body | `201`, cấu trúc như `POST /api/posts`. Validate đầy đủ như lúc đăng; thiếu trường thì `400` và nháp giữ nguyên. Publish tạo bài mới với id khác id nháp, trả `201 { data: <Post> }`, nháp bị xóa mềm; FE chuyển hướng theo id trả về |
 
 ```json
 {
@@ -1241,7 +1241,7 @@ Nháp là `bai_dang` có `trang_thai = 'DRAFT'`, dữ liệu đang soạn lưu �
 - Giới hạn kích thước là giới hạn chung của body (100 KB), vượt → `413 PAYLOAD_TOO_LARGE`. Backend chỉ kiểm tra `data` là object và kiểu của các trường có gửi; không bắt đủ trường.
 - **Nháp của người khác trả `404`, không phải `403`** (RLS ẩn nháp người khác, backend không phân biệt được và cũng không nên tiết lộ nháp tồn tại).
 - Lỗi chung: `400`, `401`, `403` (tài khoản `LOCKED`), `404` (không tồn tại, của người khác, không phải nháp, đã xóa hoặc đã đăng), `409 PROFILE_NOT_FOUND`, `413`, `500`.
-- Nháp không xuất hiện ở bất kỳ API công khai nào và không nhận cảm xúc, bình luận, báo cáo. `POST /api/reports` với đích là nháp → `404` (cần bổ sung kiểm tra trong `createReport`, hiện chỉ loại `DELETED`).
+- Nháp không xuất hiện ở bất kỳ API công khai nào và không nhận cảm xúc, bình luận, báo cáo. `POST /api/reports` với đích là nháp → `404`; createReport chặn báo cáo bài DRAFT và DELETED (404), đã làm ở BE24 phần A.
 
 ---
 
@@ -1318,6 +1318,7 @@ Dùng đối tượng `Restaurant` và `MenuItem` ở 10.0.
 
 | Ngày | Người đổi | Nội dung |
 |---|---|---|
+| 21/12/2026 | Linh (TV2) | 10.9: `POST /api/drafts/:id/publish` tạo bài mới với id khác id nháp, trả `201 { data: <Post> }`, nháp bị xóa mềm; FE chuyển hướng theo id trả về (BE24 phần B). |
 | 19/12/2026 | Linh (TV2) | Sửa theo review của Hương (18/12): 10.10 thêm tham số `q` cho `GET /api/restaurants` (tên không dấu, tối thiểu 2 ký tự, kết hợp `dish_id`, có phân trang; Châu triển khai). 10.13 thêm dòng 15: bài REVIEW của quán không `ACTIVE` coi như không còn xem được, cảm xúc, bình luận, chia sẻ và báo cáo trả `404 NOT_FOUND`; phần sửa thuộc RPC tương tác của Châu. Theo Bảo đổi tên migration số sao thành `202612170002` (db@49259f9) và cách tính `rating` chuyển sang RPC `get_restaurant_ratings` (10.0, 10.12). |
 | 18/12/2026 | Linh (TV2) | BE23: `GET /api/restaurants/:id/reviews` trả thêm `summary { average, count, distribution }`; `meta.total` đếm mọi bài REVIEW PUBLIC (dùng phân trang), `summary.count` chỉ đếm bài có điểm. Bài RECIPE: backend tự gắn `type: "RECIPE"`; `edited_at` lấy từ `bai_dang.sua_luc` ở chi tiết bài (không sửa RPC `get_public_post`). |
 | 18/12/2026 | Linh (TV2) | `rating.count` chỉ đếm bài REVIEW PUBLIC có điểm, khớp với `average`. `find_duplicate_restaurants` (PENDING) trả thêm `is_exact` để phân biệt `RESTAURANT_ALREADY_EXISTS` với nghi trùng; cần `pg_trgm`. Thêm PENDING chặn chủ quán tự mở lại quán `HIDDEN` và ghi thực đơn quán `HIDDEN` ở tầng DB. |
