@@ -1,0 +1,100 @@
+# Hôm nay ăn gì? · Hướng dẫn sử dụng
+
+Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE25 trên nền main ngày 16/12/2026, với dữ liệu Supabase của nhóm. Các mục ghi “chờ xác nhận” mô tả quy trình dự kiến, cần đối chiếu giao diện bản bàn giao.
+
+## 1. Khách
+
+### Chọn món và tìm công thức
+
+1. Mở **Gợi ý món**, chọn **Khám phá** để xem đề xuất. Dùng **Gợi ý khác** khi muốn đổi món hoặc **Trước đó** để xem lại.
+2. Nếu đã biết món muốn nấu, mở trang **Tìm món ăn** (`/search`). Thử nhập `pho`, chọn **Món nước** rồi bấm **Tìm món**. Có thể chọn thêm khẩu vị và giới hạn thời gian. Món phải thỏa đồng thời các điều kiện.
+3. Nếu danh sách trống, giảm từng điều kiện rồi tìm lại. Để bắt đầu lại, chọn **Xóa bộ lọc** rồi **Tìm món**. Nếu có thông báo tải lỗi, thử lại sau khi kiểm tra mạng.
+4. Mở món từ kết quả và chọn công thức. Đọc nguyên liệu, định lượng và các bước nấu. Quay lại danh sách để tiếp tục tìm với bộ lọc đã áp dụng.
+
+![Biểu mẫu Tìm món ăn với từ khóa pho, loại Món nước và nút Xóa lịch sử](assets/doc02/tim-mon.png)
+
+*Hình 1. Tìm với từ khóa “pho”, loại Món nước, khẩu vị Thanh đạm và thời gian tối đa 120 phút. Nếu có mục Gần đây, chọn một từ khóa để điền lại ô tên rồi bấm Tìm món. Dùng Xóa lịch sử trên máy dùng chung.*
+
+![Trang chi tiết Phở bắp bò bằng nồi áp suất, có định lượng và từng bước thực hiện](assets/doc02/cong-thuc.png)
+
+*Hình 2. Thời gian chế biến của món này là 60 phút. Mục khẩu phần ghi Chưa cập nhật. Chọn Quay lại danh sách công thức để xem các lựa chọn khác của cùng món.*
+
+### Tận dụng nguyên liệu sẵn có
+
+1. Vào **Gợi ý món → Nguyên liệu**. Chọn nhóm dị ứng cần tránh nếu có. Với khách, lựa chọn này chỉ lưu trong tab hiện tại.
+2. Nhập vài chữ của tên nguyên liệu và chọn từ danh sách gợi ý. Kiểm tra công tắc **Đã có sẵn gia vị cơ bản** để phản ánh đúng những gì có trong bếp.
+3. Bấm **Tìm món**, xem mức khớp và các nguyên liệu còn thiếu. Trọng số nguyên liệu chính cao hơn nguyên liệu phụ nên tỷ lệ có thể khác tỷ lệ đếm đơn thuần.
+4. Mở công thức để xem chi tiết. Khi có gợi ý **Mua thêm**, xem nguyên liệu nào giúp nấu thêm món. Ghim nguyên liệu muốn giữ hoặc sao chép danh sách đi chợ khi có nhu cầu.
+
+![Tab Nguyên liệu với các nhóm dị ứng, ô nhập nguyên liệu và công tắc gia vị](assets/doc02/nguyen-lieu.png)
+
+*Hình 3. Chọn nguyên liệu từ danh sách trước khi bấm Tìm món.*
+
+**Khi thấy cảnh báo chưa rõ**, kiểm tra lại nguyên liệu trong công thức. Dữ liệu thiếu và thông tin dị ứng chưa xác định là hai tình huống riêng. Mức khớp cao không bảo đảm món phù hợp với người có dị ứng.
+
+### Xem cộng đồng và tìm quán
+
+- Mở **Cộng đồng**, chọn một bài công khai để đọc nội dung và bình luận. Liên kết đến bài đã ẩn hoặc bị xóa có thể không mở được.
+- **Ăn ngoài — chờ xác nhận.** Từ chi tiết món, chọn **Ăn ngoài** để tìm quán bán món đó. Cho phép dùng vị trí hoặc nhập vị trí thủ công. Chọn khoảng cách và mức giá, mở quán từ bản đồ hoặc danh sách. Đối chiếu địa chỉ, giờ mở cửa nếu có, thực đơn và đánh giá. Nếu bản đồ không tải được, tiếp tục từ danh sách. Các quán có nhãn demo chỉ phục vụ minh họa. Ví dụ, Phở Mây Sớm có Phở bò giá 52.000 đồng và Phở bò viên giá 54.000 đồng. Kiểm tra giá tại đúng dòng món đã chọn.
+
+## 2. Thành viên
+
+### Tài khoản và thông tin riêng
+
+- Mở biểu tượng tài khoản, chọn **Đăng ký** nếu chưa có tài khoản. Làm theo hướng dẫn xác minh nếu được yêu cầu, sau đó đăng nhập. Đăng xuất khi dùng xong trên máy chung.
+- Mở hồ sơ (`/me/profile`). Lưu thay đổi thông tin cá nhân và nhóm dị ứng ở từng phần riêng. Tải lại trang để kiểm tra lựa chọn đã lưu.
+- **Món đã lưu và sở thích — chờ xác nhận.** Chọn lưu trên thẻ món hoặc trang chi tiết. Mở `/saved` để xem hoặc bỏ lưu, kể cả mục “Không còn tồn tại”. Chọn loại món và khẩu vị trong hồ sơ để ưu tiên gợi ý. Chế độ tìm món ngoài sở thích còn tùy phạm vi bản phát hành.
+
+### Chia sẻ và phản hồi
+
+1. Vào **Cộng đồng** và mở biểu mẫu đăng công thức. Chọn món, điền nội dung, nguyên liệu chính và phụ, định lượng và các bước nấu. Kiểm tra dữ liệu trước khi đăng.
+2. Mở một bài để bày tỏ cảm xúc, bình luận hoặc trả lời. Khi chia sẻ, người nhận có thể xem bài còn công khai. Nếu nội dung vi phạm, chọn báo cáo, nhập lý do và kiểm tra phản hồi trước khi gửi lại.
+3. **Nháp, sửa và xóa — chờ xác nhận.** Khi soạn công thức, chọn **Lưu nháp**, mở `/me/drafts` để tiếp tục soạn hoặc đăng. Với bài của mình, mở chức năng sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
+4. **Đánh giá quán.** Từ trang chi tiết quán, chọn **Viết đánh giá**. Kiểm tra tên quán đã chọn, nhập tiêu đề, nhận xét và chọn từ 1 đến 5 sao. Có thể chọn món đã dùng và nhập giá đã trả. Nhấn **Đăng đánh giá**. Nếu biểu mẫu báo chưa chọn quán, quay lại trang quán và mở lại từ đó.
+
+![Biểu mẫu viết đánh giá Phở Mây Sớm với 4 sao và giá đã trả 52.000 đồng](assets/doc02/danh-gia.png)
+
+*Hình 4. Biểu mẫu FE21 tại `59f4b94` với dữ liệu minh họa trước khi gửi. Ảnh chụp cục bộ, chưa xác nhận lưu qua API.*
+
+## 3. Chủ quán
+
+1. Sau khi đăng nhập, mở **Thêm quán ăn** tại `/restaurants/new`. Nhập tên, địa chỉ, giờ mở cửa và mô tả nếu có. Chọn vị trí trên bản đồ hoặc nhập vĩ độ và kinh độ. Kiểm tra lại hai tọa độ trước khi bấm **Thêm quán**. Nếu có quán gần tên tương tự, hãy kiểm tra quán được gợi ý. Chỉ xác nhận thêm mới khi đó là quán khác. Quán trùng hệt tên và tọa độ sẽ bị từ chối.
+2. Mở **Quán của tôi** tại `/me/restaurants`. Chọn **Quản lý thực đơn** của đúng quán. Nhập tên món trong **Tìm món ăn**, chọn món từ danh sách, nhập **Giá bán (₫)** và bấm **Lưu giá**.
+3. Để đổi giá, chọn **Sửa giá** cạnh món, sửa số tiền và bấm **Lưu giá**. Dùng **Xóa món** khi ngừng bán. Mở lại chi tiết quán để kiểm tra thực đơn. Nếu quán bị ẩn, danh sách riêng vẫn hiển thị quán và thông báo chưa thể sửa thực đơn.
+
+![Form Thêm quán ăn với dữ liệu mẫu Phở Mây Sớm, nhập vĩ độ và kinh độ khi tắt bản đồ](assets/doc02/them-quan.png)
+
+*Hình 5. Form FE20 chụp ngày 17/12 từ component tại `4ad0447` với dữ liệu minh họa DB18, trước khi gửi. Có thể chọn Bật bản đồ để chuyển về chế độ chọn vị trí trực quan.*
+
+![Chủ quán chọn Sửa giá cho Phở bò và nhập giá mới 55.000 đồng](assets/doc02/thuc-don.png)
+
+*Hình 6. Quản lý thực đơn FE20 tại `d21e91f`. Giá cũ là 52.000 đồng, ô nhập chứa giá mới trước khi lưu. Ảnh chụp cục bộ với dữ liệu minh họa.*
+
+## 4. Quản trị viên
+
+1. Mở trình đơn tài khoản và vào khu vực báo cáo (`/admin/reports`). Chọn báo cáo chờ xử lý, đối chiếu lý do và nội dung bị báo cáo.
+2. Chọn hướng xử lý phù hợp, nhập lý do và xác nhận. Kiểm tra trạng thái sau xử lý, nhất là khi nhiều báo cáo cùng trỏ đến một bài. Ẩn nội dung vẫn giữ bản ghi để đối chiếu.
+3. Khi cần khóa hoặc mở khóa tài khoản, kiểm tra đúng người dùng, nhập lý do và xác nhận thao tác. Không tự khóa tài khoản đang sử dụng. Nếu phiên hết hạn, đăng nhập lại trước khi tiếp tục.
+
+## 5. Tổng hợp kiểm thử và bàn giao
+
+KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Phần này sẽ cập nhật từ báo cáo QA11 trên cùng bản bàn giao.
+
+| Nội dung | Trạng thái |
+|---|---|
+| SHA, phiên bản dữ liệu và URL bàn giao | Chờ INT04 và xác nhận bản triển khai |
+| Số lượt đạt/tổng, kết quả từng user story và thiết bị | Chờ báo cáo QA11 sau mốc đóng tính năng |
+| Lỗi mở, người phụ trách, quyết định với mỗi lỗi P0 | Chờ đối chiếu QA11 và Jira |
+| P1 không đưa vào bản cuối | Chưa có quyết định cắt. Cần đối chiếu lịch sử tìm kiếm, Khám phá ngoài sở thích và sửa/xóa bình luận |
+
+**Vấn đề cần theo dõi.** Theo dự thảo BE20 mục 10.13, Sprint 4 chưa hỗ trợ báo cáo trực tiếp một quán. Ca S46 ngày 16/12 đã tái hiện trên cơ sở dữ liệu thử cục bộ việc hàm đối sánh và gợi ý có lọc dị ứng vẫn trả công thức thuộc bài đã ẩn hoặc xóa. Cần kiểm tra lại trên bản bàn giao sau khi sửa.
+
+**Vị trí quán.** FE20 tại `d21e91f` đã hiển thị đúng tọa độ bằng 0 trong cả ba tình huống kiểm thử thành phần. Chờ kiểm tra lại cùng API thật trên bản bàn giao.
+
+**Hướng phát triển.** Ưu tiên minh bạch nguồn dữ liệu quán và kiểm tra trải nghiệm khi bản đồ không khả dụng. Đưa các mục P1 còn lại vào kế hoạch sau khi PO chốt phạm vi.
+
+### Các bước hoàn thiện của nhóm
+
+1. Hiền đối chiếu nhãn và đường dẫn theo bản nghiệm thu, thay hình nếu giao diện thay đổi, bỏ các mục không phát hành khỏi hướng dẫn sử dụng và ghi lý do ở bảng tổng hợp.
+2. Dùng tài khoản thử để chụp hồ sơ, bài viết, bản đồ, thực đơn của chủ quán và màn hình xử lý báo cáo. Ẩn email, địa chỉ cá nhân, thông tin sức khỏe và định danh riêng tư trước khi đưa vào repo.
+3. Gắn bản QA11, điền số liệu và vấn đề còn tồn tại. Nhờ người phụ trách từng luồng thử lại theo tài liệu. Cả nhóm xác nhận phiên bản đã rà soát trước Review.
