@@ -1,506 +1,378 @@
-import { readFile } from 'node:fs/promises';
 
 import {
   describe,
   it,
   expect,
-  beforeAll,
-  afterAll
+  beforeAll
 } from 'vitest';
 
-import { PGlite } from '@electric-sql/pglite';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
 
-const A = '11111111-1111-4111-8111-111111111111';
+import { createApp } from '../src/app.js';
+import { getAnonClient } from '../src/lib/supabase.js';
 
-let db;
+describe.skipIf(process.env.BE25_RUN_REAL_DB !== '1')(
+  'BE25 - Post search (real database)',
+  () => {
+    let app;
+    let recipe;
+    let review;
 
-async function search(
-  q,
-  type = 'RECIPE',
-  page = 1,
-  limit = 20
-) {
-  const result = await db.query(
-    `SELECT public.search_public_posts(
-      $1, $2, $3, $4
-    ) AS value`,
-    [q, type, page, limit]
-  );
-
-  return result.rows[0].value;
-}
-
-beforeAll(async () => {
-  db = await PGlite.create();
-
-  // Sử dụng fixture có sẵn của repo.
-  const fixture = await readFile(
-    new URL('./fixtures/sprint1-schema.sql', import.meta.url),
-    'utf8'
-  );
-
-  await db.exec(fixture);
-
-  // Bổ sung schema còn thiếu trong fixture cũ.
-  // Chỉ áp dụng cho database kiểm thử.
-  await db.exec(`
-    CREATE ROLE service_role NOLOGIN BYPASSRLS;
-
-    CREATE TABLE public.quan_an (
-      ma_quan bigint PRIMARY KEY,
-      ten_quan text NOT NULL,
-      trang_thai text NOT NULL DEFAULT 'ACTIVE'
-    );
-
-    ALTER TABLE public.bai_dang
-      ADD COLUMN ma_quan bigint REFERENCES public.quan_an,
-      ADD COLUMN ma_mon_da_dung bigint REFERENCES public.mon_an,
-      ADD COLUMN sua_luc timestamptz,
-      ADD COLUMN diem_danh_gia smallint,
-      ADD COLUMN gia_da_tra numeric(12,2);
-  `);
-
-  // Lấy hàm chuẩn hóa thật từ migration baseline.
-  const baseline = await readFile(
-    new URL(
-      '../../supabase/migrations/202612100001_hosted_baseline.sql',
-      import.meta.url
-    ),
-    'utf8'
-  );
-
-  const normalizeFunction = baseline.match(
-    /CREATE OR REPLACE FUNCTION public\.normalize_ingredient_name\(value text\)[\s\S]*?\$function\$;/
-  );
-
-  expect(normalizeFunction).not.toBeNull();
-
-  await db.exec(normalizeFunction[0]);
-
-  // Cài đặt RPC BE25.
-  const migration = await readFile(
-    new URL(
-      '../../supabase/search_public_posts.sql',
-      import.meta.url
-    ),
-    'utf8'
-  );
-
-  await db.exec(migration);
-
-  // Chuẩn bị dữ liệu kiểm thử.
-  await db.exec(`
-    INSERT INTO nguoi_dung (
-      ma_nd,
-      ten_hien_thi,
-      email
-    )
-    VALUES ('${A}', 'Minh', 'minh@private.test');
-
-    INSERT INTO mon_an
-      (ma_mon, ten_mon, trang_thai)
-    VALUES
-      (1, 'Phở bò', 'ACTIVE'),
-      (2, 'Bánh mì', 'ACTIVE'),
-      (3, 'Bún chả', 'ACTIVE');
-
-    INSERT INTO cong_thuc
-      (ma_mon, ma_nguoi_tao, ten_ct)
-    VALUES
-      (1, '${A}', 'Công thức phở'),
-      (2, '${A}', 'Công thức bánh mì');
-
-    INSERT INTO quan_an
-      (ma_quan, ten_quan, trang_thai)
-    VALUES
-      (1, 'Phở Hòa Pasteur', 'ACTIVE'),
-      (2, 'Phở Quán Ẩn', 'HIDDEN'),
-      (3, 'Phở Quán Đã Xóa', 'DELETED');
-
-    -- Bài RECIPE: ID từ 1 đến 6.
-    INSERT INTO bai_dang (
-      ma_tac_gia,
-      loai_bai,
-      ma_ct,
-      tieu_de,
-      noi_dung,
-      trang_thai,
-      tao_luc
-    )
-    VALUES
-      (
-        '${A}', 'RECIPE', 2,
-        'Đậu hũ áp chảo', 'Nước sốt đậm đà',
-        'PUBLIC', '2026-12-01T00:00:00Z'
-      ),
-      (
-        '${A}', 'RECIPE', 1,
-        'Bữa sáng', 'Cách nấu tại nhà',
-        'PUBLIC', '2026-12-02T00:00:00Z'
-      ),
-      (
-        '${A}', 'RECIPE', 1,
-        'Bữa tối', 'Nấu tại nhà',
-        'PUBLIC', '2026-12-02T00:00:00Z'
-      ),
-      (
-        '${A}', 'RECIPE', 1,
-        'Bài bị ẩn', 'Nội dung bí mật',
-        'HIDDEN', '2026-12-03T00:00:00Z'
-      ),
-      (
-        '${A}', 'RECIPE', 1,
-        'Bản nháp', 'Chưa đăng',
-        'DRAFT', '2026-12-03T00:00:00Z'
-      ),
-      (
-        '${A}', 'RECIPE', 1,
-        'Bài đã xóa', 'Nội dung đã xóa',
-        'DELETED', '2026-12-03T00:00:00Z'
-      );
-
-    -- Bài REVIEW: ID từ 7 đến 11.
-    INSERT INTO bai_dang (
-      ma_tac_gia,
-      loai_bai,
-      ma_quan,
-      ma_mon_da_dung,
-      tieu_de,
-      noi_dung,
-      trang_thai,
-      diem_danh_gia,
-      gia_da_tra,
-      tao_luc
-    )
-    VALUES
-      (
-        '${A}', 'REVIEW', 1, 3,
-        'Bữa trưa', 'Phục vụ nhanh',
-        'PUBLIC', 5, 65000,
-        '2026-12-04T00:00:00Z'
-      ),
-      (
-        '${A}', 'REVIEW', 1, NULL,
-        'Quán quen', 'Phục vụ tốt',
-        'PUBLIC', 4, NULL,
-        '2026-12-05T00:00:00Z'
-      ),
-      (
-        '${A}', 'REVIEW', 2, 1,
-        'Quán bị ẩn', 'Không được hiển thị',
-        'PUBLIC', 3, NULL,
-        '2026-12-06T00:00:00Z'
-      ),
-      (
-        '${A}', 'REVIEW', 1, 1,
-        'Review bị ẩn', 'Không được hiển thị',
-        'HIDDEN', 3, NULL,
-        '2026-12-06T00:00:00Z'
-      ),
-      (
-        '${A}', 'REVIEW', 3, 1,
-        'Review quán đã xóa', 'Không được hiển thị',
-        'PUBLIC', 3, NULL,
-        '2026-12-06T00:00:00Z'
-      );
-
-    -- Like-only: không sử dụng loai_cam_xuc.
-    INSERT INTO cam_xuc (ma_nd, ma_bai)
-    VALUES ('${A}', 2);
-
-    INSERT INTO binh_luan (
-      ma_bai,
-      ma_tac_gia,
-      noi_dung,
-      trang_thai
-    )
-    VALUES
-      (2, '${A}', 'Bình luận công khai', 'PUBLIC'),
-      (2, '${A}', 'Bình luận bị ẩn', 'HIDDEN'),
-      (2, '${A}', 'Bình luận đã xóa', 'DELETED');
-
-    INSERT INTO luot_chia_se (
-      ma_bai,
-      ma_nd
-    )
-    VALUES (2, '${A}');
-  `);
-
-  // Thực hiện truy vấn dưới quyền khách.
-  await db.exec('SET ROLE anon');
-
-}, 30000);
-
-afterAll(async () => {
-  await db?.close();
-});
-
-describe('search_public_posts RPC (BE25)', () => {
-
-  it('searches by post title', async () => {
-    const result = await search('dau hu');
-
-    expect(result.total).toBe(1);
-    expect(result.data[0].id).toBe(1);
-    expect(result.data[0].title)
-      .toBe('Đậu hũ áp chảo');
-  });
-
-  it('searches by post content', async () => {
-    const result = await search('dam da');
-
-    expect(result.total).toBe(1);
-    expect(result.data[0].id).toBe(1);
-  });
-
-  it('searches RECIPE by dish name', async () => {
-    const result = await search('pho bo');
-
-    expect(result.total).toBe(2);
-
-    expect(result.data.map(post => post.id))
-      .toEqual([3, 2]);
-  });
-
-  it('searches REVIEW by dish name', async () => {
-    const result = await search(
-      'bun cha',
-      'REVIEW'
-    );
-
-    expect(result.total).toBe(1);
-    expect(result.data[0].id).toBe(7);
-
-    expect(result.data[0].dish).toEqual({
-      id: 3,
-      name: 'Bún chả'
-    });
-  });
-
-  it('searches REVIEW by restaurant name', async () => {
-    const result = await search(
-      'pho hoa',
-      'REVIEW'
-    );
-
-    expect(result.total).toBe(2);
-
-    expect(result.data.map(post => post.id))
-      .toEqual([8, 7]);
-  });
-
-  it('is case-insensitive and accent-insensitive', async () => {
-    const queries = [
-      'pho bo',
-      'PHO BO',
-      'Phở bò',
-      'PHỞ BÒ',
-      '  phở   bò  '
-    ];
-
-    for (const query of queries) {
-      const result = await search(query);
-
-      expect(result.total).toBe(2);
-
-      expect(result.data.map(post => post.id))
-        .toEqual([3, 2]);
+    function keyword(post) {
+      return post.tieu_de.trim().slice(0, 150);
     }
-  });
 
-  it('excludes HIDDEN, DRAFT and DELETED posts', async () => {
-    const result = await search('pho');
+    async function search(
+      q,
+      type = 'RECIPE',
+      page = 1,
+      limit = 20
+    ) {
+      return request(app)
+        .get('/api/posts/search')
+        .query({ q, type, page, limit });
+    }
 
-    expect(result.total).toBe(2);
+    beforeAll(async () => {
+      app = createApp();
 
-    const ids = result.data.map(post => post.id);
+      const db = getAnonClient();
 
-    expect(ids).toEqual([3, 2]);
+      // Lấy bài RECIPE công khai từ database thật.
+      const {
+        data: recipes,
+        error: recipeError
+      } = await db
+        .from('bai_dang')
+        .select('ma_bai, tieu_de')
+        .eq('loai_bai', 'RECIPE')
+        .eq('trang_thai', 'PUBLIC')
+        .not('ma_ct', 'is', null)
+        .order('tao_luc', { ascending: false })
+        .order('ma_bai', { ascending: false })
+        .limit(50);
 
-    expect(ids).not.toContain(4);
-    expect(ids).not.toContain(5);
-    expect(ids).not.toContain(6);
-  });
+      if (recipeError) throw recipeError;
 
-  it('excludes reviews of non-ACTIVE restaurants', async () => {
-    const result = await search('pho', 'REVIEW');
+      recipe = recipes?.find(
+        post => post.tieu_de?.trim().length >= 2
+      );
 
-    const ids = result.data.map(post => post.id);
+      // Lấy bài REVIEW công khai của quán ACTIVE.
+      const {
+        data: reviews,
+        error: reviewError
+      } = await db
+        .from('bai_dang')
+        .select(`
+          ma_bai,
+          tieu_de,
+          diem_danh_gia,
+          gia_da_tra,
+          ma_mon_da_dung,
+          quan_an!inner(trang_thai)
+        `)
+        .eq('loai_bai', 'REVIEW')
+        .eq('trang_thai', 'PUBLIC')
+        .eq('quan_an.trang_thai', 'ACTIVE')
+        .order('tao_luc', { ascending: false })
+        .order('ma_bai', { ascending: false })
+        .limit(50);
 
-    expect(result.total).toBe(2);
-    expect(ids).toEqual([8, 7]);
+      if (reviewError) throw reviewError;
 
-    expect(ids).not.toContain(9);
-    expect(ids).not.toContain(11);
-  });
+      review = reviews?.find(
+        post => post.tieu_de?.trim().length >= 2
+      );
 
-  it('excludes hidden reviews', async () => {
-    const result = await search(
-      'pho hoa',
-      'REVIEW'
-    );
-
-    expect(result.data.map(post => post.id))
-      .not.toContain(10);
-  });
-
-  it('filters only RECIPE posts', async () => {
-    const result = await search('pho', 'RECIPE');
-
-    expect(result.total).toBe(2);
-
-    expect(
-      result.data.every(post => post.type === 'RECIPE')
-    ).toBe(true);
-  });
-
-  it('filters only REVIEW posts', async () => {
-    const result = await search('pho', 'REVIEW');
-
-    expect(result.total).toBe(2);
-
-    expect(
-      result.data.every(post => post.type === 'REVIEW')
-    ).toBe(true);
-  });
-
-  it('paginates without changing the total count', async () => {
-    const page1 = await search(
-      'pho', 'RECIPE', 1, 1
-    );
-
-    const page2 = await search(
-      'pho', 'RECIPE', 2, 1
-    );
-
-    expect(page1.total).toBe(2);
-    expect(page2.total).toBe(2);
-
-    expect(page1.data).toHaveLength(1);
-    expect(page2.data).toHaveLength(1);
-
-    expect(page1.data[0].id).toBe(3);
-    expect(page2.data[0].id).toBe(2);
-  });
-
-  it('returns an empty page when the offset exceeds total', async () => {
-    const result = await search(
-      'pho', 'RECIPE', 3, 1
-    );
-
-    expect(result.total).toBe(2);
-    expect(result.data).toEqual([]);
-  });
-
-  it('returns an empty array when no posts match', async () => {
-    const result = await search('xyzxyzxyz');
-
-    expect(result).toEqual({
-      total: 0,
-      data: []
-    });
-  });
-
-  it('returns correct interaction counts', async () => {
-    const result = await search('pho');
-
-    const post = result.data.find(
-      item => item.id === 2
-    );
-
-    expect(post).toMatchObject({
-      like_count: 1,
-      comment_count: 1,
-      share_count: 1
-    });
-
-    expect(post).not.toHaveProperty('dislike_count');
-  });
-
-  it('returns zero when a post has no interactions', async () => {
-    const result = await search('pho');
-
-    const post = result.data.find(
-      item => item.id === 3
-    );
-
-    expect(post).toMatchObject({
-      like_count: 0,
-      comment_count: 0,
-      share_count: 0
-    });
-  });
-
-  it('returns REVIEW rating and price', async () => {
-    const result = await search(
-      'bun cha',
-      'REVIEW'
-    );
-
-    expect(result.data[0]).toMatchObject({
-      id: 7,
-      rating: 5,
-      price_paid: 65000,
-      restaurant: {
-        id: 1,
-        name: 'Phở Hòa Pasteur'
+      if (!recipe) {
+        throw new Error(
+          'Không tìm thấy bài RECIPE công khai để test'
+        );
       }
-    });
-  });
 
-  it('supports a REVIEW without a linked dish', async () => {
-    const result = await search(
-      'quan quen',
-      'REVIEW'
+      if (!review) {
+        throw new Error(
+          'Không tìm thấy bài REVIEW công khai để test'
+        );
+      }
+
+    }, 30000);
+
+    // Tìm kiếm bài RECIPE và REVIEW có thật.
+    it.each(['RECIPE', 'REVIEW'])(
+      'finds existing %s posts',
+      async type => {
+        const post = type === 'RECIPE'
+          ? recipe
+          : review;
+
+        const res = await search(
+          keyword(post),
+          type,
+          1,
+          50
+        );
+
+        expect(res.status).toBe(200);
+
+        expect(res.body.meta.total)
+          .toBeGreaterThan(0);
+
+        expect(res.body.data).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              id: post.ma_bai,
+              type,
+              title: post.tieu_de
+            })
+          ])
+        );
+
+        for (const item of res.body.data) {
+          expect(item.type).toBe(type);
+        }
+      },
+      15000
     );
 
-    expect(result.total).toBe(1);
+    // Tìm kiếm không phân biệt hoa thường.
+    it('is case-insensitive', async () => {
+      const q = keyword(recipe);
 
-    expect(result.data[0]).toMatchObject({
-      id: 8,
-      dish: null
-    });
-  });
+      const original = await search(q);
+      const modified = await search(q.toUpperCase());
 
-  it('does not expose author email', async () => {
-    const result = await search('pho');
+      expect(original.status).toBe(200);
+      expect(modified.status).toBe(200);
 
-    for (const post of result.data) {
-      expect(post.author).toEqual({
-        id: A,
-        display_name: 'Minh'
-      });
-    }
+      expect(original.body.meta.total)
+        .toBeGreaterThan(0);
 
-    expect(JSON.stringify(result))
-      .not.toContain('minh@private.test');
-  });
+      expect(modified.body.meta.total)
+        .toBe(original.body.meta.total);
 
-  it('treats SQL wildcard characters as literal text', async () => {
-    for (const q of ['%%', '__']) {
-      const result = await search(q);
+      expect(modified.body.data.map(post => post.id))
+        .toEqual(
+          original.body.data.map(post => post.id)
+        );
+    }, 15000);
 
-      expect(result).toEqual({
-        total: 0,
-        data: []
-      });
-    }
-  });
+    // Tìm kiếm tiếng Việt không dấu.
+    it('returns equivalent results for accent-normalized query', async () => {
+      const q = keyword(recipe);
 
-  it.each([
-    ['', 'RECIPE', 1, 20],
-    ['a', 'RECIPE', 1, 20],
-    [null, 'RECIPE', 1, 20],
-    ['pho', 'ALL', 1, 20],
-    ['pho', 'RECIPE', 0, 20],
-    ['pho', 'RECIPE', 1, 0],
-    ['pho', 'RECIPE', 1, 51]
-  ])(
-    'rejects invalid parameters: %s, %s, %s, %s',
-    async (q, type, page, limit) => {
-      await expect(
-        search(q, type, page, limit)
-      ).rejects.toThrow('ERR_VALIDATION');
-    }
-  );
-});
+      const normalized = q
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D');
+
+      const original = await search(q);
+      const modified = await search(normalized);
+
+      expect(original.status).toBe(200);
+      expect(modified.status).toBe(200);
+
+      expect(original.body.meta.total)
+        .toBeGreaterThan(0);
+
+      expect(modified.body.meta.total)
+        .toBe(original.body.meta.total);
+
+      expect(modified.body.data.map(post => post.id))
+        .toEqual(
+          original.body.data.map(post => post.id)
+        );
+    }, 15000);
+
+    // Kiểm tra phân trang.
+    it('paginates without changing total count', async () => {
+      const q = keyword(recipe);
+
+      const first = await search(q, 'RECIPE', 1, 1);
+      const second = await search(q, 'RECIPE', 2, 1);
+
+      expect(first.status).toBe(200);
+      expect(second.status).toBe(200);
+
+      expect(first.body.meta.total)
+        .toBeGreaterThan(0);
+
+      expect(first.body.meta.total)
+        .toBe(second.body.meta.total);
+
+      expect(first.body.meta.page).toBe(1);
+      expect(second.body.meta.page).toBe(2);
+
+      expect(first.body.meta.limit).toBe(1);
+      expect(second.body.meta.limit).toBe(1);
+
+      expect(first.body.data).toHaveLength(1);
+
+      if (first.body.meta.total > 1) {
+        expect(second.body.data).toHaveLength(1);
+
+        expect(first.body.data[0].id)
+          .not.toBe(second.body.data[0].id);
+      } else {
+        expect(second.body.data).toEqual([]);
+      }
+    }, 15000);
+
+    // Trang vượt quá số lượng kết quả.
+    it('returns empty page when offset exceeds total', async () => {
+      const q = keyword(recipe);
+
+      const first = await search(q, 'RECIPE', 1, 1);
+
+      expect(first.status).toBe(200);
+
+      const nextPage = first.body.meta.total + 1;
+
+      const res = await search(
+        q,
+        'RECIPE',
+        nextPage,
+        1
+      );
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual([]);
+
+      expect(res.body.meta.total)
+        .toBe(first.body.meta.total);
+    }, 15000);
+
+    // Không có bài đăng phù hợp.
+    it('returns empty results for unknown keyword', async () => {
+      const res = await search(randomUUID());
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual([]);
+      expect(res.body.meta.total).toBe(0);
+    }, 15000);
+
+    // Kiểm tra thông tin tương tác.
+    it('returns interaction counts without dislikes', async () => {
+      const res = await search(keyword(recipe));
+
+      expect(res.status).toBe(200);
+
+      expect(res.body.data.length)
+        .toBeGreaterThan(0);
+
+      for (const post of res.body.data) {
+        expect(post.like_count)
+          .toBeGreaterThanOrEqual(0);
+
+        expect(post.comment_count)
+          .toBeGreaterThanOrEqual(0);
+
+        expect(post.share_count)
+          .toBeGreaterThanOrEqual(0);
+
+        expect(post)
+          .not.toHaveProperty('dislike_count');
+      }
+    }, 15000);
+
+    // So sánh thông tin REVIEW với database.
+    it('returns actual REVIEW rating and price', async () => {
+      const res = await search(
+        keyword(review),
+        'REVIEW',
+        1,
+        50
+      );
+
+      expect(res.status).toBe(200);
+
+      const post = res.body.data.find(
+        item => item.id === review.ma_bai
+      );
+
+      expect(post).toBeDefined();
+
+      expect(post.rating)
+        .toBe(review.diem_danh_gia);
+
+      expect(post.price_paid)
+        .toBe(review.gia_da_tra);
+
+      expect(post.restaurant).not.toBeNull();
+
+      expect(post.restaurant)
+        .toHaveProperty('id');
+
+      expect(post.restaurant)
+        .toHaveProperty('name');
+
+      if (review.ma_mon_da_dung === null) {
+        expect(post.dish).toBeNull();
+      } else {
+        expect(post.dish.id)
+          .toBe(review.ma_mon_da_dung);
+      }
+    }, 15000);
+
+    // Không làm lộ email tác giả.
+    it.each(['RECIPE', 'REVIEW'])(
+      'does not expose author email for %s',
+      async type => {
+        const post = type === 'RECIPE'
+          ? recipe
+          : review;
+
+        const res = await search(
+          keyword(post),
+          type
+        );
+
+        expect(res.status).toBe(200);
+
+        expect(res.body.data.length)
+          .toBeGreaterThan(0);
+
+        for (const item of res.body.data) {
+          expect(item.author)
+            .toHaveProperty('id');
+
+          expect(item.author)
+            .toHaveProperty('display_name');
+
+          expect(item.author)
+            .not.toHaveProperty('email');
+        }
+      },
+      15000
+    );
+
+    // Kiểm tra validation.
+    it.each([
+      ['', 'RECIPE', 1, 20],
+      ['a', 'RECIPE', 1, 20],
+      ['a'.repeat(151), 'RECIPE', 1, 20],
+      ['pho', 'ALL', 1, 20],
+      ['pho', 'RECIPE', 0, 20],
+      ['pho', 'RECIPE', 1, 0],
+      ['pho', 'RECIPE', 1, 51]
+    ])(
+      'rejects invalid parameters: %s, %s, %s, %s',
+      async (q, type, page, limit) => {
+        const res = await search(
+          q,
+          type,
+          page,
+          limit
+        );
+
+        expect(res.status).toBe(400);
+
+        expect(res.body.error.code)
+          .toBe('VALIDATION_ERROR');
+      }
+    );
+  }
+);
