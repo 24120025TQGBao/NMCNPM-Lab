@@ -7,7 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "lint": "eslint src/ tests/",
-    "test": "vitest run --exclude src/dishes.test.js && node --test src/dishes.test.js"
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
