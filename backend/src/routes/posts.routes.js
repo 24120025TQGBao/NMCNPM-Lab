@@ -7,7 +7,10 @@ import {
   setReactionHandler,
   getCommentsHandler,
   createCommentHandler,
-  sharePostHandler
+  sharePostHandler,
+  searchPostsHandler,
+  updateCommentHandler,
+deleteCommentHandler
 } from '../controllers/posts.controller.js';
 
 import {
@@ -22,7 +25,10 @@ postsRouter.get(
   '/',
   getPostsHandler
 );
-
+postsRouter.get(
+  '/search', 
+  searchPostsHandler
+);
 // Xem chi tiết bài công khai.
 // Token không bắt buộc.
 postsRouter.get(
@@ -63,4 +69,19 @@ postsRouter.post(
   '/:id/share',
   requireAuth,
   sharePostHandler
+);
+
+
+// Sửa bình luận của mình.
+postsRouter.put(
+  '/:id/comments/:commentId',
+  requireAuth,
+  updateCommentHandler
+);
+
+// Xóa bình luận của mình.
+postsRouter.delete(
+  '/:id/comments/:commentId',
+  requireAuth,
+  deleteCommentHandler
 );

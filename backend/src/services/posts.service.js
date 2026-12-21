@@ -312,3 +312,160 @@ export async function sharePost({
     share_url: shareUrl
   };
 }
+
+export async function searchPosts({
+  q,
+  type,
+  page,
+  limit
+}) {
+  const { data, error } = await getAnonClient().rpc(
+    'search_public_posts',
+    {
+      p_q: q,
+      p_type: type,
+      p_page: page,
+      p_limit: limit
+    }
+  );
+
+  if (error || !data) {
+    console.error('[POST SEARCH ERROR]', error);
+
+    throw new AppError(
+      500,
+      'INTERNAL_ERROR',
+      'Đã xảy ra lỗi khi tìm kiếm bài viết'
+    );
+  }
+
+  return {
+    data: data.data ?? [],
+    meta: {
+      page,
+      limit,
+      total: Number(data.total)
+    }
+  };
+}
+
+const COMMENT_MUTATION_RPC_ERRORS = {
+  ERR_UNAUTHORIZED: () =>
+    new AppError(
+      401,
+      'UNAUTHORIZED',
+      'Bạn cần đăng nhập'
+    ),
+
+  ERR_PROFILE_NOT_FOUND: () =>
+    new AppError(
+      409,
+      'PROFILE_NOT_FOUND',
+      'Chưa có hồ sơ người dùng'
+    ),
+
+  ERR_FORBIDDEN: () =>
+    new AppError(
+      403,
+      'FORBIDDEN',
+      'Bạn không có quyền thực hiện thao tác này'
+    ),
+
+  ERR_POST_NOT_FOUND: () =>
+    new AppError(
+      404,
+      'NOT_FOUND',
+      'Không tìm thấy bài viết'
+    ),
+
+  ERR_COMMENT_NOT_FOUND: () =>
+    new AppError(
+      404,
+      'NOT_FOUND',
+      'Không tìm thấy bình luận'
+    ),
+
+  ERR_VALIDATION: () =>
+    new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'Dữ liệu không hợp lệ'
+    )
+};
+
+async function callCommentMutationRpc(
+  accessToken,
+  functionName,
+  params
+) {
+  const client = createUserClient(accessToken);
+
+  const { data, error } = await client.rpc(
+    functionName,
+    params
+  );
+
+  if (error) {
+    const key = Object.keys(
+      COMMENT_MUTATION_RPC_ERRORS
+    ).find(k => error.message?.includes(k));
+
+    if (key) {
+      throw COMMENT_MUTATION_RPC_ERRORS[key]();
+    }
+
+    console.error(
+      '[COMMENT MUTATION ERROR]',
+      functionName,
+      error
+    );
+
+    throw new AppError(
+      500,
+      'INTERNAL_ERROR',
+      'Đã xảy ra lỗi khi xử lý bình luận'
+    );
+  }
+
+  if (data == null) {
+    throw new AppError(
+      500,
+      'INTERNAL_ERROR',
+      'Không nhận được kết quả xử lý bình luận'
+    );
+  }
+
+  return data;
+}
+
+export async function updatePostComment({
+  accessToken,
+  postId,
+  commentId,
+  content
+}) {
+  return callCommentMutationRpc(
+    accessToken,
+    'update_post_comment',
+    {
+      p_post_id: postId,
+      p_comment_id: commentId,
+      p_content: content
+    }
+  );
+}
+
+export async function deletePostComment({
+  accessToken,
+  postId,
+  commentId
+}) {
+  return callCommentMutationRpc(
+    accessToken,
+    'delete_post_comment',
+    {
+      p_post_id: postId,
+      p_comment_id: commentId
+    }
+  );
+}
