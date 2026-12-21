@@ -1,7 +1,8 @@
--- BE22 / KAN-304: integration assertions for public restaurant read RPCs.
--- Requires both functions from be22_restaurants_read.sql to be installed.
--- Tests against existing rows. Does not insert, update, or delete data.
--- ROLLBACK restores the transaction-local role at the end.
+-- BE22 / KAN-304: integration tests
+-- for public restaurant read RPCs.
+-- Requires functions from restaurants_read.sql.
+-- Uses existing database rows and temporary test fixtures.
+-- Test fixtures are rolled back at the end.
 BEGIN;
 
 -- 1. List without filters: data, total, ordering, uniqueness.
@@ -242,7 +243,7 @@ BEGIN
     SELECT round(avg(b.diem_danh_gia::numeric),1), count(*)
     INTO expected_average, expected_count
     FROM public.bai_dang b
-    WHERE b.ma_quan = sample_id AND b.loai_bai = 'REVIEW' AND b.trang_thai = 'PUBLIC';
+    WHERE b.ma_quan = sample_id AND b.loai_bai = 'REVIEW' AND b.trang_thai = 'PUBLIC' AND b.diem_danh_gia IS NOT NULL;
     IF (detail#>>'{rating,average}')::numeric IS DISTINCT FROM expected_average
        OR (detail#>>'{rating,count}')::bigint IS DISTINCT FROM expected_count THEN
         RAISE EXCEPTION 'FAIL detail rating: got % expected avg % count %', detail->'rating', expected_average, expected_count;
@@ -316,3 +317,125 @@ RESET ROLE;
 
 SELECT 'BE22 SQL INTEGRATION TESTS PASSED (see PASS notices above)' AS result;
 ROLLBACK;
+
+-- Regression: PUBLIC reviews with NULL rating
+-- must not contribute to either rating.average
+-- or rating.count.
+
+DO $test$
+DECLARE
+    sample_id bigint;
+    author_id uuid;
+
+    result jsonb;
+    detail jsonb;
+    list_item jsonb;
+
+    expected_average numeric;
+    expected_count bigint;
+BEGIN
+    -- Tự động lấy quán ACTIVE và ID chủ quán.
+    SELECT ma_quan, ma_chu_so_huu
+    INTO sample_id, author_id
+    FROM public.quan_an
+    WHERE trang_thai = 'ACTIVE'
+    ORDER BY ma_quan
+    LIMIT 1;
+
+    IF sample_id IS NULL THEN
+        RAISE EXCEPTION
+            'Test fixture unavailable: need one ACTIVE restaurant';
+    END IF;
+
+    -- Tạo hai review tạm thời.
+    INSERT INTO public.bai_dang (
+        ma_tac_gia,
+        loai_bai,
+        ma_quan,
+        tieu_de,
+        noi_dung,
+        trang_thai,
+        diem_danh_gia
+    )
+    VALUES
+        (
+            author_id,
+            'REVIEW',
+            sample_id,
+            'BE22 rating fixture',
+            'Review with a valid rating',
+            'PUBLIC',
+            4
+        ),
+        (
+            author_id,
+            'REVIEW',
+            sample_id,
+            'BE22 NULL rating fixture',
+            'Review without a rating',
+            'PUBLIC',
+            NULL
+        );
+
+    -- Tính kết quả mong đợi.
+    SELECT
+        round(avg(b.diem_danh_gia::numeric), 1),
+        count(*)
+    INTO expected_average, expected_count
+    FROM public.bai_dang b
+    WHERE b.ma_quan = sample_id
+        AND b.loai_bai = 'REVIEW'
+        AND b.trang_thai = 'PUBLIC'
+        AND b.diem_danh_gia IS NOT NULL;
+
+    -- Kiểm tra RPC chi tiết quán.
+    detail := public.get_public_restaurant(sample_id);
+
+    IF detail IS NULL
+        OR (detail#>>'{rating,average}')::numeric
+            IS DISTINCT FROM expected_average
+        OR (detail#>>'{rating,count}')::bigint
+            IS DISTINCT FROM expected_count
+    THEN
+        RAISE EXCEPTION
+            'FAIL NULL rating detail: got %, expected avg %, count %',
+            detail->'rating',
+            expected_average,
+            expected_count;
+    END IF;
+
+    RAISE NOTICE
+        'PASS: detail excludes PUBLIC reviews with NULL rating';
+
+    -- Kiểm tra RPC danh sách quán.
+    result := public.search_public_restaurants(
+        p_page => 1,
+        p_limit => 50
+    );
+
+    SELECT item.value
+    INTO list_item
+    FROM jsonb_array_elements(result->'data') AS item(value)
+    WHERE (item.value->>'id')::bigint = sample_id;
+
+    IF list_item IS NULL THEN
+        RAISE EXCEPTION
+            'FAIL NULL rating list: restaurant not found';
+    END IF;
+
+    IF (list_item#>>'{rating,average}')::numeric
+            IS DISTINCT FROM expected_average
+        OR (list_item#>>'{rating,count}')::bigint
+            IS DISTINCT FROM expected_count
+    THEN
+        RAISE EXCEPTION
+            'FAIL NULL rating list: got %, expected avg %, count %',
+            list_item->'rating',
+            expected_average,
+            expected_count;
+    END IF;
+
+    RAISE NOTICE
+        'PASS: list excludes PUBLIC reviews with NULL rating';
+END;
+$test$;
