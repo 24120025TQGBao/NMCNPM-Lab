@@ -126,7 +126,7 @@ const invalidField = (field, message) =>
 const dishChanged = () => invalidField('dish_id', 'Không được đổi món ăn của bài công thức');
 
 // Các RPC tạo và sửa công thức dùng chung mã lỗi nguyên liệu.
-const RPC_ERRORS = {
+export const RPC_ERRORS = {
   ERR_POST_NOT_FOUND: postNotFound,
   ERR_NOT_OWNER: notOwner,
   ERR_NOT_EDITABLE: notEditable,

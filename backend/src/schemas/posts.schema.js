@@ -16,7 +16,7 @@ export const postIdParamSchema = z.object({
 });
 
 // Làm sạch văn bản.
-function cleanText(value) {
+export function cleanText(value) {
   return value
     .replace(/<[^>]*>/g, '')
     .replace(
@@ -187,20 +187,21 @@ const reviewBodySchema = z.object({
   steps: z.never({ invalid_type_error: 'Bài đánh giá không có bước nấu' }).optional()
 });
 
+// Thông báo tiếng Việt khi thiếu trường bắt buộc.
+export function missingFieldErrorMap(issue, context) {
+  if (issue.code === 'invalid_type' && issue.received === 'undefined') {
+    return { message: 'Thiếu trường bắt buộc' };
+  }
+  return { message: context.defaultError };
+}
+
 // Chọn schema theo loại đang lưu, kể cả khi client không gửi type.
 export function parsePostUpdate(body, currentType) {
   z.object({
     type: z.literal(currentType, { errorMap: () => ({ message: 'Không được đổi loại bài viết' }) }).optional()
   }, { required_error: 'Cần gửi nội dung bài viết', invalid_type_error: 'Nội dung yêu cầu không hợp lệ' }).parse(body);
   const schema = currentType === 'REVIEW' ? reviewBodySchema : createPostSchema;
-  return schema.parse(body, {
-    errorMap(issue, context) {
-      if (issue.code === 'invalid_type' && issue.received === 'undefined') {
-        return { message: 'Thiếu trường bắt buộc' };
-      }
-      return { message: context.defaultError };
-    }
-  });
+  return schema.parse(body, { errorMap: missingFieldErrorMap });
 }
 
 // Schema thêm hoặc bỏ Like.

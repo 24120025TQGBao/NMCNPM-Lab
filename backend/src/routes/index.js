@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { createMeRouter } from './me.routes.js';
 import { postsRouter } from './posts.routes.js';
+import { draftsRouter } from './drafts.routes.js';
 import { createDishesRouter } from './dishes.routes.js';
 import { createRecipesRouter } from './recipes.routes.js';
 import { createIngredientsRouter } from './ingredients.routes.js';
@@ -13,6 +14,7 @@ export function createApiRouter({ dishesClient, profileClient, ingredientsClient
 
   apiRouter.use('/me', createMeRouter(profileClient));
   apiRouter.use('/posts', postsRouter);
+  apiRouter.use('/drafts', draftsRouter);
   apiRouter.use('/dishes', createDishesRouter(dishesClient));
   apiRouter.use('/recipes', createRecipesRouter(dishesClient));
   apiRouter.use('/ingredients', createIngredientsRouter(ingredientsClient));
