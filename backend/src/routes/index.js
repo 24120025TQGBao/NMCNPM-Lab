@@ -7,12 +7,14 @@ import { createIngredientsRouter } from './ingredients.routes.js';
 import { createSuggestionsRouter } from './suggestions.routes.js';
 import { moderationRouter } from './moderation.routes.js';
 import { createAllergyGroupsRouter } from './allergy-groups.routes.js';
+import { uploadsRouter } from './uploads.routes.js';
 
 export function createApiRouter({ dishesClient, profileClient, ingredientsClient, suggestionsClient, allergyGroupsClient } = {}) {
   const apiRouter = Router();
 
   apiRouter.use('/me', createMeRouter(profileClient));
   apiRouter.use('/posts', postsRouter);
+  apiRouter.use('/uploads', uploadsRouter);
   apiRouter.use('/dishes', createDishesRouter(dishesClient));
   apiRouter.use('/recipes', createRecipesRouter(dishesClient));
   apiRouter.use('/ingredients', createIngredientsRouter(ingredientsClient));

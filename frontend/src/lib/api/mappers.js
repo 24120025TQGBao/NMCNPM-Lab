@@ -42,7 +42,22 @@ export function mapDishList(body) {
 
 export function mapAuthor(raw) {
   if (!raw || typeof raw !== 'object') return null
-  return { id: raw.id ?? null, displayName: str(raw.display_name) ?? '' }
+  return {
+    id: raw.id ?? null,
+    displayName: str(raw.display_name) ?? '',
+    avatarUrl: str(raw.avatar_url),
+  }
+}
+
+export function mapAttachment(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  return {
+    id: raw.id ?? null,
+    path: str(raw.path) ?? '',
+    url: str(raw.url),
+    type: raw.type === 'VIDEO' ? 'VIDEO' : 'IMAGE',
+    order: num(raw.order) ?? 0,
+  }
 }
 
 // quantity: null nghĩa là "Tùy khẩu vị" (G7).
@@ -86,6 +101,9 @@ function mapPostBase(raw) {
         priceRange: str(raw.restaurant.price_range),
       }
       : null,
+    attachments: Array.isArray(raw?.attachments)
+      ? raw.attachments.map(mapAttachment).filter(Boolean).sort((a, b) => a.order - b.order)
+      : [],
   }
 }
 
@@ -258,5 +276,8 @@ export function toCreatePostBody(input) {
   }
   if (input.content) body.content = input.content // backend nhánh BE04 nhận `content` (chưa có trong api.md)
   if (input.status) body.status = input.status // giả định: 'DRAFT' | 'PUBLISHED'
+  if (Array.isArray(input.attachments) && input.attachments.length > 0) {
+    body.attachments = input.attachments.map((item) => ({ path: item.path, type: item.type }))
+  }
   return body
 }

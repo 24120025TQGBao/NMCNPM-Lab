@@ -60,13 +60,14 @@ export async function request(method, path, { query, body, auth = false, optiona
     payload = result.body
   } else {
     const headers = {}
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+    if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
     if ((auth || optionalAuth) && session?.access_token) headers.Authorization = `Bearer ${session.access_token}`
     let response
     try {
       response = await fetch(buildUrl(path, query), {
         method, headers, signal,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: body !== undefined ? (isFormData ? body : JSON.stringify(body)) : undefined,
       })
     } catch (error) {
       if (isAbort(error) || signal?.aborted) throw error

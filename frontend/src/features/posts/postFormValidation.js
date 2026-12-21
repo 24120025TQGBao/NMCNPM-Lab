@@ -49,6 +49,9 @@ export function validatePostForm(form) {
 // Dữ liệu gửi cho posts.create (service tự đổi sang snake_case và ép dish_id về số).
 export function toPostInput(form) {
   const content = form.content.trim()
+  const attachments = Array.isArray(form.attachments)
+    ? form.attachments.filter((item) => item?.path && item?.type).map(({ path, type }) => ({ path, type }))
+    : []
   return {
     dishId: form.dishId,
     title: form.title.trim(),
@@ -61,5 +64,6 @@ export function toPostInput(form) {
       role: row.role,
     })),
     steps: form.steps.map((row) => ({ content: row.content.trim() })),
+    ...(attachments.length > 0 ? { attachments } : {}),
   }
 }
