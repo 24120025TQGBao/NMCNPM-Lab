@@ -12,8 +12,9 @@ if (!process.env.QA_ENV_FILE || !output) throw Error('QA_ENV_FILE and output.jso
 const require = createRequire(path.join(source, 'backend/package.json'))
 require('dotenv').config({ path: process.env.QA_ENV_FILE, quiet: true })
 const request = require('supertest'), express = require('express')
-const counts = ['like_count', 'dislike_count', 'comment_count', 'share_count']
+const counts = ['like_count', 'comment_count', 'share_count']
 const validCounts = p => counts.every(k => Number.isInteger(p?.[k]) && p[k] >= 0)
+  && !Object.hasOwn(p, 'dislike_count')
 const diagnostics = new Set(), oldError = console.error
 console.error = (...args) => {
   for (const value of args) if (value && typeof value === 'object' && /^[A-Z0-9]{5,12}$/.test(value.code || '')) diagnostics.add(value.code)

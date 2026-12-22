@@ -44,25 +44,20 @@ async function withIngredientNames(client, restrictions) {
 
 export async function getOwnProfile({ accessToken, userId }) {
   const account = await getCurrentProfile(createUserClient(accessToken), userId,
-    'ten_hien_thi, anh_dai_dien, trang_thai, ho_so_an_uong(ghi_chu_an_uong)');
-  if (!account.ho_so_an_uong) {
-    throw new AppError(409, 'PROFILE_NOT_FOUND', 'Chưa có hồ sơ ăn uống');
-  }
+    'ten_hien_thi, anh_dai_dien, trang_thai');
   return {
     display_name: account.ten_hien_thi,
-    avatar_url: account.anh_dai_dien,
-    dietary_notes: account.ho_so_an_uong.ghi_chu_an_uong
+    avatar_url: account.anh_dai_dien
   };
 }
 
-export async function updateOwnProfile({ accessToken }, { display_name, avatar_url, dietary_notes }) {
+export async function updateOwnProfile({ accessToken }, { display_name, avatar_url }) {
   const { error } = await createUserClient(accessToken).rpc('update_own_profile', {
     p_display_name: display_name,
-    p_avatar_url: avatar_url,
-    p_dietary_notes: dietary_notes
+    p_avatar_url: avatar_url
   });
   if (error) throwProfileError(error);
-  return { display_name, avatar_url, dietary_notes };
+  return { display_name, avatar_url };
 }
 
 export async function getOwnAllergies({ accessToken, userId }) {
@@ -70,7 +65,7 @@ export async function getOwnAllergies({ accessToken, userId }) {
   await getCurrentProfile(client, userId);
   const { data, error } = await client.rpc('get_own_allergies', {}, { get: true });
   if (error) throwProfileError(error);
-  if (!data) throw new AppError(409, 'PROFILE_NOT_FOUND', 'Chưa có hồ sơ ăn uống');
+  if (!data) throw new AppError(409, 'PROFILE_NOT_FOUND', 'Chưa có hồ sơ người dùng');
   return withIngredientNames(client, data);
 }
 

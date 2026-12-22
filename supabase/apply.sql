@@ -8,5 +8,5 @@
 \ir legacy-migrations/202611210001_discovery_metadata.sql
 \ir legacy-migrations/202611210002_ingredient_dictionary.sql
 \ir legacy-migrations/202611220001_dish_matching.sql
-\ir legacy-migrations/202611220002_service_role_recipe_read.sql
+\ir legacy-migrations/202611220003_be09_catalog_read.sql
 \ir legacy-migrations/202611230001_service_role_grants.sql
