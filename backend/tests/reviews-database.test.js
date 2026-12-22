@@ -1,4 +1,4 @@
-// BE23 trên PostgreSQL thật (PGlite): baseline + hai migration DB18 tạm + PENDING_be23_reviews.sql.
+// BE23 trên PostgreSQL thật (PGlite): baseline + DB18 + Like-only (20261220104123) + migration BE23 (20261222000200).
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
@@ -68,8 +68,8 @@ beforeAll(async () => {
     'migrations/202612100001_hosted_baseline.sql',
     'migrations/202612150001_db18_restaurants.sql',
     'migrations/202612170002_restaurant_review_score.sql',
-    'migrations/202612100004_like_dislike.sql',
-    'PENDING_be23_reviews.sql'
+    'migrations/20261220104123_post_reactions_like_only.sql',
+    'migrations/20261222000200_be23_reviews.sql'
   ]) await db.exec(await file(name));
   await db.query('insert into auth.users(id) values ($1), ($2), ($3)', [AUTHOR, READER, LOCKED]);
   await db.query(
@@ -135,11 +135,11 @@ describe('get_public_reviews — rating tính ngay trong RPC', () => {
     expect((await reviews(shop)).data[0].dish).toBeNull();
   });
 
-  it('đếm cảm xúc LIKE và bình luận PUBLIC', async () => {
+  it('đếm lượt thích và bình luận PUBLIC', async () => {
     const id = await review();
-    await db.query("insert into cam_xuc(ma_nd, ma_bai, loai_cam_xuc) values ($1, $3, 'LIKE'), ($2, $3, 'DISLIKE')", [AUTHOR, READER, id]);
+    await db.query('insert into cam_xuc(ma_nd, ma_bai) values ($1, $3), ($2, $3)', [AUTHOR, READER, id]);
     await db.query("insert into binh_luan(ma_bai, ma_tac_gia, noi_dung, trang_thai) values ($1, $2, 'Hay', 'PUBLIC'), ($1, $2, 'Ẩn', 'HIDDEN')", [id, READER]);
-    expect((await reviews(shop)).data[0]).toMatchObject({ like_count: 1, comment_count: 1 });
+    expect((await reviews(shop)).data[0]).toMatchObject({ like_count: 2, comment_count: 1 });
   });
 
   it('mới nhất trước và phân trang bằng limit/offset', async () => {
@@ -170,6 +170,15 @@ describe('get_public_reviews — rating tính ngay trong RPC', () => {
     expect(result.data).toEqual([expect.objectContaining({ id: a, restaurant: { id: shop, name: 'Phở Hòa' } })]);
   });
 
+  it('mỗi item của bảng tin chung có type REVIEW', async () => {
+    const other = await restaurant('Quán khác');
+    await review({ dishId: dish });
+    await review({ score: null });
+    await review({ at: other, by: READER });
+    const { data } = await reviews(null);
+    expect(data.map(item => item.type)).toEqual(['REVIEW', 'REVIEW', 'REVIEW']);
+  });
+
   it('quán bị ẩn rồi thì bài cũ biến mất khỏi danh sách', async () => {
     await review();
     await db.query("update quan_an set trang_thai = 'HIDDEN' where ma_quan = $1", [shop]);
@@ -187,12 +196,14 @@ describe('get_public_reviews — rating tính ngay trong RPC', () => {
 describe('get_public_review', () => {
   it('trả chi tiết có type, restaurant, my_reaction của người gọi', async () => {
     const id = await review({ score: 4, dishId: dish, price: 50000 });
-    await db.query("insert into cam_xuc(ma_nd, ma_bai, loai_cam_xuc) values ($1, $2, 'LIKE')", [READER, id]);
+    await db.query('insert into cam_xuc(ma_nd, ma_bai) values ($1, $2)', [READER, id]);
     await as('authenticated', READER);
-    expect(await detail(id)).toMatchObject({
+    const liked = await detail(id);
+    expect(liked).not.toHaveProperty('dislike_count');
+    expect(liked).toMatchObject({
       id, type: 'REVIEW', rating: 4, price_paid: 50000, edited_at: null, my_reaction: 'like',
       restaurant: { id: shop, name: 'Phở Hòa' }, dish: { id: 1, name: 'Phở bò' },
-      author: { id: AUTHOR, display_name: 'Minh' }, like_count: 1, dislike_count: 0, comment_count: 0, share_count: 0
+      author: { id: AUTHOR, display_name: 'Minh' }, like_count: 1, comment_count: 0, share_count: 0
     });
     await as('authenticated', AUTHOR);
     expect((await detail(id)).my_reaction).toBeNull();
