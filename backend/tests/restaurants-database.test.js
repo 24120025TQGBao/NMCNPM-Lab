@@ -1,4 +1,4 @@
-// BE21 trên PostgreSQL thật (PGlite): baseline + hai migration DB18 tạm (db@49259f9) + hàm PENDING.
+// BE21 trên PostgreSQL thật (PGlite): baseline + hai migration DB18 + migration BE21 (20261222000100).
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
@@ -62,7 +62,7 @@ beforeAll(async () => {
     'migrations/202612100001_hosted_baseline.sql',
     'migrations/202612150001_db18_restaurants.sql',
     'migrations/202612170002_restaurant_review_score.sql',
-    'PENDING_be21_restaurants.sql'
+    'migrations/20261222000100_be21_restaurants.sql'
   ]) {
     await db.exec(await file(name));
   }
@@ -248,7 +248,7 @@ describe('get_restaurant_ratings', () => {
   });
 });
 
-describe('DB18 tạm và quyền thao tác quán của thành viên', () => {
+describe('DB18 và quyền thao tác quán của thành viên', () => {
   it('có các cột DB18 và diem_danh_gia chỉ nhận 1–5 cho REVIEW', async () => {
     const { rows } = await db.query(`select column_name from information_schema.columns
       where (table_name = 'quan_an' and column_name in ('gio_mo_cua', 'mo_ta', 'la_du_lieu_mau'))

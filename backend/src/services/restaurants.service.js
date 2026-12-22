@@ -47,7 +47,7 @@ function toRestaurant(row, rating = { average: null, count: 0 }) {
 
 // rating tính trên một tập duy nhất: bài REVIEW, PUBLIC và có diem_danh_gia. count là số bài
 // trong tập đó, average là trung bình (làm tròn 1 chữ số) của chính các bài đó, nên count = 0 thì
-// average = null. Tính trong RPC get_restaurant_ratings (supabase/PENDING_be21_restaurants.sql),
+// average = null. Tính trong RPC get_restaurant_ratings (migration 20261222000100_be21_restaurants.sql),
 // quán chưa có bài nào không có dòng trả về.
 async function loadRatings(db, ids) {
   const ratings = new Map();
