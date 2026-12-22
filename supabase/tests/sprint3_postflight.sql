@@ -15,7 +15,7 @@ UNION ALL SELECT 'du_lieu_tho',count(*) FROM app_private.du_lieu_tho;
 SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity
 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
 WHERE n.nspname IN ('public','app_private') AND c.relname IN
- ('ho_so_an_uong','han_che_an_uong','cam_xuc','du_lieu_tho') ORDER BY 1;
+ ('nguoi_dung','han_che_an_uong','cam_xuc','du_lieu_tho') ORDER BY 1;
 SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args,
  p.prosecdef AS security_definer, p.proacl::text AS acl
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
