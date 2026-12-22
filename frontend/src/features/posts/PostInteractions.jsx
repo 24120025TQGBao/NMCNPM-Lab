@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Flag, Link2, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { Flag, Link2, ThumbsUp } from 'lucide-react'
 import { reactions, shares } from '../../lib/api'
 import { copyText } from '../../lib/clipboard'
 import { withRedirect } from '../../lib/redirect'
@@ -15,14 +15,14 @@ import { ReportDialog } from './ReportDialog'
 const t = vi.post.interactions
 const COPIED_MS = 3000
 
-// Thích/Không thích, sao chép liên kết và báo cáo bài viết. Số đếm chưa có trong response thì ẩn.
+// Thích/bỏ thích, sao chép liên kết và báo cáo bài viết. Số đếm chưa có trong response thì ẩn.
 export function PostInteractions({ post }) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const { status } = useAuth()
   const requireMember = useRequireMember()
 
-  const [reaction, setReaction] = useState({ mine: post.myReaction, likeCount: post.likeCount, dislikeCount: post.dislikeCount })
+  const [reaction, setReaction] = useState({ mine: post.myReaction, likeCount: post.likeCount })
   const [shareCount, setShareCount] = useState(post.shareCount)
   const [error, setError] = useState('')
   const [copy, setCopy] = useState('idle') // idle | copied | manual
@@ -44,20 +44,17 @@ export function PostInteractions({ post }) {
 
   const url = `${window.location.origin}/posts/${post.id}`
 
-  async function toggleReaction(value) {
+  async function toggleReaction() {
     if (!requireMember()) return
     if (changingReaction.current) return
     changingReaction.current = true
     setReactionPending(true)
     setError('')
     const before = reaction
-    const next = before.mine === value ? null : value
-    const updateCount = (count, kind) => count == null ? null
-      : Math.max(0, count + Number(next === kind) - Number(before.mine === kind))
+    const next = before.mine === 'like' ? null : 'like'
     const optimistic = {
       mine: next,
-      likeCount: updateCount(before.likeCount, 'like'),
-      dislikeCount: updateCount(before.dislikeCount, 'dislike'),
+      likeCount: before.likeCount == null ? null : Math.max(0, before.likeCount + (next ? 1 : -1)),
     }
     setReaction(optimistic) // cập nhật lạc quan
     try {
@@ -65,7 +62,6 @@ export function PostInteractions({ post }) {
       if (alive.current) setReaction({
         mine: result.myReaction,
         likeCount: result.likeCount ?? optimistic.likeCount,
-        dislikeCount: result.dislikeCount ?? optimistic.dislikeCount,
       })
     } catch (err) {
       if (!alive.current) return
@@ -108,15 +104,10 @@ export function PostInteractions({ post }) {
   return (
     <section aria-label={t.groupLabel} className="mt-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant={reaction.mine === 'like' ? 'accent' : 'secondary'} aria-pressed={reaction.mine === 'like'} disabled={reactionPending} onClick={() => toggleReaction('like')}>
+        <Button variant={reaction.mine === 'like' ? 'accent' : 'secondary'} aria-pressed={reaction.mine === 'like'} disabled={reactionPending} onClick={toggleReaction}>
           <ThumbsUp aria-hidden="true" size={18} strokeWidth={1.5} />
           {t.like}
           {reaction.likeCount != null && <span aria-label={t.likeCount(reaction.likeCount)}>{reaction.likeCount}</span>}
-        </Button>
-        <Button variant={reaction.mine === 'dislike' ? 'accent' : 'secondary'} aria-pressed={reaction.mine === 'dislike'} disabled={reactionPending} onClick={() => toggleReaction('dislike')}>
-          <ThumbsDown aria-hidden="true" size={18} strokeWidth={1.5} />
-          {t.dislike}
-          {reaction.dislikeCount != null && <span aria-label={t.dislikeCount(reaction.dislikeCount)}>{reaction.dislikeCount}</span>}
         </Button>
         <Button variant="secondary" onClick={copyLink}>
           <Link2 aria-hidden="true" size={18} strokeWidth={1.5} />

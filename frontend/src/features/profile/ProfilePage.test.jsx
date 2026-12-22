@@ -21,7 +21,7 @@ const GROUPS = [
 ]
 const INGREDIENTS = [{ id: 7, name: 'Tôm', isBasicPantry: false }, { id: 8, name: 'Cà chua', isBasicPantry: false }]
 const norm = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-const PROFILE = { displayName: 'Minh', avatarUrl: null, dietaryNotes: 'Ít cay' }
+const PROFILE = { displayName: 'Minh', avatarUrl: null }
 const EMPTY_ALLERGIES = { allergyGroupIds: [], ingredientRestrictions: [] }
 const apiError = (status, body = null) => parseApiError(status, body)
 const refreshProfile = vi.fn()
@@ -60,12 +60,12 @@ describe('ProfilePage loading', () => {
   })
 
   it('shows the saved profile and allergy list', async () => {
-    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: 'https://x.test/a.png', dietaryNotes: 'Ít cay' })
+    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: 'https://x.test/a.png' })
     me.getAllergies.mockResolvedValue({ allergyGroupIds: [2], ingredientRestrictions: [{ ingredientId: 100, type: 'ALLERGY' }, { ingredientId: 210, type: 'AVOID' }] })
     renderPage()
     await waitFor(() => expect(nameField()).toHaveValue('Minh'))
     expect(within(infoSection()).getByLabelText('Địa chỉ ảnh đại diện')).toHaveValue('https://x.test/a.png')
-    expect(within(infoSection()).getByLabelText('Ghi chú ăn uống')).toHaveValue('Ít cay')
+    expect(within(infoSection()).queryByLabelText('Ghi chú ăn uống')).not.toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Đậu phộng' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Hải sản' })).toHaveAttribute('aria-pressed', 'false')
     const list = screen.getByRole('list', { name: 'Nguyên liệu hạn chế' })
@@ -119,19 +119,17 @@ describe('ProfilePage profile form', () => {
   }
   const save = (user) => user.click(within(infoSection()).getByRole('button', { name: 'Lưu thông tin' }))
 
-  it('saves all three fields, shows "Đã lưu", matches the response and refreshes the header profile', async () => {
+  it('saves both fields, shows "Đã lưu", matches the response and refreshes the header profile', async () => {
     const user = userEvent.setup()
-    me.updateProfile.mockResolvedValue({ displayName: 'Minh Anh', avatarUrl: 'https://x.test/a.png', dietaryNotes: null })
+    me.updateProfile.mockResolvedValue({ displayName: 'Minh Anh', avatarUrl: 'https://x.test/a.png' })
     await ready()
     await user.clear(nameField())
     await user.type(nameField(), '  Minh Anh ')
     await user.type(within(infoSection()).getByLabelText('Địa chỉ ảnh đại diện'), 'https://x.test/a.png')
-    await user.clear(within(infoSection()).getByLabelText('Ghi chú ăn uống'))
     await save(user)
     expect(await within(infoSection()).findByText('Đã lưu')).toBeInTheDocument()
-    expect(me.updateProfile).toHaveBeenCalledWith({ displayName: '  Minh Anh ', avatarUrl: 'https://x.test/a.png', dietaryNotes: '' })
+    expect(me.updateProfile).toHaveBeenCalledWith({ displayName: '  Minh Anh ', avatarUrl: 'https://x.test/a.png' })
     expect(nameField()).toHaveValue('Minh Anh') // theo response
-    expect(within(infoSection()).getByLabelText('Ghi chú ăn uống')).toHaveValue('')
     expect(refreshProfile).toHaveBeenCalledTimes(1)
   })
 
@@ -149,7 +147,7 @@ describe('ProfilePage profile form', () => {
     let store = { ...PROFILE }
     me.getProfile.mockImplementation(async () => ({ ...store }))
     me.updateProfile.mockImplementation(async (input) => {
-      store = { displayName: input.displayName.trim(), avatarUrl: input.avatarUrl.trim() || null, dietaryNotes: input.dietaryNotes.trim() || null }
+      store = { displayName: input.displayName.trim(), avatarUrl: input.avatarUrl.trim() || null }
       return { ...store }
     })
     await ready()
@@ -174,17 +172,14 @@ describe('ProfilePage profile form', () => {
     expect(me.updateProfile).not.toHaveBeenCalled()
   })
 
-  it('rejects an over-long display name and over-long notes', async () => {
+  it('rejects an over-long display name', async () => {
     const user = userEvent.setup()
     await ready()
     await user.clear(nameField())
     await user.click(nameField())
     await user.paste('a'.repeat(81))
-    await user.click(within(infoSection()).getByLabelText('Ghi chú ăn uống'))
-    await user.paste('x'.repeat(2001))
     await save(user)
     expect(await within(infoSection()).findByText('Tên hiển thị tối đa 80 ký tự.')).toBeInTheDocument()
-    expect(within(infoSection()).getByText('Ghi chú ăn uống tối đa 2000 ký tự.')).toBeInTheDocument()
     expect(me.updateProfile).not.toHaveBeenCalled()
   })
 

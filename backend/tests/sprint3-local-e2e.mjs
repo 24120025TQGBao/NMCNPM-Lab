@@ -64,7 +64,7 @@ const group = await insert('nhom_di_ung', { slug: `s3-api-${stamp}`, ten_nhom: '
 let res = await request(app).get('/api/me/profile').set('Authorization', `Bearer ${member.token}`);
 assert.equal(res.status, 200, JSON.stringify(res.body));
 res = await request(app).put('/api/me/profile').set('Authorization', `Bearer ${member.token}`)
-  .send({ display_name: 'Updated member', avatar_url: null, dietary_notes: 'Local E2E note' });
+  .send({ display_name: 'Updated member', avatar_url: null });
 assert.equal(res.status, 200, JSON.stringify(res.body));
 res = await request(app).put('/api/me/allergies').set('Authorization', `Bearer ${member.token}`)
   .send({ allergy_group_ids: [group.ma_nhom], ingredient_restrictions: [{ ingredient_id: ingredient.ma_nl, type: 'AVOID' }] });
@@ -75,11 +75,11 @@ assert.deepEqual(res.body.data.allergy_group_ids, [group.ma_nhom]);
 assert.equal(res.body.data.ingredient_restrictions[0].name, ingredient.ten_nl);
 const memberClient = createClient(local.API_URL, local.ANON_KEY,
   { global: { headers: { Authorization: `Bearer ${member.token}` } }, auth: { persistSession: false } });
-const hidden = await memberClient.from('ho_so_an_uong').select('ma_nd').eq('ma_nd', second.id);
+const hidden = await memberClient.from('nguoi_dung').select('ma_nd').eq('ma_nd', second.id);
 assert.ifError(hidden.error);
 assert.deepEqual(hidden.data, []);
-const crossWrite = await memberClient.from('ho_so_an_uong')
-  .update({ ghi_chu_an_uong: 'unauthorized' }).eq('ma_nd', second.id).select('ma_nd');
+const crossWrite = await memberClient.from('nguoi_dung')
+  .update({ ten_hien_thi: 'unauthorized' }).eq('ma_nd', second.id).select('ma_nd');
 assert.ifError(crossWrite.error);
 assert.deepEqual(crossWrite.data, []);
 const crossRestriction = await memberClient.from('han_che_an_uong')
@@ -89,9 +89,9 @@ assert.deepEqual(crossRestriction.data, []);
 const privateTable = await memberClient.schema('app_private').from('du_lieu_tho').select('id').limit(1);
 assert.ok(privateTable.error, 'private crawler table must not be exposed through PostgREST');
 const guestClient = createClient(local.API_URL, local.ANON_KEY, { auth: { persistSession: false } });
-const guestProfile = await guestClient.from('ho_so_an_uong').select('ma_nd').limit(1);
-assert.ok(guestProfile.error || guestProfile.data.length === 0,
-  'guest must not read eating profiles');
+const guestProfile = await guestClient.rpc('get_own_allergies');
+assert.ok(guestProfile.error,
+  'guest must not execute the private allergy reader');
 
 const dish = await insert('mon_an', { ten_mon: `S3 API dish ${stamp}`, trang_thai: 'ACTIVE' });
 const postCountBeforeDirectRpc = Number(localSql('SELECT count(*) FROM public.bai_dang'));
@@ -135,9 +135,11 @@ assert.ok(!res.body.data.some(row => row.id === dish.ma_mon), JSON.stringify(res
 res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
   .set('Authorization', `Bearer ${second.token}`).send({ value: 'like' });
 assert.equal(res.status, 200, JSON.stringify(res.body));
+assert.deepEqual(res.body.data, { my_reaction: 'like', like_count: 1 });
 res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
   .set('Authorization', `Bearer ${second.token}`).send({ value: 'dislike' });
-assert.equal(res.status, 200, JSON.stringify(res.body));
+assert.equal(res.status, 400, JSON.stringify(res.body));
+assert.equal(res.body.error.code, 'VALIDATION_ERROR');
 const legacyClient = createClient(local.API_URL, local.ANON_KEY,
   { global: { headers: { Authorization: `Bearer ${second.token}` } }, auth: { persistSession: false } });
 let legacy = await legacyClient.rpc('set_post_reaction', { p_post_id: post.ma_bai, p_liked: true });
@@ -148,14 +150,17 @@ legacy = await legacyClient.rpc('set_post_reaction', { p_post_id: post.ma_bai, p
 assert.ifError(legacy.error);
 assert.equal(legacy.data.my_reaction, null);
 res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
-  .set('Authorization', `Bearer ${second.token}`).send({ value: 'dislike' });
+  .set('Authorization', `Bearer ${second.token}`).send({ value: 'like' });
 assert.equal(res.status, 200, JSON.stringify(res.body));
 res = await request(app).get(`/api/posts/${post.ma_bai}`).set('Authorization', `Bearer ${second.token}`);
 assert.equal(res.status, 200, JSON.stringify(res.body));
-assert.equal(res.body.data.my_reaction, 'dislike');
+assert.equal(res.body.data.my_reaction, 'like');
+assert.equal(res.body.data.like_count, 1);
+assert.ok(!Object.hasOwn(res.body.data, 'dislike_count'));
 res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`)
   .set('Authorization', `Bearer ${second.token}`).send({ value: null });
 assert.equal(res.status, 200, JSON.stringify(res.body));
+assert.deepEqual(res.body.data, { my_reaction: null, like_count: 0 });
 res = await request(app).put(`/api/posts/${post.ma_bai}/reaction`).send({ value: 'like' });
 assert.equal(res.status, 401);
 
