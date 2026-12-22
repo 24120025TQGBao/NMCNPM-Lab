@@ -228,7 +228,7 @@ export function createDishesMatchService(client) {
         getImageUrls(client, dishIds),
         getIngredientCounts(client, recipeIds)
       ]);
-      // Giữ nguyên thứ tự của RPC: món đủ dữ liệu trước, rồi % khớp giảm dần, ít thiếu hơn, rồi id (docs/api.md 7.3).
+      // Giữ thứ tự từ RPC theo % khớp giảm dần, rồi độ đầy đủ, số nguyên liệu thiếu và mã món.
       const result = kept.map(row => adaptRow(row, images, counts));
       const names = await getUnknownAllergyIngredients(client,
         result.flatMap(dish => dish.unknown_allergy_ingredient_ids));
