@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createApp } from '../src/app.js';
+import * as supabase from '../src/lib/supabase.js';
 
 const owner = '11111111-1111-4111-8111-111111111111';
 const other = '22222222-2222-4222-8222-222222222222';
@@ -41,6 +44,8 @@ beforeAll(async () => {
     '202612150001_db18_restaurants.sql',
     '202612170002_restaurant_review_score.sql',
     '20261220104123_post_reactions_like_only.sql',
+    // GET /api/posts/:id và PUT bài REVIEW đọc bài đánh giá qua get_public_review.
+    '20261222000200_be23_reviews.sql',
     'PENDING_be24_post_edit_drafts.sql'
   ]) {
     await db.exec(await sql('migrations/' + file));
@@ -181,7 +186,8 @@ describe('sửa bài REVIEW trên schema thật', () => {
     await identity(owner);
   });
 
-  // Cùng cột, điều kiện và alias với updateReview trong posts.service.js (PostgREST dịch thành câu này).
+  // Cùng cột ghi và điều kiện với updateReview trong posts.service.js; RETURNING ở đây chỉ để kiểm tra
+  // giá trị đã ghi (service đọc lại bài bằng đường của GET).
   const update = (input = reviewInput, id = REVIEW) => db.query(
     `UPDATE bai_dang SET tieu_de = $1, noi_dung = $2, ma_quan = $3, ma_mon_da_dung = $4,
        diem_danh_gia = $5, gia_da_tra = $6
@@ -237,5 +243,145 @@ describe('sửa bài REVIEW trên schema thật', () => {
     const { rows } = await db.query(
       'UPDATE bai_dang SET diem_danh_gia = 5 WHERE ma_bai = $1 RETURNING ma_bai', [REVIEW]);
     expect(rows).toEqual([]);
+  });
+});
+
+// HTTP → service → schema thật; chỉ Supabase Auth và PostgREST là giả lập.
+describe('PUT /api/posts/:id trả đúng cấu trúc GET /api/posts/:id', () => {
+  const users = { owner, other };
+  let app;
+
+  // Mỗi lệnh chạy dưới đúng vai trò của token, trong savepoint để lỗi SQL không hỏng cả giao dịch.
+  async function run(userId, text, args) {
+    await db.exec('SAVEPOINT api');
+    try {
+      await identity(userId ?? '', userId ? 'authenticated' : 'anon');
+      const { rows } = await db.query(text, args);
+      await db.exec('RELEASE SAVEPOINT api');
+      return { data: rows[0]?.data ?? null, error: null };
+    } catch (error) {
+      await db.exec('ROLLBACK TO SAVEPOINT api; RELEASE SAVEPOINT api');
+      return { data: null, error: { code: error.code, message: error.message } };
+    }
+  }
+
+  // Đủ cho những lời gọi của luồng này. to_jsonb cho ra JSON giống PostgREST (số, mốc thời gian).
+  function pgClient(userId) {
+    return {
+      from(table) {
+        let columns;
+        let changes;
+        const filters = [];
+        const builder = {
+          select(list) {
+            // PostgREST nhúng cong_thuc(ma_mon) theo khóa ngoại ma_ct.
+            columns = list.replace('cong_thuc(ma_mon)',
+              "(SELECT jsonb_build_object('ma_mon', c.ma_mon) FROM cong_thuc c WHERE c.ma_ct = t.ma_ct) AS cong_thuc");
+            return builder;
+          },
+          update(row) { changes = row; return builder; },
+          eq(column, filter) { filters.push([column, filter]); return builder; },
+          maybeSingle() {
+            const values = Object.values(changes ?? {});
+            const set = Object.keys(changes ?? {}).map((key, i) => `${key} = $${i + 1}`).join(', ');
+            const where = filters.map(([column, filter]) => `${column} = $${values.push(filter)}`).join(' AND ');
+            return run(userId, changes
+              ? `WITH r AS (UPDATE ${table} SET ${set} WHERE ${where} RETURNING ${columns}) SELECT to_jsonb(r) AS data FROM r`
+              : `SELECT to_jsonb(r) AS data FROM (SELECT ${columns} FROM ${table} t WHERE ${where}) r`, values);
+          }
+        };
+        return builder;
+      },
+      rpc(name, params) {
+        const args = Object.keys(params).map((key, i) => `${key} => $${i + 1}`).join(', ');
+        const values = Object.values(params)
+          .map(item => item !== null && typeof item === 'object' ? JSON.stringify(item) : item);
+        return run(userId, `SELECT public.${name}(${args}) AS data`, values);
+      }
+    };
+  }
+
+  const as = (user, method, path) => request(app)[method](path).set('Authorization', `Bearer ${user}`);
+  const read = async (id, user = 'owner') => (await as(user, 'get', `/api/posts/${id}`).expect(200)).body;
+  const like = (id, user) => as(user, 'put', `/api/posts/${id}/reaction`).send({ value: 'like' }).expect(200);
+  async function interact(id) {
+    await like(id, 'owner');
+    await like(id, 'other');
+    for (const user of ['owner', 'other']) {
+      await as(user, 'post', `/api/posts/${id}/comments`).send({ content: 'Ngon quá' }).expect(201);
+    }
+    await as('other', 'post', `/api/posts/${id}/share`).expect(200);
+  }
+  const counts = { like_count: 2, comment_count: 2, share_count: 1, my_reaction: 'like' };
+
+  beforeEach(() => {
+    vi.spyOn(supabase, 'getAnonClient').mockReturnValue({
+      ...pgClient(null),
+      auth: { getUser: vi.fn(async token => ({ data: { user: { id: users[token] } }, error: null })) }
+    });
+    vi.spyOn(supabase, 'createUserClient').mockImplementation(token => pgClient(users[token]));
+    app = createApp();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  describe('bài REVIEW', () => {
+    let id;
+    let shop;
+    let body;
+
+    beforeEach(async () => {
+      await identity('', 'postgres');
+      shop = (await db.query(`
+        INSERT INTO quan_an(ma_chu_so_huu, ten_quan, dia_chi, vi_do, kinh_do)
+          VALUES ('${owner}', 'Quán phở', 'Địa chỉ', 10.1, 106.1) RETURNING ma_quan`)).rows[0].ma_quan;
+      id = (await db.query(`
+        INSERT INTO bai_dang(ma_tac_gia, loai_bai, ma_quan, ma_mon_da_dung, tieu_de, noi_dung, diem_danh_gia, gia_da_tra, trang_thai)
+          VALUES ('${owner}', 'REVIEW', $1, 1, 'Bài cũ', 'Nội dung cũ', 2, 30000, 'PUBLIC') RETURNING ma_bai`, [shop])).rows[0].ma_bai;
+      body = { restaurant_id: shop, dish_id: 2, rating: 4, title: 'Phở ngon', content: 'Nước dùng đậm.', price_paid: 45000.25 };
+    });
+
+    it('giữ số tương tác, my_reaction sau khi sửa và response khớp GET', async () => {
+      await interact(id);
+      const before = (await read(id)).data;
+      expect(before).toMatchObject({ ...counts, edited_at: null });
+
+      const response = await as('owner', 'put', `/api/posts/${id}`).send(body).expect(200);
+      expect(response.body).toEqual(await read(id));
+      expect(response.body.data).toEqual({
+        ...before,
+        title: body.title, content: body.content, rating: 4, price_paid: 45000.25,
+        dish: { id: 2, name: 'Món khác' }, edited_at: expect.any(String)
+      });
+    });
+
+    it('my_reaction theo người sửa: tác giả chưa thích thì null dù bài có lượt thích', async () => {
+      await like(id, 'other');
+      const response = await as('owner', 'put', `/api/posts/${id}`).send(body).expect(200);
+      expect(response.body.data).toMatchObject({ like_count: 1, my_reaction: null });
+      expect(response.body).toEqual(await read(id));
+    });
+
+    it.each([
+      ['null', { dish_id: null }],
+      ['không gửi', { dish_id: undefined }]
+    ])('dish_id %s thì bỏ món, lưu null', async (_label, changes) => {
+      const response = await as('owner', 'put', `/api/posts/${id}`).send({ ...body, ...changes }).expect(200);
+      expect(response.body.data.dish).toBeNull();
+      expect(response.body).toEqual(await read(id));
+      await identity('', 'postgres');
+      expect(await value('(SELECT ma_mon_da_dung FROM bai_dang WHERE ma_bai = ' + id + ')')).toBeNull();
+    });
+  });
+
+  it('bài RECIPE: response khớp GET, giữ số tương tác và my_reaction', async () => {
+    await interact(1);
+    const before = (await read(1)).data;
+
+    const response = await as('owner', 'put', '/api/posts/1')
+      .send({ dish_id: 1, title: 'Công thức mới', content: 'Nội dung mới', ingredients, steps })
+      .expect(200);
+    expect(response.body).toEqual(await read(1));
+    expect(Object.keys(response.body.data).sort()).toEqual(Object.keys(before).sort());
+    expect(response.body.data).toMatchObject({ ...counts, type: 'RECIPE', edited_at: expect.any(String) });
   });
 });

@@ -150,7 +150,7 @@ export const createPostSchema = z
 
 const reviewBodySchema = z.object({
   restaurant_id: positiveInt('Mã quán').safe(),
-  dish_id: positiveInt('Mã món ăn').safe().optional(),
+  dish_id: positiveInt('Mã món ăn').safe().nullish(),
   rating: z.number({
     required_error: 'Cần chấm sao cho quán',
     invalid_type_error: 'Số sao phải là số nguyên từ 1 đến 5'

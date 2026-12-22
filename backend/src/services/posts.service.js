@@ -247,31 +247,30 @@ async function updatePublicRow(client, userId, id, type, changes, columns) {
   return data;
 }
 
-async function updateReview(client, userId, id, input) {
+async function updateReview(client, userId, accessToken, id, input) {
   const { data: restaurant, error } = await client.from('quan_an')
     .select('ma_quan').eq('ma_quan', input.restaurant_id).eq('trang_thai', 'ACTIVE').maybeSingle();
   checkDatabaseError(error);
   if (!restaurant) throw invalidField('restaurant_id', 'Quán không tồn tại hoặc không hoạt động');
-  if (input.dish_id !== undefined) {
+  // dish_id không gửi hoặc null: bài không gắn món, không cần tra mon_an.
+  if (input.dish_id != null) {
     const { data: dish, error: dishError } = await client.from('mon_an')
       .select('ma_mon').eq('ma_mon', input.dish_id).eq('trang_thai', 'ACTIVE').maybeSingle();
     checkDatabaseError(dishError);
     if (!dish) throw invalidField('dish_id', 'Món ăn không tồn tại hoặc không hoạt động');
   }
 
-  return updatePublicRow(client, userId, id, 'REVIEW', {
+  await updatePublicRow(client, userId, id, 'REVIEW', {
     tieu_de: input.title,
     noi_dung: input.content,
     ma_quan: input.restaurant_id,
     ma_mon_da_dung: input.dish_id ?? null,
     diem_danh_gia: input.rating,
     gia_da_tra: input.price_paid ?? null
-  }, `
-    id:ma_bai, type:loai_bai, title:tieu_de, content:noi_dung, rating:diem_danh_gia,
-    price_paid:gia_da_tra, created_at:tao_luc, edited_at:sua_luc,
-    restaurant:quan_an(id:ma_quan,name:ten_quan), dish:mon_an(id:ma_mon,name:ten_mon),
-    author:nguoi_dung(id:ma_nd,display_name:ten_hien_thi)
-  `);
+  }, 'ma_bai');
+
+  // Đọc lại bằng đúng đường của GET /api/posts/:id để response có đủ số tương tác và my_reaction.
+  return getPostById(id, accessToken);
 }
 
 export async function updatePost({ userId, accessToken }, id, body) {
@@ -279,7 +278,7 @@ export async function updatePost({ userId, accessToken }, id, body) {
   await getCurrentProfile(client, userId);
   const post = await readOwnedPost(client, userId, id);
   const input = parsePostUpdate(body, post.loai_bai);
-  if (post.loai_bai === 'REVIEW') return updateReview(client, userId, id, input);
+  if (post.loai_bai === 'REVIEW') return updateReview(client, userId, accessToken, id, input);
 
   if (!hasPrimaryIngredient(input.ingredients)) throw primaryIngredientRequiredError();
   if (input.dish_id !== post.cong_thuc?.ma_mon) throw dishChanged();

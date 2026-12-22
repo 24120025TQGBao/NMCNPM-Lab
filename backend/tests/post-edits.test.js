@@ -158,13 +158,18 @@ describe('PUT RECIPE', () => {
 });
 
 describe('PUT REVIEW theo contract 10.6', () => {
+  // Bài đọc lại sau khi sửa, theo đúng đường GET: get_public_post trả null rồi đến get_public_review.
+  const data = {
+    id: 51, type: 'REVIEW', title: review.title, rating: 4, edited_at: editedAt,
+    like_count: 2, comment_count: 1, share_count: 1, my_reaction: 'like'
+  };
+
   beforeEach(() => {
     post.maybeSingle.mockResolvedValue({ data: { ma_tac_gia: owner, trang_thai: 'PUBLIC', loai_bai: 'REVIEW' } });
+    rpc.mockImplementation(async name => ({ data: name === 'get_public_review' ? data : null, error: null }));
   });
 
-  it('replaces review fields only and returns the timestamp from stamp_edit', async () => {
-    const data = { id: 51, type: 'REVIEW', title: review.title, rating: 4, edited_at: editedAt };
-    write.maybeSingle.mockResolvedValue({ data });
+  it('replaces review fields only, then returns the post read through the GET path', async () => {
     const response = await put({ ...review, dish_id: 17, price_paid: 45000.25, author_id: other });
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ data });
@@ -174,9 +179,21 @@ describe('PUT REVIEW theo contract 10.6', () => {
       tieu_de: review.title, noi_dung: review.content, ma_quan: 9, diem_danh_gia: 4,
       ma_mon_da_dung: 17, gia_da_tra: 45000.25
     });
-    expect(write.select).toHaveBeenCalledWith(expect.stringContaining('edited_at:sua_luc'));
-    expect(write.select).toHaveBeenCalledWith(expect.stringContaining('rating:diem_danh_gia'));
-    expect(rpc).not.toHaveBeenCalled();
+    expect(write.select).toHaveBeenCalledWith('ma_bai');
+    expect(rpc.mock.calls).toEqual([
+      ['get_public_post', { p_id: 51 }], ['get_public_review', { p_post_id: 51 }]
+    ]);
+    expect(supabase.createUserClient).toHaveBeenLastCalledWith('member-token');
+    expect(write.maybeSingle.mock.invocationCallOrder[0]).toBeLessThan(rpc.mock.invocationCallOrder[0]);
+  });
+
+  it.each([
+    ['null', { dish_id: null }],
+    ['omitted', {}]
+  ])('skips the dish lookup and stores null when dish_id is %s', async (_label, changes) => {
+    await put({ ...review, ...changes }).expect(200);
+    expect(dish.select).not.toHaveBeenCalled();
+    expect(post.update).toHaveBeenCalledWith(expect.objectContaining({ ma_mon_da_dung: null }));
   });
 
   it.each([
@@ -210,6 +227,7 @@ describe('PUT REVIEW theo contract 10.6', () => {
       .mockResolvedValueOnce({ data: { ma_tac_gia: owner, trang_thai: 'DELETED' } });
     write.maybeSingle.mockResolvedValue({ data: null });
     await put(review).expect(404);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 
