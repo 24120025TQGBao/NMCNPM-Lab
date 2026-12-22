@@ -1,0 +1,3808 @@
+{
+  "date": "2026-12-03",
+  "source": "Local PostgreSQL fixture plus repository migrations",
+  "deployment_status": "applied_to_supabase_user_confirmed",
+  "tables": [
+    {
+      "name": "bai_dang",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_bai",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ma_tac_gia",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "loai_bai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_ct",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_quan",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_mon_da_dung",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tieu_de",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "noi_dung",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "gia_da_tra",
+          "type": "numeric",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'DRAFT'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "sua_luc",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "bai_dang_loai_bai_domain",
+          "kind": "c",
+          "definition": "CHECK ((loai_bai = ANY ('{RECIPE,REVIEW}'::text[])))",
+          "columns": [
+            "loai_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_loai_bai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL loai_bai",
+          "columns": [
+            "loai_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_ma_bai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_bai",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_ma_ct_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_ct) REFERENCES cong_thuc(ma_ct)",
+          "columns": [
+            "ma_ct"
+          ],
+          "target": "cong_thuc",
+          "target_columns": [
+            "ma_ct"
+          ]
+        },
+        {
+          "name": "bai_dang_ma_mon_da_dung_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_mon_da_dung) REFERENCES mon_an(ma_mon)",
+          "columns": [
+            "ma_mon_da_dung"
+          ],
+          "target": "mon_an",
+          "target_columns": [
+            "ma_mon"
+          ]
+        },
+        {
+          "name": "bai_dang_ma_quan_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_quan) REFERENCES quan_an(ma_quan)",
+          "columns": [
+            "ma_quan"
+          ],
+          "target": "quan_an",
+          "target_columns": [
+            "ma_quan"
+          ]
+        },
+        {
+          "name": "bai_dang_ma_tac_gia_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_tac_gia) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_tac_gia"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "bai_dang_ma_tac_gia_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tac_gia",
+          "columns": [
+            "ma_tac_gia"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_noi_dung_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((noi_dung IS NOT NULL) AND (noi_dung ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "noi_dung"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_noi_dung_not_null",
+          "kind": "n",
+          "definition": "NOT NULL noi_dung",
+          "columns": [
+            "noi_dung"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_target",
+          "kind": "c",
+          "definition": "CHECK ((((loai_bai = 'RECIPE'::text) AND (ma_quan IS NULL) AND (ma_mon_da_dung IS NULL) AND (gia_da_tra IS NULL) AND ((trang_thai = 'DRAFT'::text) OR (ma_ct IS NOT NULL))) OR ((loai_bai = 'REVIEW'::text) AND (ma_ct IS NULL) AND ((trang_thai = 'DRAFT'::text) OR (ma_quan IS NOT NULL)))))",
+          "columns": [
+            "loai_bai",
+            "ma_quan",
+            "ma_mon_da_dung",
+            "gia_da_tra",
+            "trang_thai",
+            "ma_ct"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_tieu_de_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((tieu_de IS NOT NULL) AND (tieu_de ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "tieu_de"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_tieu_de_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tieu_de",
+          "columns": [
+            "tieu_de"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_trang_thai_domain",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai = ANY ('{DRAFT,PUBLIC,HIDDEN,DELETED}'::text[])))",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bai_dang_trang_thai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "review_price_nonnegative",
+          "kind": "c",
+          "definition": "CHECK (((gia_da_tra >= (0)::numeric) AND (gia_da_tra < 'Infinity'::numeric)))",
+          "columns": [
+            "gia_da_tra"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "ban_nhap_cong_thuc",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_bai",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "du_lieu",
+          "type": "jsonb",
+          "nullable": false,
+          "default_expr": "'{}'::jsonb",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "sua_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "ban_nhap_cong_thuc_du_lieu_check",
+          "kind": "c",
+          "definition": "CHECK ((jsonb_typeof(du_lieu) = 'object'::text))",
+          "columns": [
+            "du_lieu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ban_nhap_cong_thuc_du_lieu_not_null",
+          "kind": "n",
+          "definition": "NOT NULL du_lieu",
+          "columns": [
+            "du_lieu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ban_nhap_cong_thuc_ma_bai_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bai) REFERENCES bai_dang(ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": "bai_dang",
+          "target_columns": [
+            "ma_bai"
+          ]
+        },
+        {
+          "name": "ban_nhap_cong_thuc_ma_bai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_bai",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ban_nhap_cong_thuc_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ban_nhap_cong_thuc_sua_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL sua_luc",
+          "columns": [
+            "sua_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "bao_cao",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_bao_cao",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ma_nguoi_bao_cao",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_bai",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_bl",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ly_do",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'PENDING'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nguoi_xu_ly",
+          "type": "uuid",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "thoi_diem_xu_ly",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ly_do_xu_ly",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "an_luc",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "bao_cao_ly_do_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((ly_do IS NOT NULL) AND (ly_do ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "ly_do"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_ly_do_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ly_do",
+          "columns": [
+            "ly_do"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_ma_bai_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bai) REFERENCES bai_dang(ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": "bai_dang",
+          "target_columns": [
+            "ma_bai"
+          ]
+        },
+        {
+          "name": "bao_cao_ma_bao_cao_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_bao_cao",
+          "columns": [
+            "ma_bao_cao"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_ma_bl_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bl) REFERENCES binh_luan(ma_bl)",
+          "columns": [
+            "ma_bl"
+          ],
+          "target": "binh_luan",
+          "target_columns": [
+            "ma_bl"
+          ]
+        },
+        {
+          "name": "bao_cao_ma_nguoi_bao_cao_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nguoi_bao_cao) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nguoi_bao_cao"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "bao_cao_ma_nguoi_bao_cao_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nguoi_bao_cao",
+          "columns": [
+            "ma_nguoi_bao_cao"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_ma_nguoi_xu_ly_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nguoi_xu_ly) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nguoi_xu_ly"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "bao_cao_one_target",
+          "kind": "c",
+          "definition": "CHECK ((num_nonnulls(ma_bai, ma_bl) = 1))",
+          "columns": [
+            "ma_bai",
+            "ma_bl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_bao_cao)",
+          "columns": [
+            "ma_bao_cao"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_resolution",
+          "kind": "c",
+          "definition": "CHECK ((((trang_thai = 'PENDING'::text) AND (num_nonnulls(ma_nguoi_xu_ly, thoi_diem_xu_ly, ly_do_xu_ly) = 0)) OR ((trang_thai = ANY (ARRAY['RESOLVED'::text, 'DISMISSED'::text])) AND (ma_nguoi_xu_ly IS NOT NULL) AND (thoi_diem_xu_ly IS NOT NULL) AND (ly_do_xu_ly IS NOT NULL) AND (ly_do_xu_ly ~ '[^[:space:]]'::text))))",
+          "columns": [
+            "trang_thai",
+            "ma_nguoi_xu_ly",
+            "thoi_diem_xu_ly",
+            "ly_do_xu_ly"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_trang_thai_domain",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai = ANY ('{PENDING,RESOLVED,DISMISSED}'::text[])))",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "bao_cao_trang_thai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "binh_luan",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_bl",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ma_bai",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_tac_gia",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "noi_dung",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'PUBLIC'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "sua_luc",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "parent_id",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "binh_luan_ma_bai_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bai) REFERENCES bai_dang(ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": "bai_dang",
+          "target_columns": [
+            "ma_bai"
+          ]
+        },
+        {
+          "name": "binh_luan_ma_bai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_bai",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_ma_bl_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_bl",
+          "columns": [
+            "ma_bl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_ma_tac_gia_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_tac_gia) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_tac_gia"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "binh_luan_ma_tac_gia_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tac_gia",
+          "columns": [
+            "ma_tac_gia"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_noi_dung_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((noi_dung IS NOT NULL) AND (noi_dung ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "noi_dung"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_noi_dung_not_null",
+          "kind": "n",
+          "definition": "NOT NULL noi_dung",
+          "columns": [
+            "noi_dung"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_parent_id_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (parent_id) REFERENCES binh_luan(ma_bl)",
+          "columns": [
+            "parent_id"
+          ],
+          "target": "binh_luan",
+          "target_columns": [
+            "ma_bl"
+          ]
+        },
+        {
+          "name": "binh_luan_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_bl)",
+          "columns": [
+            "ma_bl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_trang_thai_domain",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai = ANY ('{PUBLIC,HIDDEN,DELETED}'::text[])))",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "binh_luan_trang_thai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15_comment_not_self",
+          "kind": "c",
+          "definition": "CHECK ((parent_id IS DISTINCT FROM ma_bl))",
+          "columns": [
+            "parent_id",
+            "ma_bl"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "buoc_cong_thuc",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_ct",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "stt",
+          "type": "integer",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "noi_dung",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "buoc_cong_thuc_ma_ct_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_ct) REFERENCES cong_thuc(ma_ct)",
+          "columns": [
+            "ma_ct"
+          ],
+          "target": "cong_thuc",
+          "target_columns": [
+            "ma_ct"
+          ]
+        },
+        {
+          "name": "buoc_cong_thuc_ma_ct_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_ct",
+          "columns": [
+            "ma_ct"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "buoc_cong_thuc_noi_dung_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((noi_dung IS NOT NULL) AND (noi_dung ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "noi_dung"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "buoc_cong_thuc_noi_dung_not_null",
+          "kind": "n",
+          "definition": "NOT NULL noi_dung",
+          "columns": [
+            "noi_dung"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "buoc_cong_thuc_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_ct, stt)",
+          "columns": [
+            "ma_ct",
+            "stt"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "buoc_cong_thuc_stt_not_null",
+          "kind": "n",
+          "definition": "NOT NULL stt",
+          "columns": [
+            "stt"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "recipe_step_positive",
+          "kind": "c",
+          "definition": "CHECK ((stt > 0))",
+          "columns": [
+            "stt"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "cam_xuc",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_nd",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_bai",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "cam_xuc_ma_bai_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bai) REFERENCES bai_dang(ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": "bai_dang",
+          "target_columns": [
+            "ma_bai"
+          ]
+        },
+        {
+          "name": "cam_xuc_ma_bai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_bai",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cam_xuc_ma_nd_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nd) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "cam_xuc_ma_nd_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nd",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cam_xuc_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_nd, ma_bai)",
+          "columns": [
+            "ma_nd",
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cam_xuc_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "cong_thuc",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_ct",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ma_mon",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nguoi_tao",
+          "type": "uuid",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ten_ct",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "thoi_gian_phut",
+          "type": "integer",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai_thanh_phan",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'INCOMPLETE'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'ACTIVE'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "nguon",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "url_nguon",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "giay_phep",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ngay_thu_thap",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai_du_lieu",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'CHUA_RA_SOAT'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "servings",
+          "type": "integer",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "cong_thuc_ma_ct_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_ct",
+          "columns": [
+            "ma_ct"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_ma_mon_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_mon) REFERENCES mon_an(ma_mon)",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": "mon_an",
+          "target_columns": [
+            "ma_mon"
+          ]
+        },
+        {
+          "name": "cong_thuc_ma_mon_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_mon",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_ma_nguoi_tao_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nguoi_tao) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nguoi_tao"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "cong_thuc_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_ct)",
+          "columns": [
+            "ma_ct"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_ten_ct_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((ten_ct IS NOT NULL) AND (ten_ct ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "ten_ct"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_ten_ct_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_ct",
+          "columns": [
+            "ten_ct"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_trang_thai_du_lieu_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai_du_lieu",
+          "columns": [
+            "trang_thai_du_lieu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_trang_thai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_trang_thai_thanh_phan_domain",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai_thanh_phan = ANY ('{COMPLETE,INCOMPLETE}'::text[])))",
+          "columns": [
+            "trang_thai_thanh_phan"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_trang_thai_thanh_phan_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai_thanh_phan",
+          "columns": [
+            "trang_thai_thanh_phan"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "cong_thuc_visibility",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai = ANY (ARRAY['ACTIVE'::text, 'HIDDEN'::text, 'DELETED'::text])))",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_recipe_data_status",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai_du_lieu = ANY (ARRAY['CHUA_RA_SOAT'::text, 'CAN_BO_SUNG'::text, 'DA_RA_SOAT'::text])))",
+          "columns": [
+            "trang_thai_du_lieu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_recipe_license_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((giay_phep IS NULL) OR (giay_phep ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "giay_phep"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_recipe_servings_positive",
+          "kind": "c",
+          "definition": "CHECK ((servings > 0))",
+          "columns": [
+            "servings"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_recipe_source_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((nguon IS NULL) OR (nguon ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "nguon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_recipe_source_url",
+          "kind": "c",
+          "definition": "CHECK (((url_nguon IS NULL) OR (url_nguon ~ '^https?://[^[:space:]/?#]+[^[:space:]]*$'::text)))",
+          "columns": [
+            "url_nguon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "recipe_time_positive",
+          "kind": "c",
+          "definition": "CHECK ((thoi_gian_phut > 0))",
+          "columns": [
+            "thoi_gian_phut"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "refresh_ingredient_completeness",
+          "kind": "t",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+          "columns": [],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "ct_nguyen_lieu",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_ct",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nl",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "so_luong",
+          "type": "numeric",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "don_vi",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "vai_tro_nl",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'SECONDARY'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ghi_chu",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "ct_nguyen_lieu_ma_ct_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_ct) REFERENCES cong_thuc(ma_ct)",
+          "columns": [
+            "ma_ct"
+          ],
+          "target": "cong_thuc",
+          "target_columns": [
+            "ma_ct"
+          ]
+        },
+        {
+          "name": "ct_nguyen_lieu_ma_ct_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_ct",
+          "columns": [
+            "ma_ct"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ct_nguyen_lieu_ma_nl_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nl) REFERENCES nguyen_lieu(ma_nl)",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": "nguyen_lieu",
+          "target_columns": [
+            "ma_nl"
+          ]
+        },
+        {
+          "name": "ct_nguyen_lieu_ma_nl_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nl",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ct_nguyen_lieu_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_ct, ma_nl)",
+          "columns": [
+            "ma_ct",
+            "ma_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ct_nguyen_lieu_vai_tro_nl_domain",
+          "kind": "c",
+          "definition": "CHECK ((vai_tro_nl = ANY ('{PRIMARY,SECONDARY}'::text[])))",
+          "columns": [
+            "vai_tro_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ct_nguyen_lieu_vai_tro_nl_not_null",
+          "kind": "n",
+          "definition": "NOT NULL vai_tro_nl",
+          "columns": [
+            "vai_tro_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "discovery_ingredient_role_check",
+          "kind": "c",
+          "definition": "CHECK ((vai_tro_nl = ANY (ARRAY['PRIMARY'::text, 'SECONDARY'::text])))",
+          "columns": [
+            "vai_tro_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "ingredient_quantity_positive",
+          "kind": "c",
+          "definition": "CHECK (((so_luong > (0)::numeric) AND (so_luong < 'Infinity'::numeric)))",
+          "columns": [
+            "so_luong"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "refresh_ingredient_completeness",
+          "kind": "t",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+          "columns": [],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "han_che_an_uong",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_han_che",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "a",
+          "generated": ""
+        },
+        {
+          "name": "ma_nd",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "loai_han_che",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nl",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nhom",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "han_che_an_uong_loai_han_che_check",
+          "kind": "c",
+          "definition": "CHECK ((loai_han_che = ANY (ARRAY['ALLERGY'::text, 'AVOID'::text])))",
+          "columns": [
+            "loai_han_che"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "han_che_an_uong_loai_han_che_not_null",
+          "kind": "n",
+          "definition": "NOT NULL loai_han_che",
+          "columns": [
+            "loai_han_che"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "han_che_an_uong_ma_han_che_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_han_che",
+          "columns": [
+            "ma_han_che"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "han_che_an_uong_ma_nd_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nd) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "han_che_an_uong_ma_nd_ma_nhom_key",
+          "kind": "u",
+          "definition": "UNIQUE (ma_nd, ma_nhom)",
+          "columns": [
+            "ma_nd",
+            "ma_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "han_che_an_uong_ma_nd_ma_nl_key",
+          "kind": "u",
+          "definition": "UNIQUE (ma_nd, ma_nl)",
+          "columns": [
+            "ma_nd",
+            "ma_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "han_che_an_uong_ma_nd_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nd",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "han_che_an_uong_ma_nhom_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nhom) REFERENCES nhom_di_ung(ma_nhom)",
+          "columns": [
+            "ma_nhom"
+          ],
+          "target": "nhom_di_ung",
+          "target_columns": [
+            "ma_nhom"
+          ]
+        },
+        {
+          "name": "han_che_an_uong_ma_nl_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nl) REFERENCES nguyen_lieu(ma_nl)",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": "nguyen_lieu",
+          "target_columns": [
+            "ma_nl"
+          ]
+        },
+        {
+          "name": "han_che_an_uong_one_target",
+          "kind": "c",
+          "definition": "CHECK ((num_nonnulls(ma_nl, ma_nhom) = 1))",
+          "columns": [
+            "ma_nl",
+            "ma_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "han_che_an_uong_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_han_che)",
+          "columns": [
+            "ma_han_che"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "luot_chia_se",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_chia_se",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "a",
+          "generated": ""
+        },
+        {
+          "name": "ma_bai",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nd",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "luot_chia_se_ma_bai_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bai) REFERENCES bai_dang(ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": "bai_dang",
+          "target_columns": [
+            "ma_bai"
+          ]
+        },
+        {
+          "name": "luot_chia_se_ma_bai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_bai",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "luot_chia_se_ma_chia_se_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_chia_se",
+          "columns": [
+            "ma_chia_se"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "luot_chia_se_ma_nd_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nd) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "luot_chia_se_ma_nd_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nd",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "luot_chia_se_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_chia_se)",
+          "columns": [
+            "ma_chia_se"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "luot_chia_se_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "mon_an",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_mon",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ten_mon",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "mo_ta_ngan",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "hinh_anh",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'ACTIVE'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "vung_mien",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "nguon",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "url_nguon",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "giay_phep",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ngay_thu_thap",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai_du_lieu",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'CHUA_RA_SOAT'::text",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "db15a_dish_data_status",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai_du_lieu = ANY (ARRAY['CHUA_RA_SOAT'::text, 'CAN_BO_SUNG'::text, 'DA_RA_SOAT'::text])))",
+          "columns": [
+            "trang_thai_du_lieu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_dish_license_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((giay_phep IS NULL) OR (giay_phep ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "giay_phep"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_dish_source_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((nguon IS NULL) OR (nguon ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "nguon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "db15a_dish_source_url",
+          "kind": "c",
+          "definition": "CHECK (((url_nguon IS NULL) OR (url_nguon ~ '^https?://[^[:space:]/?#]+[^[:space:]]*$'::text)))",
+          "columns": [
+            "url_nguon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "discovery_vung_mien_check",
+          "kind": "c",
+          "definition": "CHECK ((vung_mien = ANY (ARRAY['BAC'::text, 'TRUNG'::text, 'NAM'::text, 'KHAC'::text])))",
+          "columns": [
+            "vung_mien"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_ma_mon_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_mon",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_mon)",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_ten_mon_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((ten_mon IS NOT NULL) AND (ten_mon ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "ten_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_ten_mon_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_mon",
+          "columns": [
+            "ten_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_trang_thai_domain",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai = ANY ('{ACTIVE,HIDDEN,DELETED}'::text[])))",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_trang_thai_du_lieu_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai_du_lieu",
+          "columns": [
+            "trang_thai_du_lieu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_trang_thai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "mon_an_tag",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_mon",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_tag",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "mon_an_tag_ma_mon_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_mon) REFERENCES mon_an(ma_mon) ON DELETE CASCADE",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": "mon_an",
+          "target_columns": [
+            "ma_mon"
+          ]
+        },
+        {
+          "name": "mon_an_tag_ma_mon_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_mon",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_tag_ma_tag_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_tag) REFERENCES tag(ma_tag) ON DELETE CASCADE",
+          "columns": [
+            "ma_tag"
+          ],
+          "target": "tag",
+          "target_columns": [
+            "ma_tag"
+          ]
+        },
+        {
+          "name": "mon_an_tag_ma_tag_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tag",
+          "columns": [
+            "ma_tag"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_tag_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_mon, ma_tag)",
+          "columns": [
+            "ma_mon",
+            "ma_tag"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "mon_an_thuoc_tinh",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_mon",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_tt",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "mon_an_thuoc_tinh_ma_mon_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_mon) REFERENCES mon_an(ma_mon)",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": "mon_an",
+          "target_columns": [
+            "ma_mon"
+          ]
+        },
+        {
+          "name": "mon_an_thuoc_tinh_ma_mon_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_mon",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_thuoc_tinh_ma_tt_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_tt) REFERENCES thuoc_tinh_mon(ma_tt)",
+          "columns": [
+            "ma_tt"
+          ],
+          "target": "thuoc_tinh_mon",
+          "target_columns": [
+            "ma_tt"
+          ]
+        },
+        {
+          "name": "mon_an_thuoc_tinh_ma_tt_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tt",
+          "columns": [
+            "ma_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_an_thuoc_tinh_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_mon, ma_tt)",
+          "columns": [
+            "ma_mon",
+            "ma_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "mon_yeu_thich",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_nd",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_mon",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "mon_yeu_thich_ma_mon_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_mon) REFERENCES mon_an(ma_mon)",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": "mon_an",
+          "target_columns": [
+            "ma_mon"
+          ]
+        },
+        {
+          "name": "mon_yeu_thich_ma_mon_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_mon",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_yeu_thich_ma_nd_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nd) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "mon_yeu_thich_ma_nd_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nd",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_yeu_thich_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_nd, ma_mon)",
+          "columns": [
+            "ma_nd",
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "mon_yeu_thich_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "nguoi_dung",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_nd",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ten_hien_thi",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'Người dùng'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "anh_dai_dien",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "vai_tro",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'USER'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'ACTIVE'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nguoi_dung_ma_nd_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nd) REFERENCES auth.users(id)",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": "auth.users",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "nguoi_dung_ma_nd_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nd",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_nd)",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_ten_hien_thi_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((ten_hien_thi IS NOT NULL) AND (ten_hien_thi ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "ten_hien_thi"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_ten_hien_thi_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_hien_thi",
+          "columns": [
+            "ten_hien_thi"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_trang_thai_domain",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai = ANY ('{ACTIVE,LOCKED}'::text[])))",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_trang_thai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_vai_tro_domain",
+          "kind": "c",
+          "definition": "CHECK ((vai_tro = ANY ('{USER,ADMIN}'::text[])))",
+          "columns": [
+            "vai_tro"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguoi_dung_vai_tro_not_null",
+          "kind": "n",
+          "definition": "NOT NULL vai_tro",
+          "columns": [
+            "vai_tro"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "nguyen_lieu",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_nl",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ten_nl",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "la_gia_vi_co_ban",
+          "type": "boolean",
+          "nullable": false,
+          "default_expr": "false",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ten_khong_dau",
+          "type": "text",
+          "nullable": true,
+          "default_expr": "normalize_ingredient_name(ten_nl)",
+          "identity": "",
+          "generated": "s"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nguyen_lieu_la_gia_vi_co_ban_not_null",
+          "kind": "n",
+          "definition": "NOT NULL la_gia_vi_co_ban",
+          "columns": [
+            "la_gia_vi_co_ban"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_ma_nl_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nl",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_nl)",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_ten_nl_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((ten_nl IS NOT NULL) AND (ten_nl ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "ten_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_ten_nl_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_nl",
+          "columns": [
+            "ten_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "nguyen_lieu_dong_nghia",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ten_goi",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ten_khong_dau",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "normalize_ingredient_name(ten_goi)",
+          "identity": "",
+          "generated": "s"
+        },
+        {
+          "name": "ma_nl",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nguyen_lieu_dong_nghia_ma_nl_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nl) REFERENCES nguyen_lieu(ma_nl) ON DELETE CASCADE",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": "nguyen_lieu",
+          "target_columns": [
+            "ma_nl"
+          ]
+        },
+        {
+          "name": "nguyen_lieu_dong_nghia_ma_nl_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nl",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_dong_nghia_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ten_khong_dau)",
+          "columns": [
+            "ten_khong_dau"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_dong_nghia_ten_goi_check",
+          "kind": "c",
+          "definition": "CHECK ((normalize_ingredient_name(ten_goi) <> ''::text))",
+          "columns": [
+            "ten_goi"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_dong_nghia_ten_goi_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_goi",
+          "columns": [
+            "ten_goi"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_dong_nghia_ten_khong_dau_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_khong_dau",
+          "columns": [
+            "ten_khong_dau"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "nguyen_lieu_nhom_di_ung",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_anh_xa",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "a",
+          "generated": ""
+        },
+        {
+          "name": "ma_nl",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nhom",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "chua_ro",
+          "type": "boolean",
+          "nullable": false,
+          "default_expr": "true",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nguyen_lieu_nhom_di_ung_check",
+          "kind": "c",
+          "definition": "CHECK (((NOT chua_ro) OR (ma_nhom IS NULL)))",
+          "columns": [
+            "chua_ro",
+            "ma_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_nhom_di_ung_chua_ro_not_null",
+          "kind": "n",
+          "definition": "NOT NULL chua_ro",
+          "columns": [
+            "chua_ro"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_nhom_di_ung_ma_anh_xa_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_anh_xa",
+          "columns": [
+            "ma_anh_xa"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_nhom_di_ung_ma_nhom_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nhom) REFERENCES nhom_di_ung(ma_nhom)",
+          "columns": [
+            "ma_nhom"
+          ],
+          "target": "nhom_di_ung",
+          "target_columns": [
+            "ma_nhom"
+          ]
+        },
+        {
+          "name": "nguyen_lieu_nhom_di_ung_ma_nl_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nl) REFERENCES nguyen_lieu(ma_nl) ON DELETE CASCADE",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": "nguyen_lieu",
+          "target_columns": [
+            "ma_nl"
+          ]
+        },
+        {
+          "name": "nguyen_lieu_nhom_di_ung_ma_nl_ma_nhom_key",
+          "kind": "u",
+          "definition": "UNIQUE (ma_nl, ma_nhom)",
+          "columns": [
+            "ma_nl",
+            "ma_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_nhom_di_ung_ma_nl_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nl",
+          "columns": [
+            "ma_nl"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nguyen_lieu_nhom_di_ung_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_anh_xa)",
+          "columns": [
+            "ma_anh_xa"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "nhat_ky_kiem_duyet",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_su_kien",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "a",
+          "generated": ""
+        },
+        {
+          "name": "loai_doi_tuong",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_doi_tuong",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_nguoi_thuc_hien",
+          "type": "uuid",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "vai_tro_luc_xu_ly",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai_truoc",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai_sau",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ly_do",
+          "type": "text",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "thoi_diem",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "clock_timestamp()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nhat_ky_kiem_duyet_loai_doi_tuong_check",
+          "kind": "c",
+          "definition": "CHECK ((loai_doi_tuong = ANY (ARRAY['bai_dang'::text, 'binh_luan'::text, 'nguoi_dung'::text, 'bao_cao'::text])))",
+          "columns": [
+            "loai_doi_tuong"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhat_ky_kiem_duyet_loai_doi_tuong_not_null",
+          "kind": "n",
+          "definition": "NOT NULL loai_doi_tuong",
+          "columns": [
+            "loai_doi_tuong"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhat_ky_kiem_duyet_ma_doi_tuong_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_doi_tuong",
+          "columns": [
+            "ma_doi_tuong"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhat_ky_kiem_duyet_ma_nguoi_thuc_hien_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nguoi_thuc_hien) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nguoi_thuc_hien"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "nhat_ky_kiem_duyet_ma_su_kien_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_su_kien",
+          "columns": [
+            "ma_su_kien"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhat_ky_kiem_duyet_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_su_kien)",
+          "columns": [
+            "ma_su_kien"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhat_ky_kiem_duyet_thoi_diem_not_null",
+          "kind": "n",
+          "definition": "NOT NULL thoi_diem",
+          "columns": [
+            "thoi_diem"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhat_ky_kiem_duyet_trang_thai_sau_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai_sau",
+          "columns": [
+            "trang_thai_sau"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "nhom_di_ung",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_nhom",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ten_nhom",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nhom_di_ung_ma_nhom_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nhom",
+          "columns": [
+            "ma_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhom_di_ung_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_nhom)",
+          "columns": [
+            "ma_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhom_di_ung_slug_check",
+          "kind": "c",
+          "definition": "CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))",
+          "columns": [
+            "slug"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhom_di_ung_slug_key",
+          "kind": "u",
+          "definition": "UNIQUE (slug)",
+          "columns": [
+            "slug"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhom_di_ung_slug_not_null",
+          "kind": "n",
+          "definition": "NOT NULL slug",
+          "columns": [
+            "slug"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhom_di_ung_ten_nhom_check",
+          "kind": "c",
+          "definition": "CHECK ((ten_nhom ~ '[^[:space:]]'::text))",
+          "columns": [
+            "ten_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "nhom_di_ung_ten_nhom_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_nhom",
+          "columns": [
+            "ten_nhom"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "quan_an",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_quan",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ma_chu_so_huu",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ten_quan",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "dia_chi",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "vi_do",
+          "type": "numeric",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "kinh_do",
+          "type": "numeric",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "trang_thai",
+          "type": "text",
+          "nullable": false,
+          "default_expr": "'ACTIVE'::text",
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "quan_an_dia_chi_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((dia_chi IS NOT NULL) AND (dia_chi ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "dia_chi"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_dia_chi_not_null",
+          "kind": "n",
+          "definition": "NOT NULL dia_chi",
+          "columns": [
+            "dia_chi"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_kinh_do_not_null",
+          "kind": "n",
+          "definition": "NOT NULL kinh_do",
+          "columns": [
+            "kinh_do"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_ma_chu_so_huu_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_chu_so_huu) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_chu_so_huu"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "quan_an_ma_chu_so_huu_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_chu_so_huu",
+          "columns": [
+            "ma_chu_so_huu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_ma_quan_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_quan",
+          "columns": [
+            "ma_quan"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_quan)",
+          "columns": [
+            "ma_quan"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_tao_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL tao_luc",
+          "columns": [
+            "tao_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_ten_quan_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((ten_quan IS NOT NULL) AND (ten_quan ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "ten_quan"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_ten_quan_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_quan",
+          "columns": [
+            "ten_quan"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_trang_thai_domain",
+          "kind": "c",
+          "definition": "CHECK ((trang_thai = ANY ('{ACTIVE,HIDDEN,DELETED}'::text[])))",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_trang_thai_not_null",
+          "kind": "n",
+          "definition": "NOT NULL trang_thai",
+          "columns": [
+            "trang_thai"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "quan_an_vi_do_not_null",
+          "kind": "n",
+          "definition": "NOT NULL vi_do",
+          "columns": [
+            "vi_do"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "restaurant_coordinates",
+          "kind": "c",
+          "definition": "CHECK ((((vi_do >= ('-90'::integer)::numeric) AND (vi_do <= (90)::numeric)) AND ((kinh_do >= ('-180'::integer)::numeric) AND (kinh_do <= (180)::numeric))))",
+          "columns": [
+            "vi_do",
+            "kinh_do"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "so_thich_nguoi_dung",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_nd",
+          "type": "uuid",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_tt",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "so_thich_nguoi_dung_ma_nd_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_nd) REFERENCES nguoi_dung(ma_nd)",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": "nguoi_dung",
+          "target_columns": [
+            "ma_nd"
+          ]
+        },
+        {
+          "name": "so_thich_nguoi_dung_ma_nd_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_nd",
+          "columns": [
+            "ma_nd"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "so_thich_nguoi_dung_ma_tt_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_tt) REFERENCES thuoc_tinh_mon(ma_tt)",
+          "columns": [
+            "ma_tt"
+          ],
+          "target": "thuoc_tinh_mon",
+          "target_columns": [
+            "ma_tt"
+          ]
+        },
+        {
+          "name": "so_thich_nguoi_dung_ma_tt_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tt",
+          "columns": [
+            "ma_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "so_thich_nguoi_dung_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_nd, ma_tt)",
+          "columns": [
+            "ma_nd",
+            "ma_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "tag",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_tag",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ten_tag",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "tag_ma_tag_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tag",
+          "columns": [
+            "ma_tag"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tag_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_tag)",
+          "columns": [
+            "ma_tag"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tag_slug_check",
+          "kind": "c",
+          "definition": "CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))",
+          "columns": [
+            "slug"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tag_slug_key",
+          "kind": "u",
+          "definition": "UNIQUE (slug)",
+          "columns": [
+            "slug"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tag_slug_not_null",
+          "kind": "n",
+          "definition": "NOT NULL slug",
+          "columns": [
+            "slug"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tag_ten_tag_check",
+          "kind": "c",
+          "definition": "CHECK ((ten_tag ~ '[^[:space:]]'::text))",
+          "columns": [
+            "ten_tag"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tag_ten_tag_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ten_tag",
+          "columns": [
+            "ten_tag"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "tep_dinh_kem",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_tep",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "ma_bai",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_bl",
+          "type": "bigint",
+          "nullable": true,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "duong_dan_storage",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "loai_tep",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "thu_tu",
+          "type": "integer",
+          "nullable": false,
+          "default_expr": "0",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "attachment_order_nonnegative",
+          "kind": "c",
+          "definition": "CHECK ((thu_tu >= 0))",
+          "columns": [
+            "thu_tu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_dinh_kem_duong_dan_storage_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((duong_dan_storage IS NOT NULL) AND (duong_dan_storage ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "duong_dan_storage"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_dinh_kem_duong_dan_storage_not_null",
+          "kind": "n",
+          "definition": "NOT NULL duong_dan_storage",
+          "columns": [
+            "duong_dan_storage"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_dinh_kem_loai_tep_domain",
+          "kind": "c",
+          "definition": "CHECK ((loai_tep = ANY ('{IMAGE,VIDEO}'::text[])))",
+          "columns": [
+            "loai_tep"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_dinh_kem_loai_tep_not_null",
+          "kind": "n",
+          "definition": "NOT NULL loai_tep",
+          "columns": [
+            "loai_tep"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_dinh_kem_ma_bai_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bai) REFERENCES bai_dang(ma_bai)",
+          "columns": [
+            "ma_bai"
+          ],
+          "target": "bai_dang",
+          "target_columns": [
+            "ma_bai"
+          ]
+        },
+        {
+          "name": "tep_dinh_kem_ma_bl_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_bl) REFERENCES binh_luan(ma_bl)",
+          "columns": [
+            "ma_bl"
+          ],
+          "target": "binh_luan",
+          "target_columns": [
+            "ma_bl"
+          ]
+        },
+        {
+          "name": "tep_dinh_kem_ma_tep_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tep",
+          "columns": [
+            "ma_tep"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_dinh_kem_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_tep)",
+          "columns": [
+            "ma_tep"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_dinh_kem_thu_tu_not_null",
+          "kind": "n",
+          "definition": "NOT NULL thu_tu",
+          "columns": [
+            "thu_tu"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "tep_one_target",
+          "kind": "c",
+          "definition": "CHECK ((num_nonnulls(ma_bai, ma_bl) = 1))",
+          "columns": [
+            "ma_bai",
+            "ma_bl"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "thuc_don",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_quan",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "ma_mon",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "gia_ban",
+          "type": "numeric",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default_expr": "now()",
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "menu_price_nonnegative",
+          "kind": "c",
+          "definition": "CHECK (((gia_ban >= (0)::numeric) AND (gia_ban < 'Infinity'::numeric)))",
+          "columns": [
+            "gia_ban"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuc_don_cap_nhat_luc_not_null",
+          "kind": "n",
+          "definition": "NOT NULL cap_nhat_luc",
+          "columns": [
+            "cap_nhat_luc"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuc_don_gia_ban_not_null",
+          "kind": "n",
+          "definition": "NOT NULL gia_ban",
+          "columns": [
+            "gia_ban"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuc_don_ma_mon_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_mon) REFERENCES mon_an(ma_mon)",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": "mon_an",
+          "target_columns": [
+            "ma_mon"
+          ]
+        },
+        {
+          "name": "thuc_don_ma_mon_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_mon",
+          "columns": [
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuc_don_ma_quan_fkey",
+          "kind": "f",
+          "definition": "FOREIGN KEY (ma_quan) REFERENCES quan_an(ma_quan)",
+          "columns": [
+            "ma_quan"
+          ],
+          "target": "quan_an",
+          "target_columns": [
+            "ma_quan"
+          ]
+        },
+        {
+          "name": "thuc_don_ma_quan_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_quan",
+          "columns": [
+            "ma_quan"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuc_don_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_quan, ma_mon)",
+          "columns": [
+            "ma_quan",
+            "ma_mon"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    },
+    {
+      "name": "thuoc_tinh_mon",
+      "rls": true,
+      "columns": [
+        {
+          "name": "ma_tt",
+          "type": "bigint",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "d",
+          "generated": ""
+        },
+        {
+          "name": "nhom_tt",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        },
+        {
+          "name": "gia_tri",
+          "type": "text",
+          "nullable": false,
+          "default_expr": null,
+          "identity": "",
+          "generated": ""
+        }
+      ],
+      "constraints": [
+        {
+          "name": "thuoc_tinh_mon_gia_tri_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((gia_tri IS NOT NULL) AND (gia_tri ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "gia_tri"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuoc_tinh_mon_gia_tri_not_null",
+          "kind": "n",
+          "definition": "NOT NULL gia_tri",
+          "columns": [
+            "gia_tri"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuoc_tinh_mon_ma_tt_not_null",
+          "kind": "n",
+          "definition": "NOT NULL ma_tt",
+          "columns": [
+            "ma_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuoc_tinh_mon_nhom_tt_nonblank",
+          "kind": "c",
+          "definition": "CHECK (((nhom_tt IS NOT NULL) AND (nhom_tt ~ '[^[:space:]]'::text)))",
+          "columns": [
+            "nhom_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuoc_tinh_mon_nhom_tt_not_null",
+          "kind": "n",
+          "definition": "NOT NULL nhom_tt",
+          "columns": [
+            "nhom_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        },
+        {
+          "name": "thuoc_tinh_mon_pkey",
+          "kind": "p",
+          "definition": "PRIMARY KEY (ma_tt)",
+          "columns": [
+            "ma_tt"
+          ],
+          "target": null,
+          "target_columns": null
+        }
+      ]
+    }
+  ],
+  "deployment_confirmation_date": "2026-12-03",
+  "git_status": "not_yet_committed_to_db_branch"
+}
