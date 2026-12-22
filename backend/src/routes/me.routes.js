@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { createMeController } from '../controllers/me.controller.js';
+import { listMyRestaurants } from '../controllers/restaurants.controller.js';
 import { getServiceRoleClient } from '../lib/supabase.js';
 import { requireAuth } from '../middleware/auth.js';
 import { paginationQuerySchema } from '../utils/pagination.js';
 import { listDrafts } from '../services/drafts.service.js';
+import { requireActiveMember } from '../middleware/requireActiveMember.js';
 import { replaceAllergiesSchema, updateProfileSchema } from '../schemas/profile.schema.js';
 import { getOwnAllergies, getOwnProfile, replaceOwnAllergies, updateOwnProfile } from '../services/profile.service.js';
 
@@ -17,6 +19,7 @@ export function createMeRouter(profileClient = serviceRoleProfileClient) {
   const router = Router();
 
   router.get('/', requireAuth, createMeController(profileClient));
+  router.get('/restaurants', requireAuth, requireActiveMember, listMyRestaurants);
 
   router.get('/profile', requireAuth, async (req, res) => {
     res.json({ data: await getOwnProfile(req.auth) });

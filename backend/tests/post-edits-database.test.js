@@ -35,12 +35,12 @@ beforeAll(async () => {
   await db.exec('GRANT USAGE ON SCHEMA auth TO anon, authenticated');
   for (const file of [
     '202612100001_hosted_baseline.sql',
-    '202612100004_like_dislike.sql',
     '20261210131208_secure_post_recipe_rpc.sql',
     '202612110001_post_comments_read_reply.sql',
-    // Hai migration DB18 của Bảo (db@49259f9), đang là commit tạm: cần cột bai_dang.diem_danh_gia.
+    // Hai migration DB18 của Bảo: cần cột bai_dang.diem_danh_gia.
     '202612150001_db18_restaurants.sql',
     '202612170002_restaurant_review_score.sql',
+    '20261220104123_post_reactions_like_only.sql',
     'PENDING_be24_post_edit_drafts.sql'
   ]) {
     await db.exec(await sql('migrations/' + file));

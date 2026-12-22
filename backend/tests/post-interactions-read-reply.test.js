@@ -5,6 +5,7 @@ import {
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import * as supabase from '../src/lib/supabase.js';
+import { postEditTime } from './helpers/edit-time.js';
 
 const auth = {
   Authorization: 'Bearer valid-token'
@@ -41,7 +42,7 @@ function publicRpc(data, error = null) {
   });
 
   vi.spyOn(supabase, 'getAnonClient')
-    .mockReturnValue({ rpc });
+    .mockReturnValue({ rpc, ...postEditTime() });
 
   return rpc;
 }
@@ -63,7 +64,7 @@ function userRpc(data, error = null) {
     });
 
   const client = vi.spyOn(supabase, 'createUserClient')
-    .mockReturnValue({ rpc });
+    .mockReturnValue({ rpc, ...postEditTime() });
 
   return { rpc, client, getUser };
 }
@@ -268,7 +269,7 @@ describe('BE19 reaction state', () => {
         .set(auth);
 
       expect(res.status).toBe(200);
-      expect(res.body.data).toEqual(post);
+      expect(res.body.data).toEqual({ ...post, type: 'RECIPE', edited_at: null });
 
       expect(getUser)
         .toHaveBeenCalledWith('valid-token');

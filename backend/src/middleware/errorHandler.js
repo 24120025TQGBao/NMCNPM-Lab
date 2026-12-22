@@ -52,6 +52,9 @@ export function errorHandler(err, _req, res, _next) {
     if (err.details) {
       response.error.details = err.details;
     }
+    if (err.extra) {
+      Object.assign(response.error, err.extra);
+    }
     return res.status(err.statusCode).json(response);
   }
 

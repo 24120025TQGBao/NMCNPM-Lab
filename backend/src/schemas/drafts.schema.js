@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { cleanText, createPostSchema, missingFieldErrorMap } from './posts.schema.js';
+import { cleanText } from '../utils/text.js';
+import { createPostSchema, missingFieldErrorMap } from './posts.schema.js';
 
 export const draftIdParamSchema = z.object({
   id: z
