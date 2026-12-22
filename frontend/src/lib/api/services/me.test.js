@@ -8,10 +8,10 @@ beforeEach(() => { get.mockReset(); put.mockReset() })
 
 describe('me service (profile and allergies)', () => {
   it('PUT /me/profile sends all three fields, with auth and no user_id', async () => {
-    put.mockResolvedValue({ data: { display_name: 'Minh', avatar_url: null, dietary_notes: null } })
-    const result = await me.updateProfile({ displayName: ' Minh ', avatarUrl: '', dietaryNotes: '', userId: 'x' })
-    expect(put).toHaveBeenCalledWith('/me/profile', { display_name: 'Minh', avatar_url: null, dietary_notes: null }, expect.objectContaining({ auth: true, mockable: true }))
-    expect(result).toEqual({ displayName: 'Minh', avatarUrl: null, dietaryNotes: null })
+    put.mockResolvedValue({ data: { display_name: 'Minh', avatar_url: null } })
+    const result = await me.updateProfile({ displayName: ' Minh ', avatarUrl: '', userId: 'x' })
+    expect(put).toHaveBeenCalledWith('/me/profile', { display_name: 'Minh', avatar_url: null }, expect.objectContaining({ auth: true, mockable: true }))
+    expect(result).toEqual({ displayName: 'Minh', avatarUrl: null })
   })
 
   it('PUT /me/allergies sends both arrays, using [] for empty lists, with auth and no user_id', async () => {
@@ -25,8 +25,8 @@ describe('me service (profile and allergies)', () => {
   })
 
   it('GET calls map snake_case to camelCase and require auth', async () => {
-    get.mockResolvedValueOnce({ data: { display_name: 'A', avatar_url: 'https://x.test/a.png', dietary_notes: 'n' } })
-    expect(await me.getProfile()).toEqual({ displayName: 'A', avatarUrl: 'https://x.test/a.png', dietaryNotes: 'n' })
+    get.mockResolvedValueOnce({ data: { display_name: 'A', avatar_url: 'https://x.test/a.png' } })
+    expect(await me.getProfile()).toEqual({ displayName: 'A', avatarUrl: 'https://x.test/a.png' })
     expect(get).toHaveBeenLastCalledWith('/me/profile', expect.objectContaining({ auth: true }))
     get.mockResolvedValueOnce({ data: { allergy_group_ids: [1], ingredient_restrictions: [] } })
     expect(await me.getAllergies()).toEqual({ allergyGroupIds: [1], ingredientRestrictions: [] })
