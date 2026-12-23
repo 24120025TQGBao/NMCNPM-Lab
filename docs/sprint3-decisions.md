@@ -96,34 +96,34 @@ Giai đoạn này chỉ làm **nền** cho Quán ăn: schema, dữ liệu quán 
 
 ## 6. Phạm vi schema v2 🟡
 
-Schema v2 là database sau khi bổ sung các phần dưới đây. **Cột chi tiết chưa ai xác nhận**; phần "đề xuất" là để người phụ trách database sửa.
+Schema v2 gồm các nhóm dưới đây. Cột hiện trạng ghi nhận các đối tượng đã có trong migration trên `main`. Các điểm còn mở cần người phụ trách xác nhận.
 
 | # | Nhóm | Hiện trạng trong repo | Cần thêm hoặc sửa (🟡) |
 |---|---|---|---|
-| 1 | Hồ sơ cá nhân | Chưa có bảng hồ sơ riêng | Bảng hồ sơ theo người dùng, chứa thông tin ăn uống cơ bản |
-| 2 | Dị ứng/kiêng kỵ | Có `han_che_nguyen_lieu` (`ma_nd`, `ma_nl`, `loai_han_che` = ALLERGY hoặc AVOID) | Thêm bảng nhóm dị ứng (ví dụ hải sản, đậu phộng) và bảng ánh xạ nguyên liệu → nhóm dị ứng, để lọc theo nhóm |
-| 3 | Bình luận | Đã có bảng bình luận | Thêm cột bình luận cha (mục 4) |
+| 1 | Hồ sơ cá nhân | API hồ sơ BE13 đọc và cập nhật tên hiển thị, ảnh đại diện trong `nguoi_dung` | Xem contract hồ sơ trong [tài liệu API](api.md#81-hồ-sơ-và-dị-ứngkiêng-kỵ-kan-264) |
+| 2 | Dị ứng/kiêng kỵ | Có `han_che_an_uong`, `nhom_di_ung` và `nguyen_lieu_nhom_di_ung` | Hạn chế theo nhóm hoặc theo nguyên liệu |
+| 3 | Bình luận | `binh_luan.parent_id` đã hỗ trợ bình luận trả lời | Giới hạn độ sâu còn mở (mục 4) |
 | 4 | Vai trò | `nguoi_dung.vai_tro` đã có USER và ADMIN; hàm `app_private.is_admin()` đã có | Rà lại, chỉ sửa nếu thiếu |
 | 5 | Báo cáo, kiểm duyệt | Đã có `bao_cao`, `nhat_ky_kiem_duyet` và các hàm `moderate_content`, `set_account_state`, `resolve_report` | Rà lại xem còn thiếu gì cho API kiểm duyệt rồi mới thêm |
-| 6 | Quán ăn | Chưa có | Quán, thực đơn, giá, tọa độ, giờ mở cửa, chủ sở hữu, kèm 4 trường nguồn ở mục 5 |
-| 7 | Dữ liệu thô | Chưa có | Xem mục 7 |
+| 6 | Quán ăn | Baseline có `quan_an` và `thuc_don`, gồm chủ sở hữu, tọa độ và giá | Quy tắc về nguồn ở mục 5 |
+| 7 | Dữ liệu thô | Baseline và Supabase chung có `app_private.du_lieu_tho` | Xem mục 7 |
 
 ---
 
 ## 7. Bảng dữ liệu thô ⛔
 
-Chưa có bảng hoặc tên nào được chốt trong repo.
+Baseline tạo bảng `app_private.du_lieu_tho`. Bảng này đã có trên Supabase chung. Nhóm thu thập và người phụ trách database vẫn cần xác nhận quy trình lưu dữ liệu thô thực tế.
 
-🟡 **Đề xuất:** đặt tên `du_lieu_tho`, mỗi dòng là một lần thu thập.
-
-| Cột (🟡) | Ý nghĩa |
+| Cột | Ý nghĩa |
 |---|---|
-| mã | khóa chính |
+| `id` | khóa chính |
 | `nguon` | tên nguồn |
 | `url_nguon` | địa chỉ trang lấy dữ liệu |
-| nội dung gốc | HTML hoặc JSON chưa chỉnh sửa |
+| `loai_noi_dung` | HTML hoặc JSON |
+| `noi_dung_tho` | nội dung gốc |
 | `ngay_thu_thap` | thời điểm lấy |
 | `giay_phep` | giấy phép của nguồn |
+| `trang_thai_xu_ly` | trạng thái xử lý dữ liệu thô |
 
 **Nguyên tắc:** lưu dữ liệu thô **tách riêng** khỏi bước chuẩn hóa, để sửa lỗi chuẩn hóa không phải thu thập lại.
 
@@ -134,7 +134,7 @@ Chưa có bảng hoặc tên nào được chốt trong repo.
 | # | Việc | Ai trả lời | Trạng thái |
 |---|---|---|---|
 | 1 | Cột chi tiết của các nhóm ở mục 6 | Người phụ trách database | ⛔ |
-| 2 | Tên bảng dữ liệu thô và cách đang lưu dữ liệu thô (mục 7) | Người thu thập dữ liệu, người phụ trách database | ⛔ |
+| 2 | Xác nhận quy trình ghi và lưu dữ liệu thô vào `app_private.du_lieu_tho` (mục 7) | Người thu thập dữ liệu, người phụ trách database | ⛔ |
 | 3 | Giới hạn độ sâu bình luận (mục 4) | Cả nhóm | 🟡 |
 
 ---
