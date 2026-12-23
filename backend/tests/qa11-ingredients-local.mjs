@@ -5,8 +5,7 @@ import assert from 'node:assert/strict'
 import { PGlite } from '@electric-sql/pglite'
 import { unaccent } from '@electric-sql/pglite/contrib/unaccent'
 
-if (!process.argv[2]) throw Error('Provide a checkout of search-ingredients')
-const root = join(process.argv[2], 'supabase')
+const root = join(process.argv[2] ?? '..', 'supabase')
 const sql = name => readFileSync(join(root, name), 'utf8')
 const db = await PGlite.create({ extensions: { unaccent } })
 try {

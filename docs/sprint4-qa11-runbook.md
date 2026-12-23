@@ -1,8 +1,8 @@
 # QA11 · Chạy hồi quy và lập báo cáo
 
-KAN-321 · Chờ đóng tính năng 21/12/2026 lúc 22:00 giờ Việt Nam. Hạn báo cáo 22/12 trước Sprint Review. Kết quả bên dưới chỉ phục vụ chuẩn bị.
+KAN-321 · Cập nhật 23/12/2026. Xem [báo cáo kiểm thử tạm thời](sprint4-qa11-report.md) để biết các lỗi còn mở, bản đã thử và điều kiện chạy nghiệm thu. Các mục ngày 16–20/12 bên dưới là lịch sử.
 
-## Kết quả mới nhất ngày 20/12
+## Lịch sử ngày 20/12
 
 Nền `main@5304db6` đã chuyển sang thích hoặc bỏ thích và đổi contract hồ sơ. `integration/sprint4@b483a1a` chưa phải bản chốt. Kết quả dưới đây chỉ dùng để đối chiếu trước khi đóng tính năng. Những mục theo ngày cũ ở dưới giữ lại để truy vết.
 
@@ -76,18 +76,21 @@ Dùng [BE20 b9c0d6f](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/b9c0d6f/d
 
 Script quán đạt 11 kiểm tra SQL gốc và 24 kiểm tra HTTP qua hàm `get`. Ba RPC tương tác đều nhận ghi hợp lệ từ thành viên khác khi quán ACTIVE. Có 12 sai khác khi đối chiếu thêm dữ liệu trả về, hai yêu cầu q sai và quyền ghi, gồm 2 ở S43, 4 ở S49 và 6 ở S50. Script thoát 1 khi còn sai khác. Các lượt thử này không cộng vào báo cáo nghiệm thu.
 
-### Tái lập với các phiên bản ngày 20/12
+## Tái lập với các phiên bản ngày 23/12
 
-Tạo hai checkout riêng của BE22 tại `06167f1` và search-ingredients tại `2359fb4` bên cạnh checkout QA11. Đặt tên lần lượt là `BE22` và `Search17`. Cần có `575e375` của db, `4d1c0ef` của BE25 và `c6ee57a` của BE23 trong lịch sử Git cục bộ. Từ thư mục `backend` của QA11 chạy các lệnh sau.
+Dùng checkout riêng của BE22 tại `d3a9b55` bên cạnh QA11, đặt tên `BE22d23`. Cần có lịch sử Git của `81e985d` (DB), `f3f3338` (BE25) và `bca4a98` (BE24) để đọc SQL. Chạy trong thư mục `backend` của QA11 đã đồng bộ main `c43683e`.
 
 ```powershell
 npm ci
-npm --prefix ../../BE22/backend ci
-node tests/qa11-restaurants-local.mjs ../../BE22
-node tests/qa11-ingredients-local.mjs ../../Search17
+npm --prefix ../../BE22d23/backend ci
+node tests/qa11-ingredients-local.mjs ..
+node tests/qa11-s46-local.mjs
+node tests/qa11-restaurants-local.mjs ../../BE22d23 --pending-drafts
 ```
 
-Bài thử quán nạp toàn bộ migration đánh số từ nhánh db đã ghim, SQL BE21, BE25 và thử nạp BE23 trong giao dịch riêng. Với các phiên bản này, script trả mã 1 với 7 sai khác (1 lỗi SQL BE23 và 6 phép thử S50). Chủ quán và danh mục món là dữ liệu tạo trong bộ nhớ. Bài thử nguyên liệu chỉ lấy 10 ca KAN-298 từ script gốc, nạp trên nền mới và cho phép gán ID cố định vào cột identity của fixture. Không đặt khóa hosted và không ghi dữ liệu thật.
+Chạy từng lệnh riêng. S46 và bài thử quán trả mã 1 khi phát hiện sai khác. Bài thử quán ghép theo thứ tự phiên bản 18 migration DB (đã gồm BE21 và BE23) và hai migration BE25. Không nạp lại SQL PENDING cũ của BE23. Khối thử NULL cuối tệp SQL BE22 được bọc giao dịch riêng để không làm thay đổi bộ mẫu. Cờ `--pending-drafts` chỉ thêm phép thử nháp riêng sau khi chạy xong các ca quán. Bỏ cờ để dùng riêng 20 migration đánh số.
+
+Tất cả dữ liệu ghi trong các lệnh trên nằm ở PGlite trong bộ nhớ. Không cần khóa hosted. Không bật `BE25_RUN_REAL_DB` cho DB chung. Trong CI clone nông, phải lấy đủ các commit liên quan trước khi chạy phép kiểm tra ghép nhánh.
 
 ## Phát hiện trước khi đóng tính năng · S46
 
@@ -104,6 +107,37 @@ Bài thử quán nạp toàn bộ migration đánh số từ nhánh db đã ghim
 | DELETED | Không | Không | Có | Có |
 
 Script trả mã thoát 1 khi còn sai khác. Sau khi sửa, chạy lại trên chuỗi migration tích hợp và kiểm tra thêm món có cả công thức riêng tư lẫn công khai. Xác minh API chỉ chọn công thức công khai. Chưa kết luận về giao diện hoặc dữ liệu hosted từ phép thử SQL cục bộ.
+
+<a id="kiem-thu-thu-cong"></a>
+
+## Việc cần phối hợp sau ngày 23/12
+
+### Dữ liệu BE25 và tài khoản thử
+
+1. Nhờ PO xác nhận SHA INT04, URL thử và một dự án Supabase thử được phép ghi. Cần đủ migration DB18, BE21, BE22, BE23 và hai migration BE25. Không dùng tài khoản cá nhân hoặc DB chung cho bộ thử tạo và xóa bình luận.
+2. Dùng hai tài khoản thành viên thử A, B khác nhau, đang ACTIVE và có hồ sơ. Kiểm tra bằng A có một bài công thức công khai có công thức và một bài đánh giá công khai gắn quán ACTIVE. Nếu thiếu, tạo trên môi trường thử bằng giao diện hoặc API đã tích hợp. Tiêu đề mỗi bài có ít nhất hai ký tự sau trim. Chấm điểm nguyên 1–5 cho đánh giá.
+3. Đăng xuất, tìm lại hai bài bằng tiêu đề ở từng loại RECIPE và REVIEW. Tra cứu được khi là khách mới chạy tiếp. Nếu không thấy, kiểm tra trạng thái bài, quán và quyền đọc trước khi thay đổi dữ liệu.
+4. Trong backend của bản thử có BE25, cấu hình Supabase cho đúng môi trường thử và khai báo `BE25_TEST_EMAIL_A`, `BE25_TEST_PASSWORD_A`, `BE25_TEST_EMAIL_B`, `BE25_TEST_PASSWORD_B` qua biến môi trường cục bộ. Không đưa các giá trị vào Git, Jira hoặc bằng chứng.
+5. Chạy từng bộ riêng. Bài thứ hai ghi, sửa và xóa mềm bình luận. Chỉ chạy trên dự án thử đã xác nhận. Sau khi chạy, đối chiếu kết quả, kiểm tra dữ liệu thử còn lại và dọn theo phân công.
+
+```powershell
+$env:BE25_RUN_REAL_DB = '1'
+try {
+  npx vitest run tests/be25-post-search-db.test.js
+  if ($LASTEXITCODE -ne 0) { throw 'Cần kiểm tra lại dữ liệu bài công khai.' }
+  npx vitest run tests/be25-comment-mutations-db.test.js
+  if ($LASTEXITCODE -ne 0) { throw 'Cần đối chiếu lỗi bình luận.' }
+} finally {
+  Remove-Item Env:BE25_RUN_REAL_DB -ErrorAction SilentlyContinue
+}
+```
+
+### Điện thoại và nghiệm thu
+
+1. Dùng cùng URL HTTPS và SHA với hai trình duyệt desktop. Ghi model, hệ điều hành và phiên bản trình duyệt. Tạo bảng theo mục 3 rồi lọc cột device = Phone.
+2. Chạy đủ các dòng theo QA10. Với S13–S17 kiểm tra cho phép và từ chối vị trí, nhập tay, chạm marker, cuộn danh sách, xoay màn hình và quay lại. Với R07 kiểm tra sao chép danh sách vào ứng dụng ghi chú. Với các ca đổi tài khoản, xác minh thông tin cũ không còn hiển thị.
+3. Lưu bằng chứng theo mã ca, loại thiết bị và SHA. Ẩn thông tin riêng tư. Ghi kết quả vào đúng dòng, không dùng kết quả mô phỏng desktop cho Phone.
+4. Nhờ PO đối chiếu hai phát hiện S46 và S50 với Bug hiện có trước khi tạo mới. Khi có mã Jira, ghi chủ xử lý, mức độ, trạng thái và quyết định PO vào báo cáo. Nếu SHA thay đổi, lập ma trận mới.
 
 ## 1. Chốt đầu vào cùng PO
 
@@ -131,7 +165,7 @@ python -X utf8 -B -m unittest discover -s scripts -p test_qa11_report.py
 python -X utf8 -B scripts/qa11_report.py init $csv --plan $plan --build $sha
 ```
 
-Kế hoạch ngày 20/12 có 66 ca × 3 môi trường, tổng 198 lượt, gồm 186 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
+Kế hoạch ngày 23/12 có 66 ca × 3 môi trường, tổng 198 lượt, gồm 186 P0 và 12 P1. Báo cáo đếm riêng số ca đạt cả ba môi trường và số lượt đạt. Có thể tạo bản luyện tập bằng cách bỏ `--build`. Bản PENDING không được ghi PASS hoặc FAIL. Mỗi ca đối chiếu ID với bảng QA10. Không sửa các cột nhận diện. Lưu CSV UTF-8, dấu phân cách phẩy.
 
 | Cột | Cách điền |
 |---|---|
