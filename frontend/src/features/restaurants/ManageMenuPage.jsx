@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
+import { useAuth } from '../auth/useAuth'
 import { CatalogError } from '../dishes/CatalogUI'
 import { useCatalogResource } from '../dishes/useCatalogResource'
 import { DishPicker } from '../posts/DishPicker'
@@ -10,15 +11,33 @@ import { restaurants } from '../../lib/api'
 
 export default function ManageMenuPage() {
   const { id } = useParams()
-  const load = useCallback((signal) => restaurants.detail(id, { signal }), [id])
+  const { status, user } = useAuth()
+  const viewerId = status === 'member' ? user?.id : null
+  const load = useCallback((signal) => viewerId ? restaurants.detail(id, { signal }) : null, [id, viewerId])
   const { data, loading, error, retry } = useCatalogResource(load)
+  const ownsRestaurant = Boolean(viewerId) && data?.owner?.id === viewerId
+
+  let content
+  if (loading) content = <Spinner label="Đang tải thực đơn…" />
+  else if (error) content = <CatalogError message="Không tải được thực đơn quán." retry={retry} />
+  else if (!ownsRestaurant) content = <Alert tone="error">Bạn không có quyền quản lý thực đơn quán này.</Alert>
+  else if (data.status !== 'ACTIVE') content = <Alert tone="error">Quán đang bị ẩn nên chưa thể quản lý thực đơn.</Alert>
+  else content = <MenuEditor id={id} initialMenu={data.menu ?? []} />
+
+  return <div className="mx-auto max-w-3xl space-y-5">
+    <Button to="/me/restaurants" variant="secondary">Quay lại quán của tôi</Button>
+    <h1 className="text-3xl font-semibold">Quản lý thực đơn{ownsRestaurant && data.name ? ` · ${data.name}` : ''}</h1>
+    {content}
+  </div>
+}
+
+function MenuEditor({ id, initialMenu }) {
   const [dish, setDish] = useState(null)
   const [price, setPrice] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [actionError, setActionError] = useState('')
-  const [menu, setMenu] = useState(null)
-  const items = menu ?? data?.menu ?? []
+  const [items, setItems] = useState(initialMenu)
 
   async function save(event) {
     event.preventDefault()
@@ -29,7 +48,7 @@ export default function ManageMenuPage() {
     setBusy(true); setActionError(''); setMessage('')
     try {
       const item = await restaurants.setMenuPrice(id, dish.id, Number(price))
-      setMenu((previous) => [...(previous ?? data.menu ?? []).filter((old) => old.dish.id !== dish.id), item])
+      setItems((previous) => [...previous.filter((old) => old.dish.id !== dish.id), item])
       setDish(null); setPrice(''); setMessage('Đã lưu giá món.')
     } catch (cause) { setActionError(cause.message || 'Không lưu được giá món.') }
     finally { setBusy(false) }
@@ -40,16 +59,14 @@ export default function ManageMenuPage() {
     setBusy(true); setActionError(''); setMessage('')
     try {
       await restaurants.removeMenuItem(id, item.dish.id)
-      setMenu((previous) => (previous ?? data.menu ?? []).filter((old) => old.dish.id !== item.dish.id))
+      setItems((previous) => previous.filter((old) => old.dish.id !== item.dish.id))
       setMessage('Đã xóa món khỏi thực đơn.')
     } catch (cause) { setActionError(cause.message || 'Không xóa được món.') }
     finally { setBusy(false) }
   }
 
-  return <div className="mx-auto max-w-3xl space-y-5">
-    <Button to="/me/restaurants" variant="secondary">Quay lại quán của tôi</Button>
-    <h1 className="text-3xl font-semibold">Quản lý thực đơn{data?.name ? ` · ${data.name}` : ''}</h1>
-    {loading ? <Spinner label="Đang tải thực đơn…" /> : error ? <CatalogError message="Không tải được thực đơn quán." retry={retry} /> : <>
+  return (
+    <>
       {message && <Alert tone="success">{message}</Alert>}
       {actionError && <Alert tone="error">{actionError}</Alert>}
       <ul className="space-y-2">{items.map((item) => <li key={item.dish.id} className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border bg-white p-3">
@@ -64,6 +81,6 @@ export default function ManageMenuPage() {
         <label className="block">Giá bán (₫) <input required type="number" min="0" max="9999999999.99" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} className="w-full rounded-control border border-border p-3" /></label>
         <Button type="submit" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu giá'}</Button>
       </form>
-    </>}
-  </div>
+    </>
+  )
 }
