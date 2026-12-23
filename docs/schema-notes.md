@@ -1,5 +1,7 @@
 # Ghi chú schema Supabase / Data dictionary
 
+DB15 ngày 28/11/2026: metadata/servings đã được người phụ trách xác nhận cấu trúc trên Supabase; [bàn giao DB15a](db15a-provenance-handoff.md). Hồ sơ, dị ứng và cộng đồng đã viết/kiểm thử local, chờ chạy bundle trên Supabase; xem [contract và triển khai phần còn lại](db15-remaining-handoff.md). Các mục nền bên dưới vẫn mô tả schema trước bundle này.
+
 Nguồn nền ngày 11/11/2026: kết quả truy vấn `information_schema` và `pg_constraint` trên Supabase do TV3 thiết lập. Phần mở rộng ngày 21/11/2026 bên dưới mô tả migration trong repo, đã kiểm thử cục bộ; chưa xác nhận đã triển khai trên Supabase thật.
 
 ## 1. Bảng dùng trong Sprint 1
@@ -42,6 +44,8 @@ Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của n
 
 - Không trả email, số điện thoại hoặc dữ liệu nhạy cảm của người dùng ra API công khai.
 - `SUPABASE_SERVICE_ROLE_KEY` chỉ nằm ở backend, không đưa vào biến `VITE_`.
+
+DB20 bổ sung `app_private.du_lieu_tho` cho HTML/JSON gốc, URL, nguồn, giấy phép, thời gian và trạng thái xử lý. Bảng nội bộ không liên kết FK tới món công khai; chỉ admin ACTIVE hoặc tiến trình kỹ thuật được đọc/ghi. Xem [hợp đồng DA05/DA08 và hướng dẫn triển khai](raw-crawler-data.md).
 
 ## 5. Mở rộng chip hoàn cảnh, vùng miền, tủ bếp — 21/11/2026
 
@@ -93,3 +97,7 @@ Ví dụ `resolve_ingredient('hanh xanh')`, `resolve_ingredient('Hành hoa')`, `
 Khi gộp, chuyển cả `ct_nguyen_lieu` và `han_che_nguyen_lieu`; cờ gia vị lấy OR, PRIMARY ưu tiên SECONDARY và ALLERGY ưu tiên AVOID. Cùng công thức và đơn vị thì cộng lượng nếu tất cả lượng đều biết. Khác đơn vị/thiếu lượng thì giữ lượng gốc trong `ghi_chu`, không tự đổi đơn vị hoặc bịa số lượng; khác đơn vị đánh dấu công thức INCOMPLETE để rà. Tên gốc, chế biến và số đếm nằm trong ghi chú; bản ghi nguồn đầy đủ được giữ trong audit. Tên mơ hồ/nhóm nhiều nguyên liệu cần DA04 biên tập; tên mới chưa có trong taxonomy được giữ như người dùng nhập, hệ thống không tự suy diễn dấu hay đồng nghĩa chưa biết.
 
 Bằng chứng, danh sách cần rà và hướng dẫn triển khai: [bàn giao từ điển nguyên liệu](ingredient-dictionary-handoff.md).
+
+## Schema v2
+
+Contract sau DB15 và ma trận quyền: [data dictionary v2](data-dictionary-v2.md). Danh sách đầy đủ cột, kiểu, mặc định và ràng buộc được sinh từ migration: [tham chiếu schema v2](data-dictionary-v2-reference.md). Xem trạng thái triển khai/xác nhận TV4 trong dictionary trước khi tích hợp.
