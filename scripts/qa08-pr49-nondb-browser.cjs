@@ -123,41 +123,42 @@ async function contextFor(browser, width, session) {
           assert.ok(observations.apiPutHasCanonicalName && observations.putSentNoName)
           assert.ok(observations.reloadedUiText.includes(name), 'UI discarded canonical ingredient name returned by GET/PUT; displays ID fallback after reload')
         })
-        await check('post-dislike-save-reload', fixture.session, async (page, observations) => {
+        await check('post-like-save-reload', fixture.session, async (page, observations) => {
           assert.equal((await call(`/api/posts/${fixture.postId}/reaction`, { method: 'PUT', body: { value: null } })).status, 200)
           await page.goto(uiBase + '/posts/' + fixture.postId, { waitUntil: 'networkidle' })
-          const button = page.getByRole('button', { name: /^Không thích/ })
+          const button = page.getByRole('button', { name: /^Thích/ })
+          assert.equal(await page.getByRole('button', { name: /^Không thích/ }).count(), 0)
           const [response] = await Promise.all([page.waitForResponse(r => r.url().endsWith(`/api/posts/${fixture.postId}/reaction`) && r.request().method() === 'PUT'), button.click()])
-          assert.equal(response.status(), 200); assert.equal((await response.json()).data.my_reaction, 'dislike')
+          assert.equal(response.status(), 200); assert.equal((await response.json()).data.my_reaction, 'like')
           const [reloaded] = await Promise.all([
             page.waitForResponse(r => r.url().endsWith(`/api/posts/${fixture.postId}`) && r.request().method() === 'GET'),
             page.reload({ waitUntil: 'networkidle' }),
           ])
           await button.waitFor()
-          const publicDetail = await reloaded.json()
+          const browserDetail = await reloaded.json()
           const authenticatedDetail = await call(`/api/posts/${fixture.postId}`)
           assert.equal(authenticatedDetail.status, 200)
-          observations.savedReaction = 'dislike'
+          observations.savedReaction = 'like'
           observations.authenticatedApiMyReaction = authenticatedDetail.body.data.my_reaction
           observations.uiGetSentBearer = Boolean(reloaded.request().headers().authorization)
-          observations.uiApiMyReaction = publicDetail.data.my_reaction
-          observations.uiDislikePressed = await button.getAttribute('aria-pressed')
-          observations.uiDislikeCount = publicDetail.data.dislike_count
-          assert.equal(authenticatedDetail.body.data.my_reaction, 'dislike', 'Authenticated API must retain the saved reaction')
+          observations.uiApiMyReaction = browserDetail.data.my_reaction
+          observations.uiLikePressed = await button.getAttribute('aria-pressed')
+          observations.uiLikeCount = browserDetail.data.like_count
+          assert.equal(authenticatedDetail.body.data.my_reaction, 'like', 'Authenticated API must retain the saved reaction')
+          assert.equal(observations.uiApiMyReaction, 'like')
+          assert.ok(!Object.hasOwn(browserDetail.data, 'dislike_count'))
           assert.ok(observations.uiGetSentBearer, 'Member detail must send the current session token')
-          assert.equal(observations.uiDislikePressed, 'true')
-          await page.screenshot({ path: path.join(output, `${engine}-${width}-post-dislike-selected-after-reload.png`), fullPage: true })
-          for (const expected of ['like', null]) {
-            const [changed] = await Promise.all([
-              page.waitForResponse(r => r.url().endsWith(`/api/posts/${fixture.postId}/reaction`) && r.request().method() === 'PUT'),
-              page.getByRole('button', { name: /^Thích/ }).click(),
-            ])
-            assert.equal(changed.status(), 200); assert.equal((await changed.json()).data.my_reaction, expected)
-            await page.reload({ waitUntil: 'networkidle' })
-            assert.equal(await page.getByRole('button', { name: /^Thích/ }).getAttribute('aria-pressed'), String(expected === 'like'))
-            assert.equal(await button.getAttribute('aria-pressed'), 'false')
-          }
-          observations.verifiedSequence = ['dislike', 'like', null]
+          assert.equal(observations.uiLikePressed, 'true')
+          await page.screenshot({ path: path.join(output, `${engine}-${width}-post-like-selected-after-reload.png`), fullPage: true })
+          const [removed] = await Promise.all([
+            page.waitForResponse(r => r.url().endsWith(`/api/posts/${fixture.postId}/reaction`) && r.request().method() === 'PUT'),
+            button.click(),
+          ])
+          assert.equal(removed.status(), 200)
+          assert.equal((await removed.json()).data.my_reaction, null)
+          await page.reload({ waitUntil: 'networkidle' })
+          assert.equal(await button.getAttribute('aria-pressed'), 'false')
+          observations.verifiedSequence = ['like', null]
         })
         await check('logout-network-error-feedback', fixture.session, async (page, observations) => {
           await page.goto(uiBase + '/posts/' + fixture.postId, { waitUntil: 'networkidle' })
