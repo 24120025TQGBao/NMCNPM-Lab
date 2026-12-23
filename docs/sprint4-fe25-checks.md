@@ -1,6 +1,12 @@
 # FE25 · Tìm món theo nhiều tiêu chí
 
-KAN-314 · US2 và US5 · Cập nhật 20/12/2026 trên nền `5304db6`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
+KAN-314 · US2 và US5 · Cập nhật 23/12/2026 trên nền `c43683e`. Chờ Linh kiểm thử chéo và Linh hoặc Hương rà mã.
+
+## Kiểm tra ngày 23/12
+
+- Hương đã cập nhật kiểm tra liên kết **Ăn ngoài** tại FE19 `3ac28e4`. Dùng FE21 `c94506e` đã chứa thay đổi này, chép bộ SearchHistory của FE25 vào checkout thử, giữ nguyên CatalogFlow. Đạt 43/43 ca chọn lọc thuộc CatalogFlow, SearchHistory, restaurants, CommunityPage và BaseMap.
+- Trên bản build FE25 sau khi đồng bộ main, Chromium 159 và Firefox 159 đều trả bốn món (39–42) cho `pho`, `MON_NUOC`, `THANH`, 120 phút. Khi xem chi tiết rồi quay lại, cả bốn tiêu chí còn nguyên. Đổi thành `CAY`, 60 phút thì giao diện báo rỗng và giữ bộ lọc. Đã kiểm tra gọi lại từ khóa và xóa lịch sử qua lần tải lại.
+- Dữ liệu đọc từ Supabase thật qua backend local. Lượt này chạy dưới quyền khách. Cần Linh kiểm thử chéo trên bản tích hợp và xác nhận luồng thành viên bên dưới.
 
 ## Khám phá món mới ngày 20/12
 
@@ -23,7 +29,7 @@ Trên FE21 `59f4b94` có FE19, 40/41 ca chọn lọc đạt. `CatalogFlow.test.j
 expect(screen.getByRole('link', { name: 'Ăn ngoài' })).toHaveAttribute('href', '/restaurants?dish_id=101')
 ```
 
-Tái lập trong checkout thử của FE21 bằng cách thay đúng kỳ vọng cũ, dùng `frontend/src/pages/SearchHistory.test.jsx` từ FE25 `b50da74`, chạy `npm ci`, `npm test` và `npm run build` trong frontend. Bản thử đạt 556/556, build thành công với cảnh báo bundle trên 500 kB. Chưa áp thay đổi test này vào main vì main chưa có FE19. Cần Hương đồng bộ test trên nhánh FE19 và Linh kiểm thử chéo trên bản tích hợp.
+Tái lập trong checkout thử của FE21 bằng cách thay đúng kỳ vọng cũ, dùng `frontend/src/pages/SearchHistory.test.jsx` từ FE25 `b50da74`, chạy `npm ci`, `npm test` và `npm run build` trong frontend. Bản thử đạt 556/556, build thành công với cảnh báo bundle trên 500 kB. Hương đã sửa tại FE19. Kết quả kiểm tra lại ở đầu tài liệu.
 
 ## Hồi quy ngày 17/12
 
