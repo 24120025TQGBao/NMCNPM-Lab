@@ -12,6 +12,7 @@ import { useAuth } from '../auth/useAuth'
 import { useRequireMember } from '../auth/useRequireMember'
 import { buildCommentThread } from './commentTree'
 import { CommentForm } from './CommentForm'
+import { describeInteractionError } from './interactionErrors'
 import { ReportDialog } from './ReportDialog'
 
 const t = vi.comments
@@ -31,10 +32,40 @@ async function loadAll(postId, signal) {
   return { items, total }
 }
 
-function CommentNode({ node, replyingTo, onReply, onReport, onSubmitReply, onCancelReply }) {
+function CommentNode({ node, replyingTo, viewerId, actions }) {
   const { comment } = node
   const name = comment.author?.displayName || t.unknownAuthor
   const when = formatDateTime(comment.createdAt)
+  const ownsComment = viewerId != null && comment.author?.id === viewerId
+  const [mode, setMode] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  const activeMode = ownsComment ? mode : null
+
+  function open(nextMode) {
+    actions.cancelReply()
+    setDeleteError('')
+    setMode(nextMode)
+  }
+
+  async function save(content) {
+    await actions.edit(comment.id, content)
+    setMode(null)
+  }
+
+  async function remove() {
+    if (deleting) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await actions.remove(comment.id)
+    } catch (err) {
+      setDeleteError(describeInteractionError(err).message)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
     <li>
       <article className="rounded-control border border-border bg-white p-4">
@@ -44,25 +75,48 @@ function CommentNode({ node, replyingTo, onReply, onReport, onSubmitReply, onCan
           {comment.edited && <> · {t.edited}</>}
         </p>
         {/* Luôn là text thuần: React tự escape, không dùng dangerouslySetInnerHTML. */}
-        <p className="mt-1 break-words whitespace-pre-line">{comment.content}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {COMMENT_REPLIES_ENABLED && (
-            <Button variant="secondary" aria-label={t.replyTo(name)} onClick={() => onReply(node)}>{t.reply}</Button>
-          )}
-          <Button variant="secondary" aria-label={t.reportComment(name)} onClick={() => onReport(comment)}>{t.report}</Button>
-        </div>
-        {replyingTo === comment.id && (
+        {activeMode !== 'edit' && <p className="mt-1 break-words whitespace-pre-line">{comment.content}</p>}
+        {!activeMode && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {COMMENT_REPLIES_ENABLED && (
+              <Button variant="secondary" aria-label={t.replyTo(name)} onClick={() => actions.reply(node)}>{t.reply}</Button>
+            )}
+            <Button variant="secondary" aria-label={t.reportComment(name)} onClick={() => actions.report(comment)}>{t.report}</Button>
+            {ownsComment && (
+              <>
+                <Button variant="secondary" aria-label={t.editLabel} onClick={() => open('edit')}>{t.edit}</Button>
+                <Button variant="secondary" aria-label={t.removeLabel} onClick={() => open('delete')}>{t.remove}</Button>
+              </>
+            )}
+          </div>
+        )}
+        {!activeMode && replyingTo === comment.id && (
           <div className="mt-3">
             <CommentForm label={t.replyLabel(name)} submitLabel={t.sendReply} autoFocus
-              onSubmit={(content) => onSubmitReply(content, node.replyToId)} onCancel={onCancelReply} />
+              onSubmit={(content) => actions.submitReply(content, node.replyToId)} onCancel={actions.cancelReply} />
+          </div>
+        )}
+        {activeMode === 'edit' && (
+          <div className="mt-3">
+            <CommentForm label={t.editLabel} submitLabel={t.saveEdit} initialContent={comment.content} autoFocus
+              onSubmit={save} onCancel={() => setMode(null)} />
+          </div>
+        )}
+        {activeMode === 'delete' && (
+          <div role="group" aria-label={t.confirmRemove} className="mt-3 space-y-3">
+            <p>{t.confirmRemove}</p>
+            {deleteError && <Alert tone="error">{deleteError}</Alert>}
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" autoFocus disabled={deleting} onClick={() => setMode(null)}>{t.cancel}</Button>
+              <Button disabled={deleting} onClick={remove}>{deleting ? t.removing : t.removeLabel}</Button>
+            </div>
           </div>
         )}
       </article>
       {node.replies.length > 0 && (
         <ul className="mt-3 ml-4 space-y-3 border-l-2 border-border pl-4 sm:ml-8">
           {node.replies.map((child) => (
-            <CommentNode key={child.comment.id} node={child} replyingTo={replyingTo} onReply={onReply} onReport={onReport}
-              onSubmitReply={onSubmitReply} onCancelReply={onCancelReply} />
+            <CommentNode key={child.comment.id} node={child} replyingTo={replyingTo} viewerId={viewerId} actions={actions} />
           ))}
         </ul>
       )}
@@ -74,14 +128,17 @@ function CommentNode({ node, replyingTo, onReply, onReport, onSubmitReply, onCan
 export function CommentsSection({ postId }) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
-  const { status } = useAuth()
+  const { status, user } = useAuth()
+  const viewerId = status === 'member' ? user?.id : null
   const requireMember = useRequireMember()
   const loginUrl = withRedirect('/login', pathname + search)
 
-  const [load, setLoad] = useState({ status: 'loading', items: [], total: 0, truncated: false })
+  const [load, setLoad] = useState({ status: 'loading', items: [], total: 0 })
   const [reload, setReload] = useState(0)
-  // Bình luận vừa gửi trong phiên này. Giữ riêng để vẫn hiện khi API danh sách chưa có (BE19) hoặc bị lỗi.
+  // Giữ bình luận vừa gửi để vẫn hiển thị nếu tải danh sách lỗi hoặc chưa trả về mục mới.
   const [posted, setPosted] = useState([])
+  // Ghi đè bằng kết quả sửa/xóa mới nhất nếu một lượt tải danh sách còn đang chạy.
+  const [changes, setChanges] = useState(() => new Map())
   const [replyingTo, setReplyingTo] = useState(null)
   const [reporting, setReporting] = useState(null)
   const [reported, setReported] = useState(false)
@@ -89,24 +146,31 @@ export function CommentsSection({ postId }) {
   useEffect(() => {
     const controller = new AbortController()
     loadAll(postId, controller.signal)
-      .then(({ items, total }) => setLoad({ status: 'ready', items, total, truncated: items.length < total }))
-      .catch((err) => {
+      .then(({ items, total }) => {
+        if (!controller.signal.aborted) setLoad({ status: 'ready', items, total })
+      })
+      .catch(() => {
         if (controller.signal.aborted) return
-        setLoad({ status: 'error', items: [], total: 0, truncated: false, message: err.message })
+        setLoad({ status: 'error', items: [], total: 0 })
       })
     return () => controller.abort()
   }, [postId, reload])
 
   const retry = () => {
-    setLoad({ status: 'loading', items: [], total: 0, truncated: false })
+    setLoad({ status: 'loading', items: [], total: 0 })
     setReload((n) => n + 1)
   }
 
-  const all = useMemo(() => {
+  const { items, total } = useMemo(() => {
     const seen = new Set(load.items.map((c) => c.id))
-    return [...load.items, ...posted.filter((c) => !seen.has(c.id))]
-  }, [load.items, posted])
-  const thread = useMemo(() => buildCommentThread(all), [all])
+    const visible = (items) => items.map((c) => changes.has(c.id) ? changes.get(c.id) : c).filter(Boolean)
+    const loadedItems = visible(load.items)
+    const newItems = visible(posted.filter((c) => !seen.has(c.id)))
+    const items = [...loadedItems, ...newItems]
+    const removed = load.items.length - loadedItems.length
+    return { items, total: Math.max(load.total - removed + newItems.length, items.length) }
+  }, [load.items, load.total, posted, changes])
+  const thread = useMemo(() => buildCommentThread(items), [items])
 
   async function submit(content, parentId) {
     try {
@@ -129,8 +193,26 @@ export function CommentsSection({ postId }) {
     setReporting(comment.id)
   }
 
+  async function changeComment(commentId, persist) {
+    try {
+      const replacement = await persist()
+      setChanges((prev) => new Map(prev).set(commentId, replacement ?? null))
+    } catch (err) {
+      if (err.status === 401) { navigate(loginUrl); return }
+      throw err
+    }
+  }
+
+  const actions = {
+    reply: startReply,
+    report: startReport,
+    submitReply: submit,
+    cancelReply: () => setReplyingTo(null),
+    edit: (commentId, content) => changeComment(commentId, () => commentsApi.update(postId, commentId, { content })),
+    remove: (commentId) => changeComment(commentId, () => commentsApi.remove(postId, commentId)),
+  }
   const loaded = load.status === 'ready'
-  const count = loaded ? Math.max(load.total, all.length) : posted.length || null
+  const count = loaded ? total : items.length || null
 
   return (
     <section aria-labelledby="comments-title" className="mt-10">
@@ -159,12 +241,11 @@ export function CommentsSection({ postId }) {
             <Button variant="secondary" onClick={retry}>{t.retry}</Button>
           </div>
         )}
-        {load.truncated && <Alert tone="info">{t.truncated}</Alert>}
+        {loaded && items.length < total && <Alert tone="info">{t.truncated}</Alert>}
         {thread.length > 0 && (
           <ul aria-label={t.listLabel} className="space-y-3">
             {thread.map((node) => (
-              <CommentNode key={node.comment.id} node={node} replyingTo={replyingTo} onReply={startReply} onReport={startReport}
-                onSubmitReply={submit} onCancelReply={() => setReplyingTo(null)} />
+              <CommentNode key={node.comment.id} node={node} replyingTo={replyingTo} viewerId={viewerId} actions={actions} />
             ))}
           </ul>
         )}

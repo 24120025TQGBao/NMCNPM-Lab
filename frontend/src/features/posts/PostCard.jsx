@@ -5,7 +5,9 @@ import { vi } from '../../i18n/vi'
 
 // G16 (cách a): danh sách API chỉ có id, title, createdAt, dish, author. Dòng phụ chỉ hiện khi API có trả.
 // G13: thẻ bài cộng đồng không có nút Lưu. Không hiển thị email.
-export function PostCard({ post }) {
+export function PostCard({ post, communitySearch }) {
+  const postPath = `/posts/${post.id}`
+  const linkState = communitySearch ? { communitySearch } : undefined
   const when = formatDateTime(post.createdAt)
   const excerpt = post.content.trim() && post.content.trim() !== post.title.trim() ? post.content.trim() : ''
   const meta = [
@@ -26,10 +28,13 @@ export function PostCard({ post }) {
         </div>
         <div className="space-y-3 p-5">
           {post.dish?.name && <p className="flex items-center gap-2 text-sm font-semibold text-jungle-green"><ChefHat size={16} aria-hidden="true" />{vi.post.dish(post.dish.name)}</p>}
-          <h2 className="break-words font-serif text-2xl font-semibold leading-snug"><Link to={`/posts/${post.id}`} className="hover:underline">{post.title}</Link></h2>
+          <h2 className="break-words font-serif text-2xl font-semibold leading-snug"><Link to={postPath} state={linkState} className="hover:underline">{post.title}</Link></h2>
           {excerpt && <p className="break-words whitespace-pre-line text-ink-muted">{excerpt}</p>}
           {meta.length > 0 && <p className="text-sm text-ink-muted">{meta.join(' · ')}</p>}
-          <Link to={`/posts/${post.id}`} className="inline-flex items-center gap-2 font-semibold text-jungle-green hover:underline">Công thức chi tiết tại đây <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link to={postPath} state={linkState} className="inline-flex items-center gap-2 font-semibold text-jungle-green hover:underline">
+            {post.type === 'REVIEW' ? vi.community.openReview : 'Công thức chi tiết tại đây'}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </article>
     </li>

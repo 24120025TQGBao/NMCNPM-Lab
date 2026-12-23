@@ -109,7 +109,7 @@ function reactionCounts(postId, userId) {
   }
 }
 
-const visibleComments = (postId) => state.comments.filter((c) => c.post_id === postId && !c.hidden)
+const visibleComments = (postId) => state.comments.filter((c) => c.post_id === postId && !c.hidden && c.status !== 'DELETED')
 
 function postSummary(post, userId) {
   const out = {
@@ -152,6 +152,17 @@ function findVisiblePost(id, userId) {
   if (!post || post.hidden) return null
   if ((post.status ?? 'PUBLISHED') === 'DRAFT' && post.author.id !== userId) return null
   return post
+}
+
+function ownedPublicComment({ params, userId }) {
+  if (!userId) return { error: unauthorized() }
+  if (state.userStatus[userId] === 'LOCKED') return { error: forbidden() }
+  const post = findVisiblePost(params.id, userId)
+  if (!post || post.status === 'DRAFT') return { error: notFound('Không tìm thấy bài viết') }
+  const comment = visibleComments(post.id).find((entry) => entry.id === params.commentId)
+  if (!comment) return { error: notFound('Không tìm thấy bình luận') }
+  if (comment.author.id !== userId) return { error: forbidden() }
+  return { comment }
 }
 
 // ----- Hồ sơ và dị ứng (contract 8.1; kiểm tra giống backend/src/schemas/profile.schema.js) -----
@@ -292,6 +303,29 @@ const routes = [
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
     return paginate(items, query, (p) => (p.type === 'RECIPE' ? contractListItem(p) : postSummary(p, userId)))
   }],
+  ['GET', '/posts/search', ({ query }) => {
+    const type = query.type ?? 'RECIPE'
+    if (typeof query.q !== 'string') return invalid('q', 'Từ khóa phải có từ 2 đến 150 ký tự')
+    const q = foldVietnamese(query.q).trim().replace(/\s+/g, ' ')
+    if ([...q].length < 2 || q.length > 150) return invalid('q', 'Từ khóa phải có từ 2 đến 150 ký tự')
+    if (!['RECIPE', 'REVIEW'].includes(type)) return invalid('type', 'Loại bài không hợp lệ')
+    if (Number(query.page) > 1_000_000) return invalid('page', 'Số trang page phải là số nguyên từ 1 đến 1000000')
+    const items = state.posts
+      .filter((p) => !p.hidden && (p.status ?? 'PUBLISHED') === 'PUBLISHED' && p.type === type)
+      .filter((p) => [p.title, p.content, dishRef(p.dish_id).name, p.restaurant?.name]
+        .some((value) => value && foldVietnamese(value).replace(/\s+/g, ' ').includes(q)))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
+    return paginate(items, query, (p) => {
+      const { id, title, content, created_at, dish, author, like_count, comment_count, share_count } = postSummary(p)
+      return {
+        id, type, title, content, created_at, dish, author, like_count, comment_count, share_count,
+        edited_at: p.edited_at ?? null,
+        rating: p.rating ?? null,
+        price_paid: p.price_paid ?? null,
+        restaurant: p.restaurant ? { id: p.restaurant.id ?? null, name: p.restaurant.name } : null,
+      }
+    })
+  }],
   ['GET', '/posts/:id', ({ params, userId }) => {
     const post = findVisiblePost(params.id, userId)
     return post ? ok(postDetail(post, userId)) : notFound('Không tìm thấy bài viết')
@@ -423,6 +457,25 @@ const routes = [
     state.comments.push(comment)
     return created(commentOut(comment))
   }],
+  ['PUT', '/posts/:id/comments/:commentId', (ctx) => {
+    const { comment, error } = ownedPublicComment(ctx)
+    if (error) return error
+    const content = typeof ctx.body?.content === 'string'
+      // oxlint-disable-next-line eslint/no-control-regex -- Cùng quy tắc làm sạch nội dung của BE25.
+      ? ctx.body.content.replace(/<[^>]*>/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
+      : ''
+    if (!content) return invalid('content', 'Bình luận không được để trống')
+    if (content.length > 2000) return invalid('content', 'Bình luận không được vượt quá 2000 ký tự')
+    comment.content = content
+    comment.edited_at = nowIso()
+    return ok(commentOut(comment))
+  }],
+  ['DELETE', '/posts/:id/comments/:commentId', (ctx) => {
+    const { comment, error } = ownedPublicComment(ctx)
+    if (error) return error
+    comment.status = 'DELETED'
+    return ok({ id: comment.id, post_id: comment.post_id, status: comment.status })
+  }],
   // BE19 (chưa có trong contract). Mỗi lần gọi ghi một lượt chia sẻ.
   ['POST', '/posts/:id/share', ({ params, session, userId }) => {
     if (!session) return unauthorized()
@@ -441,7 +494,7 @@ const routes = [
     if (blank(body?.reason)) return invalid('reason', 'Phải chọn lý do báo cáo')
     const exists = targetType === 'POST'
       ? state.posts.some((p) => p.id === body.target_id)
-      : state.comments.some((c) => c.id === body.target_id)
+      : state.comments.some((c) => c.id === body.target_id && c.status !== 'DELETED')
     if (!exists) return notFound('Không tìm thấy nội dung bị báo cáo')
     const key = `${userId}|${targetType}|${body.target_id}`
     if (state.reportedBy.has(key)) return fail(409, 'REPORT_ALREADY_EXISTS', 'Bạn đã báo cáo nội dung này')
@@ -527,10 +580,11 @@ export async function handleMockRequest({ method, path, query, body, session, si
     const match = route.regex.exec(path)
     if (!match) continue
     const params = Object.fromEntries(route.keys.map((key, i) => [key, decodeURIComponent(match[i + 1])]))
-    // Contract: :id phải là số nguyên dương, ngược lại 400 VALIDATION_ERROR.
-    if ('id' in params) {
-      if (!/^[1-9]\d{0,14}$/.test(params.id)) return invalid('id', 'Định danh (id) phải là số nguyên dương')
-      params.id = Number(params.id)
+    // Định danh bài đăng và bình luận phải là số nguyên dương.
+    for (const key of ['id', 'commentId']) {
+      if (!(key in params)) continue
+      if (!/^[1-9]\d{0,14}$/.test(params[key])) return invalid(key, `Định danh (${key}) phải là số nguyên dương`)
+      params[key] = Number(params[key])
     }
     const result = route.handler({ params, query, body: body === undefined ? undefined : clone(body), session, userId: session?.userId ?? null })
     return { status: result.status, body: result.body === null ? null : clone(result.body) }

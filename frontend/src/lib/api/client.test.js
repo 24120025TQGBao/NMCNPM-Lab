@@ -57,6 +57,20 @@ describe('request', () => {
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined()
   })
 
+  it('uses the public BE25 search endpoint and maps the paginated response', async () => {
+    fetchMock.mockReturnValue(respond(200, {
+      data: [{ id: 21, type: 'REVIEW', title: 'Phở Thìn', like_count: 2, restaurant: { id: 5, name: 'Phở Thìn' } }],
+      meta: { page: 2, limit: 20, total: 32 },
+    }))
+    const signal = new AbortController().signal
+    const result = await posts.search({ q: 'Phở Thìn', type: 'REVIEW', page: 2, limit: 20, signal })
+    expect(result).toMatchObject({ data: [{ id: 21, type: 'REVIEW', likeCount: 2 }], meta: { page: 2, limit: 20, total: 32 } })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/posts/search?q=Ph%E1%BB%9F+Th%C3%ACn&type=REVIEW&page=2&limit=20')
+    expect(init.signal).toBe(signal)
+    expect(init.headers.Authorization).toBeUndefined()
+  })
+
   it('sends the current session on public detail and preserves each actor reaction', async () => {
     session = { access_token: 'actor-a-token', user: { id: 'a' } }
     fetchMock.mockReturnValueOnce(respond(200, { data: { id: 7, my_reaction: 'dislike' } }))

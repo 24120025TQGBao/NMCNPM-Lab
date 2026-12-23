@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { parseApiError } from '../../lib/api/errors'
 import { renderRoutes } from '../../test/renderWithAuth'
@@ -12,7 +12,7 @@ vi.mock('../../lib/config', async (orig) => ({
 }))
 vi.mock('../../lib/api', async (orig) => ({
   ...(await orig()),
-  comments: { list: vi.fn(), create: vi.fn() },
+  comments: { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() },
   reports: { create: vi.fn() },
 }))
 const { comments, reports } = await import('../../lib/api')
@@ -44,6 +44,8 @@ const dialog = () => screen.getByRole('dialog')
 
 beforeEach(() => {
   vi.clearAllMocks()
+  comments.update.mockReset()
+  comments.remove.mockReset()
   flags.replies = true
   comments.list.mockResolvedValue(pageOf(THREAD()))
 })
@@ -268,6 +270,127 @@ describe('replying', () => {
     await user.click(screen.getByRole('button', { name: 'Gửi trả lời' }))
     expect(await screen.findByText('Bình luận cha không hợp lệ')).toBeInTheDocument()
     expect(screen.getByLabelText('Trả lời Em')).toHaveValue('Giữ nguyên')
+  })
+})
+
+describe('editing and deleting own comments', () => {
+  const asAuthor = (name) => ({ ...member, user: { id: author(name).id } })
+  const edit = (text) => within(article(text)).getByRole('button', { name: 'Sửa bình luận' })
+  const remove = (text) => within(article(text)).getByRole('button', { name: 'Xóa bình luận' })
+  const confirmation = () => screen.getByRole('group', { name: 'Bạn muốn xóa bình luận này?' })
+
+  it('shows edit and delete only for the signed-in author', async () => {
+    renderIt(asAuthor('Bình'))
+    await screen.findByText('Nội dung 2')
+    expect(edit('Nội dung 2')).toBeInTheDocument()
+    expect(remove('Nội dung 2')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Sửa bình luận' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Xóa bình luận' })).toHaveLength(1)
+  })
+
+  it('lets the owner edit a reply and shows the server content and edited marker in the same thread', async () => {
+    const user = userEvent.setup()
+    const items = THREAD()
+    comments.list.mockResolvedValue(pageOf(items))
+    comments.update.mockResolvedValue({ ...items[1], content: 'Nội dung mới', edited: true, editedAt: '2026-12-22T10:00:00Z' })
+    renderIt(asAuthor('Bình'))
+    await screen.findByText('Nội dung 2')
+    await user.click(edit('Nội dung 2'))
+    const field = screen.getByRole('textbox', { name: 'Sửa bình luận' })
+    expect(field).toHaveValue('Nội dung 2')
+    await user.clear(field)
+    await user.type(field, ' Nội dung mới ')
+    await user.click(screen.getByRole('button', { name: 'Lưu chỉnh sửa' }))
+    expect(await screen.findByText('Nội dung mới')).toBeInTheDocument()
+    expect(comments.update).toHaveBeenCalledWith(7, 2, { content: 'Nội dung mới' })
+    expect(within(article('Nội dung mới')).getByText(/đã chỉnh sửa/)).toBeInTheDocument()
+    expect(article('Nội dung 1').closest('li').querySelector('ul')).toContainElement(article('Nội dung mới'))
+    expect(screen.getByRole('heading', { name: 'Bình luận (5)' })).toBeInTheDocument()
+  })
+
+  it('keeps the unsaved edit on failure and restores the original on cancel', async () => {
+    const user = userEvent.setup()
+    comments.update.mockRejectedValue(apiError(403))
+    renderIt(asAuthor('An'))
+    await screen.findByText('Nội dung 1')
+    await user.click(edit('Nội dung 1'))
+    const field = screen.getByRole('textbox', { name: 'Sửa bình luận' })
+    await user.clear(field)
+    await user.type(field, 'Bản sửa')
+    await user.click(screen.getByRole('button', { name: 'Lưu chỉnh sửa' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bạn không có quyền')
+    expect(field).toHaveValue('Bản sửa')
+    await user.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(screen.getByText('Nội dung 1')).toBeInTheDocument()
+  })
+
+  it('keeps a confirmed edit when a retry of the comment list returns stale data', async () => {
+    const user = userEvent.setup()
+    const original = comment(50, null, 'An', 'Bình luận mới')
+    let finishLoad
+    comments.list.mockRejectedValueOnce(apiError(500))
+      .mockReturnValueOnce(new Promise((resolve) => { finishLoad = resolve }))
+    comments.create.mockResolvedValue(original)
+    comments.update.mockResolvedValue({ ...original, content: 'Đã lưu nội dung mới', edited: true })
+    renderIt(asAuthor('An'))
+    await screen.findByText('Chưa tải được danh sách bình luận.')
+    await user.type(screen.getByLabelText('Bình luận của bạn'), original.content)
+    await user.click(screen.getByRole('button', { name: 'Gửi bình luận' }))
+    await screen.findByText(original.content)
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+    await user.click(edit(original.content))
+    const field = screen.getByRole('textbox', { name: 'Sửa bình luận' })
+    await user.clear(field)
+    await user.type(field, 'Đã lưu nội dung mới')
+    await user.click(screen.getByRole('button', { name: 'Lưu chỉnh sửa' }))
+    await screen.findByText('Đã lưu nội dung mới')
+    await act(() => finishLoad(pageOf([original])))
+    expect(screen.queryByText(original.content)).not.toBeInTheDocument()
+    expect(screen.getAllByText('Đã lưu nội dung mới')).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: 'Bình luận (1)' })).toBeInTheDocument()
+  })
+
+  it('confirms deletion, decrements the count once and preserves replies', async () => {
+    const user = userEvent.setup()
+    comments.remove.mockResolvedValue(undefined)
+    renderIt(asAuthor('An'))
+    await screen.findByText('Nội dung 1')
+    await user.click(remove('Nội dung 1'))
+    await user.click(within(confirmation()).getByRole('button', { name: 'Hủy' }))
+    expect(comments.remove).not.toHaveBeenCalled()
+    await user.click(remove('Nội dung 1'))
+    await user.click(within(confirmation()).getByRole('button', { name: 'Xóa bình luận' }))
+    await waitFor(() => expect(screen.queryByText('Nội dung 1')).not.toBeInTheDocument())
+    expect(comments.remove).toHaveBeenCalledOnce()
+    expect(comments.remove).toHaveBeenCalledWith(7, 1)
+    expect(article('Nội dung 2').closest('ul')).toBe(screen.getByRole('list', { name: 'Danh sách bình luận' }))
+    expect(screen.getByRole('heading', { name: 'Bình luận (4)' })).toBeInTheDocument()
+  })
+
+  it('keeps the comment and count when deleting fails, and lets the owner retry', async () => {
+    const user = userEvent.setup()
+    comments.remove.mockRejectedValueOnce(apiError(500)).mockResolvedValueOnce(undefined)
+    renderIt(asAuthor('Em'))
+    await screen.findByText('Nội dung 5')
+    await user.click(remove('Nội dung 5'))
+    const confirm = () => user.click(within(confirmation()).getByRole('button', { name: 'Xóa bình luận' }))
+    await confirm()
+    expect(await within(confirmation()).findByRole('alert')).toHaveTextContent(/Máy chủ đang gặp sự cố/)
+    expect(screen.getByText('Nội dung 5')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bình luận (5)' })).toBeInTheDocument()
+    await confirm()
+    await waitFor(() => expect(screen.queryByText('Nội dung 5')).not.toBeInTheDocument())
+  })
+
+  it('redirects a signed-in author with an expired session to login', async () => {
+    const user = userEvent.setup()
+    comments.remove.mockRejectedValue(apiError(401))
+    const router = renderIt(asAuthor('An'))
+    await screen.findByText('Nội dung 1')
+    await user.click(remove('Nội dung 1'))
+    await user.click(within(confirmation()).getByRole('button', { name: 'Xóa bình luận' }))
+    expect(await screen.findByText('trang đăng nhập')).toBeInTheDocument()
+    expect(new URLSearchParams(router.state.location.search).get('redirectTo')).toBe('/posts/7?x=1')
   })
 })
 
