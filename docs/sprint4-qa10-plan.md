@@ -1,6 +1,6 @@
 # QA10 · Kế hoạch kiểm thử Sprint 4
 
-KAN-320 · Cập nhật 20/12/2026 trên main `5304db6` theo [dự thảo BE20 mục 10](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/b9c0d6f/docs/api.md). Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Đã đối chiếu nhánh BE22 và DB18. Chờ xác nhận các phần còn dự thảo và PO duyệt 66 ca, gồm 50 ca Sprint 4 và 16 ca hồi quy. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
+KAN-320 · Cập nhật 23/12/2026 trên main `c43683e` theo [dự thảo BE20 mục 10](https://github.com/24120025TQGBao/NMCNPM-Lab/blob/c50cebf/docs/api.md). Mục tiêu là kiểm tra tính đúng đắn của từng luồng, quyền trên từng bản ghi và hồi quy Sprint 1–3. Đã đối chiếu nhánh BE22 và DB18. Chờ xác nhận các phần còn dự thảo và PO duyệt 66 ca, gồm 50 ca Sprint 4 và 16 ca hồi quy. Mốc rà kế hoạch 17/12, đóng tính năng 21/12 lúc 22:00 giờ Việt Nam.
 
 ## Cách chuẩn bị
 
@@ -50,7 +50,7 @@ Các mẫu sau mô tả kỳ vọng để chạy QA, chưa phải kết quả ng
 | S22, S23, S39 | `PUT /api/restaurants/:id/menu/:dishId` với `{"price":65000}` | 200 kèm MenuItem, gửi lại để cập nhật. DELETE cùng đường dẫn trả 204 |
 | S24–S26, S42–S43 | `POST /api/posts` với `{"type":"REVIEW","restaurant_id":12,"rating":5,"title":"Trải nghiệm tại quán","content":"Món được phục vụ nóng."}` | 201. Kiểm tra `GET /api/posts?type=REVIEW` và `GET /api/restaurants/12/reviews`. Mặc định chỉ RECIPE. Không dùng type=ALL |
 | S27–S30, S44–S46 | `PUT /api/posts/:id` dùng đủ nội dung bài theo kiểu lúc tạo, rồi `DELETE /api/posts/:id` | 200, có edited_at. Xóa mềm trả 204. Kiểm tra lại chi tiết và tương tác |
-| S31–S32, S47–S48 | `POST /api/drafts` với `{"data":{"title":"Bún chay"}}` rồi `GET /api/me/drafts` | 201 và 200, sắp theo lần sửa gần nhất. PUT thay toàn bộ data. POST đến `/api/drafts/:id/publish` không gửi body |
+| S31–S32, S47–S48 | `POST /api/drafts` với `{"data":{"title":"Bún chay"}}` rồi `GET /api/me/drafts` | 201 và 200, sắp theo lần sửa gần nhất. PUT thay toàn bộ data. POST đến `/api/drafts/:id/publish` không gửi body. Dùng ID bài mới từ phản hồi 201 |
 
 ### Đầu vào cập nhật ngày 20/12
 
@@ -59,13 +59,13 @@ Các ví dụ dùng ID đọc từ dữ liệu thử. Đối chiếu các thay �
 | Phạm vi | Thao tác | Kỳ vọng |
 |---|---|---|
 | S05–06 · FS02 `90a99e4` | GET `/api/dish-attributes` rồi GET và PUT `/api/me/preferences` với `{"attribute_ids":[1,4]}`. Thử ID trùng, ID lạ, danh sách rỗng và hai tài khoản | PUT thay toàn bộ, danh sách rỗng xóa hết. ID sai trả 400, không mất lựa chọn cũ. Gợi ý thông thường của thành viên ưu tiên số thuộc tính khớp sau khi lọc |
-| S07 · BE26 `fd99135` | GET `/api/suggestions/explore?exclude=12,17&the=TROI_MUA&limit=1` với phiên thành viên. Thử khách, chưa lưu sở thích, món vừa khớp vừa khác, món gây dị ứng, dữ liệu chưa rõ và khi hết món | Khách 401. Chưa lưu trả 400 và có đường dẫn hồ sơ. Loại món đã xem, loại xung đột dị ứng, giữ cảnh báo chưa rõ. Ít nhất một loại hoặc khẩu vị ngoài sở thích. Không tự bỏ điều kiện khi hết món |
+| S07 · BE26 `6740fcd` | GET `/api/suggestions/explore?exclude=12,17&the=TROI_MUA&limit=1` với phiên thành viên. Thử khách, chưa lưu sở thích, món vừa khớp vừa khác, món gây dị ứng, dữ liệu chưa rõ và khi hết món | Khách 401. Chưa lưu trả 400 và có đường dẫn hồ sơ. Loại món đã xem, loại xung đột dị ứng, giữ cảnh báo chưa rõ. Ít nhất một loại hoặc khẩu vị ngoài sở thích. Không tự bỏ điều kiện khi hết món |
 | S08–10 · FS01 `47304fd` | GET `/api/me/saved-dishes`, PUT và DELETE `/api/me/saved-dishes/:dishId` hai lần | Lưu mới 201, lưu lại 200, xóa 204 kể cả lần sau. Không lưu mới món đã ẩn hoặc xóa (404). Món gỡ vẫn bỏ lưu được |
-| S33–34 · BE25 `4d1c0ef` | GET `/api/posts/search?q=pho&type=REVIEW&page=1&limit=2`. Thử không gửi type, q dài 1, 2, 150, 151 ký tự sau trim và quán ẩn | Mặc định RECIPE. Chỉ nhận 2–150 ký tự, sai trả 400. Không lẫn loại bài hoặc trả đánh giá của quán ẩn |
+| S33–34 · BE25 `f3f3338` | GET `/api/posts/search?q=pho&type=REVIEW&page=1&limit=2`. Thử không gửi type, q dài 1, 2, 150, 151 ký tự sau trim và quán ẩn | Mặc định RECIPE. Chỉ nhận 2–150 ký tự, sai trả 400. Không lẫn loại bài hoặc trả đánh giá của quán ẩn |
 
 ### Dữ liệu mẫu và biên kiểm tra quán
 
-Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo BE20, đối chiếu với [BE22](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/06167f1) và [DB18](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/575e375/supabase). Khi kiểm tra trên cơ sở dữ liệu khác, lấy ID Phở bò theo tên từ danh mục, đối chiếu các quán có mã mẫu DB18. Không giả định ID quán cố định.
+Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo BE20, đối chiếu với [BE22](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/d3a9b55) và [DB18](https://github.com/24120025TQGBao/NMCNPM-Lab/tree/81e985d/supabase). Khi kiểm tra trên cơ sở dữ liệu khác, lấy ID Phở bò theo tên từ danh mục, đối chiếu các quán có mã mẫu DB18. Không giả định ID quán cố định.
 
 | Ca | Thao tác trên dữ liệu DB18 | Kỳ vọng |
 |---|---|---|
@@ -113,11 +113,11 @@ Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo 
 | S29 | US14 | P0 | Bài của A | K và B thử sửa, xóa bài A | Không hiện nút cho người khác, K nhận 401, B nhận 403 |
 | S30 | US14 | P0 | Bài thử của A | Hủy xóa, xác nhận xóa, mở liên kết cũ và tương tác lại | Hủy giữ bài, xác nhận xóa mềm, mất trên bảng tin, chi tiết 404, khóa cảm xúc và bình luận |
 | S31 | US14 | P0 | A có nháp RECIPE | Mở /me/drafts, B thử đọc, sửa, xóa và đăng nháp A, K thử đọc riêng | A thấy nháp, B nhận 404, K nhận 401, không có trong danh sách bài công khai |
-| S32 | US14 | P0 | A có nháp | Sửa nháp, tải lại rồi đăng | Nội dung được giữ, có một bài công khai đúng nội dung và không còn nháp đã đăng |
+| S32 | US14 | P0 | A có nháp | Sửa nháp, tải lại, đăng rồi mở bài từ kết quả trả về | Nội dung được giữ. Chỉ một bài công khai, ID khác nháp. UI mở đúng ID mới, đọc lại ID nháp trả 404 |
 | S33 | US16 | P0 | Hai loại bài, có bài ẩn | Tìm theo tiêu đề, nội dung, tên món và tên quán, đổi hoa thường và dấu | Đúng bài công khai tương ứng từng tab Tự nấu và Quán ăn |
 | S34 | US16 | P0 | Đủ nhiều bài | Tìm, chuyển trang, mở bài, quay lại rồi tìm chuỗi không khớp | Giữ từ khóa và tab, phân trang đúng, không khớp trả 200 và mảng rỗng |
-| S35 | US16 | P1 | A có bình luận | A sửa, tải lại và xóa | Hiện dấu đã chỉnh sửa, nội dung đã xóa không còn công khai |
-| S36 | US16 | P1 | Bình luận của A | B thử sửa hoặc xóa bình luận của A | Không thấy nút, API trả 403, bình luận giữ nguyên |
+| S35 | US16 | P1 | A có bình luận | PUT `/api/posts/:id/comments/:commentId` với content mới, tải lại rồi DELETE cùng đường dẫn | Sửa trả 200 với edited_at, xóa trả 200, nội dung đã xóa không còn công khai |
+| S36 | US16 | P1 | Bình luận của A | B thử sửa hoặc xóa bình luận của A. Với REVIEW thử lại bằng A khi quán bị ẩn hoặc xóa | B không thấy nút và nhận 403 trên bài công khai. Khi quán bị ẩn hoặc xóa, A nhận 404. Giữ nguyên bình luận |
 | S37 | US12 | P0 | R ACTIVE hoặc HIDDEN | Tạo trùng tên sau trim, viết thường và đúng tọa độ, thử cả hai giá trị xác nhận | 409 RESTAURANT_ALREADY_EXISTS, xác nhận không tạo bản ghi trùng |
 | S38 | US13 | P0 | A là chủ R đang ACTIVE | PUT thiếu địa chỉ, sau đó gửi đủ và bỏ trường tùy chọn. Đổi tên hoặc tọa độ gần S | Thiếu trường bắt buộc trả 400. Khi hợp lệ, trường tùy chọn bị bỏ chuyển null. Bỏ qua chính R khi xét trùng, cảnh báo khi nghi trùng S |
 | S39 | US13 | P0 | R hoạt động, món có trong danh mục | Thử giá 0, 9999999999.99, -1, 10000000000 và 1.001. Thử món không hoạt động. Gỡ cùng món hai lần | Chấp nhận hai giá đầu. Giá âm, vượt biên, quá hai số lẻ hoặc món không hoạt động trả 400. Gỡ lần lượt 204 và 404 |
@@ -143,16 +143,23 @@ Mục 10.10 còn ở dạng dự thảo. Kiểm tra S12–S18, S43 và S49 theo 
 | R04 | US9 | P0 | Có công thức hoạt động | Mở chi tiết từ danh sách | Đúng nguyên liệu, định lượng, bước nấu và thông tin đã có, không tự điền dữ liệu thiếu |
 | R05 | US14 | P0 | A đăng nhập | Đăng công thức có nguyên liệu chính, phụ và bước nấu | Bài công khai mở được, dữ liệu lưu đúng và không nhân đôi |
 | R06 | US16 | P0 | Bài công khai | Gửi like, bỏ thích bằng null, thử dislike rồi trả lời bình luận và chia sẻ | Like và null trả 200, dislike trả 400 và không đổi bộ đếm, trả lời đúng cha, mở link công khai không tăng lượt chia sẻ |
-| R07 | US17 | P0 | K tại tab Nguyên liệu | Tìm theo từ giữa tên và tên đồng nghĩa, thử thêm trùng, đổi gia vị, ghim và sao chép danh sách thiếu | Theo KAN-298, “chua” ưu tiên Chua rồi Chua me rồi Cà chua trên mẫu thử. “xanh” tìm được Hành lá qua Hành xanh. Không lặp ID. Kết quả cập nhật, giữ nguyên liệu ghim, danh sách thiếu đúng |
+| R07 | US17 | P0 | K tại tab Nguyên liệu | Đối chiếu migration `20261221000100`. Tìm theo từ giữa tên và tên đồng nghĩa, thử thêm trùng, đổi gia vị, ghim và sao chép danh sách thiếu | Theo KAN-298, “chua” ưu tiên Chua rồi Chua me rồi Cà chua trên mẫu thử. “xanh” tìm được Hành lá qua Hành xanh. Không lặp ID. Kết quả cập nhật, giữ nguyên liệu ghim, danh sách thiếu đúng |
 | R08 | US18 | P0 | Bộ 15 ca QA07 và mẫu nhiều công thức | Tính tổng trọng số chính 2, phụ 1. So tỷ lệ, phần thiếu, quy tắc hòa và công thức thiếu dữ liệu | Khớp mẫu chuẩn theo D4, tách nhóm chưa đủ dữ liệu |
 | R09 | US19 | P0 | Mẫu có dị ứng rõ và chưa rõ | K chọn tạm, A dùng hồ sơ. So gợi ý, tìm món và đối sánh | Loại trường hợp xung đột theo contract, cảnh báo chưa rõ độc lập với thiếu dữ liệu |
 | R10 | US20 | P0 | Email thử mới | Đăng ký và xác minh theo cấu hình môi trường | Hướng dẫn xác minh hoặc vào ứng dụng đúng cấu hình, không tạo trùng |
 | R11 | US21 | P0 | A đã xác minh | Thử sai, đúng mật khẩu rồi đăng xuất và tải lại /api/me | Có thông báo khi sai, phiên hợp lệ khi đúng, sau đăng xuất trả 401 |
 | R12 | US22 | P0 | A có hồ sơ | Sửa display_name và avatar_url, thử thêm trường lạ, lưu nhóm dị ứng riêng, tải lại rồi đổi sang B | Từ chối trường lạ với 400. A lưu đúng, B không nhận lựa chọn riêng của A |
 | R13 | US23 | P0 | Bài công khai của B | A báo cáo không lý do, có lý do rồi gửi lại | Kiểm tra lý do, ghi nhận một báo cáo, báo trùng rõ |
-| R14 | US24 | P0 | Nhiều báo cáo cùng bài | B thử quản trị, Q xử lý ẩn và kiểm tra liên kết công khai | B nhận 403, xử lý đồng bộ các báo cáo liên quan, có lý do và bài không còn công khai |
+| R14 | US24 | P0 | Nhiều báo cáo cùng bài | B thử quản trị, Q xử lý ẩn, thử xử lý lại báo cáo cũ và kiểm tra liên kết công khai | B nhận 403. Đồng bộ các báo cáo liên quan, có lý do và bài không còn công khai. Xử lý lại trả 409 REPORT_ALREADY_PROCESSED, giữ nguyên quyết định trước |
 | R15 | US25 | P0 | Q và L trên DB thử | Q thử tự khóa, khóa L, kiểm tra thao tác của L rồi mở khóa | Chặn tự khóa, L nhận 403 khi bị khóa, khôi phục quyền sau mở khóa |
 | R16 | US26 | P0 | A và B có dữ liệu riêng | B mở dữ liệu riêng A, K đọc bài công khai và bình luận có cha bị ẩn | Không lộ hồ sơ ăn uống, email, nháp hoặc nội dung cha đã ẩn |
+
+### Các điểm cần xác nhận trên bản tích hợp
+
+- **S46, S50.** Kiểm tra sau khi nạp toàn bộ chuỗi đã duyệt. Thử riêng việc tạo bình luận mới và việc sửa, xóa bình luận cũ. Kiểm tra cả dữ liệu sau yêu cầu bị từ chối.
+- **R06, S43.** Dùng migration `20261222000200_be23_reviews.sql` của DB. Với đánh giá công khai, xác minh `my_reaction` đổi từ null sang like rồi về null, `like_count` tăng và giảm tương ứng, không phụ thuộc cột loai_cam_xuc.
+- **Luồng đối sánh.** Theo main #94, ưu tiên phần trăm khớp chưa làm tròn giảm dần, món không tính được điểm đứng cuối. Nếu bằng điểm, ưu tiên đủ dữ liệu, ít nguyên liệu thiếu rồi mã món nhỏ hơn. Giao diện giữ thứ tự trong từng nhóm và tách riêng món thiếu dữ liệu. Đối chiếu mẫu đồng điểm trước khi kết luận.
+- **R12, R05.** Nếu FS03 được tích hợp, thử ảnh đại diện và tệp đính kèm bằng tài khoản thử được cấp quyền. Kiểm tra từ chối định dạng không hợp lệ, lưu thành công và tải lại. Không đưa tệp cá nhân, token hoặc URL ký riêng vào báo cáo.
 
 ## Tiêu chí kết thúc
 
