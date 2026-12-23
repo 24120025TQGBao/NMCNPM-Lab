@@ -1,6 +1,6 @@
 # DO05 · Triển khai và kiểm tra bản bàn giao
 
-KAN-322 · Hạn 23/12/2026. Main đã có Sprint 3 ở `44a2d6d`. Chờ xác nhận chuyển nhánh INT04, QA11 và SHA Sprint 4 được duyệt trên main. Chưa triển khai bản cuối. Hiền có thể chạy kiểm tra qua URL công khai mà không cần quyền Vercel.
+KAN-322 · Hạn 23/12/2026. Main hiện ở `c43683e`. Chờ xác nhận chuyển nhánh INT04, QA11 và SHA Sprint 4 được duyệt trên main. Chưa triển khai bản cuối. Hiền có thể chạy kiểm tra qua URL công khai mà không cần quyền Vercel.
 
 ## Phân công và điều kiện
 
@@ -43,8 +43,8 @@ Ngày 16/12, kiểm tra script đạt 5/5. Chạy thử với frontend build FE2
 
 ### Khi bản tích hợp đã có DB18 và BE21–23
 
-1. Dùng `db@575e375` làm mốc đối chiếu. Nhánh này có 14 tệp đánh số trong `supabase/migrations`, gồm DB18, `202612180001_be22_restaurants_read.sql`, `202612200001_draft_post_constraints.sql` và `20261220104123_post_reactions_like_only.sql`. Không áp trùng bản cũ từ hosted. Kiểm tra riêng migration `202612170001_ingredient_search_infix.sql` của KAN-298 và `search_public_posts.sql` của BE25 vì chưa có trong 14 tệp này.
-2. **Chặn triển khai luồng đánh giá.** QA11 nạp `PENDING_be23_reviews.sql` tại `c6ee57a` sau 14 migration gặp 42703 do cột `cam_xuc.loai_cam_xuc` đã bị bỏ. Cần Linh và Bảo sửa theo main, duyệt và tích hợp SQL BE21, BE23. Kiểm tra đọc danh sách, chi tiết, điểm và đánh giá bằng vai trò anon. Đối chiếu 12 quán demo, 17 mục thực đơn và kiểm thử lại S46, S50 trước khi bàn giao.
+1. Đối chiếu `db@81e985d` với lịch sử migration của môi trường. Nhánh này đã có 18 tệp đánh số, gồm KAN-298 `20261221000100`, BE21 `20261222000100` và BE23 `20261222000200`. Không nạp thêm tệp PENDING cũ cho các phiên bản đã có. Đối chiếu hai tệp BE25 `20261221000200` và `20261221000300` tại `f3f3338` trước khi áp theo thứ tự. Nếu môi trường đã áp bản muộn hơn, nhờ Bảo xác nhận cách xử lý phiên bản còn thiếu.
+2. Lỗi BE23 42703 đã được xử lý trong migration Like-only. QA11 ghép thử 20 migration trong bộ nhớ, nạp seed hai lần vẫn có 12 quán và 17 mục thực đơn. Kiểm tra trạng thái duyệt của SQL nháp BE24 và migration Storage FS03 nếu nằm trong bản phát hành. Trước khi triển khai, cần kết quả chạy lại S46, S50 hoặc quyết định của PO cho từng lỗi P0 còn mở.
 3. Chọn ID thật của một món đang được bán, ví dụ Phở bò trên bộ mẫu. Không lấy ID tự sinh trong môi trường thử cục bộ làm ID production. Từ gốc repo chạy thêm ba bước kiểm tra quán và đánh giá bằng lệnh sau.
 
 ```powershell
@@ -54,7 +54,9 @@ node scripts/do05-smoke.mjs $fe $be $dishId
 
 Khi truyền ID món, yêu cầu 15/15. Kiểm tra tọa độ, giá món và điểm của quán đầu tiên giữa danh sách, chi tiết và `GET /api/restaurants/:id/reviews?limit=1`. Tổng số bài có thể lớn hơn số bài có điểm. Đối chiếu số lượt và trung bình một chữ số thập phân với phân bố sao. Nếu có bài mới giữa các lần đọc, chạy lại trên dữ liệu ổn định trước khi ghi lỗi. Không truyền ID thì chỉ chạy 12 bước cơ bản.
 
-Ngày 20/12, `node --test scripts/do05-smoke.test.mjs` đạt 9/9. Theo main `5304db6`, bài viết trả like_count, comment_count và share_count. Không còn yêu cầu dislike_count. Bản build FE25 và backend main chạy cục bộ với Supabase thật đạt 12/12 GET, kể cả 401 khi thiếu phiên. Chờ PO cung cấp URL đã triển khai và ID món có bán sau INT04 để nghiệm thu 15 bước.
+Ngày 23/12, `node --test scripts/do05-smoke.test.mjs` đạt 9/9. Theo main `c43683e`, bài viết trả like_count, comment_count và share_count. Không còn yêu cầu dislike_count. Bản build FE25 và backend main chạy cục bộ với Supabase thật đạt 12/12 GET, kể cả 401 khi thiếu phiên. Chờ PO cung cấp URL đã triển khai và ID món có bán sau INT04 để nghiệm thu 15 bước trên Vercel.
+
+Ngày 23/12, đã thử thêm bằng cách dùng backend FE25 `30066f7` cho các luồng cơ bản, chuyển các GET quán đến BE22 `d3a9b55` và GET đánh giá đến BE23 `c6ee57a` trong tiến trình local. Tổng 15/15 GET đạt trên Supabase thật với món 39, quán 1. Kiểm tra chi tiết khớp giá thực đơn và thống kê khi chưa có bài đánh giá. Không dùng kết quả ghép router này để thay thế lần chạy trên URL triển khai cuối. Sau khi có dữ liệu, chạy thêm với quán có bài công khai đã chấm sao.
 
 Sau khi đổi khóa Supabase, người có quyền triển khai kiểm tra lại biến môi trường phía backend đúng dự án, triển khai lại backend và chạy smoke test. Không đưa khóa đặc quyền vào biến frontend, log hoặc bằng chứng QA.
 
