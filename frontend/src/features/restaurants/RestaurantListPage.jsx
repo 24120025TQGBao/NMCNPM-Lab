@@ -1,50 +1,61 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BaseMap } from '../../components/map/BaseMap'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
 import { restaurantsRead } from '../../lib/api'
+import { useCatalogResource } from '../dishes/useCatalogResource'
 
 const money = (amount) => `${Number(amount).toLocaleString('vi-VN')} ₫`
 
 export default function RestaurantListPage() {
   const [params, setParams] = useSearchParams()
-  const [result, setResult] = useState(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [locationError, setLocationError] = useState('')
   const [locating, setLocating] = useState(false)
-  const [reload, setReload] = useState(0)
-  const dishId = params.get('dish_id') || ''
+  const dishId = params.get('dish_id') || undefined
   const page = Number(params.get('page')) || 1
-  const setFilter = (key, value) => { setLoading(true); setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    if (value === '') next.delete(key)
-    else next.set(key, value)
-    next.delete('page')
-    return next
-  }) }
+  const lat = params.get('lat')?.trim()
+  const lng = params.get('lng')?.trim()
+  const hasCoordinates = Boolean(lat && lng)
+  const queryLat = hasCoordinates ? lat : undefined
+  const queryLng = hasCoordinates ? lng : undefined
+  const radiusM = hasCoordinates ? params.get('radius_m') || undefined : undefined
+  const priceMin = params.get('price_min') || undefined
+  const priceMax = params.get('price_max') || undefined
 
-  useEffect(() => {
-    const controller = new AbortController()
-    restaurantsRead.list({
-      dishId: dishId || undefined, lat: params.get('lat') || undefined,
-      lng: params.get('lng') || undefined, radiusM: params.get('radius_m') || undefined,
-      priceMin: params.get('price_min') || undefined, priceMax: params.get('price_max') || undefined,
-      page, signal: controller.signal,
-    }).then((data) => { if (!controller.signal.aborted) { setResult(data); setError(''); setLoading(false) } })
-      .catch((cause) => { if (!controller.signal.aborted) { setError(cause.message || 'Không tải được danh sách quán.'); setLoading(false) } })
-    return () => controller.abort()
-  }, [params, dishId, page, reload])
+  const load = useCallback((signal) => restaurantsRead.list({
+    dishId, page, lat: queryLat, lng: queryLng, radiusM, priceMin, priceMax, signal,
+  }), [dishId, page, queryLat, queryLng, radiusM, priceMin, priceMax])
+  const { data: result, error, loading, retry } = useCatalogResource(load)
+
+  function updateParams(values) {
+    const next = new URLSearchParams(params)
+    for (const [key, value] of Object.entries(values)) {
+      if (value === '') next.delete(key)
+      else next.set(key, value)
+    }
+    if (('lat' in values || 'lng' in values) && !next.has('lat') && !next.has('lng')) {
+      next.delete('radius_m')
+    }
+    if (!('page' in values)) next.delete('page')
+    // Đồng bộ URL ngay để lần nhập tiếp theo không đọc lại bộ lọc cũ.
+    if (next.toString() !== params.toString()) setParams(next, { flushSync: true })
+  }
+
+  function setFilter(key, value) {
+    if (key === 'lat' || key === 'lng' || key === 'radius_m') setLocationError('')
+    updateParams({ [key]: value })
+  }
 
   const locate = () => {
-    if (!navigator.geolocation) { setError('Thiết bị không hỗ trợ vị trí. Vui lòng nhập tọa độ.'); return }
+    if (!navigator.geolocation) { setLocationError('Thiết bị không hỗ trợ vị trí. Vui lòng nhập tọa độ.'); return }
+    setLocationError('')
     setLocating(true)
     navigator.geolocation.getCurrentPosition(({ coords }) => {
-      setLoading(true)
-      setParams((previous) => { const next = new URLSearchParams(previous); next.set('lat', String(coords.latitude)); next.set('lng', String(coords.longitude)); next.delete('page'); return next })
+      updateParams({ lat: String(coords.latitude), lng: String(coords.longitude) })
       setLocating(false)
-    }, () => { setError('Không lấy được vị trí. Bạn có thể nhập tọa độ bên dưới.'); setLocating(false) })
+    }, () => { setLocationError('Không lấy được vị trí. Bạn có thể nhập tọa độ bên dưới.'); setLocating(false) })
   }
   const rows = result?.data ?? []
   const markers = rows.filter((item) => Number.isFinite(Number(item.location?.lat)) && Number.isFinite(Number(item.location?.lng)))
@@ -64,8 +75,9 @@ export default function RestaurantListPage() {
         <label>Giá đến (₫) <input type="number" min="0" step="0.01" value={params.get('price_max') || ''} onChange={(event) => setFilter('price_max', event.target.value)} className="w-full rounded-control border border-border p-2" /></label>
       </div>
     </div>
-    {error && <Alert tone="error">{error}</Alert>}
-    {loading ? <Spinner label="Đang tải quán ăn…" /> : error ? <Button onClick={() => { setLoading(true); setReload((value) => value + 1) }}>Thử lại</Button> : <>
+    {locationError && <Alert tone="error">{locationError}</Alert>}
+    {error && <Alert tone="error">{error.message || 'Không tải được danh sách quán.'}</Alert>}
+    {loading ? <Spinner label="Đang tải quán ăn…" /> : error ? <Button onClick={retry}>Thử lại</Button> : <>
       {rows.length === 0 ? <p>Chưa tìm thấy quán phù hợp.</p> : <>
         <BaseMap center={center} zoom={13} markers={markers} />
         <ul className="space-y-3">{rows.map((item) => <li key={item.id} className="rounded-card border border-border p-4">
@@ -77,8 +89,8 @@ export default function RestaurantListPage() {
         </li>)}</ul>
       </>}
       <div className="flex gap-2">
-        {page > 1 && <Button variant="secondary" onClick={() => { setLoading(true); setParams((previous) => { const next = new URLSearchParams(previous); next.set('page', String(page - 1)); return next }) }}>Trang trước</Button>}
-        {page * 20 < (result?.meta?.total || 0) && <Button variant="secondary" onClick={() => { setLoading(true); setParams((previous) => { const next = new URLSearchParams(previous); next.set('page', String(page + 1)); return next }) }}>Trang sau</Button>}
+        {page > 1 && <Button variant="secondary" onClick={() => updateParams({ page: String(page - 1) })}>Trang trước</Button>}
+        {page * 20 < (result?.meta?.total || 0) && <Button variant="secondary" onClick={() => updateParams({ page: String(page + 1) })}>Trang sau</Button>}
       </div>
     </>}
   </div>
