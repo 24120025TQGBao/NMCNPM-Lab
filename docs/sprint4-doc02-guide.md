@@ -42,7 +42,7 @@ Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE
 ### Tài khoản và thông tin riêng
 
 - Mở biểu tượng tài khoản, chọn **Đăng ký** nếu chưa có tài khoản. Làm theo hướng dẫn xác minh nếu được yêu cầu, sau đó đăng nhập. Đăng xuất khi dùng xong trên máy chung.
-- Mở hồ sơ (`/me/profile`). Lưu thay đổi thông tin cá nhân và nhóm dị ứng ở từng phần riêng. Tải lại trang để kiểm tra lựa chọn đã lưu.
+- Mở hồ sơ (`/me/profile`). Lưu thay đổi thông tin cá nhân và nhóm dị ứng ở từng phần riêng. Tải lại trang để kiểm tra lựa chọn đã lưu. Nếu có nút **Chọn ảnh đại diện**, chọn tệp từ máy, đợi tải xong rồi nhấn **Lưu thông tin** để áp dụng.
 - **Món đã lưu.** Chọn **Lưu món** trên thẻ hoặc trang chi tiết. Mở `/saved` để xem lại. Dùng **Bỏ lưu** để gỡ món khỏi danh sách, kể cả mục “Không còn tồn tại”.
 - **Sở thích ăn uống.** Trong hồ sơ, chọn loại món và khẩu vị rồi bấm **Lưu sở thích**. Muốn xóa các lựa chọn, bấm **Bỏ chọn tất cả** rồi lưu lại. Đặt nhóm dị ứng ở phần riêng.
 
@@ -64,7 +64,7 @@ Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE
 
 1. Vào **Cộng đồng** và mở biểu mẫu đăng công thức. Chọn món, điền nội dung, nguyên liệu chính và phụ, định lượng và các bước nấu. Kiểm tra dữ liệu trước khi đăng.
 2. Mở một bài để thích hoặc bỏ thích, bình luận hoặc trả lời. Khi chia sẻ, người nhận có thể xem bài còn công khai. Nếu nội dung vi phạm, chọn báo cáo, nhập lý do và kiểm tra phản hồi trước khi gửi lại.
-3. **Nháp, sửa và xóa.** Khi soạn công thức, chọn **Lưu nháp**. Trong **Bản nháp của tôi** (`/me/drafts`), chọn **Mở để sửa**, **Đăng bài** hoặc **Xóa nháp**. Với bài đã đăng của mình, mở chức năng chỉnh sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
+3. **Nháp, sửa và xóa.** Khi soạn công thức, chọn **Lưu nháp**. Trong **Bản nháp của tôi** (`/me/drafts`), chọn **Mở để sửa**, **Đăng bài** hoặc **Xóa nháp**. Khi đăng thành công, mở bài mới trong bảng tin. Bản nháp cũ không còn trong danh sách. Nếu thiếu thông tin, bổ sung vào bản nháp rồi thử lại. Với bài đã đăng của mình, mở chức năng chỉnh sửa hoặc chọn xóa và đọc kỹ hộp xác nhận.
 4. **Đánh giá quán.** Từ trang chi tiết quán, chọn **Viết đánh giá**. Kiểm tra tên quán đã chọn, nhập tiêu đề, nhận xét và chọn từ 1 đến 5 sao. Có thể chọn món đã dùng và nhập giá đã trả. Nhấn **Đăng đánh giá**. Nếu biểu mẫu báo chưa chọn quán, quay lại trang quán và mở lại từ đó.
 
 ![Biểu mẫu viết đánh giá Phở Mây Sớm với 4 sao và giá đã trả 52.000 đồng](assets/doc02/danh-gia.png)
@@ -93,16 +93,18 @@ Bản rà soát Sprint 4. Ba hình đầu chụp từ bản chạy cục bộ FE
 
 ## 5. Tổng hợp kiểm thử và bàn giao
 
-KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Phần này sẽ cập nhật từ báo cáo QA11 trên cùng bản bàn giao.
+KAN-323 · Hạn 23/12. Nhóm rà soát trước Sprint Review. Kết quả ngày 23/12 ghi theo từng bản thử. Cần cập nhật lại sau khi chốt INT04.
 
 | Nội dung | Trạng thái |
 |---|---|
 | SHA, phiên bản dữ liệu và URL bàn giao | Chờ INT04 và xác nhận bản triển khai |
-| Số lượt đạt/tổng, kết quả từng user story và thiết bị | Chờ báo cáo QA11 sau mốc đóng tính năng |
-| Lỗi mở, người phụ trách, quyết định với mỗi lỗi P0 | Chờ đối chiếu QA11 và Jira |
+| Số lượt đạt/tổng, kết quả từng user story và thiết bị | Chromium và Firefox cùng đạt 9/9 bước công khai trên FE25. Chưa có lượt nghiệm thu trên bản INT04 cuối và điện thoại thật |
+| Lỗi mở, người phụ trách, quyết định với mỗi lỗi P0 | S46 và S50 vẫn tái hiện trong DB cục bộ. Cần Châu và Bảo phối hợp xử lý, PO xác nhận quyết định |
 | P1 không đưa vào bản cuối | Chưa có quyết định cắt. Cần đối chiếu lịch sử tìm kiếm, Khám phá ngoài sở thích và sửa/xóa bình luận |
 
-**Vấn đề cần theo dõi.** Theo dự thảo BE20 mục 10.13, Sprint 4 chưa hỗ trợ báo cáo trực tiếp một quán. Ca S46 ngày 16/12 đã tái hiện trên cơ sở dữ liệu thử cục bộ việc hàm đối sánh và gợi ý có lọc dị ứng vẫn trả công thức thuộc bài đã ẩn hoặc xóa. Cần kiểm tra lại trên bản bàn giao sau khi sửa.
+**Kết quả đối chiếu.** Bộ lọc và lịch sử tìm món, đổi gợi ý, mở món, danh sách công thức, nguyên liệu và bước nấu đã được kiểm tra trên hai trình duyệt với dữ liệu thật. Bộ mẫu đối sánh đạt 15/15. Kiểm tra bằng GET đạt 12/12 bước cơ bản, mở rộng lên 15/15 khi ghép thêm các API quán và đánh giá trên máy cục bộ. Cần thử lại trên bản triển khai với quán có đánh giá công khai.
+
+**Vấn đề cần theo dõi.** Công thức của bài bị ẩn hoặc xóa vẫn xuất hiện ở kết quả đối sánh và gợi ý có lọc dị ứng. Một số thao tác tương tác với đánh giá của quán đã ẩn hoặc xóa vẫn được chấp nhận. Hai vấn đề được tái hiện trên cơ sở dữ liệu thử. Phần đánh giá đã tương thích Like-only khi dùng migration mới của nhóm.
 
 **Vị trí quán.** FE20 tại `d21e91f` đã hiển thị đúng tọa độ bằng 0 trong cả ba tình huống kiểm thử thành phần. Chờ kiểm tra lại cùng API thật trên bản bàn giao.
 
