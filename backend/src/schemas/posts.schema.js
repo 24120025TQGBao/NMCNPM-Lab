@@ -1,7 +1,18 @@
 import { z } from 'zod';
+import { textField } from '../utils/text.js';
 import { paginationQuerySchema } from '../utils/pagination.js';
+import { priceField } from './restaurants.schema.js';
 
-export const listPostsQuerySchema = paginationQuerySchema;
+// type mặc định RECIPE để giữ hành vi cũ; type=ALL không làm trong Sprint 4 (docs/api.md mục 10.6).
+const TYPE_MESSAGE = 'Loại bài (type) phải là RECIPE hoặc REVIEW';
+export const postTypeSchema = z.enum(['RECIPE', 'REVIEW'], { message: TYPE_MESSAGE }).default('RECIPE');
+
+// Bọc trong object để lỗi báo đúng trường type.
+export const postTypeBodySchema = z.object({ type: postTypeSchema });
+
+export const listPostsQuerySchema = paginationQuerySchema.extend({
+  type: postTypeSchema
+});
 
 export const listCommentsQuerySchema = paginationQuerySchema;
 
@@ -14,38 +25,6 @@ export const postIdParamSchema = z.object({
     })
     .transform(Number)
 });
-
-// Làm sạch văn bản.
-function cleanText(value) {
-  return value
-    .replace(/<[^>]*>/g, '')
-    .replace(
-      /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,
-      ''
-    )
-    .trim();
-}
-
-function textField(label, { min = 1, max }) {
-  return z
-    .string({
-      invalid_type_error: `${label} phải là chuỗi ký tự`
-    })
-    .transform(cleanText)
-    .pipe(
-      z
-        .string()
-        .min(min, {
-          message:
-            min === 1
-              ? `${label} không được để trống`
-              : `${label} phải có ít nhất ${min} ký tự`
-        })
-        .max(max, {
-          message: `${label} không được vượt quá ${max} ký tự`
-        })
-    );
-}
 
 function positiveInt(label) {
   return z
@@ -169,9 +148,80 @@ export const createPostSchema = z
     });
   });
 
+const reviewBodySchema = z.object({
+  restaurant_id: positiveInt('Mã quán').safe(),
+  dish_id: positiveInt('Mã món ăn').safe().nullish(),
+  rating: z.number({
+    required_error: 'Cần chấm sao cho quán',
+    invalid_type_error: 'Số sao phải là số nguyên từ 1 đến 5'
+  }).refine(value => Number.isInteger(value) && value >= 1 && value <= 5,
+    'Số sao phải là số nguyên từ 1 đến 5'),
+  title: textField('Tiêu đề bài viết', { min: 3, max: 150 }),
+  content: textField('Nội dung bài viết', { max: 2000 }),
+  price_paid: z.number({ invalid_type_error: 'Giá đã trả phải là số' })
+    .refine(value => value >= 0 && value < 1e10 && Number(value.toFixed(2)) === value,
+      'Giá đã trả phải từ 0 đến dưới 10 tỷ đồng, tối đa 2 chữ số thập phân')
+    .nullish(),
+  ingredients: z.never({ invalid_type_error: 'Bài đánh giá không có nguyên liệu' }).optional(),
+  steps: z.never({ invalid_type_error: 'Bài đánh giá không có bước nấu' }).optional()
+});
+
+// Thông báo tiếng Việt khi thiếu trường bắt buộc.
+export function missingFieldErrorMap(issue, context) {
+  if (issue.code === 'invalid_type' && issue.received === 'undefined') {
+    return { message: 'Thiếu trường bắt buộc' };
+  }
+  return { message: context.defaultError };
+}
+
+// Chọn schema theo loại đang lưu, kể cả khi client không gửi type.
+export function parsePostUpdate(body, currentType) {
+  z.object({
+    type: z.literal(currentType, { errorMap: () => ({ message: 'Không được đổi loại bài viết' }) }).optional()
+  }, { required_error: 'Cần gửi nội dung bài viết', invalid_type_error: 'Nội dung yêu cầu không hợp lệ' }).parse(body);
+  const schema = currentType === 'REVIEW' ? reviewBodySchema : createPostSchema;
+  return schema.parse(body, { errorMap: missingFieldErrorMap });
+}
+
+// Schema tạo bài đánh giá quán (type = REVIEW). Mọi user_id, author_id trong body bị bỏ qua.
+export const createReviewSchema = z.object({
+  restaurant_id: positiveInt('Mã quán (restaurant_id)'),
+
+  rating: z
+    .number({
+      required_error: 'Cần chấm số sao từ 1 đến 5',
+      invalid_type_error: 'Số sao (rating) phải là số nguyên từ 1 đến 5'
+    })
+    .int({ message: 'Số sao (rating) phải là số nguyên từ 1 đến 5' })
+    .min(1, { message: 'Số sao (rating) phải từ 1 đến 5' })
+    .max(5, { message: 'Số sao (rating) phải từ 1 đến 5' }),
+
+  title: textField('Tiêu đề bài đánh giá', {
+    min: 3,
+    max: 150,
+    requiredMessage: 'Cần nhập tiêu đề bài đánh giá'
+  }),
+
+  content: textField('Nội dung bài đánh giá', {
+    max: 2000,
+    requiredMessage: 'Cần nhập nội dung bài đánh giá'
+  }),
+
+  dish_id: positiveInt('Mã món ăn (dish_id)').nullish(),
+
+  price_paid: priceField.nullish(),
+
+  // Bài đánh giá không có công thức: gửi kèm là lỗi, không âm thầm bỏ qua.
+  ingredients: z.undefined({ invalid_type_error: 'Bài đánh giá không được kèm nguyên liệu (ingredients)' }),
+  steps: z.undefined({ invalid_type_error: 'Bài đánh giá không được kèm bước thực hiện (steps)' })
+}, {
+  required_error: 'Cần nhập nội dung bài đánh giá',
+  invalid_type_error: 'Nội dung bài đánh giá phải là một đối tượng'
+});
+
 // Schema thêm hoặc bỏ Like.
 export const setReactionSchema = z.object({
-  value: z.enum(['like', 'dislike']).nullable()
+  value: z.literal('like').nullable()
 });
 
 // Schema tạo bình luận hoặc trả lời bình luận.

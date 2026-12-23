@@ -114,6 +114,15 @@ describe('report and moderation routes', () => {
     expect(insert).not.toHaveBeenCalled();
   });
 
+  it.each([MEMBER_TOKEN, ADMIN_TOKEN])('rejects a draft visible to %s without inserting a report', async token => {
+    const { app, findTarget, targetQuery, insert } = setup();
+    findTarget.mockResolvedValue({ data: { ma_bai: 51, trang_thai: 'DRAFT' }, error: null });
+    const response = await send(app, 'post', reportPath, reportInput, token);
+    expect(targetQuery.select).toHaveBeenCalledWith('ma_bai, trang_thai');
+    expect(response).toMatchObject({ status: 404, body: { error: { code: 'NOT_FOUND' } } });
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it.each([['23503', 404, 'NOT_FOUND'], ['23505', 409, 'REPORT_ALREADY_EXISTS'], ['XX000', 500, 'INTERNAL_ERROR']])(
     'maps insert error %s without exposing database details', async (code, status, errorCode) => {
       const { app, saveReport } = setup();
