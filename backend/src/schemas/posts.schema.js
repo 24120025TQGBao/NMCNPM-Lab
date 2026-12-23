@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { textField } from '../utils/text.js';
 import { paginationQuerySchema } from '../utils/pagination.js';
 
 export const listPostsQuerySchema = paginationQuerySchema;
@@ -14,38 +15,6 @@ export const postIdParamSchema = z.object({
     })
     .transform(Number)
 });
-
-// Làm sạch văn bản.
-function cleanText(value) {
-  return value
-    .replace(/<[^>]*>/g, '')
-    .replace(
-      /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,
-      ''
-    )
-    .trim();
-}
-
-function textField(label, { min = 1, max }) {
-  return z
-    .string({
-      invalid_type_error: `${label} phải là chuỗi ký tự`
-    })
-    .transform(cleanText)
-    .pipe(
-      z
-        .string()
-        .min(min, {
-          message:
-            min === 1
-              ? `${label} không được để trống`
-              : `${label} phải có ít nhất ${min} ký tự`
-        })
-        .max(max, {
-          message: `${label} không được vượt quá ${max} ký tự`
-        })
-    );
-}
 
 function positiveInt(label) {
   return z
@@ -171,7 +140,7 @@ export const createPostSchema = z
 
 // Schema thêm hoặc bỏ Like.
 export const setReactionSchema = z.object({
-  value: z.enum(['like', 'dislike']).nullable()
+  value: z.literal('like').nullable()
 });
 
 // Schema tạo bình luận hoặc trả lời bình luận.

@@ -1,8 +1,16 @@
-# Kế hoạch migration Sprint 3 — đề nghị PO quyết định GO/NO-GO
+# Kế hoạch migration Sprint 3
 
 > Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
 
-Ngày 10/12/2026. Project đích duy nhất: `zccymzcmljwqurdgfvul`. **Trạng thái hosted: NO-GO.** Theo quyết định PO mới, Bảo là DB owner phụ trách toàn bộ backup, migration hosted, bảo trì và recovery; Hương chỉ bàn giao code/bằng chứng. Sprint 4 bắt đầu trên branch tạm `integration/sprint4` từ head Sprint 3 `09928d5`, không phải bản production. Chưa ghi database chung, đánh dấu baseline applied, merge PR #49 hoặc mua tài nguyên. [Hướng dẫn bàn giao](sprint3-db-owner-handoff.md).
+Kế hoạch ban đầu ngày 10/12/2026 áp dụng cho project `zccymzcmljwqurdgfvul`. Trạng thái **NO-GO** của đợt đó được lưu trong phần chứng cứ lịch sử. Khi đối chiếu gần nhất, Supabase chung đã ghi nhận 10 version đến `20261220104123`. Hai bước 11 và 12 trong bảng dưới đây đã vào `main` qua PR #94. Kiểm tra lại history và schema trước cửa sổ triển khai.
+
+Theo quyết định PO 10/12/2026, người phụ trách database là Bảo (backup, migration hosted, bảo trì, recovery). Xem [hướng dẫn bàn giao](sprint3-db-owner-handoff.md).
+
+## Chọn cách chạy theo môi trường
+
+- **Database local mới:** chạy toàn bộ file trong `supabase/migrations` theo thứ tự tên, bắt đầu từ `202612100001_hosted_baseline.sql`. Baseline tạo schema ban đầu, gồm cả `app_private.du_lieu_tho`.
+- **Supabase chung đã có schema:** đối chiếu tên version và schema thực tế trước khi áp dụng các migration còn thiếu theo thứ tự. Giữ nguyên baseline đã ghi nhận và bảng `app_private.du_lieu_tho`. Nếu phát hiện thiếu marker baseline, version lạ hoặc một bước đã có trong schema nhưng thiếu history, dừng để người phụ trách database đối chiếu trước khi ghi.
+- **Bản restore cục bộ:** sau khi đã kiểm tra bản restore và xác nhận marker baseline, chạy `scripts/sprint3-rehearse-copy.sh` theo hướng dẫn bên dưới. Script chỉ nhận history là một đoạn liên tiếp từ baseline và chạy phần còn thiếu.
 
 ## Chứng cứ đã có và gate thiếu
 
@@ -16,11 +24,11 @@ Ngày 10/12/2026. Project đích duy nhất: `zccymzcmljwqurdgfvul`. **Trạng t
 2. Dump format custom gồm schema, dữ liệu, sequence, trigger, constraint, RLS, ACL, function, dependency cần thiết; `pg_dump --schema-only` riêng để diff. Backup phải mã hóa ở nơi PO kiểm soát ngoài repo, giới hạn người đọc, ghi timestamp/PG version/SHA-256. Xác nhận phạm vi schema do Supabase quản lý; restore vào local tách biệt đã chuẩn bị roles/extensions, không ghi đè mù quáng schema hệ thống. `pg_restore --list` chỉ là kiểm tra phụ; restore hoàn tất và kiểm kê dữ liệu mới là gate.
 3. Bản copy không có outbound email/webhook/job và không dùng cấu hình production. Tạo tài khoản thử riêng, không giả danh người dùng thật. Sau nghiệm thu, DB owner xóa bản sao và backup theo thời hạn PO chốt; lưu biên bản xóa/checksum, không đưa dữ liệu nhạy cảm vào báo cáo.
 4. Chạy [diff schema dump](../supabase/tests/compare_schema_dumps.py) bằng cùng phiên bản/cùng tùy chọn `pg_dump` trên hosted và baseline local, song song audit catalog 11 nhóm. Diff giữ DDL/ACL/RLS; mọi khác biệt do owner, version hoặc schema hệ thống phải được giải thích cụ thể. Drift nghiệp vụ hoặc bảo mật chưa giải thích là NO-GO.
-5. Trên bản restore thật, xác minh history rỗng, đánh dấu `001` applied **chỉ ở bản copy**, chạy tuần tự các bước 002–009 theo bảng bên dưới, ghi thời lượng/timestamp/row counts và chạy API/JWT, QA, Security Advisor, diff sau áp. Tạo bản copy thứ hai để rehearsal rollback trước/sau dữ liệu mới.
+5. Trên bản restore thật, đối chiếu history với schema. Với bản sao lịch sử có schema khớp baseline và history rỗng, ghi marker `001` **chỉ ở bản copy** sau khi xác minh. Rehearsal chạy các bước còn thiếu, ghi thời lượng, thời điểm và số hàng. Sau đó chạy API/JWT, QA, Security Advisor và diff schema. Tạo bản copy thứ hai nếu cần rehearsal rollback.
 
 ## Preflight và dừng writer
 
-Trước cửa sổ, DB owner xác nhận checksum dump, schema fingerprint, extension, auth FK, 10 hàng `app_private.du_lieu_tho`, số hàng user/restriction/reaction/report, trạng thái history và version migration duy nhất. Dùng [script preflight](../supabase/tests/sprint3_preflight.py) để kiểm tra tên/version; truy vấn history phải xử lý trường hợp schema/table chưa tồn tại. Chụp kết quả vào kho chứng cứ riêng, không lộ PII. Chạy [snapshot số hàng](../supabase/tests/sprint3_counts.sql) trước/sau từng bước và [so sánh tự động](../supabase/tests/compare_sprint3_counts.py); đối chiếu riêng backfill profile sau `002` và giá trị LIKE cũ sau `004`.
+Trước cửa sổ, DB owner xác nhận checksum dump, schema fingerprint, extension, auth FK, số hàng dữ liệu thô, user, restriction, reaction và report, cùng trạng thái history và tính duy nhất của version. [Script preflight](../supabase/tests/sprint3_preflight.py) là kiểm tra cho kế hoạch ban đầu. Chụp kết quả vào kho chứng cứ riêng. Chạy [snapshot số hàng](../supabase/tests/sprint3_counts.sql) trước và sau từng bước rồi [so sánh tự động](../supabase/tests/compare_sprint3_counts.py). Nếu bước 10 còn thiếu, xác nhận trước `cam_xuc` rỗng. Migration dừng nếu bảng có bất kỳ phản ứng nào.
 
 Ngừng backend mutation API và RPC ghi trực tiếp từ frontend; dừng Auth signup và background job/cron/crawler, tạm ngưng quyền ghi thủ công của thành viên theo điều phối DB owner. Cần chứng minh cơ chế dừng writer thực tế, gồm client còn phiên cũ có thể gọi Supabase trực tiếp. Kiểm tra `pg_stat_activity` không còn transaction ghi kéo dài và không có lock cản DDL. PO dự kiến cửa sổ 60 phút, đề xuất `lock_timeout=5s`, `statement_timeout=60s`; chỉ dùng sau khi chuỗi cuối PASS trên copy với cùng timeout và kiểm tra lock hosted tại cửa sổ. Nếu timeout, lock chờ, drift hoặc writer tái xuất hiện: dừng ở migration hiện tại, không tiếp tục bước sau.
 
@@ -29,8 +37,8 @@ Ngừng backend mutation API và RPC ghi trực tiếp từ frontend; dừng Aut
 | Bước | Thao tác | Ảnh hưởng dữ liệu/ứng dụng |
 |---|---|---|
 | 0 | Backup, restore rehearsal, preflight, khóa writer, GO | Không ghi DB chung trước GO. |
-| 1 | Đánh dấu `202612100001_hosted_baseline` applied bằng CLI trên đúng project | Chỉ ghi migration metadata; **không chạy DDL baseline**. |
-| 2 | `202612100002_be13_profile_allergy.sql` | Backfill hồ sơ trống, giữ `han_che_an_uong` canonical và mọi hàng cũ. |
+| 1 | `202612100001_hosted_baseline.sql` | Chạy DDL khi dựng database mới. Với Supabase chung, kiểm tra marker đã ghi. |
+| 2 | `202612100002_be13_profile_allergy.sql` | Thêm RPC hồ sơ và dị ứng, dùng `nguoi_dung` và `han_che_an_uong`. |
 | 3 | `202612100003_resolve_reports.sql` | Thay RPC D2; không sửa báo cáo cũ. |
 | 4 | `202612100004_like_dislike.sql` | Thêm loại phản ứng, reaction cũ thành LIKE; giữ wrapper boolean cũ cho backend đang chạy, text RPC cho bản mới. DISLIKE không bị đọc thành LIKE bởi wrapper. |
 | 5 | `202612100005_match_recipe_priority.sql` | Thay thứ tự RPC công thức, ưu tiên điểm khớp rồi dataset khi hòa. |
@@ -38,21 +46,32 @@ Ngừng backend mutation API và RPC ghi trực tiếp từ frontend; dừng Aut
 | 7 | `20261210131208_secure_post_recipe_rpc.sql` | Chặn lời gọi RPC trực tiếp đăng công thức không có PRIMARY/role sai; thu hồi EXECUTE của function chỉ dùng cho Auth trigger. |
 | 8 | `202612110001_post_comments_read_reply.sql` | Bổ sung RPC đọc bình luận và tạo reply; giữ chữ ký tạo bình luận 2 tham số cho client cũ, chữ ký 3 tham số yêu cầu parent rõ ràng. Không ghi lại reaction hoặc RPC số đếm của bước 4. |
 | 9 | `202612130001_categories_service_role_read.sql` | Cấp `service_role` quyền SELECT trên hai cột `nhom_tt` và `gia_tri` của `public.thuoc_tinh_mon` cho GET `/api/dishes/categories` (KAN-297). |
+| 10 | `20261220104123_post_reactions_like_only.sql` | Khôi phục like-only, bỏ cột `loai_cam_xuc` và giữ cả hai chữ ký RPC phản ứng. Yêu cầu `cam_xuc` rỗng trước khi chạy. |
+| 11 | `20261221000000_revoke_legacy_profile_rpc.sql` | Thu hồi quyền API gọi RPC hồ sơ ba tham số nếu còn tồn tại. Giữ RPC hai tham số và dữ liệu hồ sơ cũ. |
+| 12 | `20261221000100_ingredient_search_infix.sql` | Thay cách tìm và xếp hạng của `search_ingredients`, giữ chữ ký và quyền gọi hiện có. |
 
-Chuỗi hiện hành gồm **9 migration**. Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7. Script `sprint3-rehearse-copy.sh` chạy đến bước 9 và kiểm tra cuối chuỗi bằng `supabase/tests/sprint3_post_interactions_contract.sql`. Kiểm tra này bao gồm chữ ký và quyền RPC, tham số parent bắt buộc, số đếm tương tác, tổng bình luận và quyền đọc danh mục. Chạy SQL với `ON_ERROR_STOP=1` sau chuỗi đầy đủ. Khi chưa có bài RECIPE công khai, SQL bỏ qua kiểm tra số đếm theo hàng. Cần một bài công khai để xác nhận kết quả qua API.
+Chuỗi trên nhánh gồm **12 migration**. Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7. Đã chạy đủ 12 migration trên PostgreSQL 17 mới và kiểm tra tìm kiếm dưới role `anon`. Rehearsal trên bản sao hosted là phép kiểm tra riêng.
 
-Bước 9 dùng nguyên file từ `db` tại `46f05a4`. Với DB đã nhận bản sửa, đối chiếu lịch sử migration và quyền thực tế trước khi triển khai. Không chạy lại baseline hoặc nạp cả hai chuỗi SQL trên cùng DB. Sau triển khai, xác nhận số đếm trên bảng tin và chi tiết, đọc bình luận và kiểm tra danh mục trả 200 với các cặp mã và tên hợp lệ.
+Chạy script trên database cục bộ đã restore, trong container `supabase_db_nmcnpm-s3-local`. Thư mục ghi kết quả phải có sẵn và nằm ngoài repo.
 
-Mỗi file tự chứa transaction; chạy từng file, `ON_ERROR_STOP=1`, ghi version sau từng bước, dừng ngay lỗi đầu tiên. Migrations gửi `NOTIFY pgrst, 'reload schema'`; xác minh endpoint RPC thực sự trả kết quả. Sau `004`, backend cũ gọi `p_liked` và backend mới gọi `p_value` đều phải PASS qua PostgREST. Sau `007`, lời gọi trực tiếp `create_post_with_recipe` không PRIMARY phải bị từ chối, lời gọi hợp lệ vẫn thành công và signup vẫn tạo profile. Triển khai backend/frontend mới, rồi mở writer khi QA/API/JWT PASS. Chỉ thu hồi overload boolean bằng migration sau, khi kiểm kê client cũ đã hết.
+```sh
+bash scripts/sprint3-rehearse-copy.sh s3_hosted_copy_YYYYMMDDHHMMSS /private/tmp/private-evidence-dir
+```
+
+Script đọc lịch sử và dừng nếu version không khớp hoặc thiếu ở giữa chuỗi. Script ghi version sau khi từng file chạy thành công và dừng ở lỗi đầu tiên. Nếu lỗi xảy ra lúc ghi history, đối chiếu schema và lịch sử trước khi thử lại. Kiểm tra cuối gồm RPC bình luận, số đếm tương tác, quyền đọc danh mục, schema like-only và quyền RPC hồ sơ cũ. Nếu bản sao thiếu bài RECIPE công khai, kiểm tra SQL bỏ qua số đếm theo hàng.
+
+Sau triển khai, kiểm tra danh mục, đọc bình luận, số đếm bảng tin và chi tiết, luồng like/bỏ like, cập nhật hồ sơ và tìm nguyên liệu qua API. Xác nhận `create_post_with_recipe` vẫn yêu cầu `PRIMARY`. Mở writer khi các kiểm tra của đợt triển khai đạt.
 
 ## Xác minh tự động và bảo mật
 
-[Truy vấn snapshot](../supabase/tests/sprint3_postflight.sql) so row counts theo bảng, migration versions, grants/RLS, function signatures, view `security_invoker` và invariant: user/restriction/DB20/report không giảm; profile bằng user; reaction giữ số hàng và các hàng cũ là LIKE. Kết quả được đối chiếu trước/sau từng bước, không chỉ cuối chuỗi. Kiểm thử guest, hai member và admin riêng bằng JWT: không đọc/ghi hồ sơ hoặc hạn chế người khác; guest không gọi RPC riêng; member không duyệt báo cáo; bài HIDDEN không nhận reaction; bảng private không lộ; D2 hai admin đồng thời; D4 tie-break. Chạy Security Advisor và kiểm tra EXECUTE của function SECURITY DEFINER; exception public RPC phải có mục đích nghiệp vụ và kiểm thử cụ thể.
+[Truy vấn snapshot](../supabase/tests/sprint3_postflight.sql) ghi version, grants/RLS, chữ ký hàm, view `security_invoker` và số hàng theo bảng. Script so sánh số user, restriction, reaction, report và dữ liệu thô trước và sau từng bước. Kiểm thử bằng JWT cho khách, hai thành viên và admin để xác nhận quyền hồ sơ, kiểm duyệt, tương tác bài bị ẩn và bảng private. Kiểm tra thêm D2 khi hai admin xử lý đồng thời, D4 khi công thức bằng điểm và quyền EXECUTE của các RPC.
 
 ## Rollback
+
+Các file rollback dưới đây thuộc chuỗi ban đầu. Sau bước 10, schema đã bỏ `loai_cam_xuc`. Cần phương án tương thích riêng trước khi dùng một bản backend cũ đòi hỏi like/dislike. Với bước 11 và 12, xác nhận phương án khôi phục quyền RPC hoặc hành vi tìm kiếm trên bản sao trước khi thay đổi hosted.
 
 [Script rollback riêng](../supabase/rollback/) được thử local theo thứ tự ngược `005→004→003→002`, cả trước và sau dữ liệu mới. `002` thu hồi BE13 write RPC nhưng giữ bảng/hồ sơ/dị ứng; `003` khôi phục RPC D2 cũ, không đảo quyết định moderation/audit; `004` thu hồi text RPC và giữ boolean wrapper, **giữ DISLIKE**; `005` khôi phục D4 cũ. `006` và `007` là bản sửa bảo mật forward-only; không hạ `security_invoker` hoặc mở lại RPC đăng bài thiếu PRIMARY khi rollback tương thích. Migration history đã ghi không tự xóa vì schema/data vẫn tồn tại; migration tiếp theo phải tính từ version đã áp. Khi dữ liệu đã phát sinh, không restore đè database chung; dừng writer, bảo toàn delta và xin PO quyết định. Rehearsal chuỗi cuối trên bản sao thật vẫn là gate bắt buộc.
 
 ## GO/NO-GO cho PO
 
-GO chỉ khi Bảo xác nhận custody backup mã hóa + restore thật, schema dump/catalog diff không drift, rehearsal chuỗi cuối và rollback trên copy thật, thời lượng/timeout/cửa sổ, dừng writer, smoke JWT/security/QA, CI và người trực vận hành. Các bằng chứng backup/restore/rehearsal đã PASS được tái sử dụng nếu không có thay đổi làm mất hiệu lực. PO quyết định nghiệm thu; Bảo điều phối GO/NO-GO vận hành tại cửa sổ. Thiếu điều kiện an toàn bắt buộc: NO-GO hosted; PR #49 giữ draft và DB chung chỉ đọc. `giay_phep` chưa xác định có thể NULL, không phải gate độc lập; vẫn giữ nguồn đã có, kiểm tra chất lượng dữ liệu và ánh xạ dị ứng, không bịa dữ liệu.
+GO cho đợt triển khai mới do PO và người phụ trách database xác nhận dựa trên backup/restore, lịch sử và schema, rehearsal các bước còn thiếu, phương án rollback, kiểm tra API/JWT, CI và cửa sổ triển khai. Bằng chứng lịch sử của PR #49 cần đọc theo đúng mốc ngày.

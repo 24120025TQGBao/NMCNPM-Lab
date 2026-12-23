@@ -40,15 +40,14 @@ beforeEach(async () => { await db.exec('begin'); });
 afterEach(async () => { await db.exec('rollback'); });
 afterAll(async () => { await db?.close(); });
 
-it('C43/C44 preserves existing canonical restrictions and backfills profiles without legacy tables', async () => {
+it('C43/C44 preserves existing canonical restrictions and works without legacy profile tables', async () => {
   const { rows } = await db.query("select to_regclass('di_ung_ho_so') as old_groups, to_regclass('ho_so_an_uong') as profile");
   expect(rows[0].old_groups).toBeNull();
-  expect(rows[0].profile).toBe('ho_so_an_uong');
-  expect((await db.query('select count(*)::int as n from ho_so_an_uong')).rows[0].n).toBe(3);
+  expect(rows[0].profile).toBeNull();
   await identity(A);
   expect(await restrictions()).toEqual({ allergy_group_ids: [], ingredient_restrictions: [{ ingredient_id: 3, type: 'AVOID' }] });
-  await db.query('select public.update_own_profile($1,$2,$3)', ['Changed', null, 'Notes']);
-  expect((await db.query('select ghi_chu_an_uong from ho_so_an_uong where ma_nd=$1', [A])).rows).toEqual([{ ghi_chu_an_uong: 'Notes' }]);
+  await db.query('select public.update_own_profile($1,$2)', ['Changed', null]);
+  expect((await db.query('select ten_hien_thi from nguoi_dung where ma_nd=$1', [A])).rows).toEqual([{ ten_hien_thi: 'Changed' }]);
 });
 
 it('C10/C44 rolls back a failed canonical replacement and preserves another owner', async () => {
@@ -68,11 +67,10 @@ it('C10/C44 rolls back a failed canonical replacement and preserves another owne
   expect(await restrictions()).toEqual({ allergy_group_ids: [], ingredient_restrictions: [{ ingredient_id: 3, type: 'ALLERGY' }] });
 });
 
-it('C12 even an ADMIN cannot read or update another user dietary profile', async () => {
+it('C12 even an ADMIN cannot read or change another user’s dietary restrictions', async () => {
   await identity(ADMIN);
-  for (const table of ['han_che_an_uong', 'ho_so_an_uong']) {
-    expect((await db.query(`select ma_nd from ${table} where ma_nd=$1`, [A])).rows).toEqual([]);
-  }
-  expect((await db.query("update ho_so_an_uong set ghi_chu_an_uong='Other' where ma_nd=$1 returning ma_nd", [A])).rows).toEqual([]);
+  expect((await db.query('select ma_nd from han_che_an_uong where ma_nd=$1', [A])).rows).toEqual([]);
+  const changed = await db.query("delete from han_che_an_uong where ma_nd=$1 returning ma_nd", [A]);
+  expect(changed.rows).toEqual([]);
   await expect(db.query("insert into han_che_an_uong(ma_nd,loai_han_che,ma_nl) values ($1,'AVOID',3)", [A])).rejects.toMatchObject({ code: '42501' });
 });
