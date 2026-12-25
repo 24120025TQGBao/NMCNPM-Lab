@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { PenSquare } from 'lucide-react'
 import { posts as postsApi } from '../../lib/api'
 import { PAGE_SIZE } from '../../lib/config'
@@ -11,8 +11,8 @@ import { Spinner } from '../../components/ui/Spinner'
 import { PostCard } from '../posts/PostCard'
 import { useAuth } from '../auth/useAuth'
 import { vi } from '../../i18n/vi'
+import ReviewFeed from './ReviewFeed'
 
-// Bảng tin Cộng đồng (FE04): chỉ bài công thức. Tab, tìm kiếm, tương tác thuộc FE07.
 export default function CommunityPage() {
   const { isAuthenticated } = useAuth()
   const location = useLocation()
@@ -24,7 +24,17 @@ export default function CommunityPage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState('')
   const [reload, setReload] = useState(0)
-  const [activeTab, setActiveTab] = useState('RECIPE')
+  const [params, setParams] = useSearchParams()
+  const activeTab = params.get('type') === 'REVIEW' ? 'REVIEW' : 'RECIPE'
+
+  function setActiveTab(tab) {
+    if (tab === activeTab) return
+    const next = new URLSearchParams(params)
+    if (tab === 'REVIEW') next.set('type', tab)
+    else next.delete('type')
+    setParams(next, { flushSync: true })
+  }
+
   const moreController = useRef(null)
   const busy = useRef(false)
 
@@ -93,7 +103,7 @@ export default function CommunityPage() {
       {vi.community.newPost}
     </Button>
   ) : (
-    <Button to={`/login?redirectTo=${encodeURIComponent(location.pathname)}`} variant="secondary">
+    <Button to={`/login?redirectTo=${encodeURIComponent(location.pathname + location.search)}`} variant="secondary">
       {vi.community.loginToPost}
     </Button>
   )
@@ -152,10 +162,7 @@ export default function CommunityPage() {
           {content}
         </div>
       ) : (
-        <div role="tabpanel" className="mx-auto max-w-2xl rounded-card border border-border bg-surface p-8">
-          <h2 className="text-2xl font-semibold text-jungle-green">Đánh giá quán ăn</h2>
-          <p className="mt-3 text-ink-muted">Bảng tin đánh giá quán sẽ hiển thị khi API bài đánh giá được triển khai. Hiện hệ thống chỉ cung cấp bài chia sẻ công thức.</p>
-        </div>
+        <div role="tabpanel"><ReviewFeed /></div>
       )}
     </>
   )

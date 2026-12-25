@@ -25,6 +25,7 @@ import MyRestaurantsPage from '../features/restaurants/MyRestaurantsPage'
 import ManageMenuPage from '../features/restaurants/ManageMenuPage'
 import RestaurantListPage from '../features/restaurants/RestaurantListPage'
 import RestaurantDetailPage from '../features/restaurants/RestaurantDetailPage'
+import CreateReviewPage from '../features/restaurants/CreateReviewPage'
 
 const f = vi.construction.features
 const wip = (name) => <UnderConstructionPage feature={name} />
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           { path: 'restaurants/new', element: <CreateRestaurantPage /> },
           { path: 'me/restaurants', element: <MyRestaurantsPage /> },
           { path: 'me/restaurants/:id/menu', element: <ManageMenuPage /> },
+          { path: 'reviews/new', element: <CreateReviewPage /> },
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'posts/:id/edit', element: wip(f.editPost) },
           { path: 'me/drafts', element: wip(f.drafts) },

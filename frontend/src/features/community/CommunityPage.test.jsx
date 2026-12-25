@@ -27,13 +27,16 @@ function renderFeed(auth = { isAuthenticated: false }) {
 beforeEach(() => { posts.list.mockReset() })
 
 describe('CommunityPage', () => {
-  it('shows a clear unavailable state for restaurant reviews without requesting an unsupported API', async () => {
-    posts.list.mockResolvedValue(page([1], 1))
+  it('loads the restaurant review tab through the REVIEW contract', async () => {
+    posts.list.mockImplementation(({ type }) => Promise.resolve(type === 'REVIEW'
+      ? page([2], 1, { type: 'REVIEW', restaurant: { id: 12, name: 'Quán A' }, rating: 4 })
+      : page([1], 1)))
     renderFeed()
     await screen.findByRole('link', { name: 'Bài 1' })
     await userEvent.click(screen.getByRole('tab', { name: 'Quán ăn' }))
-    expect(screen.getByText(/API bài đánh giá được triển khai/)).toBeInTheDocument()
-    expect(posts.list).toHaveBeenCalledTimes(1)
+    expect(await screen.findByRole('link', { name: 'Bài 2' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quán A' })).toHaveAttribute('href', '/restaurants/12')
+    expect(posts.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'REVIEW' }))
     expect(posts.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'RECIPE' }))
   })
   it('shows loading then posts, without a save button', async () => {

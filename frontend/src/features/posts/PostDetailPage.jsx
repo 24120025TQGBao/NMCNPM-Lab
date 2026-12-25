@@ -21,7 +21,9 @@ function formatQuantity(ing) {
 
 export default function PostDetailPage() {
   const { id } = useParams()
-  const posted = useLocation().state?.posted === true
+  const location = useLocation()
+  const posted = location.state?.posted === true
+  const feedLocation = { pathname: '/community', search: location.state?.communitySearch ?? '' }
   const { status: authStatus, user } = useAuth()
   const viewerKey = authStatus === 'loading' ? null : user?.id ?? 'guest'
   const requestKey = JSON.stringify([id, viewerKey])
@@ -55,7 +57,7 @@ export default function PostDetailPage() {
   if (viewerKey === null || state.requestKey !== requestKey || state.status === 'loading') return <Spinner label={vi.post.loading} />
   if (state.status === 'unavailable') {
     return (
-      <EmptyState title={vi.post.unavailableTitle} action={<Button to="/community">{vi.post.backToFeed}</Button>}>
+      <EmptyState title={vi.post.unavailableTitle} action={<Button to={feedLocation}>{vi.post.backToFeed}</Button>}>
         {vi.post.unavailableBody}
       </EmptyState>
     )
@@ -66,7 +68,7 @@ export default function PostDetailPage() {
         <Alert tone="error">{state.error}</Alert>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={retry}>{vi.post.retry}</Button>
-          <Button to="/community" variant="secondary">{vi.post.backToFeed}</Button>
+          <Button to={feedLocation} variant="secondary">{vi.post.backToFeed}</Button>
         </div>
       </div>
     )
@@ -78,10 +80,15 @@ export default function PostDetailPage() {
   return (
     <article className="max-w-3xl">
       {posted && <Alert tone="success" className="mb-4">{vi.createPost.posted}</Alert>}
-      <Button to="/community" variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
+      <Button to={feedLocation} variant="secondary" className="mb-6">{vi.post.backToFeed}</Button>
       <h1 className="font-serif text-[32px] leading-[38px] font-semibold break-words md:text-5xl md:leading-[56px]">{post.title}</h1>
       <div aria-hidden="true" className="mt-3 h-[5px] w-16 bg-lemon-gold" />
       {post.dish?.name && <p className="mt-4 font-semibold text-jungle-green">{vi.post.dish(post.dish.name)}</p>}
+      {post.type === 'REVIEW' && <div className="mt-4 space-y-1">
+        {post.restaurant?.id && <p><Button to={`/restaurants/${post.restaurant.id}`} variant="secondary">{post.restaurant.name || `Quán #${post.restaurant.id}`}</Button></p>}
+        {post.rating != null && <p>Đánh giá: {post.rating}/5 sao</p>}
+        {post.pricePaid != null && <p>Giá đã trả: {post.pricePaid.toLocaleString('vi-VN')} ₫</p>}
+      </div>}
       <p className="mt-1 text-sm text-ink-muted">
         {post.author?.displayName ? vi.post.byAuthor(post.author.displayName) : vi.post.unknownAuthor}
         {when && <> · <time dateTime={post.createdAt}>{when}</time></>}
@@ -89,7 +96,7 @@ export default function PostDetailPage() {
       {body && <p className="mt-6 break-words whitespace-pre-line">{body}</p>}
       <PostInteractions key={`like-${post.id}-${viewerKey}`} post={post} />
 
-      <section aria-labelledby="post-ingredients" className="mt-8">
+      {post.type !== 'REVIEW' && <section aria-labelledby="post-ingredients" className="mt-8">
         <h2 id="post-ingredients" className="font-serif text-2xl font-semibold">{vi.post.ingredients}</h2>
         {post.ingredients.length === 0 ? (
           <p className="mt-2 text-ink-muted">{vi.post.noIngredients}</p>
@@ -115,9 +122,9 @@ export default function PostDetailPage() {
             </table>
           </div>
         )}
-      </section>
+      </section>}
 
-      <section aria-labelledby="post-steps" className="mt-8">
+      {post.type !== 'REVIEW' && <section aria-labelledby="post-steps" className="mt-8">
         <h2 id="post-steps" className="font-serif text-2xl font-semibold">{vi.post.steps}</h2>
         {post.steps.length === 0 ? (
           <p className="mt-2 text-ink-muted">{vi.post.noSteps}</p>
@@ -128,7 +135,7 @@ export default function PostDetailPage() {
             ))}
           </ol>
         )}
-      </section>
+      </section>}
 
       <CommentsSection key={`comments-${post.id}-${viewerKey}`} postId={post.id} />
     </article>
