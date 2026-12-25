@@ -1,5 +1,5 @@
-import { beforeEach, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderRoutes } from '../../test/renderWithAuth'
 import { RequireAuth } from '../auth/RequireAuth'
@@ -107,4 +107,55 @@ it.each([
   const link = screen.queryByRole('link', { name: 'Quản lý thực đơn' })
   if (allowed) expect(link).toHaveAttribute('href', '/me/restaurants/9/menu')
   else expect(link).not.toBeInTheDocument()
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+async function startLocation() {
+  const getCurrentPosition = vi.fn()
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } })
+  restaurantsRead.list.mockResolvedValue({ data: [{ id: 9, name: 'Quán A' }] })
+  const router = renderRoutes([
+    { path: '/restaurants', element: <RestaurantListPage /> },
+    { path: '/restaurants/:id', element: <p>Chi tiết</p> },
+  ], { initialEntry: '/restaurants', authValue: { status: 'guest' } })
+  await screen.findByText('Quán A')
+  await userEvent.click(screen.getByRole('button', { name: 'Dùng vị trí hiện tại' }))
+  const [success, failure] = getCurrentPosition.mock.calls[0]
+  const finish = () => act(async () => success({ coords: { latitude: 0, longitude: 106 } }))
+  return { router, finish, failure }
+}
+
+it('giữ giá vừa nhập khi GPS trả về và chỉ bật bán kính khi đủ tọa độ', async () => {
+  const { finish } = await startLocation()
+  const radius = screen.getByLabelText('Bán kính (m)')
+  expect(radius).toBeDisabled()
+  expect(radius).toHaveAccessibleDescription(/Cần đủ vĩ độ và kinh độ/)
+  await userEvent.type(screen.getByLabelText('Giá đến (₫)'), '40000')
+  await finish()
+  expect(radius).toBeEnabled()
+  expect(restaurantsRead.list).toHaveBeenLastCalledWith(expect.objectContaining({
+    lat: '0', lng: '106', priceMax: '40000',
+  }))
+  await userEvent.clear(screen.getByLabelText('Vĩ độ'))
+  expect(radius).toBeDisabled()
+})
+
+it('GPS trả về sau khi mở chi tiết không thay đổi đường dẫn quay lại', async () => {
+  const { router, finish } = await startLocation()
+  await userEvent.click(screen.getByRole('link', { name: 'Xem quán' }))
+  await screen.findByText('Chi tiết')
+  const before = router.state.location
+  await finish()
+  expect(router.state.location).toEqual(before)
+})
+
+it.each(['success', 'failure'])('bỏ qua GPS %s khi đã nhập tay', async (result) => {
+  const { finish, failure } = await startLocation()
+  await userEvent.type(screen.getByLabelText('Vĩ độ'), '12')
+  if (result === 'success') await finish()
+  else await act(async () => failure())
+  expect(screen.getByLabelText('Vĩ độ')).toHaveValue(12)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Dùng vị trí hiện tại' })).toBeEnabled()
 })

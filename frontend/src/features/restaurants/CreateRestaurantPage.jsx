@@ -11,7 +11,10 @@ export default function CreateRestaurantPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState(initial)
   const [error, setError] = useState('')
-  const [candidates, setCandidates] = useState([])
+  const [duplicate, setDuplicate] = useState(null)
+  // Chỉ cho xác nhận trùng với đúng dữ liệu đã gửi, kể cả khi API trả về muộn.
+  const warning = duplicate?.form === form ? duplicate : null
+  const candidates = warning?.candidates ?? []
   const [busy, setBusy] = useState(false)
   const set = (key, value) => setForm((previous) => ({ ...previous, [key]: value }))
   const point = {
@@ -29,7 +32,7 @@ export default function CreateRestaurantPage() {
     }
     setBusy(true)
     setError('')
-    setCandidates([])
+    setDuplicate(null)
     try {
       const result = await restaurants.create({
         name: form.name.trim(), address: form.address.trim(), location: { lat, lng },
@@ -40,10 +43,12 @@ export default function CreateRestaurantPage() {
       navigate(`/me/restaurants/${result.id}/menu`)
     } catch (caught) {
       if (caught.code === 'RESTAURANT_DUPLICATE_SUSPECTED') {
-        setCandidates(caught.candidates || [])
-        setError('Có thể quán này đã có trên hệ thống. Kiểm tra trước khi tiếp tục.')
+        setDuplicate({
+          form, candidates: caught.candidates,
+          message: 'Có thể quán này đã có trên hệ thống. Kiểm tra trước khi tiếp tục.',
+        })
       } else if (caught.code === 'RESTAURANT_ALREADY_EXISTS') {
-        setError('Quán cùng tên và vị trí đã tồn tại.')
+        setDuplicate({ form, message: 'Quán cùng tên và vị trí đã tồn tại.' })
       } else {
         setError(caught.message || 'Không thể thêm quán. Vui lòng thử lại.')
       }
@@ -55,7 +60,7 @@ export default function CreateRestaurantPage() {
   return <div className="mx-auto max-w-3xl space-y-5">
     <h1 className="text-3xl font-semibold">Thêm quán ăn</h1>
     <Button to="/me/restaurants" variant="secondary">Quán của tôi</Button>
-    {error && <Alert tone="error">{error}</Alert>}
+    {(error || warning) && <Alert tone="error">{error || warning.message}</Alert>}
     {candidates.length > 0 && <div className="space-y-2"><p>Quán có thể bị trùng:</p>
       {candidates.map((item) => <Button key={item.id} variant="secondary" to={`/restaurants/${item.id}`}>{item.name} · {item.address}</Button>)}
       <Button disabled={busy} onClick={() => submit(null, true)}>Vẫn thêm mới</Button>
