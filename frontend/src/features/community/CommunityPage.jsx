@@ -194,7 +194,8 @@ export default function CommunityPage() {
     else nextParams.delete('type')
     if (nextKeyword) nextParams.set('q', nextKeyword)
     else nextParams.delete('q')
-    setParams(nextParams)
+    // Cập nhật tab trước khi người dùng gửi tìm kiếm ngay sau cú nhấp.
+    setParams(nextParams, { flushSync: true })
   }
 
   const action = isAuthenticated ? (

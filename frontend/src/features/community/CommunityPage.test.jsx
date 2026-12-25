@@ -142,6 +142,22 @@ describe('CommunityPage', () => {
 describe('CommunityPage post search', () => {
   const field = () => screen.getByRole('searchbox', { name: 'Tìm kiếm bài đăng' })
 
+  it('uses the new tab when the form is submitted immediately after switching', async () => {
+    posts.list.mockResolvedValue(page([1], 1))
+    posts.search.mockResolvedValue(page([21], 1, { type: 'REVIEW' }))
+    const { router } = renderFeed(undefined, '/community')
+    await userEvent.type(field(), 'phở')
+    const tab = screen.getByRole('tab', { name: 'Quán ăn' })
+    const form = screen.getByRole('search')
+    await act(async () => {
+      tab.click()
+      form.requestSubmit()
+    })
+    expect(new URLSearchParams(router.state.location.search).get('type')).toBe('REVIEW')
+    expect(posts.search).toHaveBeenCalledWith(expect.objectContaining({ type: 'REVIEW', q: 'phở' }))
+    expect(posts.search).toHaveBeenCalledTimes(1)
+  })
+
   it('searches the selected type and keeps the submitted keyword when changing tabs', async () => {
     posts.list.mockResolvedValue(page([1], 1))
     posts.search.mockResolvedValueOnce(page([2], 1)).mockResolvedValueOnce(page([21], 1, { type: 'REVIEW' }))
