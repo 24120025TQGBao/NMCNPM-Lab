@@ -44,8 +44,8 @@ export default function DishDetailPage() {
               <Button to={`/dishes/${id}/recipes`} state={{ searchReturnTo }} className="min-h-20">
                 <ChefHat aria-hidden="true" className="size-5" /> Tự nấu
               </Button>
-              <Button variant="secondary" disabled className="min-h-20">
-                <MapPin aria-hidden="true" className="size-5" /> Quán ăn · Sắp có
+              <Button to={`/restaurants?dish_id=${id}`} variant="secondary" className="min-h-20">
+                <MapPin aria-hidden="true" className="size-5" /> Ăn ngoài
               </Button>
             </div>
           </section>

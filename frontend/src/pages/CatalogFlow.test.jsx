@@ -68,7 +68,7 @@ describe('S2-03 / S2-04 catalog flow', () => {
     expect(await screen.findByText('Tìm thấy 1 món ăn')).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: /Phở bò.*Xem món/ }))
     expect(await screen.findByRole('heading', { name: 'Phở bò', level: 1 })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Quán ăn.*Sắp có/ })).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Ăn ngoài' })).toHaveAttribute('href', '/restaurants?dish_id=101')
     await user.click(screen.getByRole('link', { name: 'Tự nấu' }))
     expect(await screen.findByRole('heading', { name: 'Công thức cho Phở bò' })).toBeInTheDocument()
     const card = screen.getByRole('heading', { name: 'Phở bò nấu nhanh' }).closest('li')
