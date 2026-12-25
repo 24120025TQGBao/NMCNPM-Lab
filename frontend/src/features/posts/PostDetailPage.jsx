@@ -84,6 +84,11 @@ export default function PostDetailPage() {
       <h1 className="font-serif text-[32px] leading-[38px] font-semibold break-words md:text-5xl md:leading-[56px]">{post.title}</h1>
       <div aria-hidden="true" className="mt-3 h-[5px] w-16 bg-lemon-gold" />
       {post.dish?.name && <p className="mt-4 font-semibold text-jungle-green">{vi.post.dish(post.dish.name)}</p>}
+      {post.type === 'REVIEW' && <div className="mt-4 space-y-1">
+        {post.restaurant?.id && <p><Button to={`/restaurants/${post.restaurant.id}`} variant="secondary">{post.restaurant.name || `Quán #${post.restaurant.id}`}</Button></p>}
+        {post.rating != null && <p>Đánh giá: {post.rating}/5 sao</p>}
+        {post.pricePaid != null && <p>Giá đã trả: {post.pricePaid.toLocaleString('vi-VN')} ₫</p>}
+      </div>}
       <p className="mt-1 text-sm text-ink-muted">
         {post.author?.displayName ? vi.post.byAuthor(post.author.displayName) : vi.post.unknownAuthor}
         {when && <> · <time dateTime={post.createdAt}>{when}</time></>}
@@ -91,7 +96,7 @@ export default function PostDetailPage() {
       {body && <p className="mt-6 break-words whitespace-pre-line">{body}</p>}
       <PostInteractions key={`like-${post.id}-${viewerKey}`} post={post} />
 
-      <section aria-labelledby="post-ingredients" className="mt-8">
+      {post.type !== 'REVIEW' && <section aria-labelledby="post-ingredients" className="mt-8">
         <h2 id="post-ingredients" className="font-serif text-2xl font-semibold">{vi.post.ingredients}</h2>
         {post.ingredients.length === 0 ? (
           <p className="mt-2 text-ink-muted">{vi.post.noIngredients}</p>
@@ -117,9 +122,9 @@ export default function PostDetailPage() {
             </table>
           </div>
         )}
-      </section>
+      </section>}
 
-      <section aria-labelledby="post-steps" className="mt-8">
+      {post.type !== 'REVIEW' && <section aria-labelledby="post-steps" className="mt-8">
         <h2 id="post-steps" className="font-serif text-2xl font-semibold">{vi.post.steps}</h2>
         {post.steps.length === 0 ? (
           <p className="mt-2 text-ink-muted">{vi.post.noSteps}</p>
@@ -130,7 +135,7 @@ export default function PostDetailPage() {
             ))}
           </ol>
         )}
-      </section>
+      </section>}
 
       <CommentsSection key={`comments-${post.id}-${viewerKey}`} postId={post.id} />
     </article>

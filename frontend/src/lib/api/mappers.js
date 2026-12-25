@@ -82,11 +82,14 @@ function mapPostBase(raw) {
     // Chỉ bài đánh giá quán (giả định):
     restaurant: raw?.restaurant
       ? {
+        id: raw.restaurant.id ?? null,
         name: str(raw.restaurant.name) ?? '',
         address: str(raw.restaurant.address) ?? '',
         priceRange: str(raw.restaurant.price_range),
       }
       : null,
+    rating: Number.isInteger(raw?.rating) ? raw.rating : null,
+    pricePaid: typeof raw?.price_paid === 'number' ? raw.price_paid : null,
   }
 }
 

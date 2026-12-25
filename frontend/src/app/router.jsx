@@ -20,6 +20,12 @@ import DishRecipesPage from '../pages/DishRecipesPage'
 import { ROLE_ADMIN } from '../lib/config'
 import { vi } from '../i18n/vi'
 import HomePage from '../pages/HomePage'
+import CreateRestaurantPage from '../features/restaurants/CreateRestaurantPage'
+import MyRestaurantsPage from '../features/restaurants/MyRestaurantsPage'
+import ManageMenuPage from '../features/restaurants/ManageMenuPage'
+import RestaurantListPage from '../features/restaurants/RestaurantListPage'
+import RestaurantDetailPage from '../features/restaurants/RestaurantDetailPage'
+import CreateReviewPage from '../features/restaurants/CreateReviewPage'
 
 const f = vi.construction.features
 const wip = (name) => <UnderConstructionPage feature={name} />
@@ -42,11 +48,16 @@ export const router = createBrowserRouter([
       { path: 'recipes/:id', element: <RecipeDetailPage /> },
       { path: 'dishes/:id/recipes', element: <DishRecipesPage /> },
       { path: 'by-ingredient', element: wip(f.byIngredient) },
-      { path: 'restaurants', element: wip(f.restaurants) },
+      { path: 'restaurants', element: <RestaurantListPage /> },
+      { path: 'restaurants/:id', element: <RestaurantDetailPage /> },
       {
         element: <RequireAuth />,
         children: [
           { path: 'posts/new', element: <CreatePostPage /> },
+          { path: 'restaurants/new', element: <CreateRestaurantPage /> },
+          { path: 'me/restaurants', element: <MyRestaurantsPage /> },
+          { path: 'me/restaurants/:id/menu', element: <ManageMenuPage /> },
+          { path: 'reviews/new', element: <CreateReviewPage /> },
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'posts/:id/edit', element: wip(f.editPost) },
           { path: 'me/drafts', element: wip(f.drafts) },

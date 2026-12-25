@@ -28,6 +28,8 @@ export function PostCard({ post, communitySearch }) {
         </div>
         <div className="space-y-3 p-5">
           {post.dish?.name && <p className="flex items-center gap-2 text-sm font-semibold text-jungle-green"><ChefHat size={16} aria-hidden="true" />{vi.post.dish(post.dish.name)}</p>}
+          {post.type === 'REVIEW' && post.restaurant?.id && <p><Link to={`/restaurants/${post.restaurant.id}`} className="font-semibold text-jungle-green underline">{post.restaurant.name || `Quán #${post.restaurant.id}`}</Link></p>}
+          {post.type === 'REVIEW' && post.rating != null && <p>{post.rating}/5 sao</p>}
           <h2 className="break-words font-serif text-2xl font-semibold leading-snug"><Link to={postPath} state={linkState} className="hover:underline">{post.title}</Link></h2>
           {excerpt && <p className="break-words whitespace-pre-line text-ink-muted">{excerpt}</p>}
           {meta.length > 0 && <p className="text-sm text-ink-muted">{meta.join(' · ')}</p>}

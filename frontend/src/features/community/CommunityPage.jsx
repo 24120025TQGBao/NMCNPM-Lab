@@ -12,6 +12,7 @@ import { TextField } from '../../components/ui/TextField'
 import { PostCard } from '../posts/PostCard'
 import { useAuth } from '../auth/useAuth'
 import { vi } from '../../i18n/vi'
+import ReviewFeed from './ReviewFeed'
 
 const copy = vi.community
 const tabs = [
@@ -230,7 +231,7 @@ export default function CommunityPage() {
         </div>
         <div id="community-results" role="tabpanel" aria-labelledby={`community-tab-${type}`}>
           {type === 'RECIPE' && !keyword && <div className="mb-6">{action}</div>}
-          {type === 'REVIEW' && !keyword && <EmptyState title={copy.reviewsTitle}>{copy.reviewsSearchHint}</EmptyState>}
+          {type === 'REVIEW' && !keyword && <ReviewFeed />}
           {(type === 'RECIPE' || keyword) && !invalidKeyword(keyword) && (
             <CommunityResults
               key={JSON.stringify([type, keyword])}
