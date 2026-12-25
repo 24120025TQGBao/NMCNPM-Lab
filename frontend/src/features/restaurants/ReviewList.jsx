@@ -7,7 +7,7 @@ import { CatalogError } from '../dishes/CatalogUI'
 import { useCatalogResource } from '../dishes/useCatalogResource'
 import { PostCard } from '../posts/PostCard'
 
-export default function ReviewList({ loadPage, emptyMessage }) {
+export default function ReviewList({ loadPage, emptyMessage, communitySearch }) {
   const [{ page, previous }, setPagination] = useState({ page: 1, previous: [] })
   const load = useCallback((signal) => loadPage({ page, limit: PAGE_SIZE, signal }), [loadPage, page])
   const { data, loading, error, retry } = useCatalogResource(load)
@@ -20,7 +20,7 @@ export default function ReviewList({ loadPage, emptyMessage }) {
 
   return <>
     {items.length > 0 && <ul className="space-y-4">
-      {items.map((review) => <PostCard key={review.id} post={review} />)}
+      {items.map((review) => <PostCard key={review.id} post={review} communitySearch={communitySearch} />)}
     </ul>}
     {loading && <Spinner label={page === 1 ? 'Đang tải đánh giá…' : vi.community.loadingMore} />}
     {error && <CatalogError message={page === 1 ? 'Không tải được đánh giá.' : vi.community.loadMoreFailed} retry={retry} />}

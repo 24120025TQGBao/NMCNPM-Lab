@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { PenSquare } from 'lucide-react'
 import { posts as postsApi } from '../../lib/api'
 import { PAGE_SIZE } from '../../lib/config'
@@ -13,7 +13,6 @@ import { useAuth } from '../auth/useAuth'
 import { vi } from '../../i18n/vi'
 import ReviewFeed from './ReviewFeed'
 
-// Bảng tin Cộng đồng (FE04): chỉ bài công thức. Tab, tìm kiếm, tương tác thuộc FE07.
 export default function CommunityPage() {
   const { isAuthenticated } = useAuth()
   const location = useLocation()
@@ -25,7 +24,17 @@ export default function CommunityPage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState('')
   const [reload, setReload] = useState(0)
-  const [activeTab, setActiveTab] = useState('RECIPE')
+  const [params, setParams] = useSearchParams()
+  const activeTab = params.get('type') === 'REVIEW' ? 'REVIEW' : 'RECIPE'
+
+  function setActiveTab(tab) {
+    if (tab === activeTab) return
+    const next = new URLSearchParams(params)
+    if (tab === 'REVIEW') next.set('type', tab)
+    else next.delete('type')
+    setParams(next, { flushSync: true })
+  }
+
   const moreController = useRef(null)
   const busy = useRef(false)
 
@@ -94,7 +103,7 @@ export default function CommunityPage() {
       {vi.community.newPost}
     </Button>
   ) : (
-    <Button to={`/login?redirectTo=${encodeURIComponent(location.pathname)}`} variant="secondary">
+    <Button to={`/login?redirectTo=${encodeURIComponent(location.pathname + location.search)}`} variant="secondary">
       {vi.community.loginToPost}
     </Button>
   )
