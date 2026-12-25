@@ -8,6 +8,9 @@ export const posts = {
   async list({ page, limit, type, q, signal } = {}) {
     return mapPostPage(await get('/posts', { query: { page, limit, type, q }, signal, mockable: true }))
   },
+  async search({ q, type, page, limit, signal }) {
+    return mapPostPage(await get('/posts/search', { query: { q, type, page, limit }, signal, mockable: true }))
+  },
   // GET /api/posts/:id. Bài không tồn tại/bị ẩn/bị xóa: ApiError 404.
   async get(postId, { signal } = {}) {
     return mapPostDetail(unwrap(await get(`/posts/${id(postId)}`, { optionalAuth: true, signal, mockable: true })))

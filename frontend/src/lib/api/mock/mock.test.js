@@ -120,6 +120,63 @@ describe('create post', () => {
   })
 })
 
+describe('BE25 mock search', () => {
+  const search = (query, session) => call('GET', '/posts/search', { query, session })
+
+  it.each([
+    ['PHO THIN', 'REVIEW', [21]],
+    ['CAO DIEM', 'REVIEW', [21]],
+    ['PHO BO', 'REVIEW', [21]],
+    ['BUN BO O HA', 'REVIEW', [22]],
+    ['NUOC DUNG NGOT', 'RECIPE', [1]],
+  ])('finds %s in %s with case and accents normalized', async (q, type, ids) => {
+    const result = await search({ q, type })
+    expect(result.status).toBe(200)
+    expect(result.body.data.map((post) => post.id)).toEqual(ids)
+    expect(result.body.data.every((post) => post.type === type)).toBe(true)
+  })
+
+  it('paginates only public posts and returns valid empty pages', async () => {
+    await call('POST', '/posts', { session: alice, body: { ...validBody, title: 'Phở bò bản nháp', status: 'DRAFT' } })
+    const first = await search({ q: 'phở bò', limit: 1 }, alice)
+    const second = await search({ q: 'phở bò', page: 2, limit: 1 }, alice)
+    const last = await search({ q: 'phở bò', page: 3, limit: 1 }, alice)
+    expect(first.body).toMatchObject({ data: [{ id: 2 }], meta: { page: 1, limit: 1, total: 2 } })
+    expect(second.body).toMatchObject({ data: [{ id: 1 }], meta: { page: 2, limit: 1, total: 2 } })
+    expect(last.body).toEqual({ data: [], meta: { page: 3, limit: 1, total: 2 } })
+    expect(await search({ q: 'không có kết quả' })).toMatchObject({ status: 200, body: { data: [], meta: { total: 0 } } })
+  })
+})
+
+describe('BE25 mock comment mutations', () => {
+  const create = (content, session, parent_id) => call('POST', '/posts/1/comments', { session, body: { content, parent_id } })
+  const path = (id) => `/posts/1/comments/${id}`
+
+  it('persists an owner edit and returns edited_at, then soft-deletes while retaining replies', async () => {
+    const original = (await create('Ban đầu', alice)).body.data
+    const reply = (await create('Trả lời', bob, original.id)).body.data
+    const updated = await call('PUT', path(original.id), { session: alice, body: { content: ' <b>Nội dung mới</b> ' } })
+    expect(updated.status).toBe(200)
+    expect(updated.body.data).toMatchObject({ id: original.id, created_at: original.created_at, content: 'Nội dung mới', edited_at: expect.any(String) })
+    const before = await call('GET', '/posts/1/comments', { query: {} })
+    expect(before.body.data).toContainEqual(updated.body.data)
+    const deleted = await call('DELETE', path(original.id), { session: alice })
+    expect(deleted).toMatchObject({ status: 200, body: { data: { id: original.id, status: 'DELETED' } } })
+    const after = await call('GET', '/posts/1/comments', { query: {} })
+    expect(after.body.data.some((entry) => entry.id === original.id)).toBe(false)
+    expect(after.body.data).toContainEqual(reply)
+    expect(after.body.meta.total).toBe(before.body.meta.total - 1)
+  })
+
+  it.each(['PUT', 'DELETE'])('rejects %s for other users, guests and a different post', async (method) => {
+    const { id } = (await create('Của Alice', alice)).body.data
+    const body = method === 'PUT' ? { content: 'Chỉnh sửa' } : undefined
+    expect((await call(method, path(id), { session: bob, body })).status).toBe(403)
+    expect((await call(method, path(id), { body })).status).toBe(401)
+    expect((await call(method, `/posts/2/comments/${id}`, { session: alice, body })).status).toBe(404)
+  })
+})
+
 describe('reactions, comments, reports', () => {
   const postId = 1
 

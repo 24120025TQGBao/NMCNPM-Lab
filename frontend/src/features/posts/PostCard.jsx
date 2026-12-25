@@ -33,7 +33,10 @@ export function PostCard({ post, communitySearch }) {
           <h2 className="break-words font-serif text-2xl font-semibold leading-snug"><Link to={postPath} state={linkState} className="hover:underline">{post.title}</Link></h2>
           {excerpt && <p className="break-words whitespace-pre-line text-ink-muted">{excerpt}</p>}
           {meta.length > 0 && <p className="text-sm text-ink-muted">{meta.join(' · ')}</p>}
-          <Link to={postPath} state={linkState} className="inline-flex items-center gap-2 font-semibold text-jungle-green hover:underline">{post.type === 'REVIEW' ? 'Xem đánh giá' : 'Công thức chi tiết tại đây'} <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link to={postPath} state={linkState} className="inline-flex items-center gap-2 font-semibold text-jungle-green hover:underline">
+            {post.type === 'REVIEW' ? vi.community.openReview : 'Công thức chi tiết tại đây'}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </article>
     </li>

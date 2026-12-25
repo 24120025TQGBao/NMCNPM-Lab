@@ -1,4 +1,4 @@
-import { get, post } from '../client'
+import { del, get, post, put } from '../client'
 import { mapComment, mapPage, unwrap } from '../mappers'
 
 const id = encodeURIComponent
@@ -19,5 +19,12 @@ export const comments = {
     const comment = mapComment(data)
     if (body.parent_id !== undefined && data && !('parent_id' in data)) comment.parentId = body.parent_id
     return comment
+  },
+  async update(postId, commentId, { content }, { signal } = {}) {
+    const data = unwrap(await put(`/posts/${id(postId)}/comments/${id(commentId)}`, { content }, { auth: true, signal, mockable: true }))
+    return mapComment(data)
+  },
+  async remove(postId, commentId, { signal } = {}) {
+    await del(`/posts/${id(postId)}/comments/${id(commentId)}`, { auth: true, signal, mockable: true })
   },
 }

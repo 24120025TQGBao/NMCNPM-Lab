@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../client', () => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
-const { get, post, put } = await import('../client')
+vi.mock('../client', () => ({ del: vi.fn(), get: vi.fn(), post: vi.fn(), put: vi.fn() }))
+const { del, get, post, put } = await import('../client')
 const { reactions } = await import('./reactions')
 const { comments } = await import('./comments')
 const { shares } = await import('./shares')
 
-beforeEach(() => { get.mockReset(); post.mockReset(); put.mockReset() })
+beforeEach(() => { del.mockReset(); get.mockReset(); post.mockReset(); put.mockReset() })
 
 describe('reactions service (like | dislike | null)', () => {
   it('PUTs { value: "like" } and maps { my_reaction, like_count } even without dislike_count', async () => {
@@ -56,9 +56,16 @@ describe('comments service', () => {
     post.mockResolvedValue({ data: { id: 12, post_id: 7, parent_id: null, content: 'r', author: null, created_at: 't' } })
     expect((await comments.create(7, { content: 'r', parentId: 3 })).parentId).toBeNull()
   })
-  it('no longer exposes update or remove', () => {
-    expect(comments).not.toHaveProperty('update')
-    expect(comments).not.toHaveProperty('remove')
+  it('updates a comment with auth and maps the edit timestamp and parent', async () => {
+    const editedAt = '2026-12-22T10:00:00Z'
+    put.mockResolvedValue({ data: { id: 11, post_id: 7, parent_id: 3, content: 'Mới', edited_at: editedAt } })
+    expect(await comments.update(7, 11, { content: 'Mới' })).toMatchObject({ id: 11, postId: 7, parentId: 3, content: 'Mới', edited: true, editedAt })
+    expect(put).toHaveBeenCalledWith('/posts/7/comments/11', { content: 'Mới' }, expect.objectContaining({ auth: true, mockable: true }))
+  })
+  it('sends an authenticated DELETE to the BE25 comment endpoint', async () => {
+    del.mockResolvedValue({ data: { id: 11, post_id: 7, status: 'DELETED' } })
+    await comments.remove(7, 11)
+    expect(del).toHaveBeenCalledWith('/posts/7/comments/11', expect.objectContaining({ auth: true, mockable: true }))
   })
 })
 

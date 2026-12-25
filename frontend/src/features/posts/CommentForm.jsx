@@ -8,10 +8,10 @@ import { describeInteractionError } from './interactionErrors'
 export const MAX_COMMENT_LENGTH = 2000 // BE19: createCommentSchema max 2000
 const t = vi.comments
 
-// Ô viết bình luận hoặc trả lời. onSubmit(content) async: ném ApiError để hiện lỗi và giữ nguyên nội dung đã nhập.
+// Ô viết, sửa hoặc trả lời bình luận. Giữ nội dung đã nhập khi onSubmit báo lỗi.
 // Nội dung chỉ được gửi dạng chuỗi thuần; hiển thị luôn là text (không HTML).
-export function CommentForm({ label, submitLabel, onSubmit, onCancel, autoFocus = false }) {
-  const [text, setText] = useState('')
+export function CommentForm({ label, submitLabel, onSubmit, onCancel, initialContent = '', autoFocus = false }) {
+  const [text, setText] = useState(initialContent)
   const [fieldError, setFieldError] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
