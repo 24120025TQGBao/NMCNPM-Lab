@@ -1,7 +1,6 @@
--- Compatibility rollback of BE13 writes. Retain ho_so_an_uong, trigger, RLS,
--- data and read RPC so no profile/restriction information is destroyed.
+-- Disable BE13 write RPCs while retaining account and dietary restrictions.
 BEGIN;
-REVOKE EXECUTE ON FUNCTION public.update_own_profile(text,text,text),
+REVOKE EXECUTE ON FUNCTION public.update_own_profile(text,text),
   public.replace_own_allergies(bigint[],jsonb) FROM authenticated;
 NOTIFY pgrst,'reload schema';
 COMMIT;

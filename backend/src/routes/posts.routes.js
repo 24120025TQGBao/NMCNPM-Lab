@@ -4,6 +4,8 @@ import {
   getPostsHandler,
   getPostByIdHandler,
   createPostHandler,
+  updatePostHandler,
+  deletePostHandler,
   setReactionHandler,
   getCommentsHandler,
   createCommentHandler,
@@ -43,6 +45,9 @@ postsRouter.post(
   requireAuth,
   createPostHandler
 );
+
+postsRouter.put('/:id', requireAuth, updatePostHandler);
+postsRouter.delete('/:id', requireAuth, deletePostHandler);
 
 // Thêm hoặc bỏ Like.
 postsRouter.put(

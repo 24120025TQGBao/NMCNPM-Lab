@@ -16,7 +16,7 @@ function freshState() {
     reactions: structuredClone(REACTIONS),
     shares: {}, // postId -> số lượt chia sẻ
     reportedBy: new Set(), // `${userId}|${targetType}|${targetId}` để trả 409 khi báo cáo trùng
-    profiles: {}, // userId -> { display_name, avatar_url, dietary_notes }
+    profiles: {}, // userId -> { display_name, avatar_url }
     allergies: {}, // userId -> { allergy_group_ids, ingredient_restrictions }
     userStatus: {}, // userId -> 'LOCKED' | 'ACTIVE' (mặc định ACTIVE)
     nextId: 1000,
@@ -104,7 +104,6 @@ function reactionCounts(postId, userId) {
   const map = state.reactions[postId] ?? {}
   return {
     like_count: Object.values(map).filter((v) => v === 'like').length,
-    dislike_count: Object.values(map).filter((v) => v === 'dislike').length,
     my_reaction: userId ? (map[userId] ?? null) : null,
   }
 }
@@ -126,7 +125,6 @@ function postSummary(post, userId) {
     comment_count: visibleComments(post.id).length,
     share_count: state.shares[post.id] ?? 0,
     like_count: reactionCounts(post.id, userId).like_count,
-    dislike_count: reactionCounts(post.id, userId).dislike_count,
     my_reaction: userId ? reactionCounts(post.id, userId).my_reaction : null,
   }
   if (post.restaurant) out.restaurant = post.restaurant
@@ -156,7 +154,7 @@ function findVisiblePost(id, userId) {
 
 // ----- Hồ sơ và dị ứng (contract 8.1; kiểm tra giống backend/src/schemas/profile.schema.js) -----
 const profileOf = (userId, session) => (state.profiles[userId] ??= {
-  display_name: session?.displayName || 'Thành viên', avatar_url: null, dietary_notes: null,
+  display_name: session?.displayName || 'Thành viên', avatar_url: null,
 })
 const allergiesOf = (userId) => (state.allergies[userId] ??= { allergy_group_ids: [], ingredient_restrictions: [] })
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -173,16 +171,11 @@ function unknownFields(body, allowed) {
 
 function validateProfileBody(body) {
   if (!isPlainObject(body)) return [{ field: 'body', message: 'Body phải là một đối tượng' }]
-  const details = unknownFields(body, ['display_name', 'avatar_url', 'dietary_notes']).map((field) => ({ field, message: 'Có trường ngoài cấu trúc hồ sơ' }))
+  const details = unknownFields(body, ['display_name', 'avatar_url']).map((field) => ({ field, message: 'Có trường ngoài cấu trúc hồ sơ' }))
   if (blank(body.display_name)) details.push({ field: 'display_name', message: 'Tên hiển thị không được để trống' })
   if (body.avatar_url === undefined) details.push({ field: 'avatar_url', message: 'Cần gửi avatar_url (null để xóa)' })
   else if (body.avatar_url !== null && (typeof body.avatar_url !== 'string' || !isHttpUrl(body.avatar_url.trim()))) {
     details.push({ field: 'avatar_url', message: 'Đường dẫn ảnh phải dùng HTTP hoặc HTTPS' })
-  }
-  if (body.dietary_notes === undefined) details.push({ field: 'dietary_notes', message: 'Cần gửi dietary_notes (null để xóa)' })
-  else if (body.dietary_notes !== null) {
-    if (blank(body.dietary_notes)) details.push({ field: 'dietary_notes', message: 'Ghi chú ăn uống không được để trống' })
-    else if ([...body.dietary_notes.trim()].length > 2000) details.push({ field: 'dietary_notes', message: 'Ghi chú ăn uống tối đa 2000 ký tự' })
   }
   return details
 }
@@ -346,7 +339,6 @@ const routes = [
     const saved = {
       display_name: body.display_name.trim(),
       avatar_url: body.avatar_url === null ? null : body.avatar_url.trim(),
-      dietary_notes: body.dietary_notes === null ? null : body.dietary_notes.trim(),
     }
     state.profiles[userId] = saved
     return ok(clone(saved))
@@ -390,12 +382,11 @@ const routes = [
     const post = findVisiblePost(params.id, userId)
     if (!post) return notFound('Không tìm thấy bài viết')
     const value = body?.value
-    if (value !== null && value !== 'like' && value !== 'dislike') return invalid('value', 'Giá trị phải là like, dislike hoặc null')
+    if (value !== null && value !== 'like') return invalid('value', 'Giá trị phải là like hoặc null')
     const map = (state.reactions[post.id] ??= {})
     if (value === null) delete map[userId]
     else map[userId] = value
-    const { like_count, dislike_count, my_reaction } = reactionCounts(post.id, userId)
-    return ok({ my_reaction, like_count, dislike_count })
+    return ok(reactionCounts(post.id, userId))
   }],
 
   // Contract 8.5. Công khai, danh sách phẳng cũ trước, cha bị ẩn thì con vẫn giữ parent_id của cha.

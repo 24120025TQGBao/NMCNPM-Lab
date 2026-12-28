@@ -156,8 +156,17 @@ try {
   const categoryGrant = '202612130001_categories_service_role_read.sql'
   sql(readFileSync(path.join(source, 'supabase/migrations', categoryGrant), 'utf8'))
   migrationFiles.push(categoryGrant)
+  const likeOnly = '20261220104123_post_reactions_like_only.sql'
+  sql(readFileSync(path.join(source, 'supabase/migrations', likeOnly), 'utf8'))
+  migrationFiles.push(likeOnly)
   await check('active-chain-post-interactions-contract', ['C31', 'C55', 'C60'], async () => {
     sql(interactionContract)
+    const legacyColumnExists = sql(`SELECT EXISTS (
+      SELECT 1 FROM pg_attribute
+      WHERE attrelid = 'public.cam_xuc'::regclass
+        AND attname = 'loai_cam_xuc' AND NOT attisdropped
+    );`)
+    assert.equal(legacyColumnExists, 'f', 'Like-only schema must omit loai_cam_xuc')
   })
   await check('category-read-after-grant', ['KAN-297'], async () => {
     const response = await call(apiBase, '/api/dishes/categories')
@@ -231,15 +240,35 @@ try {
     const r=await call(gatewayBase,`/rest/v1/binh_luan?select=ma_bl,parent_id,noi_dung&ma_bai=eq.${posts[0].ma_bai}`,{token:anonKey})
     assert.equal(r.status,200);assert.ok(!r.data.some(c=>c.ma_bl===root.id));assert.ok(r.data.some(c=>c.ma_bl===reply.id))
   })
-  await check('cross-user-private-profile-rls', ['C60'], async () => {
-    const r=await call(gatewayBase,`/rest/v1/ho_so_an_uong?select=ma_nd&ma_nd=eq.${users.B.id}`,{token:users.A.token})
+  await check('cross-user-account-rls', ['C60'], async () => {
+    const r=await call(gatewayBase,`/rest/v1/nguoi_dung?select=ma_nd&ma_nd=eq.${users.B.id}`,{token:users.A.token})
     assert.equal(r.status,200);assert.deepEqual(r.data,[])
   })
-  await check('like-dislike-counts-not-overwritten', ['C60'], async () => {
-    const reaction=await call(apiBase,`/api/posts/${posts[0].ma_bai}/reaction`,{method:'PUT',token:users.A.token,body:{value:'dislike'}})
-    assert.equal(reaction.status,200);assert.equal(reaction.data.data.dislike_count,1)
-    const post=await call(apiBase,`/api/posts/${posts[0].ma_bai}`,{token:users.A.token}), list=await call(apiBase,commentsPath)
-    assert.equal(post.status,200);assert.equal(post.data.data.my_reaction,'dislike');assert.equal(post.data.data.dislike_count,1);assert.equal(post.data.data.comment_count,list.data.meta.total)
+  await check('like-only-preserves-comment-counts', ['C60'], async () => {
+    const postPath = `/api/posts/${posts[0].ma_bai}`
+    const react = value => call(apiBase, postPath + '/reaction', { method: 'PUT', token: users.A.token, body: { value } })
+    const liked = await react('like')
+    assert.equal(liked.status, 200)
+    assert.deepEqual(liked.data.data, { my_reaction: 'like', like_count: 1 })
+    const rejected = await react('dislike')
+    assert.equal(rejected.status, 400)
+    assert.equal(rejected.data.error.code, 'VALIDATION_ERROR')
+    const list = await call(apiBase, commentsPath)
+    assert.equal(list.status, 200)
+    const post = await call(apiBase, postPath, { token: users.A.token })
+    assert.equal(post.status, 200)
+    assert.equal(post.data.data.my_reaction, 'like')
+    assert.equal(post.data.data.like_count, 1)
+    assert.ok(!Object.hasOwn(post.data.data, 'dislike_count'))
+    assert.equal(post.data.data.comment_count, list.data.meta.total)
+    const removed = await react(null)
+    assert.equal(removed.status, 200)
+    assert.deepEqual(removed.data.data, { my_reaction: null, like_count: 0 })
+    const after = await call(apiBase, postPath, { token: users.A.token })
+    assert.equal(after.status, 200)
+    assert.equal(after.data.data.my_reaction, null)
+    assert.equal(after.data.data.like_count, 0)
+    assert.equal(after.data.data.comment_count, list.data.meta.total)
   })
   await check('nonpublic-post-and-unknown-post-hidden', ['C33','C56'], async () => {
     const report=await call(apiBase,'/api/reports',{method:'POST',token:users.B.token,body:{target_type:'POST',target_id:posts[2].ma_bai,reason:'QA hide post'}})
@@ -272,28 +301,42 @@ try {
       assert.equal((await call(apiBase,'/api/me/profile',{token:restored.data.access_token})).status,200)
     })
     await check('C41-reaction-race-on-distinct-postgres-connections', ['C41'], async () => {
+      const postId = posts[0].ma_bai
+      const react = (user, value) => call(apiBase, `/api/posts/${postId}/reaction`, {
+        method: 'PUT', token: user.token, body: { value }
+      })
+      assert.equal((await react(users.A, 'like')).status, 200)
+      assert.equal((await react(users.B, null)).status, 200)
       sql(`CREATE TABLE app_private.qa08_reaction_connections(pid integer,tx bigint);
         CREATE FUNCTION app_private.qa08_record_reaction_connection() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
         BEGIN INSERT INTO app_private.qa08_reaction_connections VALUES(pg_backend_pid(),txid_current());
           PERFORM pg_sleep(0.05); RETURN coalesce(NEW,OLD); END $$;
         CREATE TRIGGER qa08_record_reaction_connection AFTER INSERT OR UPDATE OR DELETE ON public.cam_xuc
         FOR EACH ROW EXECUTE FUNCTION app_private.qa08_record_reaction_connection();`)
-      const raced=await Promise.all(['like','dislike',null,'like'].map(value=>call(apiBase,`/api/posts/${posts[0].ma_bai}/reaction`,{method:'PUT',token:users.A.token,body:{value}})))
+      const raced = await Promise.all([react(users.A, null), react(users.A, 'like'), react(users.B, 'like')])
       for(const response of raced)assert.equal(response.status,200)
       const connections=JSON.parse(sql("SELECT json_build_object('pids',count(distinct pid),'transactions',count(distinct tx)) FROM app_private.qa08_reaction_connections;"))
       assert.ok(connections.pids>=2,'Race must actually use at least two database connections')
       assert.ok(connections.transactions>=2)
-      const actual=JSON.parse(sql(`SELECT coalesce(json_agg(loai_cam_xuc),'[]') FROM public.cam_xuc WHERE ma_nd=${q(users.A.id)} AND ma_bai=${posts[0].ma_bai};`))
-      assert.ok(actual.length<=1)
-      const detail=await call(apiBase,`/api/posts/${posts[0].ma_bai}`,{token:users.A.token});assert.equal(detail.status,200)
-      assert.equal(detail.data.data.my_reaction,actual.length?actual[0].toLowerCase():null)
-      assert.equal(detail.data.data.like_count,Number(actual[0]==='LIKE'));assert.equal(detail.data.data.dislike_count,Number(actual[0]==='DISLIKE'))
+      const actual = JSON.parse(sql(`SELECT coalesce(json_agg(ma_nd), '[]') FROM public.cam_xuc WHERE ma_bai=${postId};`))
+      assert.equal(actual.filter(id => id === users.B.id).length, 1)
+      assert.ok(actual.filter(id => id === users.A.id).length <= 1)
+      const detail = await call(apiBase, `/api/posts/${postId}`, { token: users.A.token })
+      assert.equal(detail.status, 200)
+      assert.equal(detail.data.data.my_reaction, actual.includes(users.A.id) ? 'like' : null)
+      assert.equal(detail.data.data.like_count, actual.length)
+      assert.ok(!Object.hasOwn(detail.data.data, 'dislike_count'))
       writeFileSync(path.join(runtime,'reaction-race.json'),JSON.stringify(connections)+'\n')
     })
     await check('C55-real-feed-detail-counts-and-private-cache', ['C55'], async () => {
       const feed=await call(apiBase,'/api/posts?page=1&limit=50'),detail=await call(apiBase,`/api/posts/${posts[0].ma_bai}`,{token:users.A.token}),list=await call(apiBase,commentsPath)
       assert.equal(feed.status,200);assert.equal(detail.status,200)
-      for(const item of [...feed.data.data,detail.data.data]) for(const key of ['like_count','dislike_count','comment_count','share_count'])assert.ok(Number.isInteger(item[key])&&item[key]>=0)
+      for (const item of [...feed.data.data, detail.data.data]) {
+        assert.ok(!Object.hasOwn(item, 'dislike_count'))
+        for (const key of ['like_count', 'comment_count', 'share_count']) {
+          assert.ok(Number.isInteger(item[key]) && item[key] >= 0)
+        }
+      }
       assert.equal(detail.data.data.comment_count,list.data.meta.total)
       assert.match(detail.headers['cache-control'],/private/);assert.match(detail.headers['cache-control'],/no-store/)
       assert.match(detail.headers.vary,/Authorization/i)

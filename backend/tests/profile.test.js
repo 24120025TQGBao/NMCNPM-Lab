@@ -8,7 +8,7 @@ const OTHER = '22222222-2222-4222-8222-222222222222';
 const TOKEN = 'profile-test-token';
 const profilePath = '/api/me/profile';
 const allergyPath = '/api/me/allergies';
-const profileInput = { display_name: 'Minh', avatar_url: 'https://example.test/avatar', dietary_notes: 'Món ít cay' };
+const profileInput = { display_name: 'Minh', avatar_url: 'https://example.test/avatar' };
 const emptyAllergies = { allergy_group_ids: [], ingredient_restrictions: [] };
 const allergyInput = {
   allergy_group_ids: [7, 2],
@@ -27,8 +27,7 @@ const namedAllergies = {
 };
 
 function setup() {
-  const account = { ten_hien_thi: 'Ban đầu', anh_dai_dien: null, trang_thai: 'ACTIVE',
-    ho_so_an_uong: { ghi_chu_an_uong: null } };
+  const account = { ten_hien_thi: 'Ban đầu', anh_dai_dien: null, trang_thai: 'ACTIVE' };
   let restrictions = emptyAllergies;
   const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
     maybeSingle: vi.fn(async () => ({ data: account })) };
@@ -37,7 +36,6 @@ function setup() {
       case 'update_own_profile':
         account.ten_hien_thi = args.p_display_name;
         account.anh_dai_dien = args.p_avatar_url;
-        account.ho_so_an_uong.ghi_chu_an_uong = args.p_dietary_notes;
         break;
       case 'replace_own_allergies':
         restrictions = args.p_group_ids.length ? storedAllergies : emptyAllergies;
@@ -81,11 +79,9 @@ it.each([['get', profilePath], ['put', profilePath], ['get', allergyPath], ['put
   }
 );
 
-it.each([false, true])('returns 409 when a required profile is missing (account present: %s)', async present => {
-  const { app, query, account, rpc } = setup();
-  account.ho_so_an_uong = null;
-  if (!present) query.maybeSingle.mockResolvedValue({ data: null });
-  rpc.mockResolvedValue({ data: null, error: null });
+it('returns 409 when the account profile is missing', async () => {
+  const { app, query } = setup();
+  query.maybeSingle.mockResolvedValue({ data: null });
 
   for (const path of [profilePath, allergyPath]) {
     const response = await authenticated(app, 'get', path);
@@ -105,7 +101,7 @@ it('saves and reads only the authenticated profile, disregarding a submitted use
   expect(userClient).toHaveBeenCalledWith(TOKEN);
   expect(query.eq).toHaveBeenCalledExactlyOnceWith('ma_nd', CALLER);
   expect(rpc).toHaveBeenCalledExactlyOnceWith('update_own_profile', {
-    p_display_name: 'Minh', p_avatar_url: profileInput.avatar_url, p_dietary_notes: profileInput.dietary_notes
+    p_display_name: 'Minh', p_avatar_url: profileInput.avatar_url
   });
 });
 
@@ -143,7 +139,7 @@ it.each([
   [profilePath, { ...profileInput, display_name: 15 }],
   [profilePath, { ...profileInput, vai_tro: 'ADMIN' }],
   [profilePath, { ...profileInput, avatar_url: 'ftp://example.test/avatar' }],
-  [profilePath, { ...profileInput, dietary_notes: 'a'.repeat(2001) }],
+  [profilePath, { ...profileInput, dietary_notes: 'Legacy note' }],
   [allergyPath, { ...allergyInput, allergy_group_ids: [2, 2] }],
   [allergyPath, { ...allergyInput, ingredient_restrictions: [{ ingredient_id: 9, type: 'OTHER' }] }],
   [allergyPath, { ...allergyInput, ingredient_restrictions: [

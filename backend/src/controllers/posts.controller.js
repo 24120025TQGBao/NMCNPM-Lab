@@ -6,6 +6,8 @@ import {
   listCommentsQuerySchema,
   postIdParamSchema,
   createPostSchema,
+  createReviewSchema,
+  postTypeBodySchema,
   setReactionSchema,
   createCommentSchema
 } from '../schemas/posts.schema.js';
@@ -51,9 +53,20 @@ export async function getPostByIdHandler(req, res, next) {
 // POST /api/posts
 export async function createPostHandler(req, res, next) {
   try {
+    const { accessToken } = req.auth;
+
+    // Không gửi type thì là RECIPE, giữ nguyên hành vi cũ.
+    const { type } = postTypeBodySchema.parse({ type: req.body?.type });
+    if (type === 'REVIEW') {
+      const review = await postsService.createReview({
+        accessToken,
+        input: createReviewSchema.parse(req.body)
+      });
+      return res.status(201).json({ data: review });
+    }
+
     const input = createPostSchema.parse(req.body);
     if (!hasPrimaryIngredient(input.ingredients)) throw primaryIngredientRequiredError();
-    const { accessToken } = req.auth;
 
     const newPost = await postsService.createPost({
       accessToken,
@@ -67,6 +80,18 @@ export async function createPostHandler(req, res, next) {
   } catch (err) {
     return next(err);
   }
+}
+
+export async function updatePostHandler(req, res) {
+  const { id } = postIdParamSchema.parse(req.params);
+  const data = await postsService.updatePost(req.auth, id, req.body);
+  res.json({ data });
+}
+
+export async function deletePostHandler(req, res) {
+  const { id } = postIdParamSchema.parse(req.params);
+  await postsService.deletePost(req.auth, id);
+  res.status(204).end();
 }
 
 // PUT /api/posts/:id/reaction
