@@ -1,6 +1,8 @@
--- BE24 phần A (chờ Bảo đặt số thứ tự). RPC update_post_with_recipe thay toàn bộ
--- công thức và cập nhật bài trong một giao dịch. Chỉ GRANT EXECUTE cho authenticated.
--- Dùng lại resolve_ingredient và get_public_post của các migration Sprint 3.
+-- BE24 (nhánh linh/be24-post-edit-drafts, PR #64). Số 20261222000300 là số đề xuất, chờ Bảo
+-- duyệt trong PR.
+-- Phần A: update_post_with_recipe (bài RECIPE) và update_review_post (bài REVIEW) kiểm tra và ghi
+-- trong một giao dịch. Chỉ GRANT EXECUTE cho authenticated.
+-- Dùng lại resolve_ingredient, get_public_post (Sprint 3) và get_public_review (BE23, 20261222000200).
 BEGIN;
 
 CREATE OR REPLACE FUNCTION public.update_post_with_recipe(
@@ -137,6 +139,68 @@ REVOKE ALL ON FUNCTION public.update_post_with_recipe(bigint,bigint,text,text,js
 GRANT EXECUTE ON FUNCTION public.update_post_with_recipe(bigint,bigint,text,text,jsonb,jsonb)
   TO authenticated;
 
+-- Thay toàn bộ bài REVIEW. Trả về đúng cấu trúc của get_public_review (GET /api/posts/:id).
+CREATE OR REPLACE FUNCTION public.update_review_post(
+  p_post_id bigint, p_restaurant_id bigint, p_rating integer, p_title text, p_content text,
+  p_dish_id bigint DEFAULT NULL, p_price_paid numeric DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  actor uuid := auth.uid();
+  post public.bai_dang%ROWTYPE;
+  edited_at timestamptz;
+  result jsonb;
+BEGIN
+  IF actor IS NULL THEN RAISE EXCEPTION 'ERR_UNAUTHORIZED'; END IF;
+  IF NOT app_private.active_user() THEN RAISE EXCEPTION 'ERR_FORBIDDEN'; END IF;
+
+  -- Kiểm tra quyền sau khi khóa để phát hiện bài bị ẩn hoặc xóa trong lúc sửa.
+  SELECT * INTO post FROM public.bai_dang WHERE ma_bai = p_post_id FOR UPDATE;
+  IF NOT FOUND OR post.trang_thai IN ('DRAFT', 'DELETED')
+     OR (post.trang_thai = 'HIDDEN' AND post.ma_tac_gia <> actor) THEN
+    RAISE EXCEPTION 'ERR_POST_NOT_FOUND';
+  END IF;
+  IF post.ma_tac_gia <> actor THEN RAISE EXCEPTION 'ERR_NOT_OWNER'; END IF;
+  IF post.trang_thai <> 'PUBLIC' THEN RAISE EXCEPTION 'ERR_NOT_EDITABLE'; END IF;
+  IF post.loai_bai <> 'REVIEW' THEN RAISE EXCEPTION 'ERR_VALIDATION'; END IF;
+
+  IF p_rating IS NULL OR p_rating NOT BETWEEN 1 AND 5 THEN
+    RAISE EXCEPTION 'ERR_RATING_INVALID';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.quan_an WHERE ma_quan = p_restaurant_id AND trang_thai = 'ACTIVE') THEN
+    RAISE EXCEPTION 'ERR_RESTAURANT_NOT_FOUND';
+  END IF;
+  IF p_dish_id IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.mon_an WHERE ma_mon = p_dish_id AND trang_thai = 'ACTIVE') THEN
+    RAISE EXCEPTION 'ERR_DISH_NOT_FOUND';
+  END IF;
+  -- Cùng giới hạn với API, cho trường hợp gọi thẳng RPC. NaN lớn hơn mọi số nên cũng bị chặn.
+  IF p_title IS NULL OR length(btrim(p_title)) NOT BETWEEN 3 AND 150
+     OR p_content IS NULL OR length(btrim(p_content)) NOT BETWEEN 1 AND 2000
+     OR p_price_paid < 0 OR p_price_paid >= 1e10 THEN
+    RAISE EXCEPTION 'ERR_VALIDATION';
+  END IF;
+
+  UPDATE public.bai_dang
+  SET tieu_de = btrim(p_title), noi_dung = btrim(p_content), diem_danh_gia = p_rating,
+      ma_quan = p_restaurant_id, ma_mon_da_dung = p_dish_id, gia_da_tra = p_price_paid,
+      sua_luc = now()
+  WHERE ma_bai = p_post_id
+  RETURNING sua_luc INTO edited_at;
+
+  -- stamp_edit có thể ghi lại mốc thời gian nên dùng giá trị đã lưu. Không đọc lại được bài
+  -- (ví dụ quán vừa ngừng hoạt động) thì ném lỗi để hoàn tác cả UPDATE.
+  result := public.get_public_review(p_post_id);
+  IF result IS NULL THEN RAISE EXCEPTION 'ERR_POST_NOT_FOUND'; END IF;
+  RETURN result || jsonb_build_object('edited_at', edited_at);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.update_review_post(bigint,bigint,integer,text,text,bigint,numeric)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.update_review_post(bigint,bigint,integer,text,text,bigint,numeric)
+  TO authenticated;
+
 -- BE24 phần B: bản nháp bài RECIPE (contract 10.9). Cần migration DB18
 -- 202612200001_draft_post_constraints (nới tieu_de, noi_dung và bai_dang_target cho
 -- DRAFT, và cho DELETED khi chưa có ma_ct).
@@ -170,8 +234,10 @@ BEGIN
   IF actor IS NULL THEN RAISE EXCEPTION 'ERR_UNAUTHORIZED'; END IF;
   IF NOT app_private.active_user() THEN RAISE EXCEPTION 'ERR_FORBIDDEN'; END IF;
   RETURN jsonb_build_object(
-    'total', (SELECT count(*) FROM public.bai_dang
-              WHERE ma_tac_gia = actor AND loai_bai = 'RECIPE' AND trang_thai = 'DRAFT'),
+    -- total đếm đúng tập mà data lật trang được (cùng JOIN và điều kiện).
+    'total', (SELECT count(*) FROM public.bai_dang b
+              JOIN public.ban_nhap_cong_thuc d ON d.ma_bai = b.ma_bai
+              WHERE b.ma_tac_gia = actor AND b.loai_bai = 'RECIPE' AND b.trang_thai = 'DRAFT'),
     'data', coalesce((
       SELECT jsonb_agg(p.item ORDER BY p.sua_luc DESC, p.ma_bai DESC)
       FROM (

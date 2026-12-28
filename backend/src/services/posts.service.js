@@ -143,7 +143,7 @@ const invalidField = (field, message) =>
   new AppError(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', [{ field, message }]);
 const dishChanged = () => invalidField('dish_id', 'Không được đổi món ăn của bài công thức');
 
-// Ánh xạ mã lỗi do các RPC tạo, sửa công thức và create_review_post ném ra sang lỗi theo contract.
+// Ánh xạ mã lỗi do các RPC tạo, sửa bài công thức và bài đánh giá ném ra sang lỗi theo contract.
 export const RPC_ERRORS = {
   ERR_POST_NOT_FOUND: postNotFound,
   ERR_NOT_OWNER: notOwner,
@@ -192,11 +192,29 @@ function recipeParams(input) {
   };
 }
 
-async function saveRecipe(client, rpc, params) {
+function reviewParams(input) {
+  return {
+    p_restaurant_id: input.restaurant_id,
+    p_rating: input.rating,
+    p_title: input.title,
+    p_content: input.content,
+    p_dish_id: input.dish_id ?? null,
+    p_price_paid: input.price_paid ?? null
+  };
+}
+
+// Sửa bài REVIEW giữ thông báo riêng cho quán và món.
+const REVIEW_UPDATE_ERRORS = {
+  ...RPC_ERRORS,
+  ERR_RESTAURANT_NOT_FOUND: () => invalidField('restaurant_id', 'Quán không tồn tại hoặc không hoạt động'),
+  ERR_DISH_NOT_FOUND: () => invalidField('dish_id', 'Món ăn không tồn tại hoặc không hoạt động')
+};
+
+async function savePost(client, rpc, params, errors = RPC_ERRORS) {
   const { data, error } = await client.rpc(rpc, params);
   if (error) {
-    const key = Object.keys(RPC_ERRORS).find(k => error.message?.includes(k));
-    if (key) throw RPC_ERRORS[key]();
+    const key = Object.keys(errors).find(k => error.message?.includes(k));
+    if (key) throw errors[key]();
     const operation = rpc === 'create_post_with_recipe' ? 'createPost' : 'updatePost';
     console.error(`[POSTS SERVICE ERROR - ${operation}]`, error.code);
     throw new AppError(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống khi lưu bài viết');
@@ -206,7 +224,7 @@ async function saveRecipe(client, rpc, params) {
 }
 
 export async function createPost({ accessToken, input }) {
-  return saveRecipe(createUserClient(accessToken), 'create_post_with_recipe', recipeParams(input));
+  return savePost(createUserClient(accessToken), 'create_post_with_recipe', recipeParams(input));
 }
 
 function checkDatabaseError(error) {
@@ -247,42 +265,19 @@ async function updatePublicRow(client, userId, id, type, changes, columns) {
   return data;
 }
 
-async function updateReview(client, userId, accessToken, id, input) {
-  const { data: restaurant, error } = await client.from('quan_an')
-    .select('ma_quan').eq('ma_quan', input.restaurant_id).eq('trang_thai', 'ACTIVE').maybeSingle();
-  checkDatabaseError(error);
-  if (!restaurant) throw invalidField('restaurant_id', 'Quán không tồn tại hoặc không hoạt động');
-  // dish_id không gửi hoặc null: bài không gắn món, không cần tra mon_an.
-  if (input.dish_id != null) {
-    const { data: dish, error: dishError } = await client.from('mon_an')
-      .select('ma_mon').eq('ma_mon', input.dish_id).eq('trang_thai', 'ACTIVE').maybeSingle();
-    checkDatabaseError(dishError);
-    if (!dish) throw invalidField('dish_id', 'Món ăn không tồn tại hoặc không hoạt động');
-  }
-
-  await updatePublicRow(client, userId, id, 'REVIEW', {
-    tieu_de: input.title,
-    noi_dung: input.content,
-    ma_quan: input.restaurant_id,
-    ma_mon_da_dung: input.dish_id ?? null,
-    diem_danh_gia: input.rating,
-    gia_da_tra: input.price_paid ?? null
-  }, 'ma_bai');
-
-  // Đọc lại bằng đúng đường của GET /api/posts/:id để response có đủ số tương tác và my_reaction.
-  return getPostById(id, accessToken);
-}
-
 export async function updatePost({ userId, accessToken }, id, body) {
   const client = createUserClient(accessToken);
   await getCurrentProfile(client, userId);
   const post = await readOwnedPost(client, userId, id);
   const input = parsePostUpdate(body, post.loai_bai);
-  if (post.loai_bai === 'REVIEW') return updateReview(client, userId, accessToken, id, input);
+  // RPC kiểm tra quyền, quán, món, ghi và đọc lại bài trong một giao dịch; kết quả giống GET.
+  if (post.loai_bai === 'REVIEW') {
+    return savePost(client, 'update_review_post', { p_post_id: id, ...reviewParams(input) }, REVIEW_UPDATE_ERRORS);
+  }
 
   if (!hasPrimaryIngredient(input.ingredients)) throw primaryIngredientRequiredError();
   if (input.dish_id !== post.cong_thuc?.ma_mon) throw dishChanged();
-  return saveRecipe(client, 'update_post_with_recipe', { p_post_id: id, ...recipeParams(input) });
+  return savePost(client, 'update_post_with_recipe', { p_post_id: id, ...recipeParams(input) });
 }
 
 export async function deletePost({ userId, accessToken }, id) {
@@ -295,14 +290,8 @@ export async function deletePost({ userId, accessToken }, id) {
 // Tạo bài đánh giá quán (docs/api.md mục 10.6). Người đăng lấy từ token; RPC kiểm tra quán
 // và món còn ACTIVE, rating 1–5, rồi ghi bài REVIEW PUBLIC trong một câu lệnh.
 export async function createReview({ accessToken, input }) {
-  const { data, error } = await createUserClient(accessToken).rpc('create_review_post', {
-    p_restaurant_id: input.restaurant_id,
-    p_rating: input.rating,
-    p_title: input.title,
-    p_content: input.content,
-    p_dish_id: input.dish_id ?? null,
-    p_price_paid: input.price_paid ?? null
-  });
+  const { data, error } = await createUserClient(accessToken)
+    .rpc('create_review_post', reviewParams(input));
 
   if (error) {
     const key = Object.keys(RPC_ERRORS).find(k => error.message?.includes(k));

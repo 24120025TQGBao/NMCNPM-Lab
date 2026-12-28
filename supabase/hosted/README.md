@@ -29,7 +29,7 @@ psql -X -v ON_ERROR_STOP=1 --file supabase/hosted/verify.sql
 The verifier expects the complete list below. It fails on a database that has not
 received every migration yet.
 
-## Migrations (18)
+## Migrations (19)
 
 `apply.sql` runs these in this order. `backend/tests/hosted-apply.test.js` fails
 when a numbered file in `supabase/migrations/` is missing from `apply.sql`.
@@ -80,6 +80,9 @@ live history and schema before applying them.
     restaurants.
 18. `20261222000200_be23_reviews.sql` — `create_review_post`,
     `get_public_reviews` and `get_public_review`.
+19. `20261222000300_be24_post_edit_drafts.sql` — `update_post_with_recipe`,
+    `update_review_post` and the six recipe draft RPCs. The version number is a
+    proposal pending review in PR #64.
 
 ## DB18 restaurant demo seed
 

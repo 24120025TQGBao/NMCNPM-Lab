@@ -37,7 +37,16 @@ BEGIN
     'public.get_restaurant_ratings(bigint[])',
     'public.get_public_reviews(bigint,integer,integer)',
     'public.get_public_review(bigint)',
-    'public.create_review_post(bigint,integer,text,text,bigint,numeric)'
+    'public.create_review_post(bigint,integer,text,text,bigint,numeric)',
+    -- BE24 (20261222000300)
+    'public.update_post_with_recipe(bigint,bigint,text,text,jsonb,jsonb)',
+    'public.update_review_post(bigint,bigint,integer,text,text,bigint,numeric)',
+    'public.get_recipe_draft(bigint)',
+    'public.list_recipe_drafts(integer,integer)',
+    'public.create_recipe_draft(jsonb)',
+    'public.update_recipe_draft(bigint,jsonb)',
+    'public.delete_recipe_draft(bigint)',
+    'public.publish_recipe_draft(bigint)'
   ] LOOP
     IF to_regprocedure(signature) IS NULL THEN
       RAISE EXCEPTION 'Missing RPC: %', signature;
@@ -64,7 +73,15 @@ BEGIN
     'public.create_post_comment(bigint,text)',
     'public.create_post_comment(bigint,text,bigint)',
     'public.find_duplicate_restaurants(double precision,double precision,text,bigint,double precision,real)',
-    'public.create_review_post(bigint,integer,text,text,bigint,numeric)'
+    'public.create_review_post(bigint,integer,text,text,bigint,numeric)',
+    'public.update_post_with_recipe(bigint,bigint,text,text,jsonb,jsonb)',
+    'public.update_review_post(bigint,bigint,integer,text,text,bigint,numeric)',
+    'public.get_recipe_draft(bigint)',
+    'public.list_recipe_drafts(integer,integer)',
+    'public.create_recipe_draft(jsonb)',
+    'public.update_recipe_draft(bigint,jsonb)',
+    'public.delete_recipe_draft(bigint)',
+    'public.publish_recipe_draft(bigint)'
   ] LOOP
     IF has_function_privilege('anon', signature, 'EXECUTE')
        OR NOT has_function_privilege('authenticated', signature, 'EXECUTE') THEN

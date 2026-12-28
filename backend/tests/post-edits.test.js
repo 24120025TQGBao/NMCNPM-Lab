@@ -26,7 +26,7 @@ function query(data) {
   };
 }
 
-let app, post, profile, write, restaurant, dish, rpc;
+let app, post, profile, write, rpc;
 
 beforeEach(() => {
   vi.spyOn(supabase, 'getAnonClient').mockReturnValue({
@@ -36,9 +36,7 @@ beforeEach(() => {
   post = query({ ma_tac_gia: owner, trang_thai: 'PUBLIC', loai_bai: 'RECIPE', cong_thuc: { ma_mon: 17 } });
   write = query({ ma_bai: 51 });
   post.update = vi.fn(() => write);
-  restaurant = query({ ma_quan: 9 });
-  dish = query({ ma_mon: 17 });
-  const tables = { nguoi_dung: profile, bai_dang: post, quan_an: restaurant, mon_an: dish };
+  const tables = { nguoi_dung: profile, bai_dang: post };
   rpc = vi.fn();
   vi.spyOn(supabase, 'createUserClient').mockReturnValue({ from: table => tables[table], rpc });
   app = request(createApp());
@@ -158,7 +156,7 @@ describe('PUT RECIPE', () => {
 });
 
 describe('PUT REVIEW theo contract 10.6', () => {
-  // Bài đọc lại sau khi sửa, theo đúng đường GET: get_public_post trả null rồi đến get_public_review.
+  // RPC trả bài theo đúng cấu trúc get_public_review, tức cấu trúc của GET.
   const data = {
     id: 51, type: 'REVIEW', title: review.title, rating: 4, edited_at: editedAt,
     like_count: 2, comment_count: 1, share_count: 1, my_reaction: 'like'
@@ -166,34 +164,28 @@ describe('PUT REVIEW theo contract 10.6', () => {
 
   beforeEach(() => {
     post.maybeSingle.mockResolvedValue({ data: { ma_tac_gia: owner, trang_thai: 'PUBLIC', loai_bai: 'REVIEW' } });
-    rpc.mockImplementation(async name => ({ data: name === 'get_public_review' ? data : null, error: null }));
+    rpc.mockResolvedValue({ data, error: null });
   });
 
-  it('replaces review fields only, then returns the post read through the GET path', async () => {
+  it('uses one authenticated RPC, ignores supplied identity and returns its result', async () => {
     const response = await put({ ...review, dish_id: 17, price_paid: 45000.25, author_id: other });
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ data });
-    expect(restaurant.eq).toHaveBeenCalledWith('trang_thai', 'ACTIVE');
-    expect(dish.eq).toHaveBeenCalledWith('trang_thai', 'ACTIVE');
-    expect(post.update).toHaveBeenCalledWith({
-      tieu_de: review.title, noi_dung: review.content, ma_quan: 9, diem_danh_gia: 4,
-      ma_mon_da_dung: 17, gia_da_tra: 45000.25
-    });
-    expect(write.select).toHaveBeenCalledWith('ma_bai');
-    expect(rpc.mock.calls).toEqual([
-      ['get_public_post', { p_id: 51 }], ['get_public_review', { p_post_id: 51 }]
-    ]);
     expect(supabase.createUserClient).toHaveBeenLastCalledWith('member-token');
-    expect(write.maybeSingle.mock.invocationCallOrder[0]).toBeLessThan(rpc.mock.invocationCallOrder[0]);
+    expect(rpc).toHaveBeenCalledExactlyOnceWith('update_review_post', {
+      p_post_id: 51, p_restaurant_id: 9, p_rating: 4, p_title: review.title, p_content: review.content,
+      p_dish_id: 17, p_price_paid: 45000.25
+    });
+    expect(post.update).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['null', { dish_id: null }],
-    ['omitted', {}]
-  ])('skips the dish lookup and stores null when dish_id is %s', async (_label, changes) => {
+    ['null', { dish_id: null, price_paid: null }],
+    ['omitted', { type: undefined }]
+  ])('sends null when dish_id and price_paid are %s, using the stored type', async (_label, changes) => {
     await put({ ...review, ...changes }).expect(200);
-    expect(dish.select).not.toHaveBeenCalled();
-    expect(post.update).toHaveBeenCalledWith(expect.objectContaining({ ma_mon_da_dung: null }));
+    expect(rpc).toHaveBeenCalledWith('update_review_post',
+      expect.objectContaining({ p_dish_id: null, p_price_paid: null }));
   });
 
   it.each([
@@ -202,32 +194,39 @@ describe('PUT REVIEW theo contract 10.6', () => {
     ['steps', []], ['ingredients', []]
   ])('rejects %s = %j', async (field, value) => {
     invalid(await put({ ...review, [field]: value }), field);
-    expect(post.update).not.toHaveBeenCalled();
-  });
-
-  it('rejects inactive restaurants and dishes', async () => {
-    restaurant.maybeSingle.mockResolvedValueOnce({ data: null });
-    invalid(await put(review), 'restaurant_id');
-    dish.maybeSingle.mockResolvedValueOnce({ data: null });
-    invalid(await put({ ...review, dish_id: 17 }), 'dish_id');
-    expect(post.update).not.toHaveBeenCalled();
-  });
-
-  it('uses the stored type and clears omitted optional fields', async () => {
-    await put({ ...review, type: undefined }).expect(200);
-    expect(post.update).toHaveBeenCalledWith(expect.objectContaining({
-      ma_mon_da_dung: null, gia_da_tra: null
-    }));
-    expect(write.eq).toHaveBeenCalledWith('loai_bai', 'REVIEW');
-    expect(write.eq).toHaveBeenCalledWith('trang_thai', 'PUBLIC');
-  });
-
-  it('returns 404 if another tab deletes the review before the update', async () => {
-    post.maybeSingle.mockResolvedValueOnce({ data: { ma_tac_gia: owner, trang_thai: 'PUBLIC', loai_bai: 'REVIEW' } })
-      .mockResolvedValueOnce({ data: { ma_tac_gia: owner, trang_thai: 'DELETED' } });
-    write.maybeSingle.mockResolvedValue({ data: null });
-    await put(review).expect(404);
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['ERR_RESTAURANT_NOT_FOUND', 'restaurant_id', 'Quán không tồn tại hoặc không hoạt động'],
+    ['ERR_DISH_NOT_FOUND', 'dish_id', 'Món ăn không tồn tại hoặc không hoạt động'],
+    ['ERR_RATING_INVALID', 'rating', 'Số sao (rating) phải là số nguyên từ 1 đến 5']
+  ])('maps %s to 400 on %s', async (error, field, message) => {
+    rpc.mockResolvedValue({ error: { message: error } });
+    const response = await put(review);
+    invalid(response, field);
+    expect(response.body.error.details).toEqual([{ field, message }]);
+  });
+
+  it.each([
+    ['ERR_UNAUTHORIZED', 401, 'UNAUTHORIZED'],
+    ['ERR_FORBIDDEN', 403, 'FORBIDDEN'],
+    ['ERR_NOT_OWNER', 403, 'NOT_POST_OWNER'],
+    ['ERR_POST_NOT_FOUND', 404, 'NOT_FOUND'],
+    ['ERR_NOT_EDITABLE', 409, 'POST_NOT_EDITABLE'],
+    ['ERR_VALIDATION', 400, 'VALIDATION_ERROR']
+  ])('maps %s returned under lock', async (message, status, code) => {
+    rpc.mockResolvedValue({ error: { message } });
+    expect(await put(review)).toMatchObject({ status, body: { error: { code } } });
+  });
+
+  it('logs only the error code on unexpected RPC failure', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    rpc.mockResolvedValue({ error: { code: 'XX000', message: 'private SQL' } });
+    const response = await put(review);
+    expect(response.status).toBe(500);
+    expect(response.text).not.toContain('private SQL');
+    expect(log).toHaveBeenCalledWith('[POSTS SERVICE ERROR - updatePost]', 'XX000');
   });
 });
 

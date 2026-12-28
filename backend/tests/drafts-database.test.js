@@ -139,7 +139,7 @@ beforeAll(async () => {
     // Schema Like-only, rồi RPC bài đánh giá: GET /api/posts/:id gọi get_public_review khi không phải RECIPE.
     '20261220104123_post_reactions_like_only.sql',
     '20261222000200_be23_reviews.sql',
-    'PENDING_be24_post_edit_drafts.sql'
+    '20261222000300_be24_post_edit_drafts.sql'
   ]) {
     await db.exec(await sql('migrations/' + file));
   }
@@ -260,6 +260,24 @@ describe('tạo, danh sách, xem và sửa', () => {
     expect((await as('owner', 'get', '/api/me/drafts?page=2&limit=1')).body).toMatchObject({
       data: [{ id: newer.id }], meta: { page: 2, limit: 1, total: 2 }
     });
+  });
+
+  it('total chỉ đếm nháp xem được: bài DRAFT thiếu dòng ban_nhap_cong_thuc không làm thừa trang', async () => {
+    const visible = [];
+    for (const title of ['Một', 'Hai', 'Ba']) visible.push((await createDraft({ title })).id);
+    const [{ ma_bai: orphan }] = await admin(`INSERT INTO bai_dang(ma_tac_gia, loai_bai, trang_thai)
+      VALUES ('${owner}', 'RECIPE', 'DRAFT') RETURNING ma_bai`);
+
+    const seen = [];
+    for (const page of [1, 2]) {
+      const { body } = await as('owner', 'get', `/api/me/drafts?page=${page}&limit=2`).expect(200);
+      expect(body.meta).toEqual({ page, limit: 2, total: 3 });
+      seen.push(...body.data.map(item => item.id));
+    }
+    expect(seen).toEqual(visible.toReversed());
+    expect(seen).not.toContain(orphan);
+    expect((await as('owner', 'get', '/api/me/drafts?page=3&limit=2')).body)
+      .toEqual({ data: [], meta: { page: 3, limit: 2, total: 3 } });
   });
 
   it('danh sách chỉ có nháp của mình, không lẫn bài công khai, bài đã xóa hay nháp người khác', async () => {

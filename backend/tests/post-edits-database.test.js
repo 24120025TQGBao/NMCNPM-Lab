@@ -46,7 +46,7 @@ beforeAll(async () => {
     '20261220104123_post_reactions_like_only.sql',
     // GET /api/posts/:id và PUT bài REVIEW đọc bài đánh giá qua get_public_review.
     '20261222000200_be23_reviews.sql',
-    'PENDING_be24_post_edit_drafts.sql'
+    '20261222000300_be24_post_edit_drafts.sql'
   ]) {
     await db.exec(await sql('migrations/' + file));
   }
@@ -186,56 +186,113 @@ describe('sửa bài REVIEW trên schema thật', () => {
     await identity(owner);
   });
 
-  // Cùng cột ghi và điều kiện với updateReview trong posts.service.js; RETURNING ở đây chỉ để kiểm tra
-  // giá trị đã ghi (service đọc lại bài bằng đường của GET).
-  const update = (input = reviewInput, id = REVIEW) => db.query(
-    `UPDATE bai_dang SET tieu_de = $1, noi_dung = $2, ma_quan = $3, ma_mon_da_dung = $4,
-       diem_danh_gia = $5, gia_da_tra = $6
-     WHERE ma_bai = $7 AND ma_tac_gia = auth.uid() AND loai_bai = 'REVIEW' AND trang_thai = 'PUBLIC'
-     RETURNING ma_bai AS id, loai_bai AS type, tieu_de AS title, noi_dung AS content,
-       diem_danh_gia AS rating, gia_da_tra AS price_paid, sua_luc AS edited_at`,
-    [input.title, input.content, input.restaurant, input.dish ?? null, input.rating, input.price ?? null, id]
+  const update = (input = reviewInput, id = REVIEW) => value(
+    'public.update_review_post($1, $2, $3, $4, $5, $6, $7)',
+    [id, input.restaurant, input.rating, input.title, input.content, input.dish ?? null, input.price ?? null]
   );
-
-  it('ghi diem_danh_gia, đổi quán, món, giá và đóng dấu sua_luc', async () => {
-    const { rows } = await update();
-    expect(rows).toEqual([{
-      id: REVIEW, type: 'REVIEW', title: 'Phở ngon', content: 'Nước dùng đậm.', rating: 4,
-      price_paid: '45000.25', edited_at: expect.any(Date)
-    }]);
+  // Đọc cả dòng bằng quyền cao nhất, bỏ qua RLS.
+  const stored = async (id = REVIEW) => {
     await identity('', 'postgres');
-    expect(await value('(SELECT ma_quan FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBe(shops[1]);
-    expect(await value('(SELECT ma_mon_da_dung FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBe(2);
+    return (await db.query('SELECT * FROM bai_dang WHERE ma_bai = $1', [id])).rows[0];
+  };
+  // RPC bị lỗi làm hỏng giao dịch của test nên quay lại savepoint trước khi đọc tiếp.
+  const rejected = async (call, error) => {
+    await db.exec('SAVEPOINT review_edit');
+    await expect(call()).rejects.toThrow(error);
+    await db.exec('ROLLBACK TO review_edit');
+  };
+
+  it('ghi đủ cột, đóng dấu sua_luc và trả đúng get_public_review', async () => {
+    const result = await update();
+    expect(result).toEqual(await value('public.get_public_review($1)', [REVIEW]));
+    expect(result).toMatchObject({
+      id: REVIEW, type: 'REVIEW', title: 'Phở ngon', content: 'Nước dùng đậm.', rating: 4,
+      price_paid: 45000.25, restaurant: { id: shops[1] }, dish: { id: 2 }, edited_at: expect.any(String)
+    });
+    expect(await stored()).toMatchObject({
+      tieu_de: 'Phở ngon', noi_dung: 'Nước dùng đậm.', diem_danh_gia: 4, ma_quan: shops[1],
+      ma_mon_da_dung: 2, gia_da_tra: '45000.25'
+    });
+    expect(await value('(SELECT to_jsonb(sua_luc) FROM bai_dang WHERE ma_bai = $1)', [REVIEW]))
+      .toBe(result.edited_at);
   });
 
   it('thay thế toàn bộ: bỏ món và giá thì thành NULL, điểm đổi được và không đụng bài RECIPE', async () => {
-    const { rows } = await update({ ...reviewInput, dish: null, price: null, rating: 1 });
-    expect(rows[0]).toMatchObject({ rating: 1, price_paid: null });
-    await identity('', 'postgres');
-    expect(await value('(SELECT ma_mon_da_dung FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBeNull();
-    expect(await value("(SELECT tieu_de FROM bai_dang WHERE ma_bai = 1)")).toBe('Tên cũ');
+    expect(await update({ ...reviewInput, dish: null, price: null, rating: 1 }))
+      .toMatchObject({ rating: 1, price_paid: null, dish: null });
+    expect(await stored()).toMatchObject({ ma_mon_da_dung: null, gia_da_tra: null });
+    expect((await stored(1)).tieu_de).toBe('Tên cũ');
   });
 
-  it.each([0, 6, -1])('CHECK bai_dang_review_score_check từ chối điểm %i', async rating => {
-    await expect(update({ ...reviewInput, rating })).rejects.toMatchObject({
-      code: '23514', constraint: 'bai_dang_review_score_check'
-    });
+  it.each([
+    ['rating', 0, 'ERR_RATING_INVALID'],
+    ['rating', 6, 'ERR_RATING_INVALID'],
+    ['rating', null, 'ERR_RATING_INVALID'],
+    ['title', 'Ph', 'ERR_VALIDATION'],
+    ['title', null, 'ERR_VALIDATION'],
+    ['content', '   ', 'ERR_VALIDATION'],
+    ['price', -1, 'ERR_VALIDATION'],
+    ['price', 'NaN', 'ERR_VALIDATION'],
+    ['restaurant', null, 'ERR_RESTAURANT_NOT_FOUND'],
+    ['restaurant', 999999, 'ERR_RESTAURANT_NOT_FOUND'],
+    ['dish', 999999, 'ERR_DISH_NOT_FOUND']
+  ])('RPC từ chối %s = %j và không ghi gì', async (field, invalidValue, error) => {
+    const before = await stored();
+    await identity(owner);
+    await rejected(() => update({ ...reviewInput, [field]: invalidValue }), error);
+    expect(await stored()).toEqual(before);
+  });
+
+  it.each([
+    ['quán', "UPDATE quan_an SET trang_thai = 'HIDDEN'", 'ERR_RESTAURANT_NOT_FOUND'],
+    ['món', "UPDATE mon_an SET trang_thai = 'HIDDEN' WHERE ma_mon = 2", 'ERR_DISH_NOT_FOUND']
+  ])('%s không ACTIVE bị từ chối', async (_label, hide, error) => {
+    await identity('', 'postgres');
+    await db.exec(hide);
+    const before = await stored();
+    await identity(owner);
+    await rejected(() => update(), error);
+    expect(await stored()).toEqual(before);
   });
 
   it('cột so_sao cũ không còn trong schema', async () => {
     await expect(db.query('UPDATE bai_dang SET so_sao = 3 WHERE ma_bai = $1', [REVIEW])).rejects.toMatchObject({ code: '42703' });
   });
 
-  it('người khác, bài không PUBLIC và bài RECIPE không khớp điều kiện nên không dòng nào bị ghi', async () => {
-    await identity(other);
-    expect((await update()).rows).toEqual([]);
+  it('khách không có quyền EXECUTE', async () => {
+    await identity('', 'anon');
+    await expect(update()).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('thiếu người đăng nhập hoặc tài khoản bị khóa thì bị chặn trước khi khóa bài', async () => {
+    await identity('', 'authenticated');
+    await rejected(() => update(), 'ERR_UNAUTHORIZED');
     await identity('', 'postgres');
-    await db.query("UPDATE bai_dang SET trang_thai = 'HIDDEN' WHERE ma_bai = $1", [REVIEW]);
+    await db.query("UPDATE nguoi_dung SET trang_thai = 'LOCKED' WHERE ma_nd = $1", [owner]);
     await identity(owner);
-    expect((await update()).rows).toEqual([]);
-    expect((await update(reviewInput, 1)).rows).toEqual([]);
+    await rejected(() => update(), 'ERR_FORBIDDEN');
+    expect((await stored()).diem_danh_gia).toBe(2);
+  });
+
+  it('người khác và bài RECIPE bị từ chối', async () => {
+    await identity(other);
+    await rejected(() => update(), 'ERR_NOT_OWNER');
+    await identity(owner);
+    await rejected(() => update(reviewInput, 1), 'ERR_VALIDATION');
+    expect((await stored()).diem_danh_gia).toBe(2);
+  });
+
+  it.each([
+    ['HIDDEN', owner, 'ERR_NOT_EDITABLE'],
+    ['HIDDEN', other, 'ERR_POST_NOT_FOUND'],
+    ['DRAFT', owner, 'ERR_POST_NOT_FOUND'],
+    ['DELETED', owner, 'ERR_POST_NOT_FOUND']
+  ])('kiểm tra %s dưới khóa với %s', async (status, id, error) => {
     await identity('', 'postgres');
-    expect(await value('(SELECT diem_danh_gia FROM bai_dang WHERE ma_bai = ' + REVIEW + ')')).toBe(2);
+    await db.query('UPDATE bai_dang SET trang_thai = $1 WHERE ma_bai = $2', [status, REVIEW]);
+    await identity(id);
+    await rejected(() => update(), error);
+    expect((await stored()).diem_danh_gia).toBe(2);
   });
 
   it('không cho người khác ghi qua RLS dù gửi ma_tac_gia khác', async () => {
@@ -270,7 +327,6 @@ describe('PUT /api/posts/:id trả đúng cấu trúc GET /api/posts/:id', () =>
     return {
       from(table) {
         let columns;
-        let changes;
         const filters = [];
         const builder = {
           select(list) {
@@ -279,15 +335,11 @@ describe('PUT /api/posts/:id trả đúng cấu trúc GET /api/posts/:id', () =>
               "(SELECT jsonb_build_object('ma_mon', c.ma_mon) FROM cong_thuc c WHERE c.ma_ct = t.ma_ct) AS cong_thuc");
             return builder;
           },
-          update(row) { changes = row; return builder; },
           eq(column, filter) { filters.push([column, filter]); return builder; },
           maybeSingle() {
-            const values = Object.values(changes ?? {});
-            const set = Object.keys(changes ?? {}).map((key, i) => `${key} = $${i + 1}`).join(', ');
+            const values = [];
             const where = filters.map(([column, filter]) => `${column} = $${values.push(filter)}`).join(' AND ');
-            return run(userId, changes
-              ? `WITH r AS (UPDATE ${table} SET ${set} WHERE ${where} RETURNING ${columns}) SELECT to_jsonb(r) AS data FROM r`
-              : `SELECT to_jsonb(r) AS data FROM (SELECT ${columns} FROM ${table} t WHERE ${where}) r`, values);
+            return run(userId, `SELECT to_jsonb(r) AS data FROM (SELECT ${columns} FROM ${table} t WHERE ${where}) r`, values);
           }
         };
         return builder;
@@ -370,6 +422,47 @@ describe('PUT /api/posts/:id trả đúng cấu trúc GET /api/posts/:id', () =>
       expect(response.body).toEqual(await read(id));
       await identity('', 'postgres');
       expect(await value('(SELECT ma_mon_da_dung FROM bai_dang WHERE ma_bai = ' + id + ')')).toBeNull();
+    });
+
+    // Lỗi xảy ra trong RPC, sau khi UPDATE đã chạm dòng bài. Trigger chỉ có trong test này (bị ROLLBACK
+    // cùng giao dịch); sequence không hoàn tác nên chứng minh được UPDATE đã chạy.
+    it.each([
+      // Quán ngừng hoạt động ngay sau UPDATE: get_public_review trả NULL, RPC tự ném lỗi.
+      ['không đọc lại được bài', "UPDATE public.quan_an SET trang_thai = 'DELETED' WHERE ma_quan = NEW.ma_quan;", 404],
+      ['lỗi SQL sau khi ghi', "RAISE EXCEPTION 'TEST_AFTER_UPDATE';", 500]
+    ])('%s thì hoàn tác toàn bộ lần sửa', async (_label, effect, status) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      await identity('', 'postgres');
+      const newShop = (await db.query(`
+        INSERT INTO quan_an(ma_chu_so_huu, ten_quan, dia_chi, vi_do, kinh_do)
+          VALUES ('${owner}', 'Quán mới', 'Địa chỉ', 10.2, 106.2) RETURNING ma_quan`)).rows[0].ma_quan;
+      await db.exec(`
+        CREATE SEQUENCE test_update_hits;
+        GRANT USAGE ON SEQUENCE test_update_hits TO anon, authenticated;
+        CREATE FUNCTION test_fail_after_update() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          PERFORM nextval('public.test_update_hits');
+          ${effect}
+          RETURN NEW;
+        END $$;
+        CREATE TRIGGER test_fail_after_update AFTER UPDATE ON public.bai_dang
+          FOR EACH ROW EXECUTE FUNCTION test_fail_after_update();
+      `);
+      const snapshot = async () => {
+        await identity('', 'postgres');
+        return (await db.query(`
+          SELECT tieu_de, noi_dung, diem_danh_gia, ma_quan, ma_mon_da_dung, gia_da_tra, sua_luc,
+                 (SELECT trang_thai FROM quan_an q WHERE q.ma_quan = $2) AS quan_moi
+          FROM bai_dang WHERE ma_bai = $1`, [id, newShop])).rows[0];
+      };
+      const before = await snapshot();
+
+      await as('owner', 'put', `/api/posts/${id}`).send({ ...body, restaurant_id: newShop }).expect(status);
+
+      const after = await snapshot();
+      expect(await value('(SELECT is_called FROM test_update_hits)')).toBe(true);
+      expect(after).toEqual(before);
+      expect(before).toMatchObject({ tieu_de: 'Bài cũ', ma_quan: shop, sua_luc: null, quan_moi: 'ACTIVE' });
     });
   });
 

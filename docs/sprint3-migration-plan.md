@@ -2,9 +2,9 @@
 
 > Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
 
-> Cập nhật 28/12/2026: bảng triển khai liệt kê đủ 18 migration trong `supabase/migrations/`, gồm cả migration Sprint 4. Số bước đã đánh lại theo thứ tự tên file.
+> Cập nhật 28/12/2026: bảng triển khai liệt kê đủ 19 migration trong `supabase/migrations/`, gồm cả migration Sprint 4. Số bước đã đánh lại theo thứ tự tên file.
 
-Kế hoạch ban đầu ngày 10/12/2026 áp dụng cho project `zccymzcmljwqurdgfvul`. Trạng thái **NO-GO** của đợt đó được lưu trong phần chứng cứ lịch sử. Lần đối chiếu history gần nhất được ghi ở đây: Supabase chung có 10 version, gồm bước 1–9 và bước 14 (`20261220104123`) theo bảng dưới. [README hosted](../supabase/hosted/README.md) ghi bốn migration DB18 (bước 10–13) cũng đã chạy trên hosted. Chưa có xác nhận bước 15–18 đã chạy trên Supabase chung; bước 15–16 đã vào `main` qua PR #94, bước 17–18 là BE21 và BE23. Kiểm tra lại history và schema trước cửa sổ triển khai.
+Kế hoạch ban đầu ngày 10/12/2026 áp dụng cho project `zccymzcmljwqurdgfvul`. Trạng thái **NO-GO** của đợt đó được lưu trong phần chứng cứ lịch sử. Lần đối chiếu history gần nhất được ghi ở đây: Supabase chung có 10 version, gồm bước 1–9 và bước 14 (`20261220104123`) theo bảng dưới. [README hosted](../supabase/hosted/README.md) ghi bốn migration DB18 (bước 10–13) cũng đã chạy trên hosted. Chưa có xác nhận bước 15–19 đã chạy trên Supabase chung; bước 15–16 đã vào `main` qua PR #94, bước 17–18 là BE21 và BE23, bước 19 là BE24 (PR #64, số đề xuất chờ Bảo duyệt). Kiểm tra lại history và schema trước cửa sổ triển khai.
 
 Theo quyết định PO 10/12/2026, người phụ trách database là Bảo (backup, migration hosted, bảo trì, recovery). Xem [hướng dẫn bàn giao](sprint3-db-owner-handoff.md).
 
@@ -57,16 +57,17 @@ Ngừng backend mutation API và RPC ghi trực tiếp từ frontend; dừng Aut
 | 16 | `20261221000100_ingredient_search_infix.sql` | Thay cách tìm và xếp hạng của `search_ingredients`, giữ chữ ký và quyền gọi hiện có. |
 | 17 | `20261222000100_be21_restaurants.sql` | Thêm extension `pg_trgm`, RPC tìm quán trùng và điểm đánh giá, trigger khóa quán đang ẩn và thực đơn của quán không `ACTIVE`. |
 | 18 | `20261222000200_be23_reviews.sql` | Thêm RPC đăng bài đánh giá, đọc danh sách và chi tiết đánh giá. |
+| 19 | `20261222000300_be24_post_edit_drafts.sql` | Thêm RPC sửa bài công thức, sửa bài đánh giá và sáu RPC bản nháp. Chỉ `authenticated` được gọi. |
 
-Chuỗi trên nhánh gồm **18 migration**. Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7. Rehearsal trên bản sao hosted là phép kiểm tra riêng.
+Chuỗi trên nhánh gồm **19 migration**. Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7. Rehearsal trên bản sao hosted là phép kiểm tra riêng.
 
-### Lần kiểm tra ngày 28/12/2026 (18 migration)
+### Lần kiểm tra ngày 28/12/2026 (19 migration)
 
-Trên container `supabase/postgres:17.6.1.178` mới, chạy `psql -X -v ON_ERROR_STOP=1 --file supabase/hosted/apply.sql` bằng role `postgres`: exit 0, `verify.sql` PASS. Database không có bài công khai nên `verify.sql` bỏ qua phần kiểm tra số đếm theo hàng. Đã thử xóa từng RPC BE21/BE23 và cấp sai quyền `EXECUTE`; `verify.sql` báo lỗi ở mọi trường hợp. Đây không phải rehearsal trên bản sao hosted và không xác nhận trạng thái Supabase chung.
+Trên container `supabase/postgres:17.6.1.178` mới, chạy `psql -X -v ON_ERROR_STOP=1 --file supabase/hosted/apply.sql` bằng role `postgres`: exit 0, `verify.sql` PASS. Database không có bài công khai nên `verify.sql` bỏ qua phần kiểm tra số đếm theo hàng. Đã thử xóa từng RPC BE21/BE23/BE24 và cấp sai quyền `EXECUTE`; `verify.sql` báo lỗi ở mọi trường hợp. Đây không phải rehearsal trên bản sao hosted và không xác nhận trạng thái Supabase chung.
 
 ### Lần kiểm tra trước (chuỗi 12 migration)
 
-Đã chạy đủ 12 migration trên PostgreSQL 17 mới và kiểm tra tìm kiếm dưới role `anon`. Chuỗi 12 đó gồm các bước 1–9 và 14–16 trong bảng trên, chưa có DB18 (bước 10–13) và BE21/BE23 (bước 17–18).
+Đã chạy đủ 12 migration trên PostgreSQL 17 mới và kiểm tra tìm kiếm dưới role `anon`. Chuỗi 12 đó gồm các bước 1–9 và 14–16 trong bảng trên, chưa có DB18 (bước 10–13) và BE21/BE23/BE24 (bước 17–19).
 
 Chạy script trên database cục bộ đã restore, trong container `supabase_db_nmcnpm-s3-local`. Thư mục ghi kết quả phải có sẵn và nằm ngoài repo.
 
@@ -84,7 +85,7 @@ Sau triển khai, kiểm tra danh mục, đọc bình luận, số đếm bảng
 
 ## Rollback
 
-Các file rollback dưới đây thuộc chuỗi ban đầu. Bước 10–13, 17 và 18 chưa có script rollback trong `supabase/rollback/`. Sau bước 14, schema đã bỏ `loai_cam_xuc`. Cần phương án tương thích riêng trước khi dùng một bản backend cũ đòi hỏi like/dislike. Với bước 15 và 16, xác nhận phương án khôi phục quyền RPC hoặc hành vi tìm kiếm trên bản sao trước khi thay đổi hosted.
+Các file rollback dưới đây thuộc chuỗi ban đầu. Bước 10–13 và 17–19 chưa có script rollback trong `supabase/rollback/`. Sau bước 14, schema đã bỏ `loai_cam_xuc`. Cần phương án tương thích riêng trước khi dùng một bản backend cũ đòi hỏi like/dislike. Với bước 15 và 16, xác nhận phương án khôi phục quyền RPC hoặc hành vi tìm kiếm trên bản sao trước khi thay đổi hosted.
 
 [Script rollback riêng](../supabase/rollback/) được thử local theo thứ tự ngược `005→004→003→002`, cả trước và sau dữ liệu mới. `002` thu hồi BE13 write RPC nhưng giữ bảng/hồ sơ/dị ứng; `003` khôi phục RPC D2 cũ, không đảo quyết định moderation/audit; `004` thu hồi text RPC và giữ boolean wrapper, **giữ DISLIKE**; `005` khôi phục D4 cũ. `006` và `007` là bản sửa bảo mật forward-only; không hạ `security_invoker` hoặc mở lại RPC đăng bài thiếu PRIMARY khi rollback tương thích. Migration history đã ghi không tự xóa vì schema/data vẫn tồn tại; migration tiếp theo phải tính từ version đã áp. Khi dữ liệu đã phát sinh, không restore đè database chung; dừng writer, bảo toàn delta và xin PO quyết định. Rehearsal chuỗi cuối trên bản sao thật vẫn là gate bắt buộc.
 

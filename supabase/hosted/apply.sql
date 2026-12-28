@@ -20,4 +20,5 @@
 \ir ../migrations/20261221000100_ingredient_search_infix.sql
 \ir ../migrations/20261222000100_be21_restaurants.sql
 \ir ../migrations/20261222000200_be23_reviews.sql
+\ir ../migrations/20261222000300_be24_post_edit_drafts.sql
 \ir verify.sql
