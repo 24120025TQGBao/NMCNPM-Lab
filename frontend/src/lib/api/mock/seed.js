@@ -110,9 +110,9 @@ export const POSTS = RAW_POSTS.map((post) => ({
   ingredients: post.ingredients.map((item, i) => ({ ...item, role: i === 0 ? 'PRIMARY' : 'SECONDARY' })),
 }))
 
-// Cảm xúc ban đầu: postId -> { userId: 'like' | 'dislike' }
+// Cảm xúc ban đầu: postId -> { userId: 'like' }
 export const REACTIONS = {
-  [1]: { [USERS.lan.id]: 'like', [USERS.hung.id]: 'like', [USERS.thao.id]: 'dislike' },
+  [1]: { [USERS.lan.id]: 'like', [USERS.hung.id]: 'like' },
   [3]: { [USERS.minh.id]: 'like' },
   [4]: { [USERS.minh.id]: 'like', [USERS.lan.id]: 'like' },
   [21]: { [USERS.hung.id]: 'like' },

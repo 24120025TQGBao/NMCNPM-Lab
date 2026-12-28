@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { me } from '../../lib/api'
-import { MAX_DIETARY_NOTES_LENGTH } from '../../lib/config'
 import { withRedirect } from '../../lib/redirect'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
-import { TextArea } from '../../components/ui/TextArea'
 import { TextField } from '../../components/ui/TextField'
 import { vi } from '../../i18n/vi'
 import { useAuth } from '../auth/useAuth'
 import { PROFILE_FIELD_BY_API, validateProfile } from './profileValidation'
 
 const t = vi.profile
-const EMPTY = { displayName: '', avatarUrl: '', dietaryNotes: '' }
-const toValues = (profile) => ({ displayName: profile.displayName, avatarUrl: profile.avatarUrl ?? '', dietaryNotes: profile.dietaryNotes ?? '' })
+const EMPTY = { displayName: '', avatarUrl: '' }
+const toValues = (profile) => ({ displayName: profile.displayName, avatarUrl: profile.avatarUrl ?? '' })
 
 export function ProfileForm() {
   const navigate = useNavigate()
@@ -63,7 +61,7 @@ export function ProfileForm() {
     setFormError('')
     const found = validateProfile(values)
     setErrors(found)
-    const first = ['displayName', 'avatarUrl', 'dietaryNotes'].find((key) => found[key])
+    const first = ['displayName', 'avatarUrl'].find((key) => found[key])
     if (first) {
       event.currentTarget.elements[first]?.focus()
       return
@@ -112,9 +110,6 @@ export function ProfileForm() {
           value={values.displayName} onChange={edit('displayName')} error={errors.displayName} disabled={submitting} />
         <TextField label={t.info.avatarUrl} name="avatarUrl" type="url" autoComplete="off" hint={t.info.avatarHint}
           value={values.avatarUrl} onChange={edit('avatarUrl')} error={errors.avatarUrl} disabled={submitting} />
-        <TextArea label={t.info.dietaryNotes} name="dietaryNotes" rows={4}
-          hint={t.info.dietaryHint([...values.dietaryNotes].length, MAX_DIETARY_NOTES_LENGTH)}
-          value={values.dietaryNotes} onChange={edit('dietaryNotes')} error={errors.dietaryNotes} disabled={submitting} />
         {formError && <Alert tone="error">{formError}</Alert>}
         {saved && <Alert tone="success">{t.saved}</Alert>}
         <Button type="submit" disabled={submitting}>{submitting ? t.saving : t.info.save}</Button>

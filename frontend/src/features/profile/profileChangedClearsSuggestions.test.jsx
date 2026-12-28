@@ -18,7 +18,7 @@ describe('saving the allergy profile', () => {
   it('tells the suggestion filter that the profile changed, only after a successful save', async () => {
     const user = userEvent.setup()
     const profileChanged = vi.fn()
-    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: null, dietaryNotes: null })
+    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: null })
     me.getAllergies.mockResolvedValue({ allergyGroupIds: [], ingredientRestrictions: [] })
     allergyGroups.list.mockResolvedValue([{ id: 1, slug: 'hai-san', name: 'Hải sản' }])
     me.updateAllergies.mockRejectedValueOnce(Object.assign(new Error('Lỗi'), { status: 500 }))

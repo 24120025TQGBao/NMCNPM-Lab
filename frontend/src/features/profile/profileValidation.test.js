@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DIETARY_NOTES_LENGTH, MAX_DISPLAY_NAME_LENGTH } from '../../lib/config'
+import { MAX_DISPLAY_NAME_LENGTH } from '../../lib/config'
 import { isHttpUrl, validateProfile } from './profileValidation'
 
 describe('validateProfile', () => {
   it('accepts a minimal valid profile', () => {
-    expect(validateProfile({ displayName: 'Minh', avatarUrl: '', dietaryNotes: '' })).toEqual({})
+    expect(validateProfile({ displayName: 'Minh', avatarUrl: '' })).toEqual({})
   })
   it('requires a display name after trimming', () => {
     expect(validateProfile({ displayName: '   ' }).displayName).toBe('Nhập tên hiển thị.')
@@ -21,11 +21,6 @@ describe('validateProfile', () => {
     for (const bad of ['ftp://x.test/a.png', 'javascript:alert(1)', 'x.test/a.png', 'https://', 'data:image/png;base64,AAAA']) {
       expect(validateProfile({ displayName: 'a', avatarUrl: bad }).avatarUrl).toBeTruthy()
     }
-  })
-  it('limits dietary notes to 2000 characters, blank is fine', () => {
-    expect(validateProfile({ displayName: 'a', dietaryNotes: 'x'.repeat(MAX_DIETARY_NOTES_LENGTH) })).toEqual({})
-    expect(validateProfile({ displayName: 'a', dietaryNotes: 'x'.repeat(MAX_DIETARY_NOTES_LENGTH + 1) }).dietaryNotes).toBeTruthy()
-    expect(validateProfile({ displayName: 'a', dietaryNotes: '   ' })).toEqual({})
   })
   it('isHttpUrl rejects non-URLs', () => {
     expect(isHttpUrl('not a url')).toBe(false)

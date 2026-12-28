@@ -95,7 +95,7 @@ describe('US16 - Post interactions', () => {
     'set_post_reaction',
     {
       p_post_id: POST_ID,
-      p_value: value
+      p_liked: value === 'like'
     }
   ];
 
@@ -257,6 +257,7 @@ describe('US16 - Post interactions', () => {
       { value: true },
       { value: false },
       { value: 'LOVE' },
+      { value: 'dislike' },
       { value: '' },
       {}
     ])('Rejects invalid reaction: %j', async body => {

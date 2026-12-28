@@ -59,8 +59,8 @@ describe('request', () => {
 
   it('sends the current session on public detail and preserves each actor reaction', async () => {
     session = { access_token: 'actor-a-token', user: { id: 'a' } }
-    fetchMock.mockReturnValueOnce(respond(200, { data: { id: 7, my_reaction: 'dislike' } }))
-    expect((await posts.get(7)).myReaction).toBe('dislike')
+    fetchMock.mockReturnValueOnce(respond(200, { data: { id: 7, my_reaction: 'like' } }))
+    expect((await posts.get(7)).myReaction).toBe('like')
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer actor-a-token')
     session = { access_token: 'actor-b-fresh-token', user: { id: 'b' } }
     fetchMock.mockReturnValueOnce(respond(200, { data: { id: 7, my_reaction: 'like' } }))
