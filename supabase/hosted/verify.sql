@@ -1,4 +1,5 @@
 -- Read-only contract verification for the hosted Sprint 3 + Sprint 4 schema.
+-- Expects every numbered migration in supabase/migrations/ to be applied.
 -- No user data is returned and no write RPC is called.
 BEGIN READ ONLY;
 DO $$
@@ -30,7 +31,13 @@ BEGIN
     'public.match_dishes_v2(bigint[],boolean,integer,integer,bigint[])',
     'public.create_post_with_recipe(bigint,text,text,jsonb,jsonb)',
     'public.search_public_restaurants(bigint,text,double precision,double precision,double precision,numeric,numeric,integer,integer)',
-    'public.get_public_restaurant(bigint)'
+    'public.get_public_restaurant(bigint)',
+    -- BE21 (20261222000100) and BE23 (20261222000200)
+    'public.find_duplicate_restaurants(double precision,double precision,text,bigint,double precision,real)',
+    'public.get_restaurant_ratings(bigint[])',
+    'public.get_public_reviews(bigint,integer,integer)',
+    'public.get_public_review(bigint)',
+    'public.create_review_post(bigint,integer,text,text,bigint,numeric)'
   ] LOOP
     IF to_regprocedure(signature) IS NULL THEN
       RAISE EXCEPTION 'Missing RPC: %', signature;
@@ -42,7 +49,10 @@ BEGIN
     'public.get_public_post(bigint)',
     'public.get_public_post_comments(bigint,integer,integer)',
     'public.search_public_restaurants(bigint,text,double precision,double precision,double precision,numeric,numeric,integer,integer)',
-    'public.get_public_restaurant(bigint)'
+    'public.get_public_restaurant(bigint)',
+    'public.get_restaurant_ratings(bigint[])',
+    'public.get_public_reviews(bigint,integer,integer)',
+    'public.get_public_review(bigint)'
   ] LOOP
     IF NOT has_function_privilege('anon', signature, 'EXECUTE')
        OR NOT has_function_privilege('authenticated', signature, 'EXECUTE') THEN
@@ -52,11 +62,13 @@ BEGIN
 
   FOREACH signature IN ARRAY ARRAY[
     'public.create_post_comment(bigint,text)',
-    'public.create_post_comment(bigint,text,bigint)'
+    'public.create_post_comment(bigint,text,bigint)',
+    'public.find_duplicate_restaurants(double precision,double precision,text,bigint,double precision,real)',
+    'public.create_review_post(bigint,integer,text,text,bigint,numeric)'
   ] LOOP
     IF has_function_privilege('anon', signature, 'EXECUTE')
        OR NOT has_function_privilege('authenticated', signature, 'EXECUTE') THEN
-      RAISE EXCEPTION 'Incorrect comment write grant: %', signature;
+      RAISE EXCEPTION 'Incorrect authenticated-only grant: %', signature;
     END IF;
   END LOOP;
 

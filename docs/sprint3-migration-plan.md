@@ -2,7 +2,9 @@
 
 > Cập nhật 15/12/2026: code #49 đã vào main qua squash #43. Xem [báo cáo closeout hiện tại](sprint3-closeout-2026-12-15.md) về PR đã đóng, CI, lỗi Supabase Preview và các gate nghiệm thu còn lại. Nội dung và trạng thái kiểm tra bên dưới là bằng chứng lịch sử, không xác nhận hosted đã đạt.
 
-Kế hoạch ban đầu ngày 10/12/2026 áp dụng cho project `zccymzcmljwqurdgfvul`. Trạng thái **NO-GO** của đợt đó được lưu trong phần chứng cứ lịch sử. Khi đối chiếu gần nhất, Supabase chung đã ghi nhận 10 version đến `20261220104123`. Hai bước 11 và 12 trong bảng dưới đây đã vào `main` qua PR #94. Kiểm tra lại history và schema trước cửa sổ triển khai.
+> Cập nhật 28/12/2026: bảng triển khai liệt kê đủ 18 migration trong `supabase/migrations/`, gồm cả migration Sprint 4. Số bước đã đánh lại theo thứ tự tên file.
+
+Kế hoạch ban đầu ngày 10/12/2026 áp dụng cho project `zccymzcmljwqurdgfvul`. Trạng thái **NO-GO** của đợt đó được lưu trong phần chứng cứ lịch sử. Lần đối chiếu history gần nhất được ghi ở đây: Supabase chung có 10 version, gồm bước 1–9 và bước 14 (`20261220104123`) theo bảng dưới. [README hosted](../supabase/hosted/README.md) ghi bốn migration DB18 (bước 10–13) cũng đã chạy trên hosted. Chưa có xác nhận bước 15–18 đã chạy trên Supabase chung; bước 15–16 đã vào `main` qua PR #94, bước 17–18 là BE21 và BE23. Kiểm tra lại history và schema trước cửa sổ triển khai.
 
 Theo quyết định PO 10/12/2026, người phụ trách database là Bảo (backup, migration hosted, bảo trì, recovery). Xem [hướng dẫn bàn giao](sprint3-db-owner-handoff.md).
 
@@ -28,7 +30,7 @@ Theo quyết định PO 10/12/2026, người phụ trách database là Bảo (ba
 
 ## Preflight và dừng writer
 
-Trước cửa sổ, DB owner xác nhận checksum dump, schema fingerprint, extension, auth FK, số hàng dữ liệu thô, user, restriction, reaction và report, cùng trạng thái history và tính duy nhất của version. [Script preflight](../supabase/tests/sprint3_preflight.py) là kiểm tra cho kế hoạch ban đầu. Chụp kết quả vào kho chứng cứ riêng. Chạy [snapshot số hàng](../supabase/tests/sprint3_counts.sql) trước và sau từng bước rồi [so sánh tự động](../supabase/tests/compare_sprint3_counts.py). Nếu bước 10 còn thiếu, xác nhận trước `cam_xuc` rỗng. Migration dừng nếu bảng có bất kỳ phản ứng nào.
+Trước cửa sổ, DB owner xác nhận checksum dump, schema fingerprint, extension, auth FK, số hàng dữ liệu thô, user, restriction, reaction và report, cùng trạng thái history và tính duy nhất của version. [Script preflight](../supabase/tests/sprint3_preflight.py) là kiểm tra cho kế hoạch ban đầu. Chụp kết quả vào kho chứng cứ riêng. Chạy [snapshot số hàng](../supabase/tests/sprint3_counts.sql) trước và sau từng bước rồi [so sánh tự động](../supabase/tests/compare_sprint3_counts.py). Nếu bước 14 còn thiếu, xác nhận trước `cam_xuc` rỗng. Migration dừng nếu bảng có bất kỳ phản ứng nào.
 
 Ngừng backend mutation API và RPC ghi trực tiếp từ frontend; dừng Auth signup và background job/cron/crawler, tạm ngưng quyền ghi thủ công của thành viên theo điều phối DB owner. Cần chứng minh cơ chế dừng writer thực tế, gồm client còn phiên cũ có thể gọi Supabase trực tiếp. Kiểm tra `pg_stat_activity` không còn transaction ghi kéo dài và không có lock cản DDL. PO dự kiến cửa sổ 60 phút, đề xuất `lock_timeout=5s`, `statement_timeout=60s`; chỉ dùng sau khi chuỗi cuối PASS trên copy với cùng timeout và kiểm tra lock hosted tại cửa sổ. Nếu timeout, lock chờ, drift hoặc writer tái xuất hiện: dừng ở migration hiện tại, không tiếp tục bước sau.
 
@@ -46,11 +48,25 @@ Ngừng backend mutation API và RPC ghi trực tiếp từ frontend; dừng Aut
 | 7 | `20261210131208_secure_post_recipe_rpc.sql` | Chặn lời gọi RPC trực tiếp đăng công thức không có PRIMARY/role sai; thu hồi EXECUTE của function chỉ dùng cho Auth trigger. |
 | 8 | `202612110001_post_comments_read_reply.sql` | Bổ sung RPC đọc bình luận và tạo reply; giữ chữ ký tạo bình luận 2 tham số cho client cũ, chữ ký 3 tham số yêu cầu parent rõ ràng. Không ghi lại reaction hoặc RPC số đếm của bước 4. |
 | 9 | `202612130001_categories_service_role_read.sql` | Cấp `service_role` quyền SELECT trên hai cột `nhom_tt` và `gia_tri` của `public.thuoc_tinh_mon` cho GET `/api/dishes/categories` (KAN-297). |
-| 10 | `20261220104123_post_reactions_like_only.sql` | Khôi phục like-only, bỏ cột `loai_cam_xuc` và giữ cả hai chữ ký RPC phản ứng. Yêu cầu `cam_xuc` rỗng trước khi chạy. |
-| 11 | `20261221000000_revoke_legacy_profile_rpc.sql` | Thu hồi quyền API gọi RPC hồ sơ ba tham số nếu còn tồn tại. Giữ RPC hai tham số và dữ liệu hồ sơ cũ. |
-| 12 | `20261221000100_ingredient_search_infix.sql` | Thay cách tìm và xếp hạng của `search_ingredients`, giữ chữ ký và quyền gọi hiện có. |
+| 10 | `202612150001_db18_restaurants.sql` | Thêm cột giờ mở cửa, mô tả, cờ dữ liệu mẫu và nguồn vào `quan_an`, kèm trigger chặn người dùng thường sửa dấu dữ liệu mẫu. |
+| 11 | `202612170002_restaurant_review_score.sql` | Thêm `bai_dang.diem_danh_gia` (1–5, chỉ cho bài REVIEW). |
+| 12 | `202612180001_be22_restaurants_read.sql` | Thêm RPC tìm và xem quán công khai. |
+| 13 | `202612200001_draft_post_constraints.sql` | Cho phép bản nháp để trống tiêu đề, nội dung và đích; bài PUBLIC/HIDDEN vẫn bắt buộc đủ. |
+| 14 | `20261220104123_post_reactions_like_only.sql` | Khôi phục like-only, bỏ cột `loai_cam_xuc` và giữ cả hai chữ ký RPC phản ứng. Yêu cầu `cam_xuc` rỗng trước khi chạy. |
+| 15 | `20261221000000_revoke_legacy_profile_rpc.sql` | Thu hồi quyền API gọi RPC hồ sơ ba tham số nếu còn tồn tại. Giữ RPC hai tham số và dữ liệu hồ sơ cũ. |
+| 16 | `20261221000100_ingredient_search_infix.sql` | Thay cách tìm và xếp hạng của `search_ingredients`, giữ chữ ký và quyền gọi hiện có. |
+| 17 | `20261222000100_be21_restaurants.sql` | Thêm extension `pg_trgm`, RPC tìm quán trùng và điểm đánh giá, trigger khóa quán đang ẩn và thực đơn của quán không `ACTIVE`. |
+| 18 | `20261222000200_be23_reviews.sql` | Thêm RPC đăng bài đánh giá, đọc danh sách và chi tiết đánh giá. |
 
-Chuỗi trên nhánh gồm **12 migration**. Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7. Đã chạy đủ 12 migration trên PostgreSQL 17 mới và kiểm tra tìm kiếm dưới role `anon`. Rehearsal trên bản sao hosted là phép kiểm tra riêng.
+Chuỗi trên nhánh gồm **18 migration**. Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7. Rehearsal trên bản sao hosted là phép kiểm tra riêng.
+
+### Lần kiểm tra ngày 28/12/2026 (18 migration)
+
+Trên container `supabase/postgres:17.6.1.178` mới, chạy `psql -X -v ON_ERROR_STOP=1 --file supabase/hosted/apply.sql` bằng role `postgres`: exit 0, `verify.sql` PASS. Database không có bài công khai nên `verify.sql` bỏ qua phần kiểm tra số đếm theo hàng. Đã thử xóa từng RPC BE21/BE23 và cấp sai quyền `EXECUTE`; `verify.sql` báo lỗi ở mọi trường hợp. Đây không phải rehearsal trên bản sao hosted và không xác nhận trạng thái Supabase chung.
+
+### Lần kiểm tra trước (chuỗi 12 migration)
+
+Đã chạy đủ 12 migration trên PostgreSQL 17 mới và kiểm tra tìm kiếm dưới role `anon`. Chuỗi 12 đó gồm các bước 1–9 và 14–16 trong bảng trên, chưa có DB18 (bước 10–13) và BE21/BE23 (bước 17–18).
 
 Chạy script trên database cục bộ đã restore, trong container `supabase_db_nmcnpm-s3-local`. Thư mục ghi kết quả phải có sẵn và nằm ngoài repo.
 
@@ -68,7 +84,7 @@ Sau triển khai, kiểm tra danh mục, đọc bình luận, số đếm bảng
 
 ## Rollback
 
-Các file rollback dưới đây thuộc chuỗi ban đầu. Sau bước 10, schema đã bỏ `loai_cam_xuc`. Cần phương án tương thích riêng trước khi dùng một bản backend cũ đòi hỏi like/dislike. Với bước 11 và 12, xác nhận phương án khôi phục quyền RPC hoặc hành vi tìm kiếm trên bản sao trước khi thay đổi hosted.
+Các file rollback dưới đây thuộc chuỗi ban đầu. Bước 10–13, 17 và 18 chưa có script rollback trong `supabase/rollback/`. Sau bước 14, schema đã bỏ `loai_cam_xuc`. Cần phương án tương thích riêng trước khi dùng một bản backend cũ đòi hỏi like/dislike. Với bước 15 và 16, xác nhận phương án khôi phục quyền RPC hoặc hành vi tìm kiếm trên bản sao trước khi thay đổi hosted.
 
 [Script rollback riêng](../supabase/rollback/) được thử local theo thứ tự ngược `005→004→003→002`, cả trước và sau dữ liệu mới. `002` thu hồi BE13 write RPC nhưng giữ bảng/hồ sơ/dị ứng; `003` khôi phục RPC D2 cũ, không đảo quyết định moderation/audit; `004` thu hồi text RPC và giữ boolean wrapper, **giữ DISLIKE**; `005` khôi phục D4 cũ. `006` và `007` là bản sửa bảo mật forward-only; không hạ `security_invoker` hoặc mở lại RPC đăng bài thiếu PRIMARY khi rollback tương thích. Migration history đã ghi không tự xóa vì schema/data vẫn tồn tại; migration tiếp theo phải tính từ version đã áp. Khi dữ liệu đã phát sinh, không restore đè database chung; dừng writer, bảo toàn delta và xin PO quyết định. Rehearsal chuỗi cuối trên bản sao thật vẫn là gate bắt buộc.
 

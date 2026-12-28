@@ -16,4 +16,8 @@
 \ir ../migrations/202612180001_be22_restaurants_read.sql
 \ir ../migrations/202612200001_draft_post_constraints.sql
 \ir ../migrations/20261220104123_post_reactions_like_only.sql
+\ir ../migrations/20261221000000_revoke_legacy_profile_rpc.sql
+\ir ../migrations/20261221000100_ingredient_search_infix.sql
+\ir ../migrations/20261222000100_be21_restaurants.sql
+\ir ../migrations/20261222000200_be23_reviews.sql
 \ir verify.sql
