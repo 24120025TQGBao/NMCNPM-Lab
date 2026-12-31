@@ -10,23 +10,25 @@ import CreatePostPage from './CreatePostPage'
 vi.mock('../../lib/api', async (orig) => ({
   ...(await orig()),
   posts: { create: vi.fn() },
-  dishes: { list: vi.fn() },
+  drafts: { get: vi.fn(), create: vi.fn(), update: vi.fn(), publish: vi.fn() },
+  dishes: { list: vi.fn(), get: vi.fn() },
 }))
-const { posts, dishes } = await import('../../lib/api')
+const { posts, drafts, dishes } = await import('../../lib/api')
 
 const signIn = vi.fn()
 
-function renderPage() {
+function renderPage(initialEntry = '/posts/new') {
   const router = createMemoryRouter(
     [
       { path: '/', element: <p>bảng tin</p> },
+      { path: '/me/drafts', element: <p>danh sách nháp</p> },
       { path: '/posts/new', element: <><CreatePostPage /><Link to="/">rời trang</Link></> },
       { path: '/posts/:id', element: <p>chi tiết bài</p> },
     ],
-    { initialEntries: ['/posts/new'] },
+    { initialEntries: [initialEntry] },
   )
   render(
-    <AuthContext.Provider value={{ status: 'member', isAuthenticated: true, signIn }}>
+    <AuthContext.Provider value={{ status: 'member', isAuthenticated: true, user: { id: 'u1' }, signIn }}>
       <RouterProvider router={router} />
     </AuthContext.Provider>,
   )
@@ -46,9 +48,15 @@ async function fillValid(user, { primary = true } = {}) {
 
 beforeEach(() => {
   posts.create.mockReset()
+  drafts.get.mockReset()
+  drafts.create.mockReset()
+  drafts.update.mockReset()
+  drafts.publish.mockReset()
   signIn.mockReset()
   dishes.list.mockReset()
+  dishes.get.mockReset()
   dishes.list.mockResolvedValue({ data: [{ id: 3, name: 'Phở bò' }], meta: { page: 1, limit: 20, total: 1 } })
+  dishes.get.mockResolvedValue({ id: 3, name: 'Phở bò' })
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -259,5 +267,88 @@ describe('CreatePostPage', () => {
     await user.click(screen.getByRole('link', { name: 'rời trang' }))
     expect(await screen.findByText('bảng tin')).toBeInTheDocument()
     expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('saves a partial draft, updates it on subsequent clicks, and clears dirty state', async () => {
+    const user = userEvent.setup()
+    const confirm = vi.spyOn(window, 'confirm')
+    drafts.create.mockResolvedValue({ id: 95, type: 'RECIPE', data: { title: 'Nháp phở' }, updatedAt: '2026-12-16T05:00:00Z' })
+    drafts.update.mockResolvedValue({ id: 95, type: 'RECIPE', data: { title: 'Nháp phở 2' }, updatedAt: '2026-12-16T05:01:00Z' })
+    renderPage()
+
+    // Form rỗng -> báo lỗi nhẹ và không gọi API.
+    await user.click(screen.getByRole('button', { name: 'Lưu nháp' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nhập ít nhất một thông tin trước khi lưu nháp.')
+    expect(drafts.create).not.toHaveBeenCalled()
+
+    // Chỉ nhập tiêu đề -> vẫn lưu nháp được.
+    await user.type(screen.getByLabelText('Tiêu đề'), 'Nháp phở')
+    await user.click(screen.getByRole('button', { name: 'Lưu nháp' }))
+    expect(await screen.findByText('Đã lưu bản nháp.')).toBeInTheDocument()
+    expect(drafts.create).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('link', { name: 'Xem bản nháp của tôi' })).toHaveAttribute('href', '/me/drafts')
+
+    // Lưu lần 2 gọi update cùng id 95.
+    await user.type(screen.getByLabelText('Tiêu đề'), ' 2')
+    await user.click(screen.getByRole('button', { name: 'Lưu nháp' }))
+    expect(await screen.findByText('Đã cập nhật bản nháp.')).toBeInTheDocument()
+    expect(drafts.update).toHaveBeenCalledWith('95', expect.objectContaining({ title: 'Nháp phở 2' }), expect.any(Object))
+
+    // Rời trang sau khi đã lưu nháp -> không hiện confirm.
+    await user.click(screen.getByRole('link', { name: 'rời trang' }))
+    expect(await screen.findByText('bảng tin')).toBeInTheDocument()
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('preserves input when saving a draft fails', async () => {
+    const user = userEvent.setup()
+    drafts.create.mockRejectedValueOnce(new ApiError({ status: 413, code: 'PAYLOAD_TOO_LARGE', message: 'too large' }))
+    renderPage()
+    await user.type(screen.getByLabelText('Tiêu đề'), 'Nháp dài')
+    await user.click(screen.getByRole('button', { name: 'Lưu nháp' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Nội dung quá lớn/)
+    expect(screen.getByLabelText('Tiêu đề')).toHaveValue('Nháp dài')
+
+    drafts.create.mockRejectedValueOnce(new ApiError({ status: 404, code: 'NOT_FOUND', message: 'not found' }))
+    await user.click(screen.getByRole('button', { name: 'Lưu nháp' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Chức năng bản nháp chưa sẵn sàng trên máy chủ/)
+  })
+
+  it('loads an existing draft via ?draft=:id and publishes via drafts.update + drafts.publish', async () => {
+    const user = userEvent.setup()
+    drafts.get.mockResolvedValue({
+      id: 95,
+      type: 'RECIPE',
+      updatedAt: '2026-12-16T05:00:00Z',
+      data: {
+        dishId: 3,
+        dishName: null,
+        title: 'Phở bò từ nháp',
+        content: 'Nước dùng ngọt',
+        ingredients: [{ ingredientId: null, name: 'Xương bò', quantity: 1, unit: 'kg', toTaste: false, role: 'PRIMARY' }],
+        steps: [{ order: 1, content: 'Ninh xương' }],
+      },
+    })
+    drafts.update.mockResolvedValue({ id: 95 })
+    drafts.publish.mockResolvedValue({ id: 200 })
+    const router = renderPage('/posts/new?draft=95')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Chỉnh sửa bản nháp' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Tiêu đề')).toHaveValue('Phở bò từ nháp')
+    await user.click(screen.getByRole('button', { name: 'Đăng bài' }))
+
+    expect(await screen.findByText('chi tiết bài')).toBeInTheDocument()
+    expect(drafts.update).toHaveBeenCalledWith('95', expect.objectContaining({ title: 'Phở bò từ nháp' }), expect.any(Object))
+    expect(drafts.publish).toHaveBeenCalledWith('95', expect.any(Object))
+    expect(posts.create).not.toHaveBeenCalled()
+    expect(router.state.location.pathname).toBe('/posts/200')
+    expect(router.state.location.state).toEqual({ posted: true })
+  })
+
+  it('shows unavailable state when opening a missing or foreign draft (404)', async () => {
+    drafts.get.mockRejectedValue(new ApiError({ status: 404, code: 'NOT_FOUND', message: 'not found' }))
+    renderPage('/posts/new?draft=999')
+    expect(await screen.findByText('Không tìm thấy bản nháp')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Về danh sách bản nháp' })).toHaveAttribute('href', '/me/drafts')
   })
 })

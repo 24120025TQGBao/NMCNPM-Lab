@@ -153,4 +153,3 @@ Nguồn gate: [DA05](https://nmcnpm1661.atlassian.net/browse/KAN-281),
 [DB20](https://nmcnpm1661.atlassian.net/browse/KAN-295),
 [INT03](https://nmcnpm1661.atlassian.net/browse/KAN-296),
 [INT04](https://nmcnpm1661.atlassian.net/browse/KAN-318).
-

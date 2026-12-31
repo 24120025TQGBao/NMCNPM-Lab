@@ -17,11 +17,14 @@ describe('parseApiError', () => {
     expect(err.fields).toEqual({ 'ingredients[0].quantity': 'Định lượng phải là số lớn hơn 0', title: 'Tiêu đề quá ngắn' })
   })
 
-  it('maps 401, 403, 404, 409 to Vietnamese messages by status', () => {
+  it('maps 401, 403, 404, 409, 413 to Vietnamese messages by status', () => {
     expect(parseApiError(401, { error: { code: 'UNAUTHORIZED', message: 'x' } }).message).toBe(t.errors.unauthorized)
     expect(parseApiError(403, { error: { code: 'FORBIDDEN', message: 'x' } }).message).toBe(t.errors.forbidden)
     expect(parseApiError(404, { error: { code: 'NOT_FOUND', message: 'x' } }).message).toBe(t.errors.notFound)
     expect(parseApiError(409, { error: { code: 'CONFLICT', message: 'x' } }).code).toBe('CONFLICT')
+    const tooLarge = parseApiError(413, { error: { code: 'PAYLOAD_TOO_LARGE', message: 'too big' } })
+    expect(tooLarge.code).toBe('PAYLOAD_TOO_LARGE')
+    expect(tooLarge.message).toBe(t.errors.payloadTooLarge)
   })
 
   it('does not leak the technical 500 message', () => {
