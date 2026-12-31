@@ -74,11 +74,10 @@ function mapPostBase(raw) {
     author: mapAuthor(raw?.author),
     status: str(raw?.status) ?? 'PUBLISHED',
     likeCount: optCount(raw?.like_count),
-    dislikeCount: optCount(raw?.dislike_count), // chỉ có ở contract 8.7; BE19 và giao diện chưa dùng
     commentCount: optCount(raw?.comment_count),
     shareCount: optCount(raw?.share_count),
-    // 'like' | 'dislike' | null (chưa thả) | undefined (response không có my_reaction nên chưa biết).
-    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : raw?.my_reaction === null ? null : undefined,
+    // 'like' | null (chưa thả) | undefined (response không có my_reaction nên chưa biết).
+    myReaction: raw?.my_reaction === 'like' ? 'like' : raw?.my_reaction === undefined ? undefined : null,
     // Chỉ bài đánh giá quán (giả định):
     restaurant: raw?.restaurant
       ? {
@@ -129,12 +128,11 @@ export function mapComment(raw) {
 
 // Contract 8.3. Không có excerpt/số lần báo cáo: giao diện chỉ hiện liên kết tới đích.
 // status: 'PENDING' | 'RESOLVED' | 'DISMISSED'. Trường chưa xử lý là null.
-// PUT /api/posts/:id/reaction: BE19 trả { my_reaction, like_count }; contract 8.7 còn có dislike_count.
+// PUT /api/posts/:id/reaction: BE19 trả { my_reaction, like_count }.
 export function mapReactionResult(raw) {
   return {
-    myReaction: raw?.my_reaction === 'like' || raw?.my_reaction === 'dislike' ? raw.my_reaction : null,
+    myReaction: raw?.my_reaction === 'like' ? 'like' : null,
     likeCount: optCount(raw?.like_count),
-    dislikeCount: optCount(raw?.dislike_count),
   }
 }
 
@@ -168,22 +166,20 @@ export function mapIngredientOption(raw) {
   }
 }
 
-// Hồ sơ (contract 8.1): { display_name, avatar_url, dietary_notes }.
+// Hồ sơ (contract 8.1): { display_name, avatar_url }.
 export function mapProfile(raw) {
   return {
     displayName: str(raw?.display_name) ?? '',
     avatarUrl: str(raw?.avatar_url),
-    dietaryNotes: str(raw?.dietary_notes),
   }
 }
 
-// Luôn gửi đủ ba trường; chuỗi rỗng (sau trim) thành null cho ảnh và ghi chú. Không có user_id.
-export function toProfileBody({ displayName, avatarUrl, dietaryNotes }) {
+// Gửi đủ hai trường; chuỗi rỗng (sau trim) thành null cho ảnh. Không có user_id.
+export function toProfileBody({ displayName, avatarUrl }) {
   const nullable = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null)
   return {
     display_name: typeof displayName === 'string' ? displayName.trim() : '',
     avatar_url: nullable(avatarUrl),
-    dietary_notes: nullable(dietaryNotes),
   }
 }
 

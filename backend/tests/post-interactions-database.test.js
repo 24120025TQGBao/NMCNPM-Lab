@@ -57,7 +57,7 @@ const create = (id, parent = null) =>
 
 const react = (id, value) =>
   call(
-    'select public.set_post_reaction($1, $2) as value',
+    'select public.set_post_reaction($1, $2::text) as value',
     [id, value]
   );
 
@@ -121,6 +121,29 @@ beforeAll(async () => {
     new URL('../../supabase/migrations/202612130001_categories_service_role_read.sql', import.meta.url),
     'utf8'
   ));
+  await db.exec(`
+    INSERT INTO nguoi_dung(ma_nd,ten_hien_thi,email) VALUES ('${B}','B','b@private.test');
+    INSERT INTO cam_xuc(ma_nd,ma_bai,loai_cam_xuc) VALUES ('${B}',1,'DISLIKE');
+  `);
+  const likeOnly = await readFile(
+    new URL('../../supabase/migrations/20261220104123_post_reactions_like_only.sql', import.meta.url),
+    'utf8'
+  );
+  try {
+    await expect(db.exec(likeOnly)).rejects.toThrow('Expected public.cam_xuc to be empty');
+  } finally {
+    await db.exec('ROLLBACK');
+  }
+  const { rows: reactions } = await db.query('SELECT loai_cam_xuc FROM cam_xuc ORDER BY loai_cam_xuc');
+  expect(reactions).toEqual([{ loai_cam_xuc: 'DISLIKE' }, { loai_cam_xuc: 'LIKE' }]);
+
+  await db.exec('DELETE FROM public.cam_xuc');
+  await db.exec(likeOnly);
+  const { rows: columns } = await db.query("SELECT attname FROM pg_attribute WHERE attrelid = 'public.cam_xuc'::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attname");
+  expect(columns).toEqual([{ attname: 'ma_bai' }, { attname: 'ma_nd' }, { attname: 'tao_luc' }]);
+
+  // The hosted schema may already have the original Like-only columns.
+  await db.exec(likeOnly);
 }, 30000);
 
 afterAll(async () => {
@@ -330,16 +353,15 @@ describe('Sprint 2 interactions upgraded with active Sprint 3 migrations', () =>
     });
   });
 
-  it('separates likes and dislikes, switches atomically, and preserves counts in reads', async () => {
-    expect(await react(1, 'like')).toMatchObject({ my_reaction: 'like', like_count: 1, dislike_count: 0 });
-    expect(await react(1, 'dislike')).toMatchObject({ my_reaction: 'dislike', like_count: 0, dislike_count: 1 });
-    expect(await detail(1)).toMatchObject({ my_reaction: 'dislike', like_count: 0, dislike_count: 1 });
-    await identity('authenticated', B);
-    expect(await react(1, 'like')).toMatchObject({ like_count: 1, dislike_count: 1 });
-    expect((await feed()).data.find(p => p.id === 1)).toMatchObject({ like_count: 1, dislike_count: 1 });
-    await identity('authenticated', A);
-    expect(await react(1, null)).toMatchObject({ my_reaction: null, like_count: 1, dislike_count: 0 });
+  it('rejects Dislike and supports both reaction signatures', async () => {
+    await expect(react(1, 'dislike')).rejects.toThrow('ERR_VALIDATION');
     await expect(react(1, 'love')).rejects.toThrow('ERR_VALIDATION');
+    expect(await react(1, 'like')).toEqual({ my_reaction: 'like', like_count: 1 });
+    expect(await detail(1)).toMatchObject({ my_reaction: 'like', like_count: 1 });
+    expect(await detail(1)).not.toHaveProperty('dislike_count');
+    expect((await feed()).data.find(p => p.id === 1)).not.toHaveProperty('dislike_count');
+    expect(await call('select public.set_post_reaction(1, false) as value'))
+      .toEqual({ my_reaction: null, like_count: 0 });
   });
 
   it('Actual counts and per-user reaction state', async () => {

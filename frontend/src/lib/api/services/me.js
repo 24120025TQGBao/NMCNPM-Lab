@@ -11,7 +11,7 @@ export const me = {
   async getProfile({ signal } = {}) {
     return mapProfile(unwrap(await get('/me/profile', { auth: true, signal, mockable: true })))
   },
-  // PUT phải gửi đủ ba trường (toProfileBody luôn gửi display_name, avatar_url, dietary_notes; null xóa giá trị).
+  // PUT gửi display_name và avatar_url; null xóa ảnh đại diện.
   async updateProfile(input, { signal } = {}) {
     return mapProfile(unwrap(await put('/me/profile', toProfileBody(input), { auth: true, signal, mockable: true })))
   },

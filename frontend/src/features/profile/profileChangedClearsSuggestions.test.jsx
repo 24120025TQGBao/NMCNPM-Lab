@@ -26,7 +26,7 @@ describe('saving profile allergies or preferences', () => {
   it('tells the suggestion filter that the profile changed when allergies are saved, only after a successful save', async () => {
     const user = userEvent.setup()
     const profileChanged = vi.fn()
-    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: null, dietaryNotes: null })
+    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: null })
     me.getPreferences.mockResolvedValue({ attributeIds: [], attributes: [] })
     dishAttributes.list.mockResolvedValue([{ id: 10, group: 'CATEGORY', name: 'Món nước' }])
     me.getAllergies.mockResolvedValue({ allergyGroupIds: [], ingredientRestrictions: [] })
@@ -51,7 +51,7 @@ describe('saving profile allergies or preferences', () => {
   it('tells the suggestion filter that the profile changed when preferences are saved, only after a successful save', async () => {
     const user = userEvent.setup()
     const profileChanged = vi.fn()
-    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: null, dietaryNotes: null })
+    me.getProfile.mockResolvedValue({ displayName: 'Minh', avatarUrl: null })
     me.getAllergies.mockResolvedValue({ allergyGroupIds: [], ingredientRestrictions: [] })
     allergyGroups.list.mockResolvedValue([])
     me.getPreferences.mockResolvedValue({ attributeIds: [], attributes: [] })
