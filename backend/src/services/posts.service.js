@@ -1,13 +1,15 @@
 import { getAnonClient, createUserClient } from '../lib/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { primaryIngredientRequiredError } from '../utils/primaryIngredient.js';
+import { signAttachmentList, signPostsAttachments } from './uploads.service.js';
 
 // Danh sách bài viết công khai.
 export async function listPosts({
   page = 1,
   limit = 20
 }) {
-  const { data, error } = await getAnonClient().rpc(
+  const anonClient = getAnonClient();
+  const { data, error } = await anonClient.rpc(
     'get_public_posts',
     {
       p_page: page,
@@ -25,8 +27,10 @@ export async function listPosts({
     );
   }
 
+  const signedData = await signPostsAttachments(anonClient, data.data ?? []);
+
   return {
-    data: data.data ?? [],
+    data: signedData,
     meta: {
       page,
       limit,
@@ -65,6 +69,13 @@ export async function getPostById(id, accessToken) {
       'NOT_FOUND',
       'Không tìm thấy bài viết'
     );
+  }
+
+  if (Array.isArray(data.attachments) && data.attachments.length > 0) {
+    return {
+      ...data,
+      attachments: await signAttachmentList(client, data.attachments)
+    };
   }
 
   return data;
@@ -136,20 +147,30 @@ const RPC_ERRORS = {
   ERR_INGREDIENT_DUPLICATE: () =>
     new AppError(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', [
       { field: 'ingredients', message: 'Nguyên liệu bị trùng trong cùng công thức' }
+    ]),
+  ERR_INVALID_ATTACHMENT: () =>
+    new AppError(400, 'VALIDATION_ERROR', 'Tệp đính kèm không hợp lệ', [
+      { field: 'attachments', message: 'Tệp đính kèm không hợp lệ hoặc không thuộc quyền sở hữu của bạn' }
     ])
 };
 
 export async function createPost({ accessToken, input }) {
   const userClient = createUserClient(accessToken);
 
-  // Toàn bộ việc lưu bài, công thức, nguyên liệu, bước chạy trong MỘT transaction của Postgres
-  const { data, error } = await userClient.rpc('create_post_with_recipe', {
+  const rpcParams = {
     p_dish_id: input.dish_id,
     p_title: input.title,
     p_content: input.content ?? null,
     p_ingredients: input.ingredients,
     p_steps: input.steps
-  });
+  };
+
+  if (Array.isArray(input.attachments) && input.attachments.length > 0) {
+    rpcParams.p_attachments = input.attachments;
+  }
+
+  // Toàn bộ việc lưu bài, công thức, nguyên liệu, bước, tệp đính kèm chạy trong MỘT transaction của Postgres
+  const { data, error } = await userClient.rpc('create_post_with_recipe', rpcParams);
 
   if (error) {
     const key = Object.keys(RPC_ERRORS).find(k => error.message?.includes(k));
@@ -158,7 +179,42 @@ export async function createPost({ accessToken, input }) {
     throw new AppError(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống khi lưu bài viết');
   }
 
+  if (Array.isArray(data?.attachments) && data.attachments.length > 0) {
+    return {
+      ...data,
+      attachments: await signAttachmentList(userClient, data.attachments)
+    };
+  }
+
   return data;
+}
+
+export async function attachPostMedia({ accessToken, postId, attachments }) {
+  const userClient = createUserClient(accessToken);
+
+  const { data, error } = await userClient.rpc('attach_post_media', {
+    p_post_id: postId,
+    p_attachments: attachments
+  });
+
+  if (error) {
+    if (error.message?.includes('ERR_UNAUTHORIZED')) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Bạn cần đăng nhập để thực hiện thao tác này');
+    }
+    if (error.message?.includes('ERR_FORBIDDEN')) {
+      throw new AppError(403, 'FORBIDDEN', 'Bạn không có quyền gắn tệp vào bài viết này');
+    }
+    if (error.message?.includes('ERR_POST_NOT_FOUND')) {
+      throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy bài viết');
+    }
+    if (error.message?.includes('ERR_INVALID_ATTACHMENT')) {
+      throw RPC_ERRORS.ERR_INVALID_ATTACHMENT();
+    }
+    console.error('[POSTS SERVICE ERROR - attachPostMedia]', error);
+    throw new AppError(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống khi lưu tệp đính kèm');
+  }
+
+  return signAttachmentList(userClient, data ?? []);
 }
 
 // Ánh xạ lỗi của các RPC tương tác.

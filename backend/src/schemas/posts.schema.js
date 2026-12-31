@@ -111,6 +111,40 @@ export const postStepSchema = z.object({
   })
 });
 
+// Schema tệp đính kèm (đường dẫn trong bucket post-media).
+const STORAGE_PATH_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp|mp4)$/i;
+
+export const postAttachmentSchema = z
+  .object({
+    path: z
+      .string({ invalid_type_error: 'Đường dẫn tệp phải là chuỗi ký tự' })
+      .trim()
+      .regex(STORAGE_PATH_REGEX, {
+        message: 'Đường dẫn tệp đính kèm không hợp lệ'
+      }),
+    type: z.enum(['IMAGE', 'VIDEO'], {
+      message: 'Loại tệp phải là IMAGE hoặc VIDEO'
+    })
+  })
+  .refine(
+    item => {
+      const lower = item.path.toLowerCase();
+      if (item.type === 'VIDEO') return lower.endsWith('.mp4');
+      return /\.(jpg|jpeg|png|webp)$/.test(lower);
+    },
+    {
+      message: 'Loại tệp không khớp với phần mở rộng của đường dẫn',
+      path: ['type']
+    }
+  );
+
+export const attachPostMediaSchema = z.object({
+  attachments: z
+    .array(postAttachmentSchema)
+    .min(1, { message: 'Cần ít nhất 1 tệp đính kèm' })
+    .max(10, { message: 'Bài viết chỉ được đính kèm tối đa 10 tệp' })
+});
+
 // Schema tạo bài viết.
 export const createPostSchema = z
   .object({
@@ -143,7 +177,14 @@ export const createPostSchema = z
       })
       .max(50, {
         message: 'Bài viết không được có quá 50 bước thực hiện'
+      }),
+
+    attachments: z
+      .array(postAttachmentSchema)
+      .max(10, {
+        message: 'Bài viết chỉ được đính kèm tối đa 10 tệp'
       })
+      .optional()
   })
   .superRefine((data, ctx) => {
     const seen = new Set();

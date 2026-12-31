@@ -4,6 +4,7 @@ import {
   getPostsHandler,
   getPostByIdHandler,
   createPostHandler,
+  attachPostMediaHandler,
   setReactionHandler,
   getCommentsHandler,
   createCommentHandler,
@@ -56,6 +57,13 @@ postsRouter.post(
   '/:id/comments',
   requireAuth,
   createCommentHandler
+);
+
+// Gắn tệp đính kèm cho bài viết / bài đánh giá (US14, US15).
+postsRouter.post(
+  '/:id/attachments',
+  requireAuth,
+  attachPostMediaHandler
 );
 
 // Chia sẻ bài viết.

@@ -9,6 +9,7 @@ import { TextArea } from '../../components/ui/TextArea'
 import { TextField } from '../../components/ui/TextField'
 import { ReloginDialog } from '../auth/ReloginDialog'
 import { DishPicker } from './DishPicker'
+import { MediaUploader } from './MediaUploader'
 import { toPostInput, validatePostForm } from './postFormValidation'
 import { vi } from '../../i18n/vi'
 
@@ -31,16 +32,18 @@ export default function CreatePostPage() {
   const [content, setContent] = useState('')
   const [ingredients, setIngredients] = useState(() => [newIngredient()])
   const [steps, setSteps] = useState(() => [newStep()])
+  const [attachments, setAttachments] = useState([])
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [relogin, setRelogin] = useState(false)
   const submitControllerRef = useRef(null)
 
-  const form = { dishId: dish?.id ?? null, title, content, ingredients, steps }
+  const form = { dishId: dish?.id ?? null, title, content, ingredients, steps, attachments }
   const dirty = Boolean(dish) || title.trim() !== '' || content.trim() !== '' ||
     ingredients.some((r) => r.name.trim() || r.quantity.trim() || r.unit.trim() || r.role === 'PRIMARY') ||
-    steps.some((r) => r.content.trim())
+    steps.some((r) => r.content.trim()) ||
+    attachments.length > 0
 
   // Cảnh báo khi rời trang mà còn dữ liệu chưa gửi (đổi route trong ứng dụng và đóng/tải lại tab).
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
@@ -241,6 +244,13 @@ export default function CreatePostPage() {
             {t.addStep}
           </Button>
         </fieldset>
+
+        <MediaUploader
+          items={attachments}
+          onChange={(next) => { setAttachments(next); clearError('attachments') }}
+          disabled={submitting}
+          error={errors.attachments}
+        />
 
         {formError && <Alert tone="error">{formError}</Alert>}
         <Button type="submit" disabled={submitting} className="w-full sm:w-auto">

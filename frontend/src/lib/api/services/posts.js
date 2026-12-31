@@ -1,5 +1,5 @@
 import { del, get, patch, post } from '../client'
-import { mapPostDetail, mapPostPage, toCreatePostBody, unwrap } from '../mappers'
+import { mapAttachment, mapPostDetail, mapPostPage, toCreatePostBody, unwrap } from '../mappers'
 
 const id = encodeURIComponent
 
@@ -12,9 +12,16 @@ export const posts = {
   async get(postId, { signal } = {}) {
     return mapPostDetail(unwrap(await get(`/posts/${id(postId)}`, { optionalAuth: true, signal, mockable: true })))
   },
-  // POST /api/posts (cần đăng nhập). input: { dishId, title, content?, ingredients[{ingredientId|name, quantity, unit, toTaste, role}], steps[{content}], status? }
+  // POST /api/posts (cần đăng nhập). input: { dishId, title, content?, ingredients[{ingredientId|name, quantity, unit, toTaste, role}], steps[{content}], attachments?, status? }
   async create(input, { signal } = {}) {
     return mapPostDetail(unwrap(await post('/posts', toCreatePostBody(input), { auth: true, signal, mockable: true })))
+  },
+  // POST /api/posts/:id/attachments (US14, US15)
+  async attachMedia(postId, attachments, { signal } = {}) {
+    const rows = unwrap(await post(`/posts/${id(postId)}/attachments`, {
+      attachments: attachments.map((item) => ({ path: item.path, type: item.type })),
+    }, { auth: true, signal }))
+    return Array.isArray(rows) ? rows.map(mapAttachment).filter(Boolean) : []
   },
   // PATCH /api/posts/:id (giả định)
   async update(postId, input, { signal } = {}) {

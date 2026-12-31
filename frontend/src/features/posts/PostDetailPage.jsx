@@ -87,6 +87,35 @@ export default function PostDetailPage() {
         {when && <> · <time dateTime={post.createdAt}>{when}</time></>}
       </p>
       {body && <p className="mt-6 break-words whitespace-pre-line">{body}</p>}
+      {Array.isArray(post.attachments) && post.attachments.length > 0 && (
+        <section aria-label="Ảnh và video đính kèm" className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {post.attachments.map((item, idx) => (
+            <figure
+              key={item.id ?? item.path ?? idx}
+              className="overflow-hidden rounded-card border border-border bg-white"
+            >
+              {item.type === 'VIDEO' ? (
+                item.url ? (
+                  <video
+                    src={item.url}
+                    controls
+                    preload="metadata"
+                    className="max-h-96 w-full bg-black object-contain"
+                  />
+                ) : null
+              ) : (
+                item.url ? (
+                  <img
+                    src={item.url}
+                    alt={`${post.title} - ảnh ${idx + 1}`}
+                    className="max-h-96 w-full object-cover"
+                  />
+                ) : null
+              )}
+            </figure>
+          ))}
+        </section>
+      )}
       <PostInteractions key={`like-${post.id}-${viewerKey}`} post={post} />
 
       <section aria-labelledby="post-ingredients" className="mt-8">
