@@ -1,0 +1,368 @@
+<svg width="900pt" height="645pt"
+ viewBox="0.00 0.00 900.00 645.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d60c16623a5a5-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 627.25)">
+<title>G</title>
+<polygon fill="white" stroke="none" points="-18,18 -18,-627.25 881.5,-627.25 881.5,18 -18,18"/>
+<!-- bai_dang -->
+<g id="d60c16623a5a5-node1" class="node">
+<title>bai_dang</title>
+<polygon fill="#f3e8ff" stroke="none" points="491.75,-476.75 491.75,-504.25 665.25,-504.25 665.25,-476.75 491.75,-476.75"/>
+<polygon fill="none" stroke="#9333ea" points="491.75,-476.75 491.75,-504.25 665.25,-504.25 665.25,-476.75 491.75,-476.75"/>
+<text xml:space="preserve" text-anchor="start" x="551.5" y="-487.8" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">bai_dang</text>
+<polygon fill="none" stroke="#9333ea" points="491.75,-449.25 491.75,-476.75 620.5,-476.75 620.5,-449.25 491.75,-449.25"/>
+<text xml:space="preserve" text-anchor="start" x="498.75" y="-459.3" font-family="DejaVu Sans" font-size="11.00">PK ma_bai</text>
+<polygon fill="none" stroke="#9333ea" points="620.5,-449.25 620.5,-476.75 665.25,-476.75 665.25,-449.25 620.5,-449.25"/>
+<text xml:space="preserve" text-anchor="start" x="627.5" y="-459.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="491.75,-421.75 491.75,-449.25 620.5,-449.25 620.5,-421.75 491.75,-421.75"/>
+<text xml:space="preserve" text-anchor="start" x="498.75" y="-431.8" font-family="DejaVu Sans" font-size="11.00">FK ma_tac_gia</text>
+<polygon fill="none" stroke="#9333ea" points="620.5,-421.75 620.5,-449.25 665.25,-449.25 665.25,-421.75 620.5,-421.75"/>
+<text xml:space="preserve" text-anchor="start" x="627.5" y="-431.8" font-family="DejaVu Sans" font-size="11.00">uuid</text>
+<polygon fill="none" stroke="#9333ea" points="491.75,-394.25 491.75,-421.75 620.5,-421.75 620.5,-394.25 491.75,-394.25"/>
+<text xml:space="preserve" text-anchor="start" x="498.75" y="-404.3" font-family="DejaVu Sans" font-size="11.00">FK ma_ct</text>
+<polygon fill="none" stroke="#9333ea" points="620.5,-394.25 620.5,-421.75 665.25,-421.75 665.25,-394.25 620.5,-394.25"/>
+<text xml:space="preserve" text-anchor="start" x="627.5" y="-404.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="491.75,-366.75 491.75,-394.25 620.5,-394.25 620.5,-366.75 491.75,-366.75"/>
+<text xml:space="preserve" text-anchor="start" x="498.75" y="-376.8" font-family="DejaVu Sans" font-size="11.00">FK ma_quan</text>
+<polygon fill="none" stroke="#9333ea" points="620.5,-366.75 620.5,-394.25 665.25,-394.25 665.25,-366.75 620.5,-366.75"/>
+<text xml:space="preserve" text-anchor="start" x="627.5" y="-376.8" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="491.75,-339.25 491.75,-366.75 620.5,-366.75 620.5,-339.25 491.75,-339.25"/>
+<text xml:space="preserve" text-anchor="start" x="498.75" y="-349.3" font-family="DejaVu Sans" font-size="11.00">FK ma_mon_da_dung</text>
+<polygon fill="none" stroke="#9333ea" points="620.5,-339.25 620.5,-366.75 665.25,-366.75 665.25,-339.25 620.5,-339.25"/>
+<text xml:space="preserve" text-anchor="start" x="627.5" y="-349.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="491.75,-311.75 491.75,-339.25 620.5,-339.25 620.5,-311.75 491.75,-311.75"/>
+<text xml:space="preserve" text-anchor="start" x="498.75" y="-321.8" font-family="DejaVu Sans" font-size="11.00"> tieu_de</text>
+<polygon fill="none" stroke="#9333ea" points="620.5,-311.75 620.5,-339.25 665.25,-339.25 665.25,-311.75 620.5,-311.75"/>
+<text xml:space="preserve" text-anchor="start" x="627.5" y="-321.8" font-family="DejaVu Sans" font-size="11.00">text</text>
+</g>
+<!-- cong_thuc -->
+<g id="d60c16623a5a5-node7" class="node">
+<title>cong_thuc</title>
+<polygon fill="#f1f5f9" stroke="none" points="745.5,-555.75 745.5,-583.25 855.25,-583.25 855.25,-555.75 745.5,-555.75"/>
+<polygon fill="none" stroke="#64748b" points="745.5,-555.75 745.5,-583.25 855.25,-583.25 855.25,-555.75 745.5,-555.75"/>
+<text xml:space="preserve" text-anchor="start" x="769.62" y="-566.8" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">cong_thuc</text>
+<polygon fill="none" stroke="#64748b" points="745.5,-528.25 745.5,-555.75 810.5,-555.75 810.5,-528.25 745.5,-528.25"/>
+<text xml:space="preserve" text-anchor="start" x="752.5" y="-538.3" font-family="DejaVu Sans" font-size="11.00">PK ma_ct</text>
+<polygon fill="none" stroke="#64748b" points="810.5,-528.25 810.5,-555.75 855.25,-555.75 855.25,-528.25 810.5,-528.25"/>
+<text xml:space="preserve" text-anchor="start" x="817.5" y="-538.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#64748b" points="745.5,-500.75 745.5,-528.25 810.5,-528.25 810.5,-500.75 745.5,-500.75"/>
+<text xml:space="preserve" text-anchor="start" x="752.5" y="-510.8" font-family="DejaVu Sans" font-size="11.00"> ten_ct</text>
+<polygon fill="none" stroke="#64748b" points="810.5,-500.75 810.5,-528.25 855.25,-528.25 855.25,-500.75 810.5,-500.75"/>
+<text xml:space="preserve" text-anchor="start" x="817.5" y="-510.8" font-family="DejaVu Sans" font-size="11.00">text</text>
+</g>
+<!-- bai_dang&#45;&gt;cong_thuc -->
+<g id="d60c16623a5a5-edge1" class="edge">
+<title>bai_dang&#45;&gt;cong_thuc</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M683.04,-484.5C683.04,-484.5 800.5,-484.5 800.5,-484.5 800.5,-484.5 800.5,-487.82 800.5,-487.82"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="674.4,-484.5 665.4,-480.45 669.47,-484.5 665.84,-484.5 665.84,-484.5 665.84,-484.5 669.47,-484.5 665.4,-488.55 674.4,-484.5"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="680.24" cy="-484.5" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="805,-499.92 796,-499.92 796,-498.12 805,-498.12 805,-499.92"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="800.5,-500.82 800.5,-496.32"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="800.5" cy="-492.07" rx="3.6" ry="3.6"/>
+<text xml:space="preserve" text-anchor="middle" x="729.56" y="-475.95" font-family="DejaVu Sans" font-size="9.00">ma_ct</text>
+</g>
+<!-- mon_an -->
+<g id="d60c16623a5a5-node8" class="node">
+<title>mon_an</title>
+<polygon fill="#f1f5f9" stroke="none" points="738.75,-440.75 738.75,-468.25 862,-468.25 862,-440.75 738.75,-440.75"/>
+<polygon fill="none" stroke="#64748b" points="738.75,-440.75 738.75,-468.25 862,-468.25 862,-440.75 738.75,-440.75"/>
+<text xml:space="preserve" text-anchor="start" x="777.12" y="-451.8" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">mon_an</text>
+<polygon fill="none" stroke="#64748b" points="738.75,-413.25 738.75,-440.75 817.25,-440.75 817.25,-413.25 738.75,-413.25"/>
+<text xml:space="preserve" text-anchor="start" x="745.75" y="-423.3" font-family="DejaVu Sans" font-size="11.00">PK ma_mon</text>
+<polygon fill="none" stroke="#64748b" points="817.25,-413.25 817.25,-440.75 862,-440.75 862,-413.25 817.25,-413.25"/>
+<text xml:space="preserve" text-anchor="start" x="824.25" y="-423.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#64748b" points="738.75,-385.75 738.75,-413.25 817.25,-413.25 817.25,-385.75 738.75,-385.75"/>
+<text xml:space="preserve" text-anchor="start" x="745.75" y="-395.8" font-family="DejaVu Sans" font-size="11.00"> ten_mon</text>
+<polygon fill="none" stroke="#64748b" points="817.25,-385.75 817.25,-413.25 862,-413.25 862,-385.75 817.25,-385.75"/>
+<text xml:space="preserve" text-anchor="start" x="824.25" y="-395.8" font-family="DejaVu Sans" font-size="11.00">text</text>
+</g>
+<!-- bai_dang&#45;&gt;mon_an -->
+<g id="d60c16623a5a5-edge2" class="edge">
+<title>bai_dang&#45;&gt;mon_an</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M683.31,-427C683.31,-427 726.08,-427 726.08,-427"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="674.67,-427 665.67,-422.95 669.74,-427 666.11,-427 666.11,-427 666.11,-427 669.74,-427 665.67,-431.05 674.67,-427"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="680.5" cy="-427" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="738.18,-422.5 738.18,-431.5 736.38,-431.5 736.38,-422.5 738.18,-422.5"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="739.08,-427 734.58,-427"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="730.33" cy="-427" rx="3.6" ry="3.6"/>
+<text xml:space="preserve" text-anchor="middle" x="663.07" y="-418.45" font-family="DejaVu Sans" font-size="9.00">ma_mon_da_dung</text>
+</g>
+<!-- nguoi_dung -->
+<g id="d60c16623a5a5-node9" class="node">
+<title>nguoi_dung</title>
+<polygon fill="#f1f5f9" stroke="none" points="739.88,-210.75 739.88,-238.25 860.88,-238.25 860.88,-210.75 739.88,-210.75"/>
+<polygon fill="none" stroke="#64748b" points="739.88,-210.75 739.88,-238.25 860.88,-238.25 860.88,-210.75 739.88,-210.75"/>
+<text xml:space="preserve" text-anchor="start" x="765.88" y="-221.8" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">nguoi_dung</text>
+<polygon fill="none" stroke="#64748b" points="739.88,-183.25 739.88,-210.75 823.62,-210.75 823.62,-183.25 739.88,-183.25"/>
+<text xml:space="preserve" text-anchor="start" x="746.88" y="-193.3" font-family="DejaVu Sans" font-size="11.00">PK ma_nd</text>
+<polygon fill="none" stroke="#64748b" points="823.62,-183.25 823.62,-210.75 860.88,-210.75 860.88,-183.25 823.62,-183.25"/>
+<text xml:space="preserve" text-anchor="start" x="830.62" y="-193.3" font-family="DejaVu Sans" font-size="11.00">uuid</text>
+<polygon fill="none" stroke="#64748b" points="739.88,-155.75 739.88,-183.25 823.62,-183.25 823.62,-155.75 739.88,-155.75"/>
+<text xml:space="preserve" text-anchor="start" x="746.88" y="-165.8" font-family="DejaVu Sans" font-size="11.00"> ten_hien_thi</text>
+<polygon fill="none" stroke="#64748b" points="823.62,-155.75 823.62,-183.25 860.88,-183.25 860.88,-155.75 823.62,-155.75"/>
+<text xml:space="preserve" text-anchor="start" x="830.62" y="-165.8" font-family="DejaVu Sans" font-size="11.00">text</text>
+</g>
+<!-- bai_dang&#45;&gt;nguoi_dung -->
+<g id="d60c16623a5a5-edge4" class="edge">
+<title>bai_dang&#45;&gt;nguoi_dung</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M621.5,-293.9C621.5,-293.9 621.5,-217.62 621.5,-217.62 621.5,-217.62 731.31,-217.62 731.31,-217.62"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="621.5,-302.54 617.45,-311.54 621.5,-307.48 621.5,-311.11 621.5,-311.11 621.5,-311.11 621.5,-307.48 625.55,-311.54 621.5,-302.54"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="621.5" cy="-296.71" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="739.41,-213.13 739.41,-222.13 737.61,-222.13 737.61,-213.13 739.41,-213.13"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="740.31,-217.62 735.81,-217.63"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="734.91,-213.13 734.91,-222.13 733.11,-222.13 733.11,-213.13 734.91,-213.13"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="735.81,-217.63 731.31,-217.63"/>
+<text xml:space="preserve" text-anchor="middle" x="612.77" y="-209.07" font-family="DejaVu Sans" font-size="9.00">ma_tac_gia</text>
+</g>
+<!-- quan_an -->
+<g id="d60c16623a5a5-node10" class="node">
+<title>quan_an</title>
+<polygon fill="#f1f5f9" stroke="none" points="737.25,-325.75 737.25,-353.25 863.5,-353.25 863.5,-325.75 737.25,-325.75"/>
+<polygon fill="none" stroke="#64748b" points="737.25,-325.75 737.25,-353.25 863.5,-353.25 863.5,-325.75 737.25,-325.75"/>
+<text xml:space="preserve" text-anchor="start" x="775.25" y="-336.8" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">quan_an</text>
+<polygon fill="none" stroke="#64748b" points="737.25,-298.25 737.25,-325.75 818.75,-325.75 818.75,-298.25 737.25,-298.25"/>
+<text xml:space="preserve" text-anchor="start" x="744.25" y="-308.3" font-family="DejaVu Sans" font-size="11.00">PK ma_quan</text>
+<polygon fill="none" stroke="#64748b" points="818.75,-298.25 818.75,-325.75 863.5,-325.75 863.5,-298.25 818.75,-298.25"/>
+<text xml:space="preserve" text-anchor="start" x="825.75" y="-308.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#64748b" points="737.25,-270.75 737.25,-298.25 818.75,-298.25 818.75,-270.75 737.25,-270.75"/>
+<text xml:space="preserve" text-anchor="start" x="744.25" y="-280.8" font-family="DejaVu Sans" font-size="11.00"> ten_quan</text>
+<polygon fill="none" stroke="#64748b" points="818.75,-270.75 818.75,-298.25 863.5,-298.25 863.5,-270.75 818.75,-270.75"/>
+<text xml:space="preserve" text-anchor="start" x="825.75" y="-280.8" font-family="DejaVu Sans" font-size="11.00">text</text>
+</g>
+<!-- bai_dang&#45;&gt;quan_an -->
+<g id="d60c16623a5a5-edge3" class="edge">
+<title>bai_dang&#45;&gt;quan_an</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M683.31,-332.5C683.31,-332.5 724.39,-332.5 724.39,-332.5"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="674.67,-332.5 665.67,-328.45 669.74,-332.5 666.11,-332.5 666.11,-332.5 666.11,-332.5 669.74,-332.5 665.67,-336.55 674.67,-332.5"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="680.5" cy="-332.5" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="736.49,-328 736.49,-337 734.69,-337 734.69,-328 736.49,-328"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="737.39,-332.5 732.89,-332.5"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="728.64" cy="-332.5" rx="3.6" ry="3.6"/>
+<text xml:space="preserve" text-anchor="middle" x="682.85" y="-335.2" font-family="DejaVu Sans" font-size="9.00">ma_quan</text>
+</g>
+<!-- binh_luan -->
+<g id="d60c16623a5a5-node2" class="node">
+<title>binh_luan</title>
+<polygon fill="#f3e8ff" stroke="none" points="261.62,-449 261.62,-476.5 399.12,-476.5 399.12,-449 261.62,-449"/>
+<polygon fill="none" stroke="#9333ea" points="261.62,-449 261.62,-476.5 399.12,-476.5 399.12,-449 261.62,-449"/>
+<text xml:space="preserve" text-anchor="start" x="301.5" y="-460.05" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">binh_luan</text>
+<polygon fill="none" stroke="#9333ea" points="261.62,-421.5 261.62,-449 354.38,-449 354.38,-421.5 261.62,-421.5"/>
+<text xml:space="preserve" text-anchor="start" x="268.62" y="-431.55" font-family="DejaVu Sans" font-size="11.00">PK ma_bl</text>
+<polygon fill="none" stroke="#9333ea" points="354.38,-421.5 354.38,-449 399.12,-449 399.12,-421.5 354.38,-421.5"/>
+<text xml:space="preserve" text-anchor="start" x="361.38" y="-431.55" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="261.62,-394 261.62,-421.5 354.38,-421.5 354.38,-394 261.62,-394"/>
+<text xml:space="preserve" text-anchor="start" x="268.62" y="-404.05" font-family="DejaVu Sans" font-size="11.00">FK ma_bai</text>
+<polygon fill="none" stroke="#9333ea" points="354.38,-394 354.38,-421.5 399.12,-421.5 399.12,-394 354.38,-394"/>
+<text xml:space="preserve" text-anchor="start" x="361.38" y="-404.05" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="261.62,-366.5 261.62,-394 354.38,-394 354.38,-366.5 261.62,-366.5"/>
+<text xml:space="preserve" text-anchor="start" x="268.62" y="-376.55" font-family="DejaVu Sans" font-size="11.00">FK ma_tac_gia</text>
+<polygon fill="none" stroke="#9333ea" points="354.38,-366.5 354.38,-394 399.12,-394 399.12,-366.5 354.38,-366.5"/>
+<text xml:space="preserve" text-anchor="start" x="361.38" y="-376.55" font-family="DejaVu Sans" font-size="11.00">uuid</text>
+<polygon fill="none" stroke="#9333ea" points="261.62,-339 261.62,-366.5 354.38,-366.5 354.38,-339 261.62,-339"/>
+<text xml:space="preserve" text-anchor="start" x="268.62" y="-349.05" font-family="DejaVu Sans" font-size="11.00"> noi_dung</text>
+<polygon fill="none" stroke="#9333ea" points="354.38,-339 354.38,-366.5 399.12,-366.5 399.12,-339 354.38,-339"/>
+<text xml:space="preserve" text-anchor="start" x="361.38" y="-349.05" font-family="DejaVu Sans" font-size="11.00">text</text>
+<polygon fill="none" stroke="#9333ea" points="261.62,-311.5 261.62,-339 354.38,-339 354.38,-311.5 261.62,-311.5"/>
+<text xml:space="preserve" text-anchor="start" x="268.62" y="-321.55" font-family="DejaVu Sans" font-size="11.00">FK parent_id</text>
+<polygon fill="none" stroke="#9333ea" points="354.38,-311.5 354.38,-339 399.12,-339 399.12,-311.5 354.38,-311.5"/>
+<text xml:space="preserve" text-anchor="start" x="361.38" y="-321.55" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+</g>
+<!-- binh_luan&#45;&gt;bai_dang -->
+<g id="d60c16623a5a5-edge5" class="edge">
+<title>binh_luan&#45;&gt;bai_dang</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M416.91,-394.12C416.91,-394.12 483.08,-394.12 483.08,-394.12"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="408.27,-394.13 399.27,-390.08 403.33,-394.13 399.7,-394.13 399.7,-394.13 399.7,-394.13 403.33,-394.13 399.27,-398.18 408.27,-394.13"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="414.1" cy="-394.13" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="491.18,-389.63 491.18,-398.63 489.38,-398.63 489.38,-389.63 491.18,-389.63"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="492.08,-394.12 487.58,-394.13"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="486.68,-389.63 486.68,-398.63 484.88,-398.63 484.88,-389.63 486.68,-389.63"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="487.58,-394.13 483.08,-394.13"/>
+<text xml:space="preserve" text-anchor="middle" x="433.87" y="-385.57" font-family="DejaVu Sans" font-size="9.00">ma_bai</text>
+</g>
+<!-- binh_luan&#45;&gt;binh_luan -->
+<g id="d60c16623a5a5-edge7" class="edge">
+<title>binh_luan&#45;&gt;binh_luan</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M252.53,-470.08C252.53,-470.08 251.5,-470.08 251.5,-470.08 251.5,-470.08 251.5,-483.44 251.5,-483.44 251.5,-483.44 409.5,-483.44 409.5,-483.44 409.5,-483.44 409.5,-435.31 409.5,-435.31 409.5,-435.31 408.43,-435.31 408.43,-435.31"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="252.38,-470.08 261.38,-474.13 257.31,-470.08 260.94,-470.08 260.94,-470.08 260.94,-470.08 257.31,-470.08 261.38,-466.03 252.38,-470.08"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="246.54" cy="-470.08" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="399.73,-439.81 399.73,-430.81 401.53,-430.81 401.53,-439.81 399.73,-439.81"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="398.83,-435.31 403.33,-435.31"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="407.58" cy="-435.31" rx="3.6" ry="3.6"/>
+<text xml:space="preserve" text-anchor="middle" x="369.28" y="-486.14" font-family="DejaVu Sans" font-size="9.00">parent_id</text>
+</g>
+<!-- binh_luan&#45;&gt;nguoi_dung -->
+<g id="d60c16623a5a5-edge6" class="edge">
+<title>binh_luan&#45;&gt;nguoi_dung</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M416.87,-352.94C416.87,-352.94 455.5,-352.94 455.5,-352.94 455.5,-352.94 455.5,-197 455.5,-197 455.5,-197 730.91,-197 730.91,-197"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="408.23,-352.94 399.23,-348.89 403.3,-352.94 399.66,-352.94 399.66,-352.94 399.66,-352.94 403.3,-352.94 399.23,-356.99 408.23,-352.94"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="414.06" cy="-352.94" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="739.01,-192.5 739.01,-201.5 737.21,-201.5 737.21,-192.5 739.01,-192.5"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="739.91,-197 735.41,-197"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="734.51,-192.5 734.51,-201.5 732.71,-201.5 732.71,-192.5 734.51,-192.5"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="735.41,-197 730.91,-197"/>
+<text xml:space="preserve" text-anchor="middle" x="470.42" y="-188.45" font-family="DejaVu Sans" font-size="9.00">ma_tac_gia</text>
+</g>
+<!-- cam_xuc -->
+<g id="d60c16623a5a5-node3" class="node">
+<title>cam_xuc</title>
+<polygon fill="#f3e8ff" stroke="none" points="244.38,-82.5 244.38,-110 416.38,-110 416.38,-82.5 244.38,-82.5"/>
+<polygon fill="none" stroke="#9333ea" points="244.38,-82.5 244.38,-110 416.38,-110 416.38,-82.5 244.38,-82.5"/>
+<text xml:space="preserve" text-anchor="start" x="304.5" y="-93.55" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">cam_xuc</text>
+<polygon fill="none" stroke="#9333ea" points="244.38,-55 244.38,-82.5 332.62,-82.5 332.62,-55 244.38,-55"/>
+<text xml:space="preserve" text-anchor="start" x="251.38" y="-65.05" font-family="DejaVu Sans" font-size="11.00">PK,FK ma_nd</text>
+<polygon fill="none" stroke="#9333ea" points="332.62,-55 332.62,-82.5 416.38,-82.5 416.38,-55 332.62,-55"/>
+<text xml:space="preserve" text-anchor="start" x="339.62" y="-65.05" font-family="DejaVu Sans" font-size="11.00">uuid</text>
+<polygon fill="none" stroke="#9333ea" points="244.38,-27.5 244.38,-55 332.62,-55 332.62,-27.5 244.38,-27.5"/>
+<text xml:space="preserve" text-anchor="start" x="251.38" y="-37.55" font-family="DejaVu Sans" font-size="11.00">PK,FK ma_bai</text>
+<polygon fill="none" stroke="#9333ea" points="332.62,-27.5 332.62,-55 416.38,-55 416.38,-27.5 332.62,-27.5"/>
+<text xml:space="preserve" text-anchor="start" x="339.62" y="-37.55" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="244.38,0 244.38,-27.5 332.62,-27.5 332.62,0 244.38,0"/>
+<text xml:space="preserve" text-anchor="start" x="251.38" y="-10.05" font-family="DejaVu Sans" font-size="11.00"> tao_luc</text>
+<polygon fill="none" stroke="#9333ea" points="332.62,0 332.62,-27.5 416.38,-27.5 416.38,0 332.62,0"/>
+<text xml:space="preserve" text-anchor="start" x="339.62" y="-10.05" font-family="DejaVu Sans" font-size="11.00">timestamptz</text>
+</g>
+<!-- cam_xuc&#45;&gt;bai_dang -->
+<g id="d60c16623a5a5-edge8" class="edge">
+<title>cam_xuc&#45;&gt;bai_dang</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" d="M434.19,-73.33C434.19,-73.33 578.5,-73.33 578.5,-73.33 578.5,-73.33 578.5,-303.1 578.5,-303.1"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="425.55,-73.33 416.55,-69.28 420.61,-73.33 416.98,-73.33 416.98,-73.33 416.98,-73.33 420.61,-73.33 416.55,-77.38 425.55,-73.33"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="431.38" cy="-73.33" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="583,-311.2 574,-311.2 574,-309.4 583,-309.4 583,-311.2"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="578.5,-312.1 578.5,-307.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="583,-306.7 574,-306.7 574,-304.9 583,-304.9 583,-306.7"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="578.5,-307.6 578.5,-303.1"/>
+<text xml:space="preserve" text-anchor="middle" x="562.38" y="-107.51" font-family="DejaVu Sans" font-size="9.00">ma_bai</text>
+</g>
+<!-- cam_xuc&#45;&gt;nguoi_dung -->
+<g id="d60c16623a5a5-edge9" class="edge">
+<title>cam_xuc&#45;&gt;nguoi_dung</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" d="M434.4,-36.67C434.4,-36.67 800.5,-36.67 800.5,-36.67 800.5,-36.67 800.5,-147.13 800.5,-147.13"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="425.76,-36.67 416.76,-32.62 420.83,-36.67 417.2,-36.67 417.2,-36.67 417.2,-36.67 420.83,-36.67 416.76,-40.72 425.76,-36.67"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="431.6" cy="-36.67" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="805,-155.23 796,-155.23 796,-153.43 805,-153.43 805,-155.23"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="800.5,-156.13 800.5,-151.63"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="805,-150.73 796,-150.73 796,-148.93 805,-148.93 805,-150.73"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="800.5,-151.63 800.5,-147.13"/>
+<text xml:space="preserve" text-anchor="middle" x="657.31" y="-28.12" font-family="DejaVu Sans" font-size="9.00">ma_nd</text>
+</g>
+<!-- luot_chia_se -->
+<g id="d60c16623a5a5-node4" class="node">
+<title>luot_chia_se</title>
+<polygon fill="#f3e8ff" stroke="none" points="241,-252.25 241,-279.75 419.75,-279.75 419.75,-252.25 241,-252.25"/>
+<polygon fill="none" stroke="#9333ea" points="241,-252.25 241,-279.75 419.75,-279.75 419.75,-252.25 241,-252.25"/>
+<text xml:space="preserve" text-anchor="start" x="293.25" y="-263.3" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">luot_chia_se</text>
+<polygon fill="none" stroke="#9333ea" points="241,-224.75 241,-252.25 336,-252.25 336,-224.75 241,-224.75"/>
+<text xml:space="preserve" text-anchor="start" x="248" y="-234.8" font-family="DejaVu Sans" font-size="11.00">PK ma_chia_se</text>
+<polygon fill="none" stroke="#9333ea" points="336,-224.75 336,-252.25 419.75,-252.25 419.75,-224.75 336,-224.75"/>
+<text xml:space="preserve" text-anchor="start" x="343" y="-234.8" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="241,-197.25 241,-224.75 336,-224.75 336,-197.25 241,-197.25"/>
+<text xml:space="preserve" text-anchor="start" x="248" y="-207.3" font-family="DejaVu Sans" font-size="11.00">FK ma_bai</text>
+<polygon fill="none" stroke="#9333ea" points="336,-197.25 336,-224.75 419.75,-224.75 419.75,-197.25 336,-197.25"/>
+<text xml:space="preserve" text-anchor="start" x="343" y="-207.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="241,-169.75 241,-197.25 336,-197.25 336,-169.75 241,-169.75"/>
+<text xml:space="preserve" text-anchor="start" x="248" y="-179.8" font-family="DejaVu Sans" font-size="11.00">FK ma_nd</text>
+<polygon fill="none" stroke="#9333ea" points="336,-169.75 336,-197.25 419.75,-197.25 419.75,-169.75 336,-169.75"/>
+<text xml:space="preserve" text-anchor="start" x="343" y="-179.8" font-family="DejaVu Sans" font-size="11.00">uuid</text>
+<polygon fill="none" stroke="#9333ea" points="241,-142.25 241,-169.75 336,-169.75 336,-142.25 241,-142.25"/>
+<text xml:space="preserve" text-anchor="start" x="248" y="-152.3" font-family="DejaVu Sans" font-size="11.00"> tao_luc</text>
+<polygon fill="none" stroke="#9333ea" points="336,-142.25 336,-169.75 419.75,-169.75 419.75,-142.25 336,-142.25"/>
+<text xml:space="preserve" text-anchor="start" x="343" y="-152.3" font-family="DejaVu Sans" font-size="11.00">timestamptz</text>
+</g>
+<!-- luot_chia_se&#45;&gt;bai_dang -->
+<g id="d60c16623a5a5-edge10" class="edge">
+<title>luot_chia_se&#45;&gt;bai_dang</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M437.82,-275.25C437.82,-275.25 535.5,-275.25 535.5,-275.25 535.5,-275.25 535.5,-302.88 535.5,-302.88"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="429.18,-275.25 420.18,-271.2 424.25,-275.25 420.62,-275.25 420.62,-275.25 420.62,-275.25 424.25,-275.25 420.18,-279.3 429.18,-275.25"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="435.02" cy="-275.25" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="540,-310.98 531,-310.98 531,-309.18 540,-309.18 540,-310.98"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="535.5,-311.88 535.5,-307.38"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="540,-306.48 531,-306.48 531,-304.68 540,-304.68 540,-306.48"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="535.5,-307.38 535.5,-302.88"/>
+<text xml:space="preserve" text-anchor="middle" x="484.35" y="-266.7" font-family="DejaVu Sans" font-size="9.00">ma_bai</text>
+</g>
+<!-- luot_chia_se&#45;&gt;nguoi_dung -->
+<g id="d60c16623a5a5-edge11" class="edge">
+<title>luot_chia_se&#45;&gt;nguoi_dung</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M437.68,-176.38C437.68,-176.38 731.21,-176.38 731.21,-176.38"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="429.04,-176.38 420.04,-172.33 424.11,-176.38 420.48,-176.38 420.48,-176.38 420.48,-176.38 424.11,-176.38 420.04,-180.43 429.04,-176.38"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="434.88" cy="-176.38" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="739.31,-171.88 739.31,-180.88 737.51,-180.88 737.51,-171.88 739.31,-171.88"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="740.21,-176.38 735.71,-176.38"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="734.81,-171.88 734.81,-180.88 733.01,-180.88 733.01,-171.88 734.81,-171.88"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="735.71,-176.38 731.21,-176.38"/>
+<text xml:space="preserve" text-anchor="middle" x="569.07" y="-167.82" font-family="DejaVu Sans" font-size="9.00">ma_nd</text>
+</g>
+<!-- tep_dinh_kem -->
+<g id="d60c16623a5a5-node5" class="node">
+<title>tep_dinh_kem</title>
+<polygon fill="#f3e8ff" stroke="none" points="0,-567.25 0,-594.75 169,-594.75 169,-567.25 0,-567.25"/>
+<polygon fill="none" stroke="#9333ea" points="0,-567.25 0,-594.75 169,-594.75 169,-567.25 0,-567.25"/>
+<text xml:space="preserve" text-anchor="start" x="43.25" y="-578.3" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">tep_dinh_kem</text>
+<polygon fill="none" stroke="#9333ea" points="0,-539.75 0,-567.25 124.25,-567.25 124.25,-539.75 0,-539.75"/>
+<text xml:space="preserve" text-anchor="start" x="7" y="-549.8" font-family="DejaVu Sans" font-size="11.00">PK ma_tep</text>
+<polygon fill="none" stroke="#9333ea" points="124.25,-539.75 124.25,-567.25 169,-567.25 169,-539.75 124.25,-539.75"/>
+<text xml:space="preserve" text-anchor="start" x="131.25" y="-549.8" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="0,-512.25 0,-539.75 124.25,-539.75 124.25,-512.25 0,-512.25"/>
+<text xml:space="preserve" text-anchor="start" x="7" y="-522.3" font-family="DejaVu Sans" font-size="11.00">FK ma_bai</text>
+<polygon fill="none" stroke="#9333ea" points="124.25,-512.25 124.25,-539.75 169,-539.75 169,-512.25 124.25,-512.25"/>
+<text xml:space="preserve" text-anchor="start" x="131.25" y="-522.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="0,-484.75 0,-512.25 124.25,-512.25 124.25,-484.75 0,-484.75"/>
+<text xml:space="preserve" text-anchor="start" x="7" y="-494.8" font-family="DejaVu Sans" font-size="11.00">FK ma_bl</text>
+<polygon fill="none" stroke="#9333ea" points="124.25,-484.75 124.25,-512.25 169,-512.25 169,-484.75 124.25,-484.75"/>
+<text xml:space="preserve" text-anchor="start" x="131.25" y="-494.8" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="0,-457.25 0,-484.75 124.25,-484.75 124.25,-457.25 0,-457.25"/>
+<text xml:space="preserve" text-anchor="start" x="7" y="-467.3" font-family="DejaVu Sans" font-size="11.00"> duong_dan_storage</text>
+<polygon fill="none" stroke="#9333ea" points="124.25,-457.25 124.25,-484.75 169,-484.75 169,-457.25 124.25,-457.25"/>
+<text xml:space="preserve" text-anchor="start" x="131.25" y="-467.3" font-family="DejaVu Sans" font-size="11.00">text</text>
+</g>
+<!-- tep_dinh_kem&#45;&gt;bai_dang -->
+<g id="d60c16623a5a5-edge12" class="edge">
+<title>tep_dinh_kem&#45;&gt;bai_dang</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M186.93,-490.38C186.93,-490.38 479,-490.38 479,-490.38"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="178.3,-490.38 169.3,-486.33 173.36,-490.38 169.73,-490.38 169.73,-490.38 169.73,-490.38 173.36,-490.38 169.3,-494.43 178.3,-490.38"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="184.13" cy="-490.38" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="491.1,-485.88 491.1,-494.88 489.3,-494.88 489.3,-485.88 491.1,-485.88"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="492,-490.38 487.5,-490.38"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="483.25" cy="-490.38" rx="3.6" ry="3.6"/>
+<text xml:space="preserve" text-anchor="middle" x="316.84" y="-481.82" font-family="DejaVu Sans" font-size="9.00">ma_bai</text>
+</g>
+<!-- tep_dinh_kem&#45;&gt;binh_luan -->
+<g id="d60c16623a5a5-edge13" class="edge">
+<title>tep_dinh_kem&#45;&gt;binh_luan</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="5,2" d="M186.85,-463.67C186.85,-463.67 248.69,-463.67 248.69,-463.67"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="178.21,-463.67 169.21,-459.62 173.27,-463.67 169.64,-463.67 169.64,-463.67 169.64,-463.67 173.27,-463.67 169.21,-467.72 178.21,-463.67"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="184.04" cy="-463.67" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="260.79,-459.17 260.79,-468.17 258.99,-468.17 258.99,-459.17 260.79,-459.17"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="261.69,-463.67 257.19,-463.67"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="252.94" cy="-463.67" rx="3.6" ry="3.6"/>
+<text xml:space="preserve" text-anchor="middle" x="204.27" y="-455.12" font-family="DejaVu Sans" font-size="9.00">ma_bl</text>
+</g>
+<!-- ban_nhap_cong_thuc -->
+<g id="d60c16623a5a5-node6" class="node">
+<title>ban_nhap_cong_thuc</title>
+<polygon fill="#f3e8ff" stroke="none" points="261.12,-581.75 261.12,-609.25 399.62,-609.25 399.62,-581.75 261.12,-581.75"/>
+<polygon fill="none" stroke="#9333ea" points="261.12,-581.75 261.12,-609.25 399.62,-609.25 399.62,-581.75 261.12,-581.75"/>
+<text xml:space="preserve" text-anchor="start" x="268.12" y="-592.8" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">ban_nhap_cong_thuc</text>
+<polygon fill="none" stroke="#9333ea" points="261.12,-554.25 261.12,-581.75 352.12,-581.75 352.12,-554.25 261.12,-554.25"/>
+<text xml:space="preserve" text-anchor="start" x="268.12" y="-564.3" font-family="DejaVu Sans" font-size="11.00">PK,FK ma_bai</text>
+<polygon fill="none" stroke="#9333ea" points="352.12,-554.25 352.12,-581.75 399.62,-581.75 399.62,-554.25 352.12,-554.25"/>
+<text xml:space="preserve" text-anchor="start" x="359.12" y="-564.3" font-family="DejaVu Sans" font-size="11.00">bigint</text>
+<polygon fill="none" stroke="#9333ea" points="261.12,-526.75 261.12,-554.25 352.12,-554.25 352.12,-526.75 261.12,-526.75"/>
+<text xml:space="preserve" text-anchor="start" x="268.12" y="-536.8" font-family="DejaVu Sans" font-size="11.00"> du_lieu</text>
+<polygon fill="none" stroke="#9333ea" points="352.12,-526.75 352.12,-554.25 399.62,-554.25 399.62,-526.75 352.12,-526.75"/>
+<text xml:space="preserve" text-anchor="start" x="359.12" y="-536.8" font-family="DejaVu Sans" font-size="11.00">jsonb</text>
+</g>
+<!-- ban_nhap_cong_thuc&#45;&gt;bai_dang -->
+<g id="d60c16623a5a5-edge14" class="edge">
+<title>ban_nhap_cong_thuc&#45;&gt;bai_dang</title>
+<path fill="none" stroke="#475569" stroke-width="1.3" d="M330.5,-513.88C330.5,-513.88 330.5,-497.31 330.5,-497.31 330.5,-497.31 482.76,-497.31 482.76,-497.31"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="335,-525.98 326,-525.98 326,-524.18 335,-524.18 335,-525.98"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="330.5,-526.88 330.5,-522.38"/>
+<ellipse fill="none" stroke="#475569" stroke-width="1.3" cx="330.5" cy="-518.13" rx="3.6" ry="3.6"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="490.86,-492.81 490.86,-501.81 489.06,-501.81 489.06,-492.81 490.86,-492.81"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="491.76,-497.31 487.26,-497.31"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.3" points="486.36,-492.81 486.36,-501.81 484.56,-501.81 484.56,-492.81 486.36,-492.81"/>
+<polyline fill="none" stroke="#475569" stroke-width="1.3" points="487.26,-497.31 482.76,-497.31"/>
+<text xml:space="preserve" text-anchor="middle" x="414.47" y="-488.76" font-family="DejaVu Sans" font-size="9.00">ma_bai</text>
+</g>
+</g>
+</svg>

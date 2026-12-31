@@ -46,9 +46,22 @@ Ngừng backend mutation API và RPC ghi trực tiếp từ frontend; dừng Aut
 | 9 | `202612130001_categories_service_role_read.sql` | Cấp `service_role` quyền SELECT trên hai cột `nhom_tt` và `gia_tri` của `public.thuoc_tinh_mon` cho GET `/api/dishes/categories` (KAN-297). |
 | 10 | `20261220104123_post_reactions_like_only.sql` | Khôi phục like-only, bỏ cột `loai_cam_xuc` và giữ cả hai chữ ký RPC phản ứng. Yêu cầu `cam_xuc` rỗng trước khi chạy. |
 | 11 | `20261221000000_revoke_legacy_profile_rpc.sql` | Thu hồi quyền API gọi RPC hồ sơ ba tham số nếu còn tồn tại. Giữ RPC hai tham số và dữ liệu hồ sơ cũ. |
-| 12 | `20261221000100_ingredient_search_infix.sql` | Thay cách tìm và xếp hạng của `search_ingredients`, giữ chữ ký và quyền gọi hiện có. |
+| 12 | `20261221000100_ingredient_search_infix.sql` | Thay cách tìm và xếp hạng của `search_ingredients`, giữ chữ ký và quyền gọi hiện có (KAN-298). |
+| 13 | `202612150001_db18_restaurants.sql` | Bổ sung cột giờ mở cửa, mô tả, cờ dữ liệu mẫu và trigger bảo vệ nguồn gốc cho `quan_an` (DB18; đã áp trên hosted theo thứ tự version). |
+| 14 | `202612170002_restaurant_review_score.sql` | Bổ sung `bai_dang.diem_danh_gia` (1–5 cho bài `REVIEW`; đã áp trên hosted). |
+| 15 | `202612180001_be22_restaurants_read.sql` | Thêm RPC đọc quán công khai `search_public_restaurants`, `get_public_restaurant` (BE22; đã áp trên hosted). |
+| 16 | `202612200001_draft_post_constraints.sql` | Nới ràng buộc `tieu_de`/`noi_dung`/`ma_ct` cho nháp `RECIPE` và xóa mềm nháp (DB18; đã áp trên hosted). |
+| 17 | `20261221000200_be25_post_search.sql` | Thêm RPC `search_public_posts` tương thích Like-only (BE25; chờ áp trên hosted). |
+| 18 | `20261221000300_be25_comment_mutations.sql` | Thêm RPC sửa và xóa mềm bình luận `update_post_comment`, `delete_post_comment` (BE25; chờ áp trên hosted). |
+| 19 | `20261222000100_be21_restaurants.sql` | Thêm `find_duplicate_restaurants`, `get_restaurant_ratings` và trigger bảo vệ quán/thực đơn ẩn (BE21; chờ áp trên hosted). |
+| 20 | `20261222000200_be23_reviews.sql` | Thêm `create_review_post`, `get_public_reviews`, `get_public_review` tương thích Like-only (BE23; chờ áp trên hosted). |
+| 21 | `20261222000300_be24_post_edit_drafts.sql` | Thêm `update_post_with_recipe`, `update_review_post` và 6 RPC bản nháp `RECIPE` (BE24; Bảo đã duyệt số và hợp nhất, chờ áp trên hosted). |
+| 22 | `202612260001_fix_s46_recipe_visibility.sql` | Loại công thức gắn bài ẩn/xóa khỏi `match_dishes_v2` và gợi ý lọc dị ứng (KAN-321 S46; chờ áp trên hosted). |
+| 23 | `202612260002_fix_s50_review_interactions.sql` | Chặn tương tác, báo cáo và đọc đính kèm/bình luận công khai trên bài `REVIEW` của quán `HIDDEN`/`DELETED` (KAN-321 S50; chờ áp trên hosted). |
+| 24 | `202612260003_dish_category_grants.sql` | Cấp `SELECT` đầy đủ bảng `public.thuoc_tinh_mon` cho `service_role` (đối chiếu KAN-297 / DO05; chờ áp trên hosted). |
+| 25 | `202612260004_fs03_supabase_storage.sql` | Thiết lập bucket/RLS Supabase Storage (`avatars`, `post-media`), trigger đường dẫn `tep_dinh_kem`, `attach_post_media` và RPC bài viết có đính kèm (FS03; chờ áp trên hosted). |
 
-Chuỗi trên nhánh gồm **12 migration**. Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7. Đã chạy đủ 12 migration trên PostgreSQL 17 mới và kiểm tra tìm kiếm dưới role `anon`. Rehearsal trên bản sao hosted là phép kiểm tra riêng.
+Chuỗi đầy đủ trong `supabase/migrations/` gồm **25 migration** (xem thứ tự tên file chính xác trong [`supabase/hosted/apply.sql`](../supabase/hosted/apply.sql) và [`supabase/hosted/README.md`](../supabase/hosted/README.md)). Bằng chứng rehearsal trên bản sao hosted ngày 10/12 chỉ bao phủ đến bước 7 Sprint 3; toàn bộ chuỗi 25 migration và `verify.sql` đã được kiểm thử cục bộ trên PGlite (bao gồm S46, S50, BE24, BE25, FS03 và KAN-297). Rehearsal/backup trên bản sao hosted trước cửa sổ triển khai vẫn là gate bắt buộc.
 
 Chạy script trên database cục bộ đã restore, trong container `supabase_db_nmcnpm-s3-local`. Thư mục ghi kết quả phải có sẵn và nằm ngoài repo.
 
