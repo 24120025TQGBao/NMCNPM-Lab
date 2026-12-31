@@ -52,7 +52,9 @@ export function createSuggestionsController(
 
         const data = await service.getSuggestions({
           ...params,
-          filterAllergies: shouldFilter
+          filterAllergies: shouldFilter,
+          userId: req.auth?.userId ?? null,
+          prioritizePreferences: Boolean(req.auth)
         });
 
         return res.status(200).json({ data });

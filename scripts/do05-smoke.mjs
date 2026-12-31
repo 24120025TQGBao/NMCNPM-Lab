@@ -1,0 +1,84 @@
+import { pathToFileURL } from 'node:url'
+
+function origin(value) {
+  const u = new URL(value)
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)
+  if ((u.protocol !== 'https:' && !(local && u.protocol === 'http:')) ||
+      u.username || u.password || u.pathname !== '/' || u.search || u.hash) {
+    throw new Error('Expected a bare HTTPS origin or loopback URL')
+  }
+  return u.origin
+}
+
+const hasId = row => Number.isSafeInteger(row?.id) && row.id > 0
+
+export async function smoke(frontend, backend, request = fetch) {
+  const fe = origin(frontend)
+  const be = origin(backend)
+  const results = []
+
+  async function check(path, validate, expected = 200) {
+    const api = path.startsWith('/api/')
+    const result = { path, expected, status: null, ok: false }
+    results.push(result)
+    try {
+      const response = await request((api ? be : fe) + path, {
+        method: 'GET', redirect: 'error', signal: AbortSignal.timeout(20000),
+        headers: api ? { Origin: fe } : {},
+      })
+      result.status = response.status
+      if (api && response.headers.get('access-control-allow-origin') !== fe) {
+        result.reason = 'CORS'
+        return
+      }
+      if (response.status !== expected) {
+        result.reason = 'HTTP'
+        return
+      }
+      const type = response.headers.get('content-type') || ''
+      if (!type.includes(api ? 'application/json' : 'text/html')) {
+        result.reason = 'content-type'
+        return
+      }
+      const body = api ? await response.json() : await response.text()
+      if (!validate(body)) {
+        result.reason = 'unexpected response'
+        return
+      }
+      result.ok = true
+      return body
+    } catch {
+      result.reason = 'request or decoding failed'
+    }
+  }
+
+  for (const path of ['/', '/search', '/login']) {
+    await check(path, html => /id=["']root["']/.test(html) && html.includes('<script'))
+  }
+  await check('/api/health', b => b.status === 'ok')
+  await check('/api/me', b => Boolean(b.error?.code), 401)
+  await check('/api/dishes/categories', b => Array.isArray(b.data) && b.data.length &&
+    b.data.every(c => c.code && c.name))
+  const dishes = await check('/api/dishes?limit=1', b => Array.isArray(b.data) && hasId(b.data[0]))
+  if (dishes) {
+    const id = dishes.data[0].id
+    await check('/api/dishes/' + id, b => b.data?.id === id)
+    await check('/api/dishes/' + id + '/recipes', b => Array.isArray(b.data))
+  }
+  await check('/api/posts', b => Array.isArray(b.data) && b.data.every(p =>
+    ['like_count', 'dislike_count', 'comment_count', 'share_count'].every(k =>
+      Number.isInteger(p[k]) && p[k] >= 0)))
+  return results
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const results = await smoke(process.argv[2], process.argv[3])
+    const passed = results.filter(r => r.ok).length
+    console.log(JSON.stringify({ passed, total: results.length, results }, null, 2))
+    if (passed !== results.length) process.exitCode = 1
+  } catch {
+    console.error('Usage: node scripts/do05-smoke.mjs <frontend-origin> <backend-origin>')
+    process.exitCode = 2
+  }
+}

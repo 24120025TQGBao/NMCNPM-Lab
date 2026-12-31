@@ -7,8 +7,9 @@ import { createIngredientsRouter } from './ingredients.routes.js';
 import { createSuggestionsRouter } from './suggestions.routes.js';
 import { moderationRouter } from './moderation.routes.js';
 import { createAllergyGroupsRouter } from './allergy-groups.routes.js';
+import { createDishAttributesRouter } from './dish-attributes.routes.js';
 
-export function createApiRouter({ dishesClient, profileClient, ingredientsClient, suggestionsClient, allergyGroupsClient } = {}) {
+export function createApiRouter({ dishesClient, profileClient, ingredientsClient, suggestionsClient, allergyGroupsClient, dishAttributesClient } = {}) {
   const apiRouter = Router();
 
   apiRouter.use('/me', createMeRouter(profileClient));
@@ -18,6 +19,7 @@ export function createApiRouter({ dishesClient, profileClient, ingredientsClient
   apiRouter.use('/ingredients', createIngredientsRouter(ingredientsClient));
   apiRouter.use('/suggestions', createSuggestionsRouter(suggestionsClient));
   apiRouter.use('/allergy-groups', createAllergyGroupsRouter(allergyGroupsClient));
+  apiRouter.use('/dish-attributes', createDishAttributesRouter(dishAttributesClient));
   apiRouter.use(moderationRouter);
 
   return apiRouter;

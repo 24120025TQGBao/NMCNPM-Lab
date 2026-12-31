@@ -38,4 +38,32 @@ describe('me service (profile and allergies)', () => {
     expect(await me.get()).toEqual({ ten_hien_thi: 'A', vai_tro: 'USER' })
     expect(get).toHaveBeenCalledWith('/me', { auth: true, signal: undefined })
   })
+
+  it('GET and PUT /me/preferences map attribute lists with auth and omit user_id', async () => {
+    get.mockResolvedValueOnce({
+      data: {
+        attribute_ids: [1, 4],
+        attributes: [
+          { id: 1, group: 'CATEGORY', name: 'Món nước' },
+          { id: 4, group: 'FLAVOR', name: 'Cay' },
+        ],
+      },
+    })
+    expect(await me.getPreferences()).toEqual({
+      attributeIds: [1, 4],
+      attributes: [
+        { id: 1, group: 'CATEGORY', name: 'Món nước' },
+        { id: 4, group: 'FLAVOR', name: 'Cay' },
+      ],
+    })
+    expect(get).toHaveBeenLastCalledWith('/me/preferences', expect.objectContaining({ auth: true, mockable: true }))
+
+    put.mockResolvedValueOnce({ data: { attribute_ids: [1], attributes: [{ id: 1, group: 'CATEGORY', name: 'Món nước' }] } })
+    const saved = await me.updatePreferences({ attributeIds: [1], user_id: 'other' })
+    expect(put).toHaveBeenLastCalledWith('/me/preferences', { attribute_ids: [1] }, expect.objectContaining({ auth: true, mockable: true }))
+    expect(saved).toEqual({
+      attributeIds: [1],
+      attributes: [{ id: 1, group: 'CATEGORY', name: 'Món nước' }],
+    })
+  })
 })

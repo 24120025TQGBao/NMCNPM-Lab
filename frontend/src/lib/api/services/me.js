@@ -1,5 +1,5 @@
 import { get, put } from '../client'
-import { mapAllergies, mapProfile, toAllergiesBody, toProfileBody, unwrap } from '../mappers'
+import { mapAllergies, mapPreferences, mapProfile, toAllergiesBody, toPreferencesBody, toProfileBody, unwrap } from '../mappers'
 
 export const me = {
   // Luôn gọi API thật (không mockable). Trả nguyên hồ sơ như backend (cột DB: ten_hien_thi, vai_tro, trang_thai...)
@@ -21,5 +21,12 @@ export const me = {
   // PUT thay thế toàn bộ: luôn gửi cả hai mảng (rỗng là []). Không bao giờ gửi user_id.
   async updateAllergies(input, { signal } = {}) {
     return mapAllergies(unwrap(await put('/me/allergies', toAllergiesBody(input), { auth: true, signal, mockable: true })))
+  },
+  // FS02: sở thích ăn uống (loại món và khẩu vị).
+  async getPreferences({ signal } = {}) {
+    return mapPreferences(unwrap(await get('/me/preferences', { auth: true, signal, mockable: true })))
+  },
+  async updatePreferences(input, { signal } = {}) {
+    return mapPreferences(unwrap(await put('/me/preferences', toPreferencesBody(input), { auth: true, signal, mockable: true })))
   },
 }

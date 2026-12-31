@@ -1,5 +1,7 @@
 # Quyết định về sản phẩm và hệ thống (Sprint 3)
 
+> **Cập nhật PO 10/12/2026, ưu tiên hơn các mục cũ bên dưới:** `giay_phep` và trường nguồn chưa xác định được phép NULL; không bắt buộc xác minh giấy phép chuyên biệt cho nghiệm thu Sprint 3, không bịa dữ liệu và giữ nguồn đã biết. Bảo nhận toàn bộ vận hành DB/backup/migration/bảo trì; Hiền tiếp tục QA. Sprint 4 khởi động trên nền tạm `integration/sprint4` từ Sprint 3 head `09928d5`, còn PR #49 và hosted vẫn chờ gate riêng. Các câu yêu cầu đủ bốn trường hoặc trì hoãn Sprint 4 bên dưới chỉ là lịch sử quyết định trước cập nhật này.
+
 **Người ghi:** Nguyễn Lưu Hương (TV1) | **Cập nhật:** 09/12/2026
 **Mục đích:** ghi lại các quyết định về chức năng, dữ liệu và phân quyền của web "Hôm nay ăn gì?" để mọi người làm theo cùng một cách hiểu. Ai thấy việc mình đang làm khác file này thì báo lại trước khi code.
 

@@ -72,3 +72,9 @@ jobs:
       # Backend is native ESM JavaScript: syntax validation is its build check.
       - name: Check all backend JavaScript syntax
         run: node scripts/check-backend-syntax.mjs
+
+      - name: Test Sprint 4 deployment smoke tooling offline
+        run: node --test scripts/do05-smoke.test.mjs
+
+      - name: Test Sprint 4 QA report tooling
+        run: python3 -m unittest discover -s scripts -p 'test_qa11_report.py'

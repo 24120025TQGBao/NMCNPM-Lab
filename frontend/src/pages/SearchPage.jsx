@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useContext, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Search } from 'lucide-react'
 import { dishes } from '../lib/api'
@@ -9,6 +9,8 @@ import { Spinner } from '../components/ui/Spinner'
 import { CatalogError, DishImage, Pagination } from '../features/dishes/CatalogUI'
 import { positivePage } from '../features/dishes/catalogNavigation'
 import { useCatalogResource } from '../features/dishes/useCatalogResource'
+import { useSearchHistory } from '../features/dishes/useSearchHistory'
+import { AuthContext } from '../features/auth/AuthContext'
 import { AllergyFilterBar } from '../features/allergy/AllergyFilterBar'
 import { AllergyNote } from '../features/allergy/AllergyNote'
 import { useAllergyFilter } from '../features/allergy/useAllergyFilter'
@@ -32,7 +34,8 @@ function FilterSelect({ label, name, value, children, onChange, disabled }) {
   )
 }
 
-function SearchFilters({ appliedFilters, categories, onApply }) {
+function SearchFilters({ appliedFilters, categories, onApply, historyScope }) {
+  const history = useSearchHistory(historyScope)
   const [filters, setFilters] = useState(appliedFilters)
   const [previousAppliedFilters, setPreviousAppliedFilters] = useState(appliedFilters)
 
@@ -47,7 +50,9 @@ function SearchFilters({ appliedFilters, categories, onApply }) {
 
   function submit(event) {
     event.preventDefault()
-    onApply({ ...filters, search: filters.search.trim() })
+    const search = filters.search.trim()
+    history.remember(search)
+    onApply({ ...filters, search })
   }
 
   return (
@@ -61,6 +66,19 @@ function SearchFilters({ appliedFilters, categories, onApply }) {
             className="min-h-11 w-full rounded-control border border-border bg-white py-2 pl-11 pr-3 text-base font-normal" />
         </span>
       </label>
+      {history.terms.length > 0 && (
+        <div role="group" aria-label="Tìm kiếm gần đây" className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-ink-muted">Gần đây</span>
+          {history.terms.map((term) => (
+            <button key={term} type="button" onClick={() => update('search', term)}
+              className="min-h-11 max-w-full break-words rounded-control border border-border bg-white px-3 text-jungle-green hover:bg-lime-zest">
+              {term}
+            </button>
+          ))}
+          <button type="button" onClick={history.clear} className="min-h-11 px-2 text-jungle-green underline">Xóa lịch sử</button>
+        </div>
+      )}
+      {history.notice && <p role="status" className="text-sm text-ink-muted">{history.notice}</p>}
       <div className="grid gap-4 sm:grid-cols-3">
         <FilterSelect label="Loại món" name="category" value={filters.category} onChange={update} disabled={categories.loading}>
           <option value="">{categories.loading ? 'Đang tải loại món…' : 'Tất cả loại món'}</option>
@@ -89,6 +107,8 @@ function SearchFilters({ appliedFilters, categories, onApply }) {
 }
 
 export default function SearchPage() {
+  const auth = useContext(AuthContext)
+  const historyScope = auth?.initializing || auth?.status === 'blocked' ? null : auth?.user?.id ?? 'guest'
   const allergy = useAllergyFilter()
   const [params, setParams] = useSearchParams()
   const location = useLocation()
@@ -127,7 +147,7 @@ export default function SearchPage() {
     <>
       <PageHeader title="Tìm món ăn" subtitle="Tìm món bạn thích và chọn công thức để tự nấu tại nhà." />
       <AllergyFilterBar />
-      <SearchFilters appliedFilters={appliedFilters} categories={categories} onApply={applyFilters} />
+      <SearchFilters key={historyScope} historyScope={historyScope} appliedFilters={appliedFilters} categories={categories} onApply={applyFilters} />
       <section aria-label="Kết quả tìm món" aria-busy={result.loading}>
         {result.loading ? <Spinner label="Đang tìm món ăn…" /> : result.error ? (
           <CatalogError message="Không tải được danh sách món ăn. Vui lòng thử lại." retry={result.retry} />
