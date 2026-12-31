@@ -4,6 +4,7 @@ import { Bookmark, FilePen, LogIn, LogOut, Shield, User, UserPlus } from 'lucide
 import { useAuth } from '../features/auth/useAuth'
 import { ROLE_ADMIN } from '../lib/config'
 import { vi } from '../i18n/vi'
+import { Alert } from '../components/ui/Alert'
 
 const itemClass =
   'flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left font-medium no-underline hover:bg-surface'
@@ -33,6 +34,7 @@ export default function UserMenu() {
   const { initializing, isAuthenticated, profile, user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
   const rootRef = useRef(null)
   const menuId = useId()
   const location = useLocation()
@@ -63,8 +65,16 @@ export default function UserMenu() {
   const isAdmin = isAuthenticated && profile?.vai_tro === ROLE_ADMIN
 
   async function logout() {
+    setLogoutError('')
     setBusy(true)
-    try { await signOut() } finally { setBusy(false); setOpen(false) }
+    try {
+      await signOut()
+    } catch {
+      setLogoutError(vi.account.logoutFailed)
+    } finally {
+      setBusy(false)
+      setOpen(false)
+    }
   }
 
   return (
@@ -76,10 +86,15 @@ export default function UserMenu() {
         aria-expanded={isOpen}
         aria-controls={menuId}
         aria-label={isAuthenticated ? `${vi.account.menu}: ${name}${isAdmin ? `, ${vi.account.adminBadge}` : ''}` : vi.account.guestMenu}
-        onClick={() => { setOpen(!isOpen); setOpenedAt(location.pathname) }}
+        onClick={() => { setLogoutError(''); setOpen(!isOpen); setOpenedAt(location.pathname) }}
       >
         <Avatar name={name} imageUrl={profile?.anh_dai_dien} isAdmin={isAdmin} guest={!isAuthenticated} />
       </button>
+      {logoutError && (
+        <Alert tone="error" className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] shadow-card">
+          {logoutError}
+        </Alert>
+      )}
       {isOpen && (
         <div
           id={menuId}
@@ -98,6 +113,7 @@ export default function UserMenu() {
                 )}
               </div>
               <hr className="my-1 border-border" />
+              <Link role="menuitem" to="/me/profile" className={itemClass}><User aria-hidden="true" size={18} strokeWidth={1.5} />{vi.account.profile}</Link>
               <Link role="menuitem" to="/saved" className={itemClass}><Bookmark aria-hidden="true" size={18} strokeWidth={1.5} />{vi.account.saved}</Link>
               <Link role="menuitem" to="/me/drafts" className={itemClass}><FilePen aria-hidden="true" size={18} strokeWidth={1.5} />{vi.account.drafts}</Link>
               {isAdmin && (

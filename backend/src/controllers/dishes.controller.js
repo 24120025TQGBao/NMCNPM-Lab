@@ -1,5 +1,7 @@
-
 import { createDishesService } from '../services/dishes.service.js';
+import { validateAllergyGroups } from '../services/allergy.service.js';
+import { getAllergyClient, parseAllergyGroupIds } from '../utils/allergy.js';
+import { AppError } from '../utils/AppError.js';
 
 const FLAVORS = new Set(['MAN', 'CAY', 'NGOT', 'CHUA', 'THANH']);
 const TAGS = new Set(['TROI_MUA', 'LUOI_NAU', 'CUOI_THANG', 'NAU_CHO_4', 'AN_NHE']);
@@ -63,9 +65,7 @@ function idFromParams(req, res) {
   const id = positiveInteger(req.params.id, null);
 
   if (id === null) {
-    invalid(res, [
-      { field: 'id', message: 'id phải là số nguyên dương' }
-    ]);
+    invalid(res, [{ field: 'id', message: 'id phải là số nguyên dương' }]);
   }
 
   return id;
@@ -109,36 +109,26 @@ export function createDishesController(client) {
       });
     }
 
-    const tags = csv(
-      req.query.the,
-      'the',
-      5,
-      value => TAGS.has(value),
-      details
-    );
+    const tags = csv(req.query.the, 'the', 5, value => TAGS.has(value), details);
 
     const ingredients = csv(
       req.query.ingredients,
       'ingredients',
       20,
-      value =>
-        positiveInteger(value, null) !== null &&
-        value[0] !== '0',
+      value => positiveInteger(value, null) !== null && value[0] !== '0',
       details
     ).map(Number);
 
     const rawFlavor = req.query.flavor;
     const category = req.query.category ?? null;
-    if (category !== null && (typeof category !== 'string' || !/^[A-Z0-9_]{1,100}$/.test(category))) {
+    if (category !== null &&
+        (typeof category !== 'string' || !/^[A-Z0-9_]{1,100}$/.test(category))) {
       details.push({ field: 'category', message: 'category phải là mã loại món hợp lệ' });
     }
     let flavor = null;
 
     if (rawFlavor !== undefined) {
-      if (
-        typeof rawFlavor !== 'string' ||
-        !FLAVORS.has(rawFlavor)
-      ) {
+      if (typeof rawFlavor !== 'string' || !FLAVORS.has(rawFlavor)) {
         details.push({
           field: 'flavor',
           message: 'flavor phải là MAN, CAY, NGOT, CHUA hoặc THANH'
@@ -151,11 +141,7 @@ export function createDishesController(client) {
     let maxCookTime = null;
 
     if (req.query.max_cook_time !== undefined) {
-      maxCookTime = positiveInteger(
-        req.query.max_cook_time,
-        null,
-        1440
-      );
+      maxCookTime = positiveInteger(req.query.max_cook_time, null, 1440);
 
       if (maxCookTime === null) {
         details.push({
@@ -165,11 +151,30 @@ export function createDishesController(client) {
       }
     }
 
+    let allergyGroupIds = [];
+
+    try {
+      allergyGroupIds = parseAllergyGroupIds(req.query.allergy_group_ids);
+    } catch (error) {
+      details.push({
+        field: 'allergy_group_ids',
+        message: error.message
+      });
+    }
+
     if (details.length) {
       return invalid(res, details);
     }
 
     try {
+      const filterAllergies = Boolean(req.auth) || allergyGroupIds.length > 0;
+      let allergyClient = null;
+
+      if (filterAllergies) {
+        allergyClient = await getAllergyClient(req);
+        await validateAllergyGroups(allergyClient, allergyGroupIds);
+      }
+
       const result = await service.getDishes({
         search,
         page,
@@ -178,25 +183,33 @@ export function createDishesController(client) {
         category,
         flavor,
         maxCookTime,
-        ingredients
+        ingredients,
+        allergyGroupIds,
+        allergyClient,
+        filterAllergies
       });
 
+      res.set('Cache-Control', 'private, no-store');
       return res.status(200).json({
         data: result.data,
-        meta: {
-          page,
-          limit,
-          total: result.total
-        }
+        meta: { page, limit, total: result.total }
       });
     } catch (error) {
-      if (error?.code === '22023') {
-        return invalid(res, [
-          {
-            field: 'ingredients',
-            message: 'Danh sách nguyên liệu chứa ID không tồn tại hoặc không hợp lệ'
+      if (error instanceof AppError) {
+        return res.status(error.statusCode).json({
+          error: {
+            code: error.code,
+            message: error.message,
+            ...(error.details ? { details: error.details } : {})
           }
-        ]);
+        });
+      }
+
+      if (error?.code === '22023') {
+        return invalid(res, [{
+          field: 'ingredients',
+          message: 'Danh sách nguyên liệu chứa ID không tồn tại hoặc không hợp lệ'
+        }]);
       }
 
       return serverError(res, error);

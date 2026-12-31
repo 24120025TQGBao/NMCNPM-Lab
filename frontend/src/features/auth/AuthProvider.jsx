@@ -46,6 +46,14 @@ export function AuthProvider({ children }) {
     return () => controller.abort()
   }, [userId])
 
+  // Tải lại hồ sơ /api/me (ví dụ sau khi đổi tên hiển thị) để header cập nhật. Không đổi trạng thái đăng nhập.
+  // Lỗi được ném ra cho nơi gọi; hồ sơ cũ được giữ nguyên.
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return
+    const profile = await me.get()
+    setProfileState((prev) => (prev.userId === userId || prev.userId === null ? { userId, profile, error: null } : prev))
+  }, [userId])
+
   const signIn = useCallback(async ({ email, password }) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
@@ -90,9 +98,9 @@ export function AuthProvider({ children }) {
       profile,
       profileError,
       isAuthenticated: Boolean(session) && !blocked,
-      signIn, signUp, signOut, getAccessToken,
+      signIn, signUp, signOut, getAccessToken, refreshProfile,
     }
-  }, [initializing, blocked, session, userId, profileState, signIn, signUp, signOut, getAccessToken])
+  }, [initializing, blocked, session, userId, profileState, signIn, signUp, signOut, getAccessToken, refreshProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:qa09": "vitest run src/api/adapters.test.js src/features/suggest/SuggestSessionContext.test.jsx src/features/auth/guards.test.jsx src/features/allergy/AllergyFilter.test.jsx src/api/suggestAdaptersMockGate.test.js src/test/qa09-risk.test.jsx"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

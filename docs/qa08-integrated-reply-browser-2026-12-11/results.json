@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-12-11T02:09:21.595Z",
+  "scope": "Real authenticated local product UI/API/PostgREST; production build with explicit VITE_COMMENT_REPLIES=true; mock flags false; no hosted access",
+  "results": [
+    {
+      "case": "C57",
+      "engine": "chromium",
+      "width": 1440,
+      "status": "PASS",
+      "postStatus": 201,
+      "parentPersisted": true,
+      "reloadedThroughActualAPI": true
+    },
+    {
+      "case": "C57",
+      "engine": "chromium",
+      "width": 390,
+      "status": "PASS",
+      "postStatus": 201,
+      "parentPersisted": true,
+      "reloadedThroughActualAPI": true
+    },
+    {
+      "case": "C57",
+      "engine": "firefox",
+      "width": 1440,
+      "status": "PASS",
+      "postStatus": 201,
+      "parentPersisted": true,
+      "reloadedThroughActualAPI": true
+    },
+    {
+      "case": "C57",
+      "engine": "firefox",
+      "width": 390,
+      "status": "PASS",
+      "postStatus": 201,
+      "parentPersisted": true,
+      "reloadedThroughActualAPI": true
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "PASS": 4
+  }
+}

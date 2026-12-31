@@ -8,7 +8,7 @@ create or replace function public.create_post_with_recipe(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
@@ -24,17 +24,34 @@ begin
     raise exception 'ERR_UNAUTHORIZED';
   end if;
 
-  select trang_thai into v_status from nguoi_dung where ma_nd = v_uid;
+  select trang_thai into v_status from public.nguoi_dung where ma_nd = v_uid;
   if v_status is distinct from 'ACTIVE' then
     raise exception 'ERR_FORBIDDEN';
   end if;
 
-  if not exists (select 1 from mon_an where ma_mon = p_dish_id and trang_thai = 'ACTIVE') then
+  if not exists (select 1 from public.mon_an where ma_mon = p_dish_id and trang_thai = 'ACTIVE') then
     raise exception 'ERR_DISH_NOT_FOUND';
   end if;
 
+  -- Validate the ingredient roles before writing any recipe rows.
+  if jsonb_typeof(p_ingredients) is distinct from 'array' then
+    raise exception 'ERR_PRIMARY_INGREDIENT_REQUIRED';
+  end if;
+  if exists (
+    select 1 from jsonb_array_elements(p_ingredients) as ingredient(item)
+    where item ? 'role' and coalesce(item->>'role', '') not in ('PRIMARY', 'SECONDARY')
+  ) then
+    raise exception 'ERR_INGREDIENT_ROLE_INVALID';
+  end if;
+  if not exists (
+    select 1 from jsonb_array_elements(p_ingredients) as ingredient(item)
+    where item->>'role' = 'PRIMARY'
+  ) then
+    raise exception 'ERR_PRIMARY_INGREDIENT_REQUIRED';
+  end if;
+
   -- 1. Công thức
-  insert into cong_thuc (ma_mon, ma_nguoi_tao, ten_ct)
+  insert into public.cong_thuc (ma_mon, ma_nguoi_tao, ten_ct)
   values (p_dish_id, v_uid, p_title)
   returning ma_ct into v_ct;
 
@@ -43,7 +60,7 @@ begin
     v_nl := null;
 
     if nullif(v_item->>'ingredient_id', '') is not null then
-      select ma_nl into v_nl from nguyen_lieu
+      select ma_nl into v_nl from public.nguyen_lieu
       where ma_nl = (v_item->>'ingredient_id')::bigint;
       if v_nl is null then
         raise exception 'ERR_INGREDIENT_NOT_FOUND';
@@ -55,19 +72,19 @@ begin
       if to_regprocedure('public.resolve_ingredient(text)') is not null then
         v_nl := public.resolve_ingredient(v_name);
       else
-        select ma_nl into v_nl from nguyen_lieu
+        select ma_nl into v_nl from public.nguyen_lieu
         where lower(ten_nl) = lower(v_name) limit 1;
       end if;
       if v_nl is null then
         begin
-          insert into nguyen_lieu (ten_nl) values (v_name)
+          insert into public.nguyen_lieu (ten_nl) values (v_name)
           returning ma_nl into v_nl;
         exception when unique_violation then
           -- Concurrent creators may have registered the same name or alias.
           if to_regprocedure('public.resolve_ingredient(text)') is not null then
             v_nl := public.resolve_ingredient(v_name);
           else
-            select ma_nl into v_nl from nguyen_lieu where lower(ten_nl)=lower(v_name);
+            select ma_nl into v_nl from public.nguyen_lieu where lower(ten_nl)=lower(v_name);
           end if;
           if v_nl is null then raise; end if;
         end;
@@ -75,13 +92,13 @@ begin
     end if;
 
     begin
-      insert into ct_nguyen_lieu (ma_ct, ma_nl, so_luong, don_vi, vai_tro_nl)
+      insert into public.ct_nguyen_lieu (ma_ct, ma_nl, so_luong, don_vi, vai_tro_nl)
       values (
         v_ct,
         v_nl,
         nullif(v_item->>'quantity', '')::numeric,
         nullif(btrim(v_item->>'unit'), ''),
-        coalesce(nullif(v_item->>'role', ''), 'SECONDARY')
+        coalesce(v_item->>'role', 'SECONDARY')
       );
     exception when unique_violation then
       raise exception 'ERR_INGREDIENT_DUPLICATE';
@@ -89,12 +106,12 @@ begin
   end loop;
 
   -- 3. Các bước (stt theo thứ tự mảng)
-  insert into buoc_cong_thuc (ma_ct, stt, noi_dung)
+  insert into public.buoc_cong_thuc (ma_ct, stt, noi_dung)
   select v_ct, s.ord::int, btrim(s.val->>'content')
   from jsonb_array_elements(p_steps) with ordinality as s(val, ord);
 
   -- 4. Bài đăng
-  insert into bai_dang (ma_tac_gia, loai_bai, ma_ct, tieu_de, noi_dung, trang_thai)
+  insert into public.bai_dang (ma_tac_gia, loai_bai, ma_ct, tieu_de, noi_dung, trang_thai)
   values (
     v_uid, 'RECIPE', v_ct, p_title,
     coalesce(nullif(btrim(p_content), ''), p_title),
@@ -119,8 +136,8 @@ begin
                  'unit', ci.don_vi,
                  'role', ci.vai_tro_nl
                ) order by ci.vai_tro_nl, n.ten_nl), '[]'::jsonb)
-        from ct_nguyen_lieu ci
-        join nguyen_lieu n on n.ma_nl = ci.ma_nl
+        from public.ct_nguyen_lieu ci
+        join public.nguyen_lieu n on n.ma_nl = ci.ma_nl
         where ci.ma_ct = v_ct
       ),
       'steps', (
@@ -128,18 +145,18 @@ begin
                  'order', s.stt,
                  'content', s.noi_dung
                ) order by s.stt), '[]'::jsonb)
-        from buoc_cong_thuc s
+        from public.buoc_cong_thuc s
         where s.ma_ct = v_ct
       )
     )
-    from bai_dang b
-    join mon_an m on m.ma_mon = p_dish_id
-    join nguoi_dung u on u.ma_nd = b.ma_tac_gia
+    from public.bai_dang b
+    join public.mon_an m on m.ma_mon = p_dish_id
+    join public.nguoi_dung u on u.ma_nd = b.ma_tac_gia
     where b.ma_bai = v_post
   );
 end;
 $$;
 
--- Chỉ người dùng đã đăng nhập mới được gọi
-revoke all on function public.create_post_with_recipe(bigint, text, text, jsonb, jsonb) from public, anon;
-grant execute on function public.create_post_with_recipe(bigint, text, text, jsonb, jsonb) to authenticated;
+-- Direct PostgREST callers must pass the same validation as the Express route.
+REVOKE ALL ON FUNCTION public.create_post_with_recipe(bigint, text, text, jsonb, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_post_with_recipe(bigint, text, text, jsonb, jsonb) TO authenticated;

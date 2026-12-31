@@ -1,7 +1,7 @@
 -- Empty disposable database only. Runs the DB15 and schema-v2 regressions first.
 \set ON_ERROR_STOP on
 \ir schema_v2_security.sql
-\ir ../migrations/202611300001_db17_community_security.sql
+\ir ../legacy-migrations/202611300001_db17_community_security.sql
 BEGIN;
 CREATE FUNCTION public.test_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; END $$;

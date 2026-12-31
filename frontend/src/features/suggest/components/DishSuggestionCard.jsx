@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Clock, Utensils, ImageOff, ChefHat } from 'lucide-react'
 import { CONTEXT_CHIPS, formatFlavor } from '../constants'
+import { AllergyNote } from '../../allergy/AllergyNote'
 import { SaveDishButton } from '../../saved-dishes/SaveDishButton'
 
 export default function DishSuggestionCard({ dish, isSkipped, onCook, titleRef }) {
@@ -76,6 +77,8 @@ export default function DishSuggestionCard({ dish, isSkipped, onCook, titleRef }
             </div>
           )}
         </div>
+
+        <AllergyNote dish={dish} />
 
         {/* Tags hoàn cảnh nhỏ */}
         {tagLabels.length > 0 && (

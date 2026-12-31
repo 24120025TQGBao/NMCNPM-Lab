@@ -1,4 +1,14 @@
 import { createDishesMatchService } from '../services/dishes-match.service.js';
+import {
+  parseAllergyGroupIds,
+  getAllergyClient
+} from '../utils/allergy.js';
+
+import {
+  validateAllergyGroups
+} from '../services/allergy.service.js';
+
+import { AppError } from '../utils/AppError.js';
 
 function parseIngredients(raw, details) {
   if (typeof raw !== 'string' || raw.length === 0) {
@@ -34,25 +44,90 @@ function validationError(res, details) {
 }
 
 export function createDishesMatchController(client) {
-  const service = createDishesMatchService(client);
   return {
     async matchDishes(req, res) {
       const details = [];
-      const ingredientIds = parseIngredients(req.query.ingredients, details);
-      const includePantry = parsePantry(req.query.pantry, details);
-      if (details.length) return validationError(res, details);
+
+      const ingredientIds = parseIngredients(
+        req.query.ingredients,
+        details
+      );
+
+      const includePantry = parsePantry(
+        req.query.pantry,
+        details
+      );
+
+      let allergyGroupIds = [];
 
       try {
-        const data = await service.matchDishes({ ingredientIds, includePantry });
-        return res.status(200).json({ data });
+        allergyGroupIds = parseAllergyGroupIds(
+          req.query.allergy_group_ids
+        );
       } catch (error) {
-        // DB12 rejects unknown canonical ingredient IDs with SQLSTATE 22023.
-        if (error?.code === '22023') return validationError(res, [
-          { field: 'ingredients', message: 'Danh sách nguyên liệu chứa ID không tồn tại' }
-        ]);
-        console.error('[BE10 dishes/match] error:', error);
+        details.push({
+          field: 'allergy_group_ids',
+          message: error.message
+        });
+      }
+
+      if (details.length) {
+        return validationError(res, details);
+      }
+
+      try {
+        const requestClient =
+          client ?? await getAllergyClient(req);
+
+        await validateAllergyGroups(
+          requestClient,
+          allergyGroupIds
+        );
+
+        const service =
+          createDishesMatchService(requestClient);
+
+        const data = await service.matchDishes({
+          ingredientIds,
+          includePantry,
+          allergyGroupIds
+        });
+
+        return res.status(200).json({ data });
+
+      } catch (error) {
+        if (error instanceof AppError) {
+          return res.status(error.statusCode).json({
+            error: {
+              code: error.code,
+              message: error.message,
+              ...(error.details
+                ? { details: error.details }
+                : {})
+            }
+          });
+        }
+
+        if (error?.code === '22023') {
+          return validationError(res, [
+            {
+              field: 'ingredients',
+              message:
+                'Danh sách nguyên liệu chứa ID không hợp lệ'
+            }
+          ]);
+        }
+
+        console.error(
+          '[DISHES MATCH ERROR]',
+          error
+        );
+
         return res.status(500).json({
-          error: { code: 'INTERNAL_ERROR', message: 'Lỗi máy chủ' }
+          error: {
+            code: 'INTERNAL_ERROR',
+            message: 'Lỗi máy chủ'
+          }
         });
       }
     }

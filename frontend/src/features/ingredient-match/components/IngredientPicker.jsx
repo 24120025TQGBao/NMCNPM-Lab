@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Search, Loader2 } from 'lucide-react'
 import { useIngredientSearch } from '../useIngredientSearch'
 
-export default function IngredientPicker({ onSelectIngredient, onSubmit, disabled, error, inputId = 'ingredient-input' }) {  const { query, setQuery, suggestions, loading, hasSearched, clearSuggestions } =
+export default function IngredientPicker({ onSelectIngredient, onSubmit, disabled, error, inputId = 'ingredient-input', placeholder = 'Nhập nguyên liệu đang có (ví dụ: cà chua, trứng gà, thịt ba chỉ...)' }) {  const { query, setQuery, suggestions, loading, hasSearched, clearSuggestions } =
     useIngredientSearch()
 
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -101,7 +101,7 @@ export default function IngredientPicker({ onSelectIngredient, onSubmit, disable
           onFocus={() => {
             if (query.trim()) setIsOpen(true)
           }}
-          placeholder="Nhập nguyên liệu đang có (ví dụ: cà chua, trứng gà, thịt ba chỉ...)"
+          placeholder={placeholder}
           className={`w-full rounded-control border py-2.5 pl-10 pr-4 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-lemon-gold ${
             error ? 'border-rose-400 bg-rose-50/20' : 'border-border bg-white'
           } disabled:bg-paper disabled:text-muted`}

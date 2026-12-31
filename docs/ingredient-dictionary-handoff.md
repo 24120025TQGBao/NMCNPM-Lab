@@ -102,7 +102,7 @@ Sau commit, không rollback bằng cách chỉ thêm lại các tên đã xóa v
 
 ## 6. SQL migration đầy đủ
 
-Nguồn: `supabase/migrations/202611210002_ingredient_dictionary.sql`. SQL dưới đây khớp nguyên văn file nguồn tại thời điểm bàn giao. SHA-256 (UTF-8): `fc15e9c80a0b1d153d485a45641f5abcbed4164620ae96ba76ed09f0a4dfeffa`.
+Nguồn: `supabase/legacy-migrations/202611210002_ingredient_dictionary.sql`. SQL dưới đây khớp nguyên văn file nguồn tại thời điểm bàn giao. SHA-256 (UTF-8): `fc15e9c80a0b1d153d485a45641f5abcbed4164620ae96ba76ed09f0a4dfeffa`.
 
 ```sql
 -- DB10 + discovery metadata must already be applied. Run as postgres; atomic and rerunnable.

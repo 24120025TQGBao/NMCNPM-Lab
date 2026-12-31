@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-06",
+  "source": "b95b0a0 with test-only QA09 risk file from d09aacb",
+  "scope": "Adapters/session/guards on UI candidate; no allergy implementation supplied",
+  "result": {
+    "passed": 21,
+    "failed": 0,
+    "todo": 3,
+    "files": [
+      {
+        "file": "src/api/adapters.test.js",
+        "checks": [
+          {
+            "name": "adapters.js maps raw suggestion dish accurately",
+            "status": "passed"
+          },
+          {
+            "name": "adapters.js maps suggestion list with null safe filter",
+            "status": "passed"
+          },
+          {
+            "name": "adapters.js maps ingredient items correctly",
+            "status": "passed"
+          },
+          {
+            "name": "adapters.js maps match dish items and handles readiness and incomplete flags",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "src/test/qa09-risk.test.jsx",
+        "checks": [
+          {
+            "name": "QA09 adapters and session boundaries preserves weighted ratio separately from ingredient count and incomplete flag",
+            "status": "passed"
+          },
+          {
+            "name": "QA09 adapters and session boundaries recovers from corrupted session JSON",
+            "status": "passed"
+          },
+          {
+            "name": "QA09 adapters and session boundaries restores pantry false rather than applying the default true",
+            "status": "passed"
+          },
+          {
+            "name": "QA09 adapters and session boundaries reset removes previous recipe shopping selection and pins",
+            "status": "passed"
+          },
+          {
+            "name": "QA09 route boundaries retains query parameters when a guest is redirected",
+            "status": "passed"
+          },
+          {
+            "name": "QA09 route boundaries does not render admin content for a blocked admin",
+            "status": "passed"
+          },
+          {
+            "name": "QA09 allergy warning — waiting for BE17 and frontend feature unknown ingredient remains visible with a warning in both suggestion tabs",
+            "status": "todo"
+          },
+          {
+            "name": "QA09 allergy warning — waiting for BE17 and frontend feature filtered and unknown dishes never claim allergy safety",
+            "status": "todo"
+          },
+          {
+            "name": "QA09 allergy warning — waiting for BE17 and frontend feature guest temporary allergy selection survives navigation within the tab session",
+            "status": "todo"
+          }
+        ]
+      },
+      {
+        "file": "src/features/auth/guards.test.jsx",
+        "checks": [
+          {
+            "name": "RequireAuth redirects guest to login with redirectTo",
+            "status": "passed"
+          },
+          {
+            "name": "RequireAuth redirects blocked user to login",
+            "status": "passed"
+          },
+          {
+            "name": "RequireAuth shows spinner while loading",
+            "status": "passed"
+          },
+          {
+            "name": "RequireAuth renders page for member",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole blocks regular member",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole blocks member without profile",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole allows admin",
+            "status": "passed"
+          },
+          {
+            "name": "RequireRole sends guest to login",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "src/features/suggest/SuggestSessionContext.test.jsx",
+        "checks": [
+          {
+            "name": "SuggestSessionContext sessionReducer resets history and index when changing suggest chips",
+            "status": "passed"
+          },
+          {
+            "name": "SuggestSessionContext sessionReducer pushes new dish into history and advances index without duplicates",
+            "status": "passed"
+          },
+          {
+            "name": "SuggestSessionContext sessionReducer updates match ingredients and pantry toggle",
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "existingPr": {
+    "number": 38,
+    "title": "QA09: frontend risk suite; allergy warning coverage pending",
+    "state": "open",
+    "draft": true,
+    "head": "hien/QA09",
+    "sha": "d09aacbdc2d411cdabb758df30f0e704c7856f6e",
+    "base": "main",
+    "mergedAt": null,
+    "url": "https://github.com/24120025TQGBao/NMCNPM-Lab/pull/38"
+  },
+  "lastPublishedCi": {
+    "branch": "hien/QA09",
+    "sha": "d09aacbdc2d411cdabb758df30f0e704c7856f6e",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/24120025TQGBao/NMCNPM-Lab/actions/runs/46677592119"
+  },
+  "newCommitCi": "NOT RUN; not pushed"
+}

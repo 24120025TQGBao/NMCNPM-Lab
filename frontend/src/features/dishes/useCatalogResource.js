@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 
 // Each request owns its result; late responses cannot replace a newer route/filter.
-export function useCatalogResource(load) {
+export function useCatalogResource(load, key = '') {
   const [attempt, setAttempt] = useState(0)
-  const request = useMemo(() => ({ load, attempt }), [load, attempt])
+  const request = useMemo(() => ({ load, attempt, key }), [load, attempt, key])
   const [result, setResult] = useState(null)
 
   useEffect(() => {

@@ -9,7 +9,7 @@ CREATE TEMP TABLE original_requirement_indexes AS
 SELECT oid,relname FROM pg_class WHERE relnamespace='public'::regnamespace AND relname IN (
   'bao_cao_once_post','bao_cao_once_comment','thuoc_tinh_normalized_unique','nguyen_lieu_normalized_unique','quan_an_exact_unique'
 );
-\ir ../migrations/202611110001_integrity.sql
+\ir ../legacy-migrations/202611110001_integrity.sql
 
 BEGIN;
 DO $$ BEGIN

@@ -55,8 +55,11 @@ describe('FE11 in the real FE09 tab',()=>{
  it('pins using verified catalog membership, preserves groups/ratios and restores API order on unpin',async()=>{
   tab();fireEvent.click(screen.getByRole('button',{name:'Ghim Hành lá'}))
   await waitFor(()=>expect(screen.getAllByRole('link').map(x=>x.textContent)).toEqual([
-   expect.stringContaining('Món B'),expect.stringContaining('Món A'),expect.stringContaining('Món thiếu dữ liệu'),
+   expect.stringContaining('Món B'),expect.stringContaining('Món A'),
   ]))
+  fireEvent.click(screen.getByRole('tab',{name:/Chưa đủ dữ liệu để kết luận/}))
+  expect(screen.getByText('Món thiếu dữ liệu')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('tab',{name:/Thiếu 1–2 thứ/}))
   expect(getDishIdsUsingIngredient).toHaveBeenCalledWith(2,expect.objectContaining({signal:expect.any(AbortSignal)}))
   expect(screen.getByRole('button',{name:'Bỏ ghim Hành lá'})).toHaveAttribute('aria-pressed','true')
   expect(screen.queryByRole('heading',{name:'Nấu ngay'})).not.toBeInTheDocument()
@@ -76,6 +79,7 @@ describe('FE11 in the real FE09 tab',()=>{
   try {
    tab();expect(screen.getByRole('button',{name:'Sao chép danh sách đi chợ'})).toBeDisabled()
    fireEvent.click(screen.getByRole('checkbox',{name:'Thêm nguyên liệu thiếu của Món A vào danh sách đi chợ'}))
+   fireEvent.click(screen.getByRole('tab',{name:/Chưa đủ dữ liệu để kết luận/}))
    fireEvent.click(screen.getByRole('checkbox',{name:'Thêm nguyên liệu thiếu của Món thiếu dữ liệu vào danh sách đi chợ'}))
    fireEvent.click(screen.getByRole('button',{name:'Sao chép danh sách đi chợ'}))
    expect(await screen.findByText('Đã sao chép danh sách đi chợ.')).toBeInTheDocument()

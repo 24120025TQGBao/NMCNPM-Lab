@@ -3,6 +3,8 @@ import { retainSelectedPins, togglePinnedIngredient } from '../ingredient-match/
 export const STORAGE_KEY = 'hnag:suggest-session:v1'
 
 export const initialSessionState = {
+  // FE14: bộ lọc dị ứng mà kết quả bên dưới được lấy theo (null = chưa biết). Đổi bộ lọc thì xóa kết quả.
+  allergyKey: null,
   suggest: {
     chips: [],
     region: null,
@@ -27,6 +29,7 @@ export function loadSession() {
     if (!raw) return initialSessionState
     const parsed = JSON.parse(raw)
     return {
+      allergyKey: typeof parsed.allergyKey === 'string' ? parsed.allergyKey : null,
       suggest: {
         chips: Array.isArray(parsed.suggest?.chips) ? parsed.suggest.chips : [],
         region: parsed.suggest?.region ?? null,
@@ -52,8 +55,23 @@ export function loadSession() {
   }
 }
 
+// Bỏ kết quả đã lấy (món gợi ý, kết quả đối sánh) nhưng giữ lựa chọn của người dùng (chip, nguyên liệu...).
+function clearResults(state) {
+  return {
+    ...state,
+    suggest: { ...state.suggest, history: [], index: -1, skippedIds: [] },
+    match: { ...state.match, results: null, queryKey: null, shoppingDishIds: [] },
+  }
+}
+
 export function sessionReducer(state, action) {
   switch (action.type) {
+    case 'SYNC_ALLERGY_KEY':
+      if (state.allergyKey === action.payload) return state
+      return { ...clearResults(state), allergyKey: action.payload }
+    case 'RESET_ALLERGY_RESULTS':
+      return clearResults(state)
+
     // --- SUGGEST TAB ACTIONS ---
     case 'SET_SUGGEST_CHIPS': {
       const chips = action.payload
@@ -179,7 +197,7 @@ export function sessionReducer(state, action) {
     case 'CLEAR_SHOPPING_DISHES':
       return { ...state, match: { ...state.match, shoppingDishIds: [] } }
     case 'RESET_ALL':
-      return initialSessionState
+      return { ...initialSessionState, allergyKey: state.allergyKey }
 
     default:
       return state

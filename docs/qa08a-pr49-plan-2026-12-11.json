@@ -1,0 +1,429 @@
+{
+  "date": "2026-12-11",
+  "fixedSource": "09928d5743652f72e5b5cc3cf164ba9e07357d0c",
+  "caseCount": 60,
+  "policy": "PO comment 10066 supplied by user: fixed source; unknown license may be NULL; no status/assignee changes; reuse completed DB rehearsals",
+  "approval": "Revision prepared for PO review; not claiming canonical AC approval",
+  "cases": [
+    {
+      "id": "C01",
+      "scenario": "GET /api/me",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401 UNAUTHORIZED;200 profile with vai_tro;403 FORBIDDEN locked;409 missing"
+    },
+    {
+      "id": "C02",
+      "scenario": "GET /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 data has display_name/avatar_url/dietary_notes; no other user's data"
+    },
+    {
+      "id": "C03",
+      "scenario": "PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 persisted trimmed values"
+    },
+    {
+      "id": "C04",
+      "scenario": "PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 clears both values"
+    },
+    {
+      "id": "C05",
+      "scenario": "PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Thiếu field, sai URL/notes, role/status lạ →400; user_id ngoài cùng bị bỏ qua, owner lấy từ JWT."
+    },
+    {
+      "id": "C06",
+      "scenario": "GET/PUT /api/me/profile",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403/409 respectively;500 mapped internal failure"
+    },
+    {
+      "id": "C07",
+      "scenario": "GET /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 data contains allergy_group_ids and ingredient_restrictions"
+    },
+    {
+      "id": "C08",
+      "scenario": "PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 replaces both lists atomically for caller"
+    },
+    {
+      "id": "C09",
+      "scenario": "PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 clears caller lists; other owner unchanged"
+    },
+    {
+      "id": "C10",
+      "scenario": "PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400; prior lists preserved"
+    },
+    {
+      "id": "C11",
+      "scenario": "GET/PUT /api/me/allergies",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403/409; DB internal500 sanitized"
+    },
+    {
+      "id": "C12",
+      "scenario": "Profile routes + direct RLS",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "No cross-user access; JWT identity governs. HTTP paths have no client user ID"
+    },
+    {
+      "id": "C13",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "201 data{id,target_type,target_id,status:PENDING}; actor from JWT"
+    },
+    {
+      "id": "C14",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "409 REPORT_ALREADY_EXISTS; one effective report"
+    },
+    {
+      "id": "C15",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400 VALIDATION_ERROR (strict-body behavior checked against schema)"
+    },
+    {
+      "id": "C16",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "404 NOT_FOUND, no inserted report"
+    },
+    {
+      "id": "C17",
+      "scenario": "POST /api/reports",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403; no write"
+    },
+    {
+      "id": "C18",
+      "scenario": "PUT /api/admin/reports/:id/resolution",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "D2: RESOLVED ẩn đích và xử lý mọi PENDING cùng target trong một giao dịch; giữ quyết định cũ và audit."
+    },
+    {
+      "id": "C19",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 statusDISMISSED; content remains visible; audit"
+    },
+    {
+      "id": "C20",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Guest401, USER/locked ADMIN403, ID không tồn tại404, body/params400; report đã xử lý409 REPORT_ALREADY_PROCESSED."
+    },
+    {
+      "id": "C21",
+      "scenario": "same + SQL fixture",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "No partial update;500 sanitized, rollback"
+    },
+    {
+      "id": "C22",
+      "scenario": "PUT /api/admin/users/:id/status",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200{id,status:LOCKED/ACTIVE}; audit on actual state change"
+    },
+    {
+      "id": "C23",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400, current account unchanged"
+    },
+    {
+      "id": "C24",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "401/403/403;404 respectively"
+    },
+    {
+      "id": "C25",
+      "scenario": "Protected APIs after lock",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Locked account denied every protected request; unlock allows; Auth login revocation separately confirmed"
+    },
+    {
+      "id": "C26",
+      "scenario": "POST /api/posts",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400 VALIDATION_ERROR with ingredients detail, no insert"
+    },
+    {
+      "id": "C27",
+      "scenario": "POST /api/posts",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "201; returned/stored role preserved; owner from JWT"
+    },
+    {
+      "id": "C28",
+      "scenario": "Create-post frontend",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Role payload correct; noPRIMARY stops submit; server field error visible"
+    },
+    {
+      "id": "C29",
+      "scenario": "Match legacy recipe",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Incomplete warning, never ready group; Q4 and best-recipe selection enforced"
+    },
+    {
+      "id": "C30",
+      "scenario": "Match two recipes",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Best match, dataset tie preference. Current migration divergence tracked for owner"
+    },
+    {
+      "id": "C31",
+      "scenario": "GET /api/posts/:id/comments",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 flat data/meta sorted created_at,id;parent_id always present (null allowed)"
+    },
+    {
+      "id": "C32",
+      "scenario": "POST /api/posts/:id/comments",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "201 Comment, caller author; nested reply relationship preserved"
+    },
+    {
+      "id": "C33",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400; missing/nonpublic post404;guest401;locked403"
+    },
+    {
+      "id": "C34",
+      "scenario": "GET comments after parent hide",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Child retains parent_id, hidden parent content absent"
+    },
+    {
+      "id": "C35",
+      "scenario": "GET /api/dishes",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "200 filtered before pagination, meta.total matches retained set"
+    },
+    {
+      "id": "C36",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "400 VALIDATION_ERROR"
+    },
+    {
+      "id": "C37",
+      "scenario": "same",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "JWT dùng hồ sơ chính chủ và các nhóm theo §8.6; query sai400, token sai/hết hạn401, không fallback guest hoặc dùng user_id."
+    },
+    {
+      "id": "C38",
+      "scenario": "same + both suggestion tabs",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Exclude conflicting recipe; keep if alternate eligible recipe; unknown retained with unknown_allergy_ingredient_ids warning"
+    },
+    {
+      "id": "C39",
+      "scenario": "Frontend both tabs",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Unknown warning, no “an toàn” claim; sessionStorage for guest; login uses profile and removes temporary query"
+    },
+    {
+      "id": "C40",
+      "scenario": "Public/secured routes",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Public usable; login returns exact local route; admin content withheld until authorized"
+    },
+    {
+      "id": "C41",
+      "scenario": "Reactions + share",
+      "legacyPlanSource": "qa08a-contract-cases-2026-12-01.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Reaction like/dislike/null, gửi lặp không tăng trùng; kiểm tra cạnh tranh; share theo actor JWT, guest không ghi sự kiện."
+    },
+    {
+      "id": "C42",
+      "scenario": "Tái dựng schema từ migration đã commit, đối chiếu catalog môi trường QA",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Baseline đã audit và chuỗi migration hiện hành; không đòi ba migration cũ 02–03/12; metadata/rollout hosted là việc DB owner."
+    },
+    {
+      "id": "C43",
+      "scenario": "GET/PUT hồ sơ với contract sửa đổi sau khi bỏ ghi chú",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "BE13 migration002 bổ sung ho_so_an_uong/ghi chú theo contract hiện tại; han_che_an_uong canonical; không dùng quyết định bỏ ghi chú cũ làm expected."
+    },
+    {
+      "id": "C44",
+      "scenario": "Lưu/xóa hạn chế qua bảng hợp nhất; USER A/B, nhóm/ingredient, ALLERGY/AVOID",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Thay/xóa canonical han_che_an_uong nguyên tử, giữ chủ khác, RLS; lỗi FK không mất danh sách cũ."
+    },
+    {
+      "id": "C45",
+      "scenario": "Thích/bỏ thích lặp hoặc đồng thời; đầu vào DISLIKE cũ",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Theo migration004/§8.7: like/dislike/null, đổi và gửi lặp đúng; giữ wrapper boolean cũ tương thích."
+    },
+    {
+      "id": "C46",
+      "scenario": "Tạo tài khoản QA mới sau khi bỏ initializer; đăng nhập, hồ sơ và hạn chế",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Signup/Auth trigger và profile initializer tương thích migration002/007; kiểm chứng Auth role và guard trực tiếp."
+    },
+    {
+      "id": "C47",
+      "scenario": "Chuyển đổi/rollback và archive; anon/authenticated/service_role",
+      "legacyPlanSource": "qa08a-schema-delta-2026-12-06.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Reuse rehearsal copy/rollback đã PASS theo PO; không ghi hosted hoặc lặp backup/restore chỉ vì QA report."
+    },
+    {
+      "id": "C48",
+      "scenario": "GET `/api/admin/reports`; guest/USER/ADMIN/locked; status và pagination hợp lệ/sai",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Role401/403/200; status PENDING/RESOLVED/DISMISSED; lỗi query400; thiếu hồ sơ409. Contract PR43 §8.3"
+    },
+    {
+      "id": "C49",
+      "scenario": "Danh sách có POST/COMMENT, page2/limit2, hai timestamp bằng nhau",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Danh sách/pagination/status/sort đúng; D3 target_author_id từ POST/COMMENT kể cả ẩn/đã xử lý; UI khóa độc lập, tải lại sau D2."
+    },
+    {
+      "id": "C50",
+      "scenario": "DB đổi trạng thái thành công, Auth Admin lỗi; retry; trường hợp DB từ chối",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Lỗi500 không báo thành công; retry đồng bộ được; DB lỗi không gọi Auth Admin. Contract PR43 §8.3"
+    },
+    {
+      "id": "C51",
+      "scenario": "PUT reaction body `{value:'like'}`, dislike, null; gửi lặp/đổi; guest/locked/nonpublic",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Like/dislike/null theo §8.7 đã chốt, identity/JWT và nonpublic/locked bị chặn; không giữ blocker implementation cũ."
+    },
+    {
+      "id": "C52",
+      "scenario": "Hai tab với group hợp lệ, dish bị loại, recipe thay thế, unknown IDs; query sai/unknown group",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "D4/D5 trên hai tab: lọc từng recipe trước xếp hạng, giữ PRIMARY/trọng số/dataset tie; unknown có ID+tên và cảnh báo, không khẳng định an toàn."
+    },
+    {
+      "id": "C53",
+      "scenario": "Token hợp lệ/khóa/sai so với guest trên hai tab",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-07.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Member dùng JWT/RLS client; locked403; sai401 không fallback guest; CSV sai400 trước query. Nguồn PR45 implementation + PO03"
+    },
+    {
+      "id": "C54",
+      "scenario": "Catalog/search có nhóm hợp lệ/sai/không tồn tại, token sai, nhiều công thức và phân trang; lọc trước phân trang, chọn recipe phù hợp thời gian/nguyên liệu, giữ warning",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "BE18 `8d3f73c`; 22 test của thành viên và boundary GET có thể chạy. Cần fixture live để nghiệm thu kết quả lọc"
+    },
+    {
+      "id": "C55",
+      "scenario": "Post mapper giữ số đếm thiếu là null và reaction chưa biết là undefined; số 0 thật vẫn hiển thị; chi tiết có token trả reaction đúng người và không cache chung",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Counts thiếu giữ null, 0 thật hiện 0; GET mới trả like/dislike/comment/share counts và my_reaction đúng người; không cache chung detail."
+    },
+    {
+      "id": "C56",
+      "scenario": "GET comments có page/limit/total và `parent_id`; chỉ PUBLIC, sort thời điểm rồi ID; cha bị ẩn không lộ nội dung; reply không sang bài khác",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "GET comments có page/limit/total/parent_id, PUBLIC, sort ổn định; cha ẩn không lộ nội dung; RPC phải có trong active migration chain."
+    },
+    {
+      "id": "C57",
+      "scenario": "Reply flag mặc định tắt; chỉ bật `VITE_COMMENT_REPLIES=true` trên bản build có backend/migration đã xác nhận; thử root/reply nhiều cấp, reload giữ quan hệ",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Flag reply mặc định tắt; chỉ bật trên build đã có backend/DB tương thích. Không đánh dấu reply production đạt chỉ vì test mock bật."
+    },
+    {
+      "id": "C58",
+      "scenario": "Khách sao chép URL công khai không gọi share mutation; member gọi endpoint theo contract đã chốt; mở URL không tự tăng share; hidden/deleted không đọc được",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "FE17/BE19 + PO03; share route/body/response cần cập nhật docs chính thức"
+    },
+    {
+      "id": "C59",
+      "scenario": "API danh sách nhóm lỗi/404: báo lỗi/thử lại, không dùng nhóm giả khi mock tắt; chọn nhóm lưu trong tab, đổi auth không dùng state cũ",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "D1/D5: GET nhóm DB thật, lỗi/retry giữ state; không fallback mock. Chọn/lưu session guest, đổi auth không lẫn state."
+    },
+    {
+      "id": "C60",
+      "scenario": "Dựng DB mới bằng manifest rồi áp dụng SQL BE19; phải đáp ứng PK LIKE-only, RPC và grants; không bỏ migration lỗi để tuyên bố deploy đạt",
+      "legacyPlanSource": "qa08a-contract-delta-2026-12-09.md",
+      "contract": "docs/api.md §8; docs/sprint3-decisions.md §9 D1–D5",
+      "expected": "Chuỗi hiện hành baseline001 +002–007, canonical/Like-Dislike/D4/security đúng; không áp legacy LIKE-only; release RPC phải đủ. Reuse rehearsal, gap comments QA08-B01 ghi riêng."
+    }
+  ]
+}

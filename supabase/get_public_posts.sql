@@ -1,86 +1,66 @@
--- Danh sách bài công khai, mới nhất trước, có phân trang
-create or replace function public.get_public_posts(p_page int, p_limit int)
-returns jsonb
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select jsonb_build_object(
-    'total', (
-      select count(*) from bai_dang
-      where loai_bai = 'RECIPE' and trang_thai = 'PUBLIC'
-    ),
+CREATE OR REPLACE FUNCTION public.get_public_posts(p_page int, p_limit int)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT jsonb_build_object(
+    'total', (SELECT count(*) FROM public.bai_dang WHERE loai_bai = 'RECIPE' AND trang_thai = 'PUBLIC'),
     'data', coalesce((
-      select jsonb_agg(p.item order by p.tao_luc desc, p.ma_bai desc)
-      from (
-        select b.ma_bai, b.tao_luc,
-               jsonb_build_object(
-                 'id', b.ma_bai,
-                 'title', b.tieu_de,
-                 'created_at', b.tao_luc,
-                 'dish', jsonb_build_object('id', m.ma_mon, 'name', m.ten_mon),
-                 'author', jsonb_build_object('id', u.ma_nd, 'display_name', u.ten_hien_thi)
-               ) as item
-        from bai_dang b
-        join cong_thuc c on c.ma_ct = b.ma_ct
-        join mon_an m on m.ma_mon = c.ma_mon
-        join nguoi_dung u on u.ma_nd = b.ma_tac_gia
-        where b.loai_bai = 'RECIPE' and b.trang_thai = 'PUBLIC'
-        order by b.tao_luc desc, b.ma_bai desc
-        limit p_limit offset (p_page - 1) * p_limit
+      SELECT jsonb_agg(p.item ORDER BY p.tao_luc DESC, p.ma_bai DESC)
+      FROM (
+        SELECT b.ma_bai, b.tao_luc, jsonb_build_object(
+          'id', b.ma_bai, 'title', b.tieu_de, 'created_at', b.tao_luc,
+          'like_count', (SELECT count(*) FROM public.cam_xuc cx WHERE cx.ma_bai = b.ma_bai),
+          'comment_count', (SELECT count(*) FROM public.binh_luan bl WHERE bl.ma_bai = b.ma_bai AND bl.trang_thai = 'PUBLIC'),
+          'share_count', (SELECT count(*) FROM public.luot_chia_se cs WHERE cs.ma_bai = b.ma_bai),
+          'dish', jsonb_build_object('id', m.ma_mon, 'name', m.ten_mon),
+          'author', jsonb_build_object('id', u.ma_nd, 'display_name', u.ten_hien_thi)
+        ) AS item
+        FROM public.bai_dang b
+        JOIN public.cong_thuc c ON c.ma_ct = b.ma_ct
+        JOIN public.mon_an m ON m.ma_mon = c.ma_mon
+        JOIN public.nguoi_dung u ON u.ma_nd = b.ma_tac_gia
+        WHERE b.loai_bai = 'RECIPE' AND b.trang_thai = 'PUBLIC'
+        ORDER BY b.tao_luc DESC, b.ma_bai DESC
+        LIMIT least(greatest(coalesce(p_limit,20),1),50)
+        OFFSET (greatest(coalesce(p_page,1),1)::bigint-1)*least(greatest(coalesce(p_limit,20),1),50)
       ) p
     ), '[]'::jsonb)
   );
 $$;
 
--- Chi tiết một bài công khai; trả null nếu không tồn tại hoặc không công khai
-create or replace function public.get_public_post(p_id bigint)
-returns jsonb
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select jsonb_build_object(
-    'id', b.ma_bai,
-    'title', b.tieu_de,
-    'content', b.noi_dung,
-    'created_at', b.tao_luc,
+-- Chi tiáº¿t má»™t bÃ i cÃ´ng khai; tráº£ null náº¿u khÃ´ng tá»“n táº¡i hoáº·c khÃ´ng cÃ´ng khai.
+CREATE OR REPLACE FUNCTION public.get_public_post(p_id bigint)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT jsonb_build_object(
+    'id', b.ma_bai, 'title', b.tieu_de, 'content', b.noi_dung, 'created_at', b.tao_luc,
+    'like_count', (SELECT count(*) FROM public.cam_xuc cx WHERE cx.ma_bai = b.ma_bai),
+    'comment_count', (SELECT count(*) FROM public.binh_luan bl WHERE bl.ma_bai = b.ma_bai AND bl.trang_thai = 'PUBLIC'),
+    'share_count', (SELECT count(*) FROM public.luot_chia_se cs WHERE cs.ma_bai = b.ma_bai),
+    'my_reaction', CASE WHEN EXISTS (
+      SELECT 1 FROM public.cam_xuc cx WHERE cx.ma_bai = b.ma_bai AND cx.ma_nd = auth.uid()
+    ) THEN 'like' ELSE NULL END,
     'dish', jsonb_build_object('id', m.ma_mon, 'name', m.ten_mon),
     'author', jsonb_build_object('id', u.ma_nd, 'display_name', u.ten_hien_thi),
     'ingredients', (
-      select coalesce(jsonb_agg(jsonb_build_object(
-               'ingredient_id', n.ma_nl,
-               'name', n.ten_nl,
-               'quantity', ci.so_luong,
-               'unit', ci.don_vi,
-               'role', ci.vai_tro_nl
-             ) order by ci.vai_tro_nl, n.ten_nl), '[]'::jsonb)
-      from ct_nguyen_lieu ci
-      join nguyen_lieu n on n.ma_nl = ci.ma_nl
-      where ci.ma_ct = b.ma_ct
+      SELECT coalesce(jsonb_agg(jsonb_build_object(
+        'ingredient_id', n.ma_nl, 'name', n.ten_nl, 'quantity', ci.so_luong,
+        'unit', ci.don_vi, 'role', ci.vai_tro_nl
+      ) ORDER BY ci.vai_tro_nl, n.ten_nl), '[]'::jsonb)
+      FROM public.ct_nguyen_lieu ci JOIN public.nguyen_lieu n ON n.ma_nl = ci.ma_nl
+      WHERE ci.ma_ct = b.ma_ct
     ),
     'steps', (
-      select coalesce(jsonb_agg(jsonb_build_object(
-               'order', s.stt,
-               'content', s.noi_dung
-             ) order by s.stt), '[]'::jsonb)
-      from buoc_cong_thuc s
-      where s.ma_ct = b.ma_ct
+      SELECT coalesce(jsonb_agg(jsonb_build_object('order', s.stt, 'content', s.noi_dung) ORDER BY s.stt), '[]'::jsonb)
+      FROM public.buoc_cong_thuc s WHERE s.ma_ct = b.ma_ct
     )
   )
-  from bai_dang b
-  join cong_thuc c on c.ma_ct = b.ma_ct
-  join mon_an m on m.ma_mon = c.ma_mon
-  join nguoi_dung u on u.ma_nd = b.ma_tac_gia
-  where b.ma_bai = p_id
-    and b.loai_bai = 'RECIPE'
-    and b.trang_thai = 'PUBLIC';
+  FROM public.bai_dang b
+  JOIN public.cong_thuc c ON c.ma_ct = b.ma_ct
+  JOIN public.mon_an m ON m.ma_mon = c.ma_mon
+  JOIN public.nguoi_dung u ON u.ma_nd = b.ma_tac_gia
+  WHERE b.ma_bai = p_id AND b.loai_bai = 'RECIPE' AND b.trang_thai = 'PUBLIC';
 $$;
+REVOKE ALL ON FUNCTION public.get_public_posts(int, int) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.get_public_post(bigint) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_public_posts(int, int) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_public_post(bigint) TO anon, authenticated;
 
--- Công khai: khách (anon) và người dùng đã đăng nhập đều gọi được
-revoke all on function public.get_public_posts(int, int) from public;
-revoke all on function public.get_public_post(bigint) from public;
-grant execute on function public.get_public_posts(int, int) to anon, authenticated;
-grant execute on function public.get_public_post(bigint) to anon, authenticated;
+
