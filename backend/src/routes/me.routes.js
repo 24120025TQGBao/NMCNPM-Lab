@@ -4,6 +4,7 @@ import { getServiceRoleClient } from '../lib/supabase.js';
 import { requireAuth } from '../middleware/auth.js';
 import { replaceAllergiesSchema, updateProfileSchema } from '../schemas/profile.schema.js';
 import { getOwnAllergies, getOwnProfile, replaceOwnAllergies, updateOwnProfile } from '../services/profile.service.js';
+import { createSavedDishesRouter } from './saved-dishes.routes.js';
 
 const serviceRoleProfileClient = {
   from(table) {
@@ -15,6 +16,7 @@ export function createMeRouter(profileClient = serviceRoleProfileClient) {
   const router = Router();
 
   router.get('/', requireAuth, createMeController(profileClient));
+  router.use('/saved-dishes', createSavedDishesRouter());
 
   router.get('/profile', requireAuth, async (req, res) => {
     res.json({ data: await getOwnProfile(req.auth) });

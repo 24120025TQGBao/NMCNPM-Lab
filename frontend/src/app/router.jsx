@@ -17,6 +17,7 @@ import SearchPage from '../pages/SearchPage'
 import DishDetailPage from '../pages/DishDetailPage'
 import RecipeDetailPage from '../pages/RecipeDetailPage'
 import DishRecipesPage from '../pages/DishRecipesPage'
+import SavedDishesPage from '../pages/SavedDishesPage'
 import { ROLE_ADMIN } from '../lib/config'
 import { vi } from '../i18n/vi'
 import HomePage from '../pages/HomePage'
@@ -50,7 +51,7 @@ export const router = createBrowserRouter([
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'posts/:id/edit', element: wip(f.editPost) },
           { path: 'me/drafts', element: wip(f.drafts) },
-          { path: 'saved', element: wip(f.saved) },
+          { path: 'saved', element: <SavedDishesPage /> },
         ],
       },
       {
