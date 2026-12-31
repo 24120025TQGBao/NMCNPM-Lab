@@ -17,8 +17,6 @@ export const updateProfileSchema = z.object({
   display_name: nonBlankText('Tên hiển thị'),
   avatar_url: z.string().trim().url('Đường dẫn ảnh không hợp lệ')
     .regex(/^https?:\/\/[^\s/?#]+[^\s]*$/i, 'Đường dẫn ảnh phải dùng HTTP hoặc HTTPS').nullable(),
-  dietary_notes: nonBlankText('Ghi chú ăn uống')
-    .refine(value => [...value].length <= 2000, 'Ghi chú ăn uống tối đa 2000 ký tự').nullable(),
   user_id: z.unknown().optional()
 }).strict('Có trường ngoài cấu trúc hồ sơ');
 

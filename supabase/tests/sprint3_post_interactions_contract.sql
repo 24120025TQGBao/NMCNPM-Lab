@@ -1,4 +1,4 @@
--- Read-only final-chain check. Run as DB owner after migrations 002-009.
+-- Read-only check for the Sprint 3 chain and its Like-only follow-up.
 -- No user data is returned and no write RPC is called.
 BEGIN READ ONLY;
 DO $$
@@ -10,6 +10,8 @@ DECLARE
   feed jsonb;
   detail jsonb;
   comments jsonb;
+  count_fields text[] := ARRAY['like_count','comment_count','share_count'];
+  supports_dislike boolean;
 BEGIN
   FOREACH signature IN ARRAY ARRAY[
     'public.get_public_posts(integer,integer)',
@@ -58,6 +60,15 @@ BEGIN
     RAISE EXCEPTION 'Missing service_role category read privileges';
   END IF;
 
+  SELECT EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid = 'public.cam_xuc'::regclass
+      AND attname = 'loai_cam_xuc' AND NOT attisdropped
+  ) INTO supports_dislike;
+  IF supports_dislike THEN
+    count_fields := array_append(count_fields, 'dislike_count');
+  END IF;
+
   feed := public.get_public_posts(1, 50);
   IF feed IS NULL OR jsonb_typeof(feed->'data') IS DISTINCT FROM 'array' THEN
     RAISE EXCEPTION 'Sprint 3 invalid feed envelope';
@@ -65,7 +76,10 @@ BEGIN
   FOR item IN SELECT value FROM jsonb_array_elements(feed->'data') LOOP
     post_id := (item->>'id')::bigint;
     detail := public.get_public_post(post_id);
-    FOREACH field IN ARRAY ARRAY['like_count','dislike_count','comment_count','share_count'] LOOP
+    IF NOT supports_dislike AND (item ? 'dislike_count' OR detail ? 'dislike_count') THEN
+      RAISE EXCEPTION 'Like-only feed/detail must omit dislike_count';
+    END IF;
+    FOREACH field IN ARRAY count_fields LOOP
       IF jsonb_typeof(item->field) IS DISTINCT FROM 'number'
          OR jsonb_typeof(detail->field) IS DISTINCT FROM 'number'
          OR (item->>field)::numeric < 0 OR (detail->>field)::numeric < 0 THEN

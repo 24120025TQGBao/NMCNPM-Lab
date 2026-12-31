@@ -21,7 +21,7 @@ BEGIN
     RAISE EXCEPTION 'existing canonical restriction not visible: %',got;
   END IF;
 END $$;
-SELECT public.update_own_profile('Updated S3',NULL,'No peanuts');
+SELECT public.update_own_profile('Updated S3',NULL);
 SELECT public.replace_own_allergies(ARRAY[9101]::bigint[],
   '[{"ingredient_id":9104,"type":"ALLERGY"}]'::jsonb);
 DO $$
@@ -36,7 +36,7 @@ END $$;
 RESET ROLE;
 DO $$
 BEGIN
-  IF (SELECT ghi_chu_an_uong FROM public.ho_so_an_uong WHERE ma_nd='00000000-0000-4000-8000-000000009102') <> 'No peanuts'
+  IF (SELECT ten_hien_thi FROM public.nguoi_dung WHERE ma_nd='00000000-0000-4000-8000-000000009102') IS DISTINCT FROM 'Updated S3'
      OR (SELECT count(*) FROM public.han_che_an_uong WHERE ma_nd='00000000-0000-4000-8000-000000009102') <> 2
   THEN RAISE EXCEPTION 'profile write failed'; END IF;
 END $$;

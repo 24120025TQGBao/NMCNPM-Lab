@@ -41,7 +41,7 @@ describe('post mappers', () => {
     expect(p).toMatchObject({
       id: 'p1', title: 'Phở', type: 'RECIPE', status: 'PUBLISHED', createdAt: '2026-11-06T09:30:00.000Z',
       dish: { id: 'd1', name: 'Phở bò' }, author: { id: 'u1', displayName: 'Minh' },
-      likeCount: null, dislikeCount: null, commentCount: null, shareCount: null, myReaction: undefined, ingredientCount: 0, stepCount: 0, restaurant: null,
+      likeCount: null, commentCount: null, shareCount: null, myReaction: undefined, ingredientCount: 0, stepCount: 0, restaurant: null,
     })
     expect(p).not.toHaveProperty('email')
   })
@@ -105,19 +105,19 @@ describe('toCreatePostBody', () => {
 
 describe('profile mappers (contract 8.1)', () => {
   it('maps a profile between snake_case and camelCase', () => {
-    expect(mapProfile({ display_name: 'Minh', avatar_url: null, dietary_notes: 'Ít cay' }))
-      .toEqual({ displayName: 'Minh', avatarUrl: null, dietaryNotes: 'Ít cay' })
-    expect(mapProfile(null)).toEqual({ displayName: '', avatarUrl: null, dietaryNotes: null })
+    expect(mapProfile({ display_name: 'Minh', avatar_url: null }))
+      .toEqual({ displayName: 'Minh', avatarUrl: null })
+    expect(mapProfile(null)).toEqual({ displayName: '', avatarUrl: null })
   })
-  it('always sends all three fields, turning blank avatar and notes into null and trimming', () => {
-    expect(toProfileBody({ displayName: '  Minh  ', avatarUrl: '   ', dietaryNotes: '' }))
-      .toEqual({ display_name: 'Minh', avatar_url: null, dietary_notes: null })
-    expect(toProfileBody({ displayName: 'Minh', avatarUrl: ' https://x.test/a.png ', dietaryNotes: ' Ít cay ' }))
-      .toEqual({ display_name: 'Minh', avatar_url: 'https://x.test/a.png', dietary_notes: 'Ít cay' })
+  it('always sends both fields, turning a blank avatar into null and trimming', () => {
+    expect(toProfileBody({ displayName: '  Minh  ', avatarUrl: '   ' }))
+      .toEqual({ display_name: 'Minh', avatar_url: null })
+    expect(toProfileBody({ displayName: 'Minh', avatarUrl: ' https://x.test/a.png ' }))
+      .toEqual({ display_name: 'Minh', avatar_url: 'https://x.test/a.png' })
   })
   it('never sends user_id', () => {
     const body = toProfileBody({ displayName: 'a', userId: 'x', user_id: 'y' })
-    expect(Object.keys(body).sort()).toEqual(['avatar_url', 'dietary_notes', 'display_name'])
+    expect(Object.keys(body).sort()).toEqual(['avatar_url', 'display_name'])
     expect(Object.keys(toAllergiesBody({ user_id: 'z' })).sort()).toEqual(['allergy_group_ids', 'ingredient_restrictions'])
   })
 })
@@ -206,10 +206,10 @@ describe('interaction mappers (BE19 / contract 8.5, 8.7)', () => {
     expect(mapPostSummary({ ...rawPost, like_count: -1, comment_count: '3' })).toMatchObject({ likeCount: null, commentCount: null })
     expect(mapPostSummary({ ...rawPost, my_reaction: 'like', like_count: 4 })).toMatchObject({ myReaction: 'like', likeCount: 4 })
   })
-  it('maps a reaction result without dislike_count (BE19)', () => {
-    expect(mapReactionResult({ my_reaction: 'like', like_count: 3 })).toEqual({ myReaction: 'like', likeCount: 3, dislikeCount: null })
-    expect(mapReactionResult({ my_reaction: null, like_count: 0 })).toEqual({ myReaction: null, likeCount: 0, dislikeCount: null })
-    expect(mapReactionResult({ my_reaction: 'dislike', like_count: 1, dislike_count: 2 })).toMatchObject({ myReaction: 'dislike', dislikeCount: 2 })
+  it('maps a reaction result (BE19)', () => {
+    expect(mapReactionResult({ my_reaction: 'like', like_count: 3 })).toEqual({ myReaction: 'like', likeCount: 3 })
+    expect(mapReactionResult({ my_reaction: null, like_count: 0 })).toEqual({ myReaction: null, likeCount: 0 })
+    expect(mapReactionResult({ my_reaction: 'dislike', like_count: 1, dislike_count: 2 })).toEqual({ myReaction: null, likeCount: 1 })
   })
   it('maps a comment with parent_id, defaulting to a root comment', () => {
     const raw = { id: 15, post_id: 51, parent_id: 14, content: 'Hay', author: { id: 'u', display_name: 'Minh' }, created_at: '2026-12-07T01:00:00.000Z' }
