@@ -1,33 +1,9 @@
 -- FS03: Supabase Storage buckets, RLS policies, tep_dinh_kem path guards, and post attachment RPCs.
 -- Satisfies QĐ 5.8, US22 (avatars), US14 (recipe post media), US15 (review post media).
+-- Approved & numbered by DB owner after 202612260003.
 BEGIN;
 
--- 1. Storage buckets
---    - avatars: public read (profile avatar URLs), owner-only active-user write, images only (<= 5 MB)
---    - post-media: PRIVATE bucket so media visibility strictly follows post/comment status via RLS/signed URLs (<= 25 MB)
-INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-VALUES
-  (
-    'avatars',
-    'avatars',
-    true,
-    5242880,
-    ARRAY['image/jpeg', 'image/png', 'image/webp']
-  ),
-  (
-    'post-media',
-    'post-media',
-    false,
-    26214400,
-    ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4']
-  )
-ON CONFLICT (id) DO UPDATE SET
-  name = EXCLUDED.name,
-  public = EXCLUDED.public,
-  file_size_limit = EXCLUDED.file_size_limit,
-  allowed_mime_types = EXCLUDED.allowed_mime_types;
-
--- 2. Helper functions in app_private
+-- 1. Helper functions in app_private
 --    Path convention: <owner_uuid>/<unique_filename>.<ext>
 --    Prevents path traversal, cross-user path spoofing, and disallowed extensions.
 CREATE OR REPLACE FUNCTION app_private.valid_storage_object_path(
@@ -80,7 +56,8 @@ AS $$
   SELECT app_private.is_admin()
     OR (
       app_private.active_user()
-      AND (storage.foldername(object_name))[1] = auth.uid()::text
+      AND position('/' IN coalesce(object_name, '')) > 0
+      AND split_part(object_name, '/', 1) = auth.uid()::text
     )
     OR EXISTS (
       SELECT 1
@@ -97,72 +74,107 @@ GRANT EXECUTE ON FUNCTION app_private.valid_storage_object_path(text, uuid, bool
 GRANT EXECUTE ON FUNCTION app_private.storage_path_matches_type(text, text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION app_private.can_read_post_media_object(text) TO anon, authenticated, service_role;
 
--- 3. Storage RLS policies on storage.objects
+-- 2. Storage buckets and RLS policies on storage.objects
+--    Guarded so non-Storage local PGlite test harnesses can still replay the full
+--    migration chain; always runs on hosted Supabase and FS03 Storage DB tests.
 --    Notice: NO UPDATE policy is granted to anon/authenticated on either bucket,
 --    making uploaded objects immutable and guaranteeing no one can overwrite an existing file.
-DROP POLICY IF EXISTS "fs03_avatars_select" ON storage.objects;
-DROP POLICY IF EXISTS "fs03_avatars_insert" ON storage.objects;
-DROP POLICY IF EXISTS "fs03_avatars_delete" ON storage.objects;
-DROP POLICY IF EXISTS "fs03_post_media_select" ON storage.objects;
-DROP POLICY IF EXISTS "fs03_post_media_insert" ON storage.objects;
-DROP POLICY IF EXISTS "fs03_post_media_delete" ON storage.objects;
+DO $$
+BEGIN
+  IF to_regclass('storage.buckets') IS NOT NULL
+     AND to_regclass('storage.objects') IS NOT NULL THEN
+    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    VALUES
+      (
+        'avatars',
+        'avatars',
+        true,
+        5242880,
+        ARRAY['image/jpeg', 'image/png', 'image/webp']
+      ),
+      (
+        'post-media',
+        'post-media',
+        false,
+        26214400,
+        ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4']
+      )
+    ON CONFLICT (id) DO UPDATE SET
+      name = EXCLUDED.name,
+      public = EXCLUDED.public,
+      file_size_limit = EXCLUDED.file_size_limit,
+      allowed_mime_types = EXCLUDED.allowed_mime_types;
 
-CREATE POLICY "fs03_avatars_select"
-  ON storage.objects
-  FOR SELECT
-  TO anon, authenticated
-  USING (bucket_id = 'avatars');
+    DROP POLICY IF EXISTS "fs03_avatars_select" ON storage.objects;
+    DROP POLICY IF EXISTS "fs03_avatars_insert" ON storage.objects;
+    DROP POLICY IF EXISTS "fs03_avatars_delete" ON storage.objects;
+    DROP POLICY IF EXISTS "fs03_post_media_select" ON storage.objects;
+    DROP POLICY IF EXISTS "fs03_post_media_insert" ON storage.objects;
+    DROP POLICY IF EXISTS "fs03_post_media_delete" ON storage.objects;
 
-CREATE POLICY "fs03_avatars_insert"
-  ON storage.objects
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    bucket_id = 'avatars'
-    AND app_private.active_user()
-    AND app_private.valid_storage_object_path(name, auth.uid(), false)
-  );
+    CREATE POLICY "fs03_avatars_select"
+      ON storage.objects
+      FOR SELECT
+      TO anon, authenticated
+      USING (bucket_id = 'avatars');
 
-CREATE POLICY "fs03_avatars_delete"
-  ON storage.objects
-  FOR DELETE
-  TO authenticated
-  USING (
-    bucket_id = 'avatars'
-    AND app_private.active_user()
-    AND (storage.foldername(name))[1] = auth.uid()::text
-  );
+    CREATE POLICY "fs03_avatars_insert"
+      ON storage.objects
+      FOR INSERT
+      TO authenticated
+      WITH CHECK (
+        bucket_id = 'avatars'
+        AND app_private.active_user()
+        AND app_private.valid_storage_object_path(name, auth.uid(), false)
+      );
 
-CREATE POLICY "fs03_post_media_select"
-  ON storage.objects
-  FOR SELECT
-  TO anon, authenticated
-  USING (
-    bucket_id = 'post-media'
-    AND app_private.can_read_post_media_object(name)
-  );
+    CREATE POLICY "fs03_avatars_delete"
+      ON storage.objects
+      FOR DELETE
+      TO authenticated
+      USING (
+        bucket_id = 'avatars'
+        AND app_private.active_user()
+        AND position('/' IN coalesce(name, '')) > 0
+        AND split_part(name, '/', 1) = auth.uid()::text
+      );
 
-CREATE POLICY "fs03_post_media_insert"
-  ON storage.objects
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    bucket_id = 'post-media'
-    AND app_private.active_user()
-    AND app_private.valid_storage_object_path(name, auth.uid(), true)
-  );
+    CREATE POLICY "fs03_post_media_select"
+      ON storage.objects
+      FOR SELECT
+      TO anon, authenticated
+      USING (
+        bucket_id = 'post-media'
+        AND app_private.can_read_post_media_object(name)
+      );
 
-CREATE POLICY "fs03_post_media_delete"
-  ON storage.objects
-  FOR DELETE
-  TO authenticated
-  USING (
-    bucket_id = 'post-media'
-    AND app_private.active_user()
-    AND (storage.foldername(name))[1] = auth.uid()::text
-  );
+    CREATE POLICY "fs03_post_media_insert"
+      ON storage.objects
+      FOR INSERT
+      TO authenticated
+      WITH CHECK (
+        bucket_id = 'post-media'
+        AND app_private.active_user()
+        AND app_private.valid_storage_object_path(name, auth.uid(), true)
+      );
 
--- 4. Guard public.tep_dinh_kem against invalid storage paths, type mismatch, and cross-user path hijacking
+    CREATE POLICY "fs03_post_media_delete"
+      ON storage.objects
+      FOR DELETE
+      TO authenticated
+      USING (
+        bucket_id = 'post-media'
+        AND app_private.active_user()
+        AND position('/' IN coalesce(name, '')) > 0
+        AND split_part(name, '/', 1) = auth.uid()::text
+      );
+  ELSE
+    RAISE NOTICE 'storage schema absent: skipped storage.buckets/storage.objects policies';
+  END IF;
+END;
+$$;
+
+-- 3. Guard public.tep_dinh_kem against invalid storage paths, type mismatch, and cross-user path hijacking
 CREATE OR REPLACE FUNCTION app_private.validate_attachment_storage_path()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -201,7 +213,7 @@ CREATE TRIGGER trg_validate_attachment_storage_path
   FOR EACH ROW
   EXECUTE FUNCTION app_private.validate_attachment_storage_path();
 
--- 5. Update create_post_with_recipe to accept optional p_attachments and persist into tep_dinh_kem
+-- 4. Update create_post_with_recipe to accept optional p_attachments and persist into tep_dinh_kem
 --    Replace 5-arg signature with 6-arg default so both 5-arg and 6-arg callers work seamlessly.
 DROP FUNCTION IF EXISTS public.create_post_with_recipe(bigint, text, text, jsonb, jsonb);
 
@@ -405,7 +417,7 @@ $$;
 REVOKE ALL ON FUNCTION public.create_post_with_recipe(bigint, text, text, jsonb, jsonb, jsonb) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.create_post_with_recipe(bigint, text, text, jsonb, jsonb, jsonb) TO authenticated;
 
--- 6. Reusable RPC for attaching media to ANY owned post (both RECIPE US14 and REVIEW US15)
+-- 5. Reusable RPC for attaching media to ANY owned post (both RECIPE US14 and REVIEW US15)
 CREATE OR REPLACE FUNCTION public.attach_post_media(
   p_post_id bigint,
   p_attachments jsonb
@@ -491,7 +503,7 @@ $$;
 REVOKE ALL ON FUNCTION public.attach_post_media(bigint, jsonb) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.attach_post_media(bigint, jsonb) TO authenticated;
 
--- 7. Update public post readers to include ordered attachments (and author avatar_url)
+-- 6. Update public post readers to include ordered attachments (and author avatar_url)
 CREATE OR REPLACE FUNCTION public.get_public_posts(p_page int, p_limit int)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT jsonb_build_object(

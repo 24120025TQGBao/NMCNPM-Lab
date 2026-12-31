@@ -67,7 +67,7 @@ beforeAll(async () => {
   await db.exec(await readSql('../../supabase/legacy-migrations/202611110001_integrity.sql'));
   await db.exec(await readSql('../../supabase/legacy-migrations/202611110002_access.sql'));
   await db.exec(STORAGE_FIXTURE);
-  await db.exec(await readSql('../../supabase/migrations/202612210001_fs03_supabase_storage.sql'));
+  await db.exec(await readSql('../../supabase/migrations/202612260004_fs03_supabase_storage.sql'));
 
   await db.query('insert into auth.users(id) values ($1), ($2), ($3), ($4)', [OWNER, OTHER, LOCKED, ADMIN]);
   await db.query(
